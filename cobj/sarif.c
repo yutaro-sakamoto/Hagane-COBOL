@@ -28,9 +28,22 @@
 
 #include "config.h"
 
+#include <errno.h>
+#include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#ifdef HAVE_SYS_TYPES_H
+#include <sys/types.h>
+#endif
+#include <sys/stat.h>
+#ifdef HAVE_UNISTD_H
+#include <unistd.h>
+#endif
+#ifdef _WIN32
+#include <io.h>
+#include <windows.h> /* MoveFileExW */
+#endif
 
 #include "cobj.h"
 
@@ -39,6 +52,8 @@
 
 /* -fdiagnostics-format=sarif */
 int cb_diagnostics_format_sarif = 0;
+/* -fdiagnostics-sarif-file=PATH */
+char *cb_diagnostics_sarif_file = NULL;
 
 struct sarif_related {
   struct sarif_related *next;
@@ -107,8 +122,11 @@ static int sarif_is_notification(enum cb_diag_id id) {
   return id != CB_DIAG_NONE && cb_diag_table[id].kind != CB_DIAG_RESULT;
 }
 
+/* the temporary file of the SARIF file while it is written, or NULL */
+static char *sarif_temp_name = NULL;
+
 void cb_sarif_start(void) {
-  if (cb_diagnostics_format_sarif) {
+  if (cb_diagnostics_format_sarif || cb_diagnostics_sarif_file) {
     sarif_started = 1;
   }
 }
@@ -625,10 +643,135 @@ static void write_document(FILE *out, int status, int status_known) {
   fflush(out);
 }
 
+/*
+ * Publish the document as the file NAME: write it to a new temporary file
+ * in the same directory, then rename that file to NAME (rename () on
+ * POSIX, MoveFileExW () with MOVEFILE_REPLACE_EXISTING on Windows).  The
+ * publication is atomic where the file system makes the rename atomic; it
+ * says nothing about durability.  On failure, NAME is left unchanged, the
+ * temporary file is removed, and the reason is returned in REASON.
+ */
+static int publish_file(const char *name, int status, int status_known,
+                        const char **reason) {
+  size_t len = strlen(name);
+  FILE *fp;
+  int fd, err, failed;
+#ifndef _WIN32
+  mode_t mask;
+#endif
+
+  sarif_temp_name = malloc(len + 8);
+  if (!sarif_temp_name) {
+    *reason = strerror(ENOMEM);
+    return -1;
+  }
+  memcpy(sarif_temp_name, name, len);
+  strcpy(sarif_temp_name + len, ".XXXXXX");
+#ifdef _WIN32
+  if (_mktemp_s(sarif_temp_name, len + 8) != 0) {
+    fd = -1;
+  } else {
+    fd = _open(sarif_temp_name, _O_CREAT | _O_EXCL | _O_WRONLY | _O_BINARY,
+               _S_IREAD | _S_IWRITE);
+  }
+#else
+  fd = mkstemp(sarif_temp_name);
+  if (fd >= 0) {
+    /* mkstemp () creates the file for the owner only; give it the
+       permissions a new file gets */
+    mask = umask(0);
+    umask(mask);
+    fchmod(fd, 0666 & ~mask);
+  }
+#endif
+  if (fd < 0) {
+    *reason = strerror(errno);
+    free(sarif_temp_name);
+    sarif_temp_name = NULL;
+    return -1;
+  }
+  fp = fdopen(fd, "wb");
+  if (!fp) {
+    err = errno;
+    close(fd);
+    goto fail;
+  }
+  write_document(fp, status, status_known);
+  failed = ferror(fp);
+  err = errno;
+  if (fclose(fp) != 0 && !failed) {
+    failed = 1;
+    err = errno;
+  }
+  if (failed) {
+    goto fail;
+  }
+#ifdef _WIN32
+  {
+    wchar_t *wfrom = NULL, *wto = NULL;
+    int nfrom, nto, ok = 0;
+
+    nfrom = MultiByteToWideChar(CP_ACP, 0, sarif_temp_name, -1, NULL, 0);
+    nto = MultiByteToWideChar(CP_ACP, 0, name, -1, NULL, 0);
+    if (nfrom > 0 && nto > 0) {
+      wfrom = malloc(sizeof(wchar_t) * (size_t)nfrom);
+      wto = malloc(sizeof(wchar_t) * (size_t)nto);
+    }
+    if (wfrom && wto &&
+        MultiByteToWideChar(CP_ACP, 0, sarif_temp_name, -1, wfrom, nfrom) &&
+        MultiByteToWideChar(CP_ACP, 0, name, -1, wto, nto) &&
+        MoveFileExW(wfrom, wto, MOVEFILE_REPLACE_EXISTING)) {
+      ok = 1;
+    }
+    free(wfrom);
+    free(wto);
+    if (!ok) {
+      static char buff[48];
+
+      snprintf(buff, sizeof(buff), "MoveFileExW failed (error %lu)",
+               (unsigned long)GetLastError());
+      DeleteFileA(sarif_temp_name);
+      free(sarif_temp_name);
+      sarif_temp_name = NULL;
+      *reason = buff;
+      return -1;
+    }
+  }
+#else
+  if (rename(sarif_temp_name, name) != 0) {
+    err = errno;
+    goto fail;
+  }
+#endif
+  free(sarif_temp_name);
+  sarif_temp_name = NULL;
+  return 0;
+
+fail:
+  unlink(sarif_temp_name);
+  free(sarif_temp_name);
+  sarif_temp_name = NULL;
+  *reason = strerror(err);
+  return -1;
+}
+
 /* Write the document.  Runs at most once; later calls do nothing. */
 static void sarif_finish(int status, int status_known) {
+  const char *reason = NULL;
+
   if (!sarif_started || sarif_finished) {
     return;
+  }
+  /* The file is published first, so that a failure can be reported in
+     the document on stderr */
+  if (cb_diagnostics_sarif_file &&
+      publish_file(cb_diagnostics_sarif_file, status, status_known, &reason) !=
+          0) {
+    /* reported as text, or in the document on stderr; the exit status of
+       the compilation is kept */
+    cb_diag_print(CB_DIAG_SARIF_FILE_NOT_WRITTEN,
+                  _("cobj: cannot write SARIF file '%s': %s\n"),
+                  cb_diagnostics_sarif_file, reason);
   }
   sarif_finished = 1;
   if (cb_diagnostics_format_sarif) {
@@ -649,5 +792,11 @@ void cb_sarif_finish_at_exit(void) {
   sarif_finish(0, 0);
 }
 
-/* A signal stops cobj: no document is written. */
-void cb_sarif_abandon(void) { sarif_finished = 1; }
+/* A signal stops cobj: no document is written, and a temporary file that
+   is being written is removed (unlink () is async-signal-safe). */
+void cb_sarif_abandon(void) {
+  sarif_finished = 1;
+  if (sarif_temp_name) {
+    unlink(sarif_temp_name);
+  }
+}

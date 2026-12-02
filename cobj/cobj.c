@@ -157,6 +157,7 @@ int cb_default_select_lock_mode = COB_LOCK_MANUAL;
 #define OPTION_ID_INFO_JSON (1027)
 #define OPTION_ID_LOCK_MODE_AUTOMATIC (1028)
 #define OPTION_ID_DIAGNOSTICS_FORMAT (1029)
+#define OPTION_ID_DIAGNOSTICS_SARIF_FILE (1030)
 
 int external_flg = 0;
 int errorcount = 0;
@@ -324,6 +325,8 @@ static const struct option long_options[] = {
     {"lock-mode-automatic", no_argument, NULL, OPTION_ID_LOCK_MODE_AUTOMATIC},
     {"fdiagnostics-format", required_argument, NULL,
      OPTION_ID_DIAGNOSTICS_FORMAT},
+    {"fdiagnostics-sarif-file", required_argument, NULL,
+     OPTION_ID_DIAGNOSTICS_SARIF_FILE},
 #undef CB_FLAG
 #define CB_FLAG(var, name, doc)                                                \
   {"f" name, no_argument, &var, 1}, {"fno-" name, no_argument, &var, 0},
@@ -939,6 +942,8 @@ static void cobc_print_usage(void) {
          "select clauses to AUTOMATIC"));
   puts(_("  -fdiagnostics-format=<format>     Format of the diagnostics on "
          "stderr: text (default) or sarif"));
+  puts(_("  -fdiagnostics-sarif-file=<file>   Also write the diagnostics to "
+         "<file> in SARIF"));
   puts(_("  -info-json-dir=<dir>              Specify the directory path of "
          "JSON files that hold information of COBOL programs"));
   puts(_("  -java-package(=<package name>)    Specify the package name of the "
@@ -1242,6 +1247,17 @@ static int process_command_line(const int argc, char *argv[]) {
                       "Invalid option -fdiagnostics-format=%s\n", optarg);
         exit(1);
       }
+      break;
+
+    case OPTION_ID_DIAGNOSTICS_SARIF_FILE:
+      /* -fdiagnostics-sarif-file=PATH : the last one given is used */
+      if (*optarg == '\0') {
+        cb_diag_print(CB_DIAG_MISSING_OPTION_ARGUMENT,
+                      "Error: Missing file path argument for "
+                      "-fdiagnostics-sarif-file\n");
+        exit(1);
+      }
+      cb_diagnostics_sarif_file = optarg;
       break;
 
     case '3': /* --constant */

@@ -435,6 +435,7 @@ extern int cb_verify(const enum cb_support tag, const char *feature);
 
 /* sarif.c */
 extern int cb_diagnostics_format_sarif;
+extern char *cb_diagnostics_sarif_file;
 extern void cb_sarif_start(void);
 extern int cb_sarif_collecting(void);
 extern int cb_sarif_text_suppressed(void);

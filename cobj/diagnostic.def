@@ -693,3 +693,7 @@ CB_DIAGDEF (9005, CB_DIAG_CANNOT_OPEN_FILE, "cannot-open-file",
 CB_DIAGDEF (9006, CB_DIAG_TOO_MANY_JAVA_FILES, "too-many-java-files",
 	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("Too many Java files for one compilation command"))
+
+CB_DIAGDEF (9007, CB_DIAG_SARIF_FILE_NOT_WRITTEN, "sarif-file-not-written",
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("The SARIF file cannot be written; an existing file is left unchanged"))
