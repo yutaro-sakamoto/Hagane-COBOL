@@ -22,6 +22,7 @@
 #include "config.h"
 
 #include <ctype.h>
+#include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -187,8 +188,42 @@ static void print_error_source_context(const char *file, const int line) {
   print_source_context(line);
 }
 
-static void print_error(enum cb_diag_id id, int related, char *file, int line,
-                        const char *prefix, const char *fmt, va_list ap) {
+/*
+ * Paragraph (or section) the diagnostic is in, for the SARIF output:
+ * name, and PROGRAM.SECTION.PARAGRAPH.  Returns 0 when neither is known.
+ */
+static int logical_location(char *name, size_t name_size, char *fqn,
+                            size_t fqn_size) {
+  char program[COB_MINI_BUFF] = "";
+  char section[COB_MINI_BUFF] = "";
+  char paragraph[COB_MINI_BUFF] = "";
+
+  if (current_paragraph && strstr((const char *)(current_paragraph->name),
+                                  "_SECTION__DEFAULT_PARAGRAPH") == NULL) {
+    cb_get_jisword_buff((const char *)current_paragraph->name, paragraph,
+                        sizeof(paragraph));
+  }
+  if (current_section &&
+      strcmp((const char *)(current_section->name), "MAIN")) {
+    cb_get_jisword_buff((const char *)current_section->name, section,
+                        sizeof(section));
+  }
+  if (!paragraph[0] && !section[0]) {
+    return 0;
+  }
+  if (current_program && current_program->program_id) {
+    snprintf(program, sizeof(program), "%s", current_program->program_id);
+  }
+  snprintf(name, name_size, "%s", paragraph[0] ? paragraph : section);
+  snprintf(fqn, fqn_size, "%s%s%s%s%s", program, section[0] ? "." : "", section,
+           paragraph[0] ? "." : "", paragraph);
+  return 1;
+}
+
+static void print_error(enum cb_diag_id id, int related, int is_error,
+                        char *file, int line, const char *prefix,
+                        const char *fmt, va_list ap) {
+  const int text = !cb_sarif_text_suppressed();
   int flag_too_many_names = 0;
   static struct cb_label *last_section = NULL;
   static struct cb_label *last_paragraph = NULL;
@@ -213,19 +248,25 @@ static void print_error(enum cb_diag_id id, int related, char *file, int line,
                                     "_SECTION__DEFAULT_PARAGRAPH") == NULL) {
       cb_get_jisword_buff((const char *)current_paragraph->name, msgword,
                           sizeof(msgword));
-      fprintf(stderr, _("%s: In paragraph '%s':\n"), file, msgword);
+      if (text) {
+        fprintf(stderr, _("%s: In paragraph '%s':\n"), file, msgword);
+      }
     } else if (current_section &&
                strcmp((const char *)(current_section->name), "MAIN")) {
       cb_get_jisword_buff((const char *)current_section->name, msgword,
                           sizeof(msgword));
-      fprintf(stderr, _("%s: In section '%s':\n"), file, msgword);
+      if (text) {
+        fprintf(stderr, _("%s: In section '%s':\n"), file, msgword);
+      }
     }
     last_section = current_section;
     last_paragraph = current_paragraph;
   }
 
   /* print error */
-  fprintf(stderr, "%s:%d: %s", file, line, prefix);
+  if (text) {
+    fprintf(stderr, "%s:%d: %s", file, line, prefix);
+  }
   if (!errmsgbuff) {
     errmsgbuff = cobc_malloc(COB_NORMAL_BUFF);
   }
@@ -259,8 +300,14 @@ static void print_error(enum cb_diag_id id, int related, char *file, int line,
   }
 
   if (flag_too_many_names) {
-    fputs(_("Internal error: Too many params in message. output suppressed.\n"),
-          stderr);
+    snprintf(errmsgbuff, COB_NORMAL_BUFF, "%s",
+             _("Internal error: Too many params in message. output "
+               "suppressed."));
+    if (text) {
+      fputs(_("Internal error: Too many params in message. output "
+              "suppressed.\n"),
+            stderr);
+    }
   } else {
     /* error output */
     switch (cnt) {
@@ -288,7 +335,9 @@ static void print_error(enum cb_diag_id id, int related, char *file, int line,
                allname[2], allname[3], allname[4]);
       break;
     }
-    fprintf(stderr, "%s\n", errmsgbuff);
+    if (text) {
+      fprintf(stderr, "%s\n", errmsgbuff);
+    }
   }
   for (cnt = 0; cnt < max_names; cnt++) {
     if (p_bfree[cnt]) {
@@ -296,7 +345,22 @@ static void print_error(enum cb_diag_id id, int related, char *file, int line,
     }
   }
 
-  print_error_source_context(file, line);
+  if (cb_sarif_collecting()) {
+    if (related) {
+      cb_sarif_add_related(file, line, errmsgbuff);
+    } else {
+      char name[COB_MINI_BUFF];
+      char fqn[COB_SMALL_BUFF];
+      const int known = logical_location(name, sizeof(name), fqn, sizeof(fqn));
+
+      cb_sarif_add(id, is_error, file, line, errmsgbuff, known ? name : NULL,
+                   known ? fqn : NULL);
+    }
+  }
+
+  if (text) {
+    print_error_source_context(file, line);
+  }
 }
 
 char *check_filler_name(char *name) {
@@ -311,8 +375,8 @@ char *check_filler_name(char *name) {
 static void print_diagnostic(enum cb_diag_id id, int related, char *file,
                              int line, int is_error, const char *fmt,
                              va_list ap) {
-  print_error(id, related, file, line, is_error ? "Error: " : "Warning: ", fmt,
-              ap);
+  print_error(id, related, is_error, file, line,
+              is_error ? "Error: " : "Warning: ", fmt, ap);
   if (is_error) {
     errorcount++;
   } else {
@@ -424,22 +488,67 @@ void cb_error_x_related(cb_tree x, const char *fmt, ...) {
 /*
  * Messages written without the "file:line: Error:" form: command-line and
  * configuration errors, internal errors and resource failures.  The text
- * is written to stderr exactly as given, and nothing is counted.
+ * is written to stderr exactly as given, and nothing is counted.  After
+ * cb_sarif_start (), the SARIF output gets the same text.
  */
-static void print_plain(enum cb_diag_id id, int related, const char *fmt,
-                        va_list ap) {
+static void print_plain_text(enum cb_diag_id id, int related, int is_error,
+                             const char *str) {
+  if (!cb_sarif_text_suppressed()) {
+    fputs(str, stderr);
+  }
+  cb_sarif_add_plain(id, related, is_error, str);
+}
+
+static void print_plain(enum cb_diag_id id, int related, int is_error,
+                        const char *fmt, va_list ap) {
+  char buff[COB_MEDIUM_BUFF];
+  char *str = buff;
+  va_list ap2;
+  int len;
+
   if (!related) {
     current_diag_id = id;
   }
   current_diag_related = related;
-  vfprintf(stderr, fmt, ap);
+  if (!cb_sarif_collecting()) {
+    vfprintf(stderr, fmt, ap);
+    return;
+  }
+  va_copy(ap2, ap);
+  len = vsnprintf(buff, sizeof(buff), fmt, ap);
+  if (len >= (int)sizeof(buff)) {
+    str = malloc((size_t)len + 1);
+    if (str) {
+      vsnprintf(str, (size_t)len + 1, fmt, ap2);
+    } else {
+      str = buff;
+    }
+  }
+  va_end(ap2);
+  print_plain_text(id, related, is_error, str);
+  if (str != buff) {
+    free(str);
+  }
+}
+
+static int default_is_error(enum cb_diag_id id) {
+  return cb_diag_table[id].level == CB_DIAG_LEVEL_ERROR;
 }
 
 void cb_diag_print(enum cb_diag_id id, const char *fmt, ...) {
   va_list ap;
 
   va_start(ap, fmt);
-  print_plain(id, 0, fmt, ap);
+  print_plain(id, 0, default_is_error(id), fmt, ap);
+  va_end(ap);
+}
+
+/* For a condition whose ID is an error by default, reported as a warning */
+void cb_diag_print_warning(enum cb_diag_id id, const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_plain(id, 0, 0, fmt, ap);
   va_end(ap);
 }
 
@@ -447,26 +556,55 @@ void cb_diag_print_related(const char *fmt, ...) {
   va_list ap;
 
   va_start(ap, fmt);
-  print_plain(CB_DIAG_NONE, 1, fmt, ap);
+  print_plain(CB_DIAG_NONE, 1, 0, fmt, ap);
   va_end(ap);
 }
 
 void cb_diag_puts(enum cb_diag_id id, const char *str) {
   current_diag_id = id;
   current_diag_related = 0;
-  fputs(str, stderr);
+  if (!cb_sarif_collecting()) {
+    fputs(str, stderr);
+    return;
+  }
+  print_plain_text(id, 0, default_is_error(id), str);
 }
 
-/* perror () with an ID; errno is not changed before the call */
+/* perror () with an ID; the text is the one perror () writes */
+static void print_perror(enum cb_diag_id id, int related, const char *str) {
+  const int err = errno;
+  char buff[COB_MEDIUM_BUFF];
+
+  if (!cb_sarif_collecting()) {
+    perror(str);
+    return;
+  }
+  if (str && *str) {
+    snprintf(buff, sizeof(buff), "%s: %s\n", str, strerror(err));
+  } else {
+    snprintf(buff, sizeof(buff), "%s\n", strerror(err));
+  }
+  print_plain_text(id, related, related ? 0 : default_is_error(id), buff);
+}
+
 void cb_diag_perror(enum cb_diag_id id, const char *str) {
   current_diag_id = id;
   current_diag_related = 0;
-  perror(str);
+  print_perror(id, 0, str);
 }
 
 void cb_diag_perror_related(const char *str) {
   current_diag_related = 1;
-  perror(str);
+  print_perror(CB_DIAG_NONE, 1, str);
+}
+
+/* flex exits with this status after a fatal error (YY_EXIT_FAILURE) */
+#define SCANNER_EXIT_FAILURE 2
+
+void cb_scanner_fatal_error(const char *msg) {
+  cb_diag_print(CB_DIAG_INTERNAL_COMPILER_ERROR, "%s\n", msg);
+  cb_sarif_finish(SCANNER_EXIT_FAILURE);
+  exit(SCANNER_EXIT_FAILURE);
 }
 
 int cb_verify(const enum cb_support tag, const char *feature) {

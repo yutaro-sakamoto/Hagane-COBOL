@@ -206,6 +206,13 @@ extern void *cobc_realloc(void *prevptr, const size_t size);
 DECLNORET extern void cobc_abort(const char *filename,
                                  const int linenum) COB_A_NORETURN;
 
+/* Fatal errors of the flex scanners, which include this header: the same
+   text as flex writes, then the SARIF output is finished.  The function
+   does not return; yy_fatal_error stays referenced so that the static
+   function flex generates is not unused. */
+DECLNORET extern void cb_scanner_fatal_error(const char *msg) COB_A_NORETURN;
+#define YY_FATAL_ERROR(msg) (cb_scanner_fatal_error(msg), yy_fatal_error(msg))
+
 extern size_t cobc_check_valid_name(char *name);
 
 #ifdef I18N_UTF8
@@ -417,12 +424,29 @@ extern void cb_warning_related(const char *fmt, ...) COB_A_FORMAT12;
 extern void cb_error_related(const char *fmt, ...) COB_A_FORMAT12;
 extern void cb_diag_print(enum cb_diag_id id, const char *fmt,
                           ...) COB_A_FORMAT23;
+extern void cb_diag_print_warning(enum cb_diag_id id, const char *fmt,
+                                  ...) COB_A_FORMAT23;
 extern void cb_diag_print_related(const char *fmt, ...) COB_A_FORMAT12;
 extern void cb_diag_puts(enum cb_diag_id id, const char *str);
 extern void cb_diag_perror(enum cb_diag_id id, const char *str);
 extern void cb_diag_perror_related(const char *str);
 
 extern int cb_verify(const enum cb_support tag, const char *feature);
+
+/* sarif.c */
+extern int cb_diagnostics_format_sarif;
+extern void cb_sarif_start(void);
+extern int cb_sarif_collecting(void);
+extern int cb_sarif_text_suppressed(void);
+extern void cb_sarif_add(enum cb_diag_id id, int is_error, const char *file,
+                         int line, const char *text, const char *logical_name,
+                         const char *logical_fqn);
+extern void cb_sarif_add_related(const char *file, int line, const char *text);
+extern void cb_sarif_add_plain(enum cb_diag_id id, int related, int is_error,
+                               const char *text);
+extern void cb_sarif_finish(int status);
+extern void cb_sarif_finish_at_exit(void);
+extern void cb_sarif_abandon(void);
 
 /* others */
 extern int cb_flag_info_json;

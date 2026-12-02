@@ -1,0 +1,653 @@
+/*
+ * Copyright (C) 2026 Luis Fidel Castellanos Diaz
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3, or (at your option)
+ * any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this software; see the file COPYING.  If not, write to
+ * the Free Software Foundation, 51 Franklin Street, Fifth Floor
+ * Boston, MA 02110-1301 USA
+ */
+
+/*
+ * SARIF 2.1.0 output of the diagnostics (issue #131).
+ *
+ * The diagnostics are collected in memory while cobj runs and the whole
+ * document is written once, by cb_sarif_finish ().  Collection starts with
+ * cb_sarif_start (), after the command line has been processed, so that
+ * errors of the command line stay text only.
+ */
+
+#include "config.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "cobj.h"
+
+#define SARIF_SCHEMA "https://json.schemastore.org/sarif-2.1.0.json"
+#define SARIF_TOOL_URI "https://github.com/yutaro-sakamoto/Hagane-COBOL"
+
+/* -fdiagnostics-format=sarif */
+int cb_diagnostics_format_sarif = 0;
+
+struct sarif_related {
+  struct sarif_related *next;
+  char *file;
+  int line;
+  char *text;
+};
+
+struct sarif_item {
+  struct sarif_item *next;
+  enum cb_diag_id id;
+  int is_error;
+  char *file; /* NULL: no location */
+  int line;
+  char *text;
+  char *logical_name; /* paragraph or section, or NULL */
+  char *logical_fqn;  /* PROGRAM.SECTION.PARAGRAPH */
+  struct sarif_related *related;
+  struct sarif_related **related_tail;
+};
+
+static int sarif_started = 0;
+static int sarif_finished = 0;
+static int sarif_lost = 0; /* an item could not be allocated */
+static int unexpected_exit = 0;
+
+static struct sarif_item *results = NULL;
+static struct sarif_item **results_tail = &results;
+static struct sarif_item *notifications = NULL;
+static struct sarif_item **notifications_tail = &notifications;
+/* the item the next related line belongs to */
+static struct sarif_item *last_item = NULL;
+
+/* Memory is taken with malloc () and not with cobc_malloc (), whose
+   failure would report a diagnostic again.  A failure drops the item and
+   is reported once in the document. */
+static char *sarif_strdup(const char *s) {
+  char *p;
+
+  if (!s) {
+    return NULL;
+  }
+  p = malloc(strlen(s) + 1);
+  if (!p) {
+    sarif_lost = 1;
+    return NULL;
+  }
+  strcpy(p, s);
+  return p;
+}
+
+static char *sarif_append(char *s, const char *add) {
+  size_t len = s ? strlen(s) : 0;
+  char *p;
+
+  p = realloc(s, len + strlen(add) + 1);
+  if (!p) {
+    sarif_lost = 1;
+    return s;
+  }
+  strcpy(p + len, add);
+  return p;
+}
+
+static int sarif_is_notification(enum cb_diag_id id) {
+  return id != CB_DIAG_NONE && cb_diag_table[id].kind != CB_DIAG_RESULT;
+}
+
+void cb_sarif_start(void) {
+  if (cb_diagnostics_format_sarif) {
+    sarif_started = 1;
+  }
+}
+
+int cb_sarif_collecting(void) { return sarif_started && !sarif_finished; }
+
+int cb_sarif_text_suppressed(void) {
+  return cb_sarif_collecting() && cb_diagnostics_format_sarif;
+}
+
+void cb_sarif_add(enum cb_diag_id id, int is_error, const char *file, int line,
+                  const char *text, const char *logical_name,
+                  const char *logical_fqn) {
+  struct sarif_item *item;
+
+  if (!cb_sarif_collecting()) {
+    return;
+  }
+  item = malloc(sizeof(struct sarif_item));
+  if (!item) {
+    sarif_lost = 1;
+    last_item = NULL;
+    return;
+  }
+  memset(item, 0, sizeof(struct sarif_item));
+  item->id = id;
+  item->is_error = is_error;
+  item->file = sarif_strdup(file);
+  item->line = line;
+  item->text = sarif_strdup(text ? text : "");
+  item->logical_name = sarif_strdup(logical_name);
+  item->logical_fqn = sarif_strdup(logical_fqn);
+  item->related_tail = &item->related;
+  if (sarif_is_notification(id)) {
+    *notifications_tail = item;
+    notifications_tail = &item->next;
+  } else {
+    *results_tail = item;
+    results_tail = &item->next;
+  }
+  last_item = item;
+}
+
+void cb_sarif_add_related(const char *file, int line, const char *text) {
+  struct sarif_related *rel;
+
+  if (!cb_sarif_collecting() || !last_item) {
+    return;
+  }
+  rel = malloc(sizeof(struct sarif_related));
+  if (!rel) {
+    sarif_lost = 1;
+    return;
+  }
+  memset(rel, 0, sizeof(struct sarif_related));
+  rel->file = sarif_strdup(file);
+  rel->line = line;
+  rel->text = sarif_strdup(text ? text : "");
+  *last_item->related_tail = rel;
+  last_item->related_tail = &rel->next;
+}
+
+/* Text written without a source position (cb_diag_print and the like)
+   is kept as written; a related part is appended to the message of the
+   diagnostic before it. */
+void cb_sarif_add_plain(enum cb_diag_id id, int related, int is_error,
+                        const char *text) {
+  if (!cb_sarif_collecting()) {
+    return;
+  }
+  if (related) {
+    if (last_item) {
+      last_item->text = sarif_append(last_item->text, text);
+    }
+    return;
+  }
+  cb_sarif_add(id, is_error, NULL, 0, text, NULL, NULL);
+}
+
+/*
+ * JSON writer.  Keys are written in a fixed order and the output is the
+ * same for the same diagnostics.
+ */
+
+static FILE *jout;
+static int jdepth;
+static int jfirst[16];
+
+static void jindent(void) {
+  int i;
+
+  for (i = 0; i < jdepth; i++) {
+    fputs("  ", jout);
+  }
+}
+
+static void jnext(void) {
+  if (!jfirst[jdepth]) {
+    fputc(',', jout);
+  }
+  jfirst[jdepth] = 0;
+  if (jdepth > 0) {
+    fputc('\n', jout);
+  }
+  jindent();
+}
+
+/*
+ * Length of the UTF-8 sequence at p (first byte 0x80 or above): n > 0 for
+ * a complete and valid sequence of n bytes; -n for an invalid one whose
+ * longest valid start is n bytes long (at least 1).
+ */
+static int utf8_length(const unsigned char *p) {
+  int len, i;
+  unsigned char lo = 0x80, hi = 0xBF;
+
+  if (p[0] >= 0xC2 && p[0] <= 0xDF) {
+    len = 2;
+  } else if (p[0] >= 0xE0 && p[0] <= 0xEF) {
+    len = 3;
+    if (p[0] == 0xE0) {
+      lo = 0xA0;
+    } else if (p[0] == 0xED) {
+      hi = 0x9F;
+    }
+  } else if (p[0] >= 0xF0 && p[0] <= 0xF4) {
+    len = 4;
+    if (p[0] == 0xF0) {
+      lo = 0x90;
+    } else if (p[0] == 0xF4) {
+      hi = 0x8F;
+    }
+  } else {
+    return -1;
+  }
+  for (i = 1; i < len; i++) {
+    if (p[i] < lo || p[i] > hi) {
+      return -i;
+    }
+    lo = 0x80;
+    hi = 0xBF;
+  }
+  return len;
+}
+
+/* Write a JSON string.  Text that is not valid UTF-8 is written as
+   U+FFFD, so the document is always valid UTF-8. */
+static void jstring(const char *s) {
+  const unsigned char *p = (const unsigned char *)(s ? s : "");
+  int n;
+
+  fputc('"', jout);
+  while (*p) {
+    if (*p < 0x80) {
+      switch (*p) {
+      case '"':
+        fputs("\\\"", jout);
+        break;
+      case '\\':
+        fputs("\\\\", jout);
+        break;
+      case '\n':
+        fputs("\\n", jout);
+        break;
+      case '\r':
+        fputs("\\r", jout);
+        break;
+      case '\t':
+        fputs("\\t", jout);
+        break;
+      case '\b':
+        fputs("\\b", jout);
+        break;
+      case '\f':
+        fputs("\\f", jout);
+        break;
+      default:
+        if (*p < 0x20) {
+          fprintf(jout, "\\u%04x", *p);
+        } else {
+          fputc(*p, jout);
+        }
+        break;
+      }
+      p++;
+      continue;
+    }
+    /* multibyte sequence: copy it when it is complete and valid;
+       otherwise write one U+FFFD for its longest valid start (the
+       "maximal subpart" practice of the Unicode Standard) */
+    n = utf8_length(p);
+    if (n > 0) {
+      fwrite(p, 1, (size_t)n, jout);
+      p += n;
+    } else {
+      fputs("\xEF\xBF\xBD", jout);
+      p += -n;
+    }
+  }
+  fputc('"', jout);
+}
+
+static void jkey(const char *key) {
+  jnext();
+  if (key) {
+    jstring(key);
+    fputs(": ", jout);
+  }
+}
+
+static void jopen(const char *key, int c) {
+  jkey(key);
+  fputc(c, jout);
+  jdepth++;
+  jfirst[jdepth] = 1;
+}
+
+static void jclose(int c) {
+  int empty = jfirst[jdepth];
+
+  jdepth--;
+  if (!empty) {
+    fputc('\n', jout);
+    jindent();
+  }
+  fputc(c, jout);
+}
+
+static void jkey_string(const char *key, const char *value) {
+  jkey(key);
+  jstring(value);
+}
+
+static void jkey_int(const char *key, int value) {
+  jkey(key);
+  fprintf(jout, "%d", value);
+}
+
+static void jkey_bool(const char *key, int value) {
+  jkey(key);
+  fputs(value ? "true" : "false", jout);
+}
+
+/* A message object.  The line breaks at the end of text written without
+   a source position are not part of the message. */
+static void jkey_text(const char *key, const char *text) {
+  size_t len = strlen(text);
+  char *trimmed;
+
+  while (len > 0 && (text[len - 1] == '\n' || text[len - 1] == '\r')) {
+    len--;
+  }
+  trimmed = malloc(len + 1);
+  jopen(key, '{');
+  if (trimmed) {
+    memcpy(trimmed, text, len);
+    trimmed[len] = 0;
+    jkey_string("text", trimmed);
+    free(trimmed);
+  } else {
+    sarif_lost = 1;
+    jkey_string("text", text);
+  }
+  jclose('}');
+}
+
+/*
+ * URI reference of a file name (RFC 3986).  Unreserved characters and
+ * the "/" separator are written as they are; everything else is
+ * percent-encoded, so a ":" in a relative name is not read as a scheme.
+ * On Windows, "\" is a separator and an absolute name "C:\..." becomes
+ * "file:///C:/...".
+ */
+static void juri(const char *file) {
+  static const char hex[] = "0123456789ABCDEF";
+  const unsigned char *p = (const unsigned char *)file;
+  char *buf, *q;
+
+  buf = malloc(strlen(file) * 3 + 16);
+  if (!buf) {
+    sarif_lost = 1;
+    jstring("");
+    return;
+  }
+  q = buf;
+#ifdef _WIN32
+  if (((p[0] >= 'A' && p[0] <= 'Z') || (p[0] >= 'a' && p[0] <= 'z')) &&
+      p[1] == ':' && (p[2] == '\\' || p[2] == '/')) {
+    strcpy(q, "file:///");
+    q += strlen(q);
+    *q++ = (char)p[0];
+    *q++ = ':';
+    p += 2;
+  }
+#endif
+  for (; *p; p++) {
+    if ((*p >= 'A' && *p <= 'Z') || (*p >= 'a' && *p <= 'z') ||
+        (*p >= '0' && *p <= '9') || *p == '-' || *p == '.' || *p == '_' ||
+        *p == '~' || *p == '/') {
+      *q++ = (char)*p;
+#ifdef _WIN32
+    } else if (*p == '\\') {
+      *q++ = '/';
+#endif
+    } else {
+      *q++ = '%';
+      *q++ = hex[*p >> 4];
+      *q++ = hex[*p & 0x0F];
+    }
+  }
+  *q = 0;
+  jstring(buf);
+  free(buf);
+}
+
+static void jphysical(const char *file, int line) {
+  jopen("physicalLocation", '{');
+  jopen("artifactLocation", '{');
+  jkey("uri");
+  juri(file);
+  jclose('}');
+  if (line > 0) {
+    jopen("region", '{');
+    jkey_int("startLine", line);
+    jclose('}');
+  }
+  jclose('}');
+}
+
+static void jlocations(const struct sarif_item *item) {
+  if (!item->file) {
+    return;
+  }
+  jopen("locations", '[');
+  jopen(NULL, '{');
+  jphysical(item->file, item->line);
+  if (item->logical_fqn) {
+    jopen("logicalLocations", '[');
+    jopen(NULL, '{');
+    jkey_string("name", item->logical_name);
+    jkey_string("fullyQualifiedName", item->logical_fqn);
+    jkey_string("kind", "function");
+    jclose('}');
+    jclose(']');
+  }
+  jclose('}');
+  jclose(']');
+}
+
+static const char *jlevel(int is_error) {
+  return is_error ? "error" : "warning";
+}
+
+/* IDs used by the items of a list, in ascending order; returns the count */
+static int used_ids(const struct sarif_item *list, int *used) {
+  const struct sarif_item *item;
+  int i, n = 0;
+
+  for (i = 0; i < CB_DIAG_MAX; i++) {
+    used[i] = -1;
+  }
+  for (item = list; item; item = item->next) {
+    if (item->id != CB_DIAG_NONE) {
+      used[item->id] = 0;
+    }
+  }
+  /* the table is in ascending order of code */
+  for (i = 0; i < CB_DIAG_MAX; i++) {
+    if (used[i] == 0) {
+      used[i] = n++;
+    }
+  }
+  return n;
+}
+
+static void jdescriptors(const char *key, const int *used, int n) {
+  int i;
+  char buf[16];
+
+  if (n == 0) {
+    return;
+  }
+  jopen(key, '[');
+  for (i = 0; i < CB_DIAG_MAX; i++) {
+    if (used[i] < 0) {
+      continue;
+    }
+    jopen(NULL, '{');
+    snprintf(buf, sizeof(buf), "HGC%04d", cb_diag_table[i].code);
+    jkey_string("id", buf);
+    jkey_string("name", cb_diag_table[i].name);
+    jkey_text("shortDescription", _(cb_diag_table[i].description));
+    jopen("defaultConfiguration", '{');
+    jkey_string("level", jlevel(cb_diag_table[i].level == CB_DIAG_LEVEL_ERROR));
+    jclose('}');
+    if (cb_diag_table[i].wflag) {
+      snprintf(buf, sizeof(buf), "-W%s", cb_diag_table[i].wflag);
+      jopen("properties", '{');
+      jkey_string("warningOption", buf);
+      jclose('}');
+    }
+    jclose('}');
+  }
+  jclose(']');
+}
+
+static void jrule_ref(const char *id_key, const char *index_key,
+                      enum cb_diag_id id, const int *used) {
+  char buf[16];
+
+  if (id == CB_DIAG_NONE) {
+    return;
+  }
+  snprintf(buf, sizeof(buf), "HGC%04d", cb_diag_table[id].code);
+  jkey_string(id_key, buf);
+  jkey_int(index_key, used[id]);
+}
+
+static void write_document(FILE *out, int status, int status_known) {
+  static int rule_index[CB_DIAG_MAX];
+  static int notif_index[CB_DIAG_MAX];
+  const struct sarif_item *item;
+  const struct sarif_related *rel;
+  int nrules, nnotifs, n, successful = !sarif_lost && !unexpected_exit;
+
+  for (item = notifications; item; item = item->next) {
+    if (item->is_error && cb_diag_table[item->id].code >= 9000) {
+      successful = 0;
+    }
+  }
+  nrules = used_ids(results, rule_index);
+  nnotifs = used_ids(notifications, notif_index);
+
+  jout = out;
+  jdepth = 0;
+  jfirst[0] = 1;
+  jopen(NULL, '{');
+  jkey_string("$schema", SARIF_SCHEMA);
+  jkey_string("version", "2.1.0");
+  jopen("runs", '[');
+  jopen(NULL, '{');
+
+  jopen("tool", '{');
+  jopen("driver", '{');
+  jkey_string("name", "cobj");
+  jkey_string("fullName", "Hagane COBOL compiler");
+  jkey_string("version", PACKAGE_VERSION);
+  jkey_string("informationUri", SARIF_TOOL_URI);
+  jdescriptors("rules", rule_index, nrules);
+  jdescriptors("notifications", notif_index, nnotifs);
+  jclose('}');
+  jclose('}');
+
+  jopen("invocations", '[');
+  jopen(NULL, '{');
+  jkey_bool("executionSuccessful", successful);
+  if (status_known) {
+    jkey_int("exitCode", status);
+  }
+  if (notifications || sarif_lost) {
+    jopen("toolExecutionNotifications", '[');
+    for (item = notifications; item; item = item->next) {
+      jopen(NULL, '{');
+      jkey_string("level", jlevel(item->is_error));
+      jkey_text("message", item->text);
+      jlocations(item);
+      if (item->id != CB_DIAG_NONE) {
+        jopen("descriptor", '{');
+        jrule_ref("id", "index", item->id, notif_index);
+        jclose('}');
+      }
+      jclose('}');
+    }
+    if (sarif_lost) {
+      jopen(NULL, '{');
+      jkey_string("level", "error");
+      jkey_text("message", "Diagnostics were lost because memory could not "
+                           "be allocated for the SARIF output");
+      jclose('}');
+    }
+    jclose(']');
+  }
+  jclose('}');
+  jclose(']');
+
+  jopen("results", '[');
+  for (item = results; item; item = item->next) {
+    jopen(NULL, '{');
+    jrule_ref("ruleId", "ruleIndex", item->id, rule_index);
+    jkey_string("level", jlevel(item->is_error));
+    jkey_text("message", item->text);
+    jlocations(item);
+    if (item->related) {
+      jopen("relatedLocations", '[');
+      for (n = 1, rel = item->related; rel; rel = rel->next, n++) {
+        jopen(NULL, '{');
+        jkey_int("id", n);
+        jkey_text("message", rel->text);
+        if (rel->file) {
+          jphysical(rel->file, rel->line);
+        }
+        jclose('}');
+      }
+      jclose(']');
+    }
+    jclose('}');
+  }
+  jclose(']');
+
+  jclose('}');
+  jclose(']');
+  jclose('}');
+  fputc('\n', out);
+  fflush(out);
+}
+
+/* Write the document.  Runs at most once; later calls do nothing. */
+static void sarif_finish(int status, int status_known) {
+  if (!sarif_started || sarif_finished) {
+    return;
+  }
+  sarif_finished = 1;
+  if (cb_diagnostics_format_sarif) {
+    write_document(stderr, status, status_known);
+  }
+}
+
+void cb_sarif_finish(int status) { sarif_finish(status, 1); }
+
+/*
+ * Registered with atexit ().  cobj itself calls cb_sarif_finish () before
+ * it exits; this runs only when something else ends the process, such as
+ * the fatal error of a flex scanner.  The exit status is not known there,
+ * so exitCode is left out and the run is not successful.
+ */
+void cb_sarif_finish_at_exit(void) {
+  unexpected_exit = 1;
+  sarif_finish(0, 0);
+}
+
+/* A signal stops cobj: no document is written. */
+void cb_sarif_abandon(void) { sarif_finished = 1; }

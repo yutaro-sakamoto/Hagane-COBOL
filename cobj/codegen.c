@@ -4977,8 +4977,9 @@ static void write_json_info(struct cb_program *prog) {
 
   FILE *fp = fopen(json_file_path, "w");
   if (!fp) {
-    cb_diag_print(CB_DIAG_CANNOT_OPEN_FILE,
-                  "Warning: failed to open a json file %s\n", json_file_path);
+    cb_diag_print_warning(CB_DIAG_CANNOT_OPEN_FILE,
+                          "Warning: failed to open a json file %s\n",
+                          json_file_path);
     return;
   }
 

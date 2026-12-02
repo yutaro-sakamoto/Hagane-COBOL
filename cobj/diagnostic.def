@@ -36,6 +36,10 @@
  *   kind         CB_DIAG_RESULT       problem in the COBOL source
  *                CB_DIAG_NOTIFICATION problem of the cobj run itself
  *                CB_DIAG_TEXT_ONLY    command-line processing; never in SARIF
+ *                Diagnostics reported before the command line has been
+ *                processed (cb_sarif_start) are text only, whatever their
+ *                kind.  An ID that can also be reported later is a
+ *                notification.
  *   level        default level: CB_DIAG_LEVEL_ERROR or CB_DIAG_LEVEL_WARNING.
  *                The level actually reported is decided by the call site.
  *   wflag        name of the -W option in warning.def that controls the
@@ -50,7 +54,7 @@
  *     "'%s' previously defined here", have no ID of their own.
  */
 
-/* 1xxx command line and configuration files (text only) */
+/* 1xxx command line and configuration files */
 
 CB_DIAGDEF (1001, CB_DIAG_INVALID_STD, "invalid-std",
 	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
@@ -61,7 +65,7 @@ CB_DIAGDEF (1002, CB_DIAG_INVALID_CONSTANT_OPTION, "invalid-constant-option",
 	    N_("A constant definition given on the command line is invalid"))
 
 CB_DIAGDEF (1003, CB_DIAG_UNSUPPORTED_OPTION, "unsupported-option",
-	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_WARNING, NULL,
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_WARNING, NULL,
 	    N_("An option or option value is not supported"))
 
 CB_DIAGDEF (1004, CB_DIAG_CONFLICTING_OPTIONS, "conflicting-options",
@@ -101,15 +105,15 @@ CB_DIAGDEF (1012, CB_DIAG_TOO_MANY_INPUT_FILES, "too-many-input-files",
 	    N_("More input files are given than cobj accepts"))
 
 CB_DIAGDEF (1013, CB_DIAG_INPUT_FILE_NOT_FOUND, "input-file-not-found",
-	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("An input file does not exist"))
 
 CB_DIAGDEF (1014, CB_DIAG_INVALID_INPUT_FILE_NAME, "invalid-input-file-name",
-	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("The base name of an input file is not valid"))
 
 CB_DIAGDEF (1015, CB_DIAG_MISSING_DEPENDENCY_TARGET, "missing-dependency-target",
-	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("A dependency file is requested without a target"))
 
 CB_DIAGDEF (1101, CB_DIAG_CONFIG_INVALID_LINE, "config-invalid-line",

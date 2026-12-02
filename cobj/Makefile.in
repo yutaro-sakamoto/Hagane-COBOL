@@ -122,12 +122,12 @@ am__installdirs = "$(DESTDIR)$(bindir)"
 PROGRAMS = $(bin_PROGRAMS)
 am_cobj_OBJECTS = cobj-cobj.$(OBJEXT) cobj-config.$(OBJEXT) \
 	cobj-tree.$(OBJEXT) cobj-reserved.$(OBJEXT) \
-	cobj-error.$(OBJEXT) cobj-parser.$(OBJEXT) \
-	cobj-scanner.$(OBJEXT) cobj-field.$(OBJEXT) \
-	cobj-typeck.$(OBJEXT) cobj-codegen.$(OBJEXT) \
-	cobj-esql.$(OBJEXT) cobj-esql-parser.$(OBJEXT) \
-	cobj-esql-scanner.$(OBJEXT) cobj-ppparse.$(OBJEXT) \
-	cobj-pplex.$(OBJEXT)
+	cobj-error.$(OBJEXT) cobj-sarif.$(OBJEXT) \
+	cobj-parser.$(OBJEXT) cobj-scanner.$(OBJEXT) \
+	cobj-field.$(OBJEXT) cobj-typeck.$(OBJEXT) \
+	cobj-codegen.$(OBJEXT) cobj-esql.$(OBJEXT) \
+	cobj-esql-parser.$(OBJEXT) cobj-esql-scanner.$(OBJEXT) \
+	cobj-ppparse.$(OBJEXT) cobj-pplex.$(OBJEXT)
 cobj_OBJECTS = $(am_cobj_OBJECTS)
 cobj_DEPENDENCIES = $(top_builddir)/lib/libsupport.a
 AM_V_lt = $(am__v_lt_@AM_V@)
@@ -158,8 +158,9 @@ am__depfiles_remade = ./$(DEPDIR)/cobj-cobj.Po \
 	./$(DEPDIR)/cobj-esql-scanner.Po ./$(DEPDIR)/cobj-esql.Po \
 	./$(DEPDIR)/cobj-field.Po ./$(DEPDIR)/cobj-parser.Po \
 	./$(DEPDIR)/cobj-pplex.Po ./$(DEPDIR)/cobj-ppparse.Po \
-	./$(DEPDIR)/cobj-reserved.Po ./$(DEPDIR)/cobj-scanner.Po \
-	./$(DEPDIR)/cobj-tree.Po ./$(DEPDIR)/cobj-typeck.Po
+	./$(DEPDIR)/cobj-reserved.Po ./$(DEPDIR)/cobj-sarif.Po \
+	./$(DEPDIR)/cobj-scanner.Po ./$(DEPDIR)/cobj-tree.Po \
+	./$(DEPDIR)/cobj-typeck.Po
 am__mv = mv -f
 COMPILE = $(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) \
 	$(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS)
@@ -367,7 +368,7 @@ target_alias = @target_alias@
 top_build_prefix = @top_build_prefix@
 top_builddir = @top_builddir@
 top_srcdir = @top_srcdir@
-cobj_SOURCES = cobj.c cobj.h config.c tree.c tree.h reserved.c error.c \
+cobj_SOURCES = cobj.c cobj.h config.c tree.c tree.h reserved.c error.c sarif.c \
 	parser.c parser.h scanner.c field.c typeck.c codegen.c esql.c \
 	esql-parser.c esql-parser.h esql-scanner.c \
 	ppparse.c ppparse.h pplex.c \
@@ -488,6 +489,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cobj-pplex.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cobj-ppparse.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cobj-reserved.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cobj-sarif.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cobj-scanner.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cobj-tree.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/cobj-typeck.Po@am__quote@ # am--include-marker
@@ -588,6 +590,20 @@ cobj-error.obj: error.c
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='error.c' object='cobj-error.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(cobj_CFLAGS) $(CFLAGS) -c -o cobj-error.obj `if test -f 'error.c'; then $(CYGPATH_W) 'error.c'; else $(CYGPATH_W) '$(srcdir)/error.c'; fi`
+
+cobj-sarif.o: sarif.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(cobj_CFLAGS) $(CFLAGS) -MT cobj-sarif.o -MD -MP -MF $(DEPDIR)/cobj-sarif.Tpo -c -o cobj-sarif.o `test -f 'sarif.c' || echo '$(srcdir)/'`sarif.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/cobj-sarif.Tpo $(DEPDIR)/cobj-sarif.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='sarif.c' object='cobj-sarif.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(cobj_CFLAGS) $(CFLAGS) -c -o cobj-sarif.o `test -f 'sarif.c' || echo '$(srcdir)/'`sarif.c
+
+cobj-sarif.obj: sarif.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(cobj_CFLAGS) $(CFLAGS) -MT cobj-sarif.obj -MD -MP -MF $(DEPDIR)/cobj-sarif.Tpo -c -o cobj-sarif.obj `if test -f 'sarif.c'; then $(CYGPATH_W) 'sarif.c'; else $(CYGPATH_W) '$(srcdir)/sarif.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/cobj-sarif.Tpo $(DEPDIR)/cobj-sarif.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='sarif.c' object='cobj-sarif.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(cobj_CFLAGS) $(CFLAGS) -c -o cobj-sarif.obj `if test -f 'sarif.c'; then $(CYGPATH_W) 'sarif.c'; else $(CYGPATH_W) '$(srcdir)/sarif.c'; fi`
 
 cobj-parser.o: parser.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(cobj_CFLAGS) $(CFLAGS) -MT cobj-parser.o -MD -MP -MF $(DEPDIR)/cobj-parser.Tpo -c -o cobj-parser.o `test -f 'parser.c' || echo '$(srcdir)/'`parser.c
@@ -878,6 +894,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/cobj-pplex.Po
 	-rm -f ./$(DEPDIR)/cobj-ppparse.Po
 	-rm -f ./$(DEPDIR)/cobj-reserved.Po
+	-rm -f ./$(DEPDIR)/cobj-sarif.Po
 	-rm -f ./$(DEPDIR)/cobj-scanner.Po
 	-rm -f ./$(DEPDIR)/cobj-tree.Po
 	-rm -f ./$(DEPDIR)/cobj-typeck.Po
@@ -938,6 +955,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/cobj-pplex.Po
 	-rm -f ./$(DEPDIR)/cobj-ppparse.Po
 	-rm -f ./$(DEPDIR)/cobj-reserved.Po
+	-rm -f ./$(DEPDIR)/cobj-sarif.Po
 	-rm -f ./$(DEPDIR)/cobj-scanner.Po
 	-rm -f ./$(DEPDIR)/cobj-tree.Po
 	-rm -f ./$(DEPDIR)/cobj-typeck.Po

@@ -156,6 +156,7 @@ int cb_default_select_lock_mode = COB_LOCK_MANUAL;
 #define OPTION_ID_JAR (1026)
 #define OPTION_ID_INFO_JSON (1027)
 #define OPTION_ID_LOCK_MODE_AUTOMATIC (1028)
+#define OPTION_ID_DIAGNOSTICS_FORMAT (1029)
 
 int external_flg = 0;
 int errorcount = 0;
@@ -321,6 +322,8 @@ static const struct option long_options[] = {
     {"constant", optional_argument, NULL, '3'},
     {"fdefaultbyte", required_argument, NULL, OPTION_ID_DEFAULT_BYTE},
     {"lock-mode-automatic", no_argument, NULL, OPTION_ID_LOCK_MODE_AUTOMATIC},
+    {"fdiagnostics-format", required_argument, NULL,
+     OPTION_ID_DIAGNOSTICS_FORMAT},
 #undef CB_FLAG
 #define CB_FLAG(var, name, doc)                                                \
   {"f" name, no_argument, &var, 1}, {"fno-" name, no_argument, &var, 0},
@@ -787,6 +790,8 @@ static void cobc_clean_up(int status) {
   int i;
   char buff[COB_SMALL_BUFF];
 
+  cb_sarif_finish(status);
+
   if (cb_listing_file) {
     fclose(cb_listing_file);
     cb_listing_file = NULL;
@@ -834,6 +839,7 @@ static void cobc_terminate(enum cb_diag_id id, const char *str) {
 
 #ifdef HAVE_SIGNAL_H
 static void cobc_sig_handler(int sig) {
+  cb_sarif_abandon();
   save_temps = 0;
   cobc_clean_up(1);
   switch (sig) {
@@ -931,6 +937,8 @@ static void cobc_print_usage(void) {
          "representing a character"));
   puts(_("  -lock-mode-automatic              Set the default lock mode of "
          "select clauses to AUTOMATIC"));
+  puts(_("  -fdiagnostics-format=<format>     Format of the diagnostics on "
+         "stderr: text (default) or sarif"));
   puts(_("  -info-json-dir=<dir>              Specify the directory path of "
          "JSON files that hold information of COBOL programs"));
   puts(_("  -java-package(=<package name>)    Specify the package name of the "
@@ -1221,6 +1229,19 @@ static int process_command_line(const int argc, char *argv[]) {
 
     case OPTION_ID_LOCK_MODE_AUTOMATIC:
       cb_default_select_lock_mode = COB_LOCK_AUTOMATIC;
+      break;
+
+    case OPTION_ID_DIAGNOSTICS_FORMAT:
+      /* -fdiagnostics-format=text|sarif : the last one given is used */
+      if (!strcmp(optarg, "text")) {
+        cb_diagnostics_format_sarif = 0;
+      } else if (!strcmp(optarg, "sarif")) {
+        cb_diagnostics_format_sarif = 1;
+      } else {
+        cb_diag_print(CB_DIAG_INVALID_OPTION_VALUE,
+                      "Invalid option -fdiagnostics-format=%s\n", optarg);
+        exit(1);
+      }
       break;
 
     case '3': /* --constant */
@@ -1720,6 +1741,7 @@ static int preprocess(struct filename *fn) {
         unlink(fn->preprocess);
       }
     }
+    cb_sarif_finish(1);
     exit(1);
   }
 
@@ -1801,6 +1823,7 @@ static int preprocess(struct filename *fn) {
     if (!cb_depend_target) {
       cb_diag_puts(CB_DIAG_MISSING_DEPENDENCY_TARGET,
                    _("-MT must be given to specify target file\n"));
+      cb_sarif_finish(1);
       exit(1);
     }
     fprintf(cb_depend_file, "%s: \\\n", cb_depend_target);
@@ -2508,6 +2531,11 @@ int main(int argc, char *argv[]) {
                   PROGRAM_ID_LIST_MAX_LEN);
     exit(1);
   }
+
+  /* The command line has been processed: diagnostics go to SARIF from here
+     on when it is requested */
+  cb_sarif_start();
+  atexit(cb_sarif_finish_at_exit);
 
   while (iargs < argc) {
     fn = process_filename(argv[iargs++]);

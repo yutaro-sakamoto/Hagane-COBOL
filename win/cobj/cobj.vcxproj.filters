@@ -59,6 +59,9 @@
     <ClCompile Include="..\..\cobj\error.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\cobj\sarif.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\cobj\field.c">
       <Filter>Source Files</Filter>
     </ClCompile>

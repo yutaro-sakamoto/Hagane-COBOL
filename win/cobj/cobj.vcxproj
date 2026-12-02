@@ -125,6 +125,7 @@
     <ClCompile Include="..\..\cobj\codegen.c" />
     <ClCompile Include="..\..\cobj\config.c" />
     <ClCompile Include="..\..\cobj\error.c" />
+    <ClCompile Include="..\..\cobj\sarif.c" />
     <ClCompile Include="..\..\cobj\esql.c" />
     <ClCompile Include="..\..\cobj\esql-parser.c" />
     <ClCompile Include="..\..\cobj\esql-scanner.c" />
