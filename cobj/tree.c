@@ -49,7 +49,7 @@
   {                                                                            \
     if (character_length == CHARACTER_LENGTH_OVERFLOW ||                       \
         character_length > (limit)) {                                          \
-      cb_error(_(msg), (limit));                                               \
+      cb_error_id(CB_DIAG_SIZE_LIMIT_EXCEEDED, _(msg), (limit));               \
     }                                                                          \
   }
 
@@ -173,8 +173,9 @@ static struct cb_word *lookup_word(const char *name) {
 }
 
 static void file_error(cb_tree name, const char *clause) {
-  cb_error_x(name, _("%s clause is required for file '%s'"), clause,
-             CB_NAME(name));
+  cb_error_x_id(CB_DIAG_FILE_CLAUSE_REQUIRED, name,
+                _("%s clause is required for file '%s'"), clause,
+                CB_NAME(name));
 }
 
 static void increase_character_length(int *character_length, int increase) {
@@ -372,8 +373,9 @@ static cb_tree make_intrinsic(cb_tree name,
                   case CB_TAG_INTRINSIC:
                           break;
                   default:
-                          cb_error (_("FUNCTION %s has invalid/not supported
-     arguments - Tag %d"), cbp->name, CB_TREE_TAG(l)); return cb_error_node;
+                          cb_error_id (CB_DIAG_INVALID_FUNCTION_ARGUMENTS,
+     _("FUNCTION %s has invalid/not supported arguments - Tag %d"), cbp->name,
+     CB_TREE_TAG(l)); return cb_error_node;
 
                   }
           }
@@ -1570,7 +1572,8 @@ cb_tree cb_build_picture(const char *str) {
   case PIC_NUMERIC:
     pic->category = CB_CATEGORY_NUMERIC;
     if (digits > 36) {
-      cb_error(_("Numeric field cannot be larger than 36 digits"));
+      cb_error_id(CB_DIAG_SIZE_LIMIT_EXCEEDED,
+                  _("Numeric field cannot be larger than 36 digits"));
     }
     break;
   case PIC_ALPHANUMERIC:
@@ -1631,7 +1634,7 @@ cb_tree cb_build_picture(const char *str) {
   goto end;
 
 error:
-  cb_error(_("Invalid picture string - '%s'"), str);
+  cb_error_id(CB_DIAG_INVALID_PICTURE, _("Invalid picture string - '%s'"), str);
 
 end:
   return CB_TREE(pic);
@@ -1874,12 +1877,14 @@ void finalize_file(struct cb_file *f, struct cb_field *records) {
     for (p = records; p; p = p->sister) {
       if (f->record_min > 0) {
         if (p->size < f->record_min) {
-          cb_error(_("Record size too small '%s'"), p->name);
+          cb_error_id(CB_DIAG_INVALID_RECORD_SIZE,
+                      _("Record size too small '%s'"), p->name);
         }
       }
       if (f->record_max > 0) {
         if (p->size > f->record_max) {
-          cb_error(_("Record size too large '%s' (%d)"), p->name, p->size);
+          cb_error_id(CB_DIAG_INVALID_RECORD_SIZE,
+                      _("Record size too large '%s' (%d)"), p->name, p->size);
         }
       }
     }
@@ -2241,7 +2246,7 @@ cb_tree cb_build_binary_op(cb_tree x, int op, cb_tree y) {
     /* logical operators */
     if (CB_TREE_CLASS(x) != CB_CLASS_BOOLEAN ||
         (y && CB_TREE_CLASS(y) != CB_CLASS_BOOLEAN)) {
-      cb_error(_("Invalid expression"));
+      cb_error_id(CB_DIAG_INVALID_EXPRESSION, _("Invalid expression"));
       return cb_error_node;
     }
     category = CB_CATEGORY_BOOLEAN;
@@ -2673,26 +2678,29 @@ cb_tree cb_build_intrinsic(cb_tree name, cb_tree args, cb_tree refmod) {
   if (cbp) {
     if ((cbp->args != -1 && numargs != cbp->args) ||
         (cbp->args == -1 && cbp->intr_enum != CB_INTR_RANDOM && numargs < 1)) {
-      cb_error_x(name, _("FUNCTION %s has wrong number of arguments"),
-                 cbp->name);
+      cb_error_x_id(CB_DIAG_INVALID_FUNCTION_ARGUMENTS, name,
+                    _("FUNCTION %s has wrong number of arguments"), cbp->name);
       return cb_error_node;
     }
     if (refmod) {
       if (!cbp->refmod) {
-        cb_error_x(name, _("FUNCTION %s can not have reference modification"),
-                   cbp->name);
+        cb_error_x_id(CB_DIAG_INVALID_FUNCTION_REFMOD, name,
+                      _("FUNCTION %s can not have reference modification"),
+                      cbp->name);
         return cb_error_node;
       }
       if (CB_LITERAL_P(CB_PAIR_X(refmod)) &&
           cb_get_int(CB_PAIR_X(refmod)) < 1) {
-        cb_error_x(name, _("FUNCTION %s has invalid reference modification"),
-                   cbp->name);
+        cb_error_x_id(CB_DIAG_INVALID_FUNCTION_REFMOD, name,
+                      _("FUNCTION %s has invalid reference modification"),
+                      cbp->name);
         return cb_error_node;
       }
       if (CB_PAIR_Y(refmod) && CB_LITERAL_P(CB_PAIR_Y(refmod)) &&
           cb_get_int(CB_PAIR_Y(refmod)) < 1) {
-        cb_error_x(name, _("FUNCTION %s has invalid reference modification"),
-                   cbp->name);
+        cb_error_x_id(CB_DIAG_INVALID_FUNCTION_REFMOD, name,
+                      _("FUNCTION %s has invalid reference modification"),
+                      cbp->name);
         return cb_error_node;
       }
     }
@@ -2728,7 +2736,8 @@ cb_tree cb_build_intrinsic(cb_tree name, cb_tree args, cb_tree refmod) {
            !cb_enable_leng_intrinsic_function) ||
           (cbp->intr_enum == CB_INTR_LENGTH_AN &&
            !cb_enable_length_an_intrinsic_function)) {
-        cb_error_x(name, _("FUNCTION %s not implemented"), CB_NAME(name));
+        cb_error_x_id(CB_DIAG_UNSUPPORTED_FEATURE, name,
+                      _("FUNCTION %s not implemented"), CB_NAME(name));
         return cb_error_node;
       }
       x = CB_VALUE(args);
@@ -2812,7 +2821,8 @@ cb_tree cb_build_intrinsic(cb_tree name, cb_tree args, cb_tree refmod) {
       if (cb_enable_national_intrinsic_function) {
         return make_intrinsic(name, cbp, args, NULL, refmod);
       } else {
-        cb_error_x(name, _("FUNCTION %s not implemented"), CB_NAME(name));
+        cb_error_x_id(CB_DIAG_UNSUPPORTED_FEATURE, name,
+                      _("FUNCTION %s not implemented"), CB_NAME(name));
         return cb_error_node;
       }
 
@@ -2838,8 +2848,9 @@ cb_tree cb_build_intrinsic(cb_tree name, cb_tree args, cb_tree refmod) {
     case CB_INTR_SUBSTITUTE:
     case CB_INTR_SUBSTITUTE_CASE:
       if (numargs < 3 || (numargs % 2) == 0) {
-        cb_error_x(name, _("FUNCTION %s has wrong number of arguments"),
-                   cbp->name);
+        cb_error_x_id(CB_DIAG_INVALID_FUNCTION_ARGUMENTS, name,
+                      _("FUNCTION %s has wrong number of arguments"),
+                      cbp->name);
         return cb_error_node;
       }
       return make_intrinsic(name, cbp, args, cb_int1, refmod);
@@ -2848,7 +2859,8 @@ cb_tree cb_build_intrinsic(cb_tree name, cb_tree args, cb_tree refmod) {
       break;
     }
   }
-  cb_error_x(name, _("FUNCTION %s not implemented"), CB_NAME(name));
+  cb_error_x_id(CB_DIAG_UNSUPPORTED_FEATURE, name,
+                _("FUNCTION %s not implemented"), CB_NAME(name));
   return cb_error_node;
 }
 

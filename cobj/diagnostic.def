@@ -352,6 +352,70 @@ CB_DIAGDEF (4043, CB_DIAG_IMPLICIT_SQLCA, "implicit-sqlca",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
 	    N_("Embedded SQL is used without EXEC SQL INCLUDE SQLCA"))
 
+CB_DIAGDEF (4044, CB_DIAG_INVALID_LEVEL_NUMBER, "invalid-level-number",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A level number is not valid"))
+
+CB_DIAGDEF (4045, CB_DIAG_LEVEL_HIERARCHY, "level-hierarchy",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A level number does not fit the hierarchy of the previous entries"))
+
+CB_DIAGDEF (4046, CB_DIAG_INVALID_REFERENCE_HERE, "invalid-reference-here",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A name cannot be qualified or subscripted in this place"))
+
+CB_DIAGDEF (4047, CB_DIAG_INVALID_REDEFINES, "invalid-redefines",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A REDEFINES entry or the entry it redefines is not valid"))
+
+CB_DIAGDEF (4048, CB_DIAG_INVALID_ANY_LENGTH, "invalid-any-length",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An ANY LENGTH item is not valid"))
+
+CB_DIAGDEF (4049, CB_DIAG_LEVEL_NOT_ALLOWED_HERE, "level-not-allowed-here",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An item of this level is not allowed in this section"))
+
+CB_DIAGDEF (4050, CB_DIAG_INVALID_OCCURS, "invalid-occurs",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An OCCURS or OCCURS DEPENDING clause is not valid"))
+
+CB_DIAGDEF (4051, CB_DIAG_CLAUSE_NOT_ALLOWED_FOR_ITEM, "clause-not-allowed-for-item",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An item of this category or usage cannot have the clause"))
+
+CB_DIAGDEF (4052, CB_DIAG_PICTURE_USAGE_MISMATCH, "picture-usage-mismatch",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A PICTURE clause is not compatible with the USAGE"))
+
+CB_DIAGDEF (4053, CB_DIAG_REDEFINES_SIZE, "redefines-size",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A REDEFINES entry is larger than the entry it redefines"))
+
+CB_DIAGDEF (4054, CB_DIAG_SIZE_LIMIT_EXCEEDED, "size-limit-exceeded",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An item or literal exceeds a size or digit limit"))
+
+CB_DIAGDEF (4055, CB_DIAG_FILE_CLAUSE_REQUIRED, "file-clause-required",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A file requires a clause that is missing"))
+
+CB_DIAGDEF (4056, CB_DIAG_INVALID_FUNCTION_ARGUMENTS, "invalid-function-arguments",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An intrinsic function has a wrong number or kind of arguments"))
+
+CB_DIAGDEF (4057, CB_DIAG_INVALID_PICTURE, "invalid-picture",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A PICTURE string is not valid"))
+
+CB_DIAGDEF (4058, CB_DIAG_INVALID_RECORD_SIZE, "invalid-record-size",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A record is too small or too large"))
+
+CB_DIAGDEF (4059, CB_DIAG_INVALID_FUNCTION_REFMOD, "invalid-function-refmod",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("Reference modification of an intrinsic function is not valid"))
+
 /* 5xxx dialect conformance */
 
 CB_DIAGDEF (5001, CB_DIAG_ARCHAIC_FEATURE, "archaic-feature",
