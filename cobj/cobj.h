@@ -413,6 +413,8 @@ extern void cb_warning_id(enum cb_diag_id id, const char *fmt,
                           ...) COB_A_FORMAT23;
 extern void cb_error_id(enum cb_diag_id id, const char *fmt,
                         ...) COB_A_FORMAT23;
+extern void cb_warning_related(const char *fmt, ...) COB_A_FORMAT12;
+extern void cb_error_related(const char *fmt, ...) COB_A_FORMAT12;
 
 extern int cb_verify(const enum cb_support tag, const char *feature);
 

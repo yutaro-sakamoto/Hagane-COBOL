@@ -387,6 +387,22 @@ void cb_error_x_id(enum cb_diag_id id, cb_tree x, const char *fmt, ...) {
 }
 
 /* A line that completes the diagnostic printed just before it */
+void cb_warning_related(const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_diagnostic(CB_DIAG_NONE, 1, NULL, 0, 0, fmt, ap);
+  va_end(ap);
+}
+
+void cb_error_related(const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_diagnostic(CB_DIAG_NONE, 1, NULL, 0, 1, fmt, ap);
+  va_end(ap);
+}
+
 void cb_warning_x_related(cb_tree x, const char *fmt, ...) {
   va_list ap;
 

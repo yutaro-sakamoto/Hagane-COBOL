@@ -116,6 +116,72 @@ CB_DIAGDEF (2016, CB_DIAG_PP_SYNTAX_ERROR, "preprocessor-syntax-error",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("A COPY or REPLACE statement has a syntax error"))
 
+/* 3xxx syntax */
+
+CB_DIAGDEF (3001, CB_DIAG_SYNTAX_ERROR, "syntax-error",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("The source does not follow the COBOL syntax"))
+
+CB_DIAGDEF (3002, CB_DIAG_UNKNOWN_STATEMENT, "unknown-statement",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A word is used as a statement but is not a known statement"))
+
+CB_DIAGDEF (3003, CB_DIAG_STATEMENT_NOT_TERMINATED, "statement-not-terminated",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, "terminator",
+	    N_("A statement is not terminated by its explicit scope terminator"))
+
+CB_DIAGDEF (3004, CB_DIAG_UNREACHABLE_STATEMENT, "unreachable-statement",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "unreachable",
+	    N_("A statement can never be executed"))
+
+CB_DIAGDEF (3005, CB_DIAG_SECTION_HEADER_MISSING, "section-header-missing",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A required section header is missing"))
+
+CB_DIAGDEF (3006, CB_DIAG_END_PROGRAM_MISMATCH, "end-program-mismatch",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("END PROGRAM or END FUNCTION does not match the PROGRAM-ID or FUNCTION-ID"))
+
+CB_DIAGDEF (3007, CB_DIAG_MISSING_END_PROGRAM, "missing-end-program",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("Several programs are defined without matching END PROGRAM"))
+
+CB_DIAGDEF (3008, CB_DIAG_INTEGER_EXPECTED, "integer-expected",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An integer value is expected"))
+
+CB_DIAGDEF (3009, CB_DIAG_INSPECT_KEYWORD_MISSING, "inspect-keyword-missing",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An INSPECT statement is missing a keyword"))
+
+CB_DIAGDEF (3010, CB_DIAG_COMPAT_BINARY_LITERAL, "compat-binary-literal",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "compat",
+	    N_("An X or NX literal is used"))
+
+CB_DIAGDEF (3011, CB_DIAG_USER_WORD_TOO_LONG, "user-word-too-long",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A user-defined word is longer than 31 characters"))
+
+CB_DIAGDEF (3012, CB_DIAG_CONSTANT_NOT_ALLOWED, "constant-not-allowed-here",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A level 78 constant is used where a constant is not allowed"))
+
+CB_DIAGDEF (3013, CB_DIAG_PROGRAM_ID_TOO_LONG, "program-id-too-long",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("A PROGRAM-ID is longer than the C89 limit for function names"))
+
+CB_DIAGDEF (3014, CB_DIAG_UNTERMINATED_LITERAL, "unterminated-literal",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A literal is not closed"))
+
+CB_DIAGDEF (3015, CB_DIAG_ZERO_LENGTH_LITERAL, "zero-length-literal",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("An alphanumeric literal has zero length"))
+
+CB_DIAGDEF (3016, CB_DIAG_INVALID_LITERAL, "invalid-literal",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A literal is not valid for its type"))
+
 /* 4xxx semantic checks */
 
 CB_DIAGDEF (4001, CB_DIAG_UNDEFINED_NAME, "undefined-name",
@@ -150,6 +216,142 @@ CB_DIAGDEF (4009, CB_DIAG_DATA_REDEFINITION, "data-item-redefinition",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "redefinition",
 	    N_("A data item name is redefined in an incompatible way"))
 
+CB_DIAGDEF (4010, CB_DIAG_UNSUPPORTED_FEATURE, "unsupported-feature",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A feature is not supported or not implemented"))
+
+CB_DIAGDEF (4011, CB_DIAG_NESTED_PROGRAM_RESTRICTION, "nested-program-restriction",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An element is not allowed in a nested program"))
+
+CB_DIAGDEF (4012, CB_DIAG_COMMON_OUTSIDE_NESTED, "common-outside-nested",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("COMMON is used in a program that is not nested"))
+
+CB_DIAGDEF (4013, CB_DIAG_PROGRAM_ID_MAIN, "program-id-main",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("MAIN is used as a PROGRAM-ID"))
+
+CB_DIAGDEF (4014, CB_DIAG_UNKNOWN_SYSTEM_NAME, "unknown-system-name",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A system-name in SPECIAL-NAMES is not known"))
+
+CB_DIAGDEF (4015, CB_DIAG_INVALID_SPECIAL_NAMES, "invalid-special-names",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A SPECIAL-NAMES clause is not valid"))
+
+CB_DIAGDEF (4016, CB_DIAG_INVALID_ORGANIZATION, "invalid-organization",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An ORGANIZATION clause is not valid or is repeated"))
+
+CB_DIAGDEF (4017, CB_DIAG_INVALID_FOR_FILE_TYPE, "invalid-for-file-type",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A clause or statement is not valid for the type of the file"))
+
+CB_DIAGDEF (4018, CB_DIAG_INVALID_RECORD_CLAUSE, "invalid-record-clause",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A RECORD clause is not valid"))
+
+CB_DIAGDEF (4019, CB_DIAG_RECORD_DESCRIPTION_MISSING, "record-description-missing",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A file has no valid record description"))
+
+CB_DIAGDEF (4020, CB_DIAG_CLAUSE_IGNORED, "clause-ignored",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("A clause has no effect and is ignored"))
+
+CB_DIAGDEF (4021, CB_DIAG_CONFLICTING_CLAUSES, "conflicting-clauses",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("Two clauses cannot be used together"))
+
+CB_DIAGDEF (4022, CB_DIAG_CLAUSE_NOT_ALLOWED_HERE, "clause-not-allowed-here",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A clause is not allowed in this place"))
+
+CB_DIAGDEF (4023, CB_DIAG_DATA_NAME_REQUIRED, "data-name-required",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An item or clause requires a data name"))
+
+CB_DIAGDEF (4024, CB_DIAG_REDEFINES_POSITION, "redefines-position",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A REDEFINES clause does not follow the entry name"))
+
+CB_DIAGDEF (4025, CB_DIAG_OCCURS_DEPTH, "occurs-depth-exceeded",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("OCCURS clauses are nested too deeply"))
+
+CB_DIAGDEF (4026, CB_DIAG_INVALID_RENAMES, "invalid-renames",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A RENAMES clause references an item it cannot rename"))
+
+CB_DIAGDEF (4027, CB_DIAG_INVALID_USING_PARAMETER, "invalid-using-parameter",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An item in PROCEDURE DIVISION USING is not a valid parameter"))
+
+CB_DIAGDEF (4028, CB_DIAG_LINKAGE_NOT_PARAMETER, "linkage-not-parameter",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "linkage",
+	    N_("A LINKAGE SECTION item is not a PROCEDURE DIVISION USING parameter"))
+
+CB_DIAGDEF (4029, CB_DIAG_INVALID_PARAMETER_MODE, "invalid-parameter-mode",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A parameter phrase is not valid for the passing mode"))
+
+CB_DIAGDEF (4030, CB_DIAG_INVALID_SIZE, "invalid-size",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A SIZE value is not valid"))
+
+CB_DIAGDEF (4031, CB_DIAG_RETURNING_REQUIRED, "returning-required",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A function has no RETURNING clause"))
+
+CB_DIAGDEF (4032, CB_DIAG_INVALID_RETURNING_ITEM, "invalid-returning-item",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A RETURNING item is not defined in the LINKAGE SECTION"))
+
+CB_DIAGDEF (4033, CB_DIAG_EXECUTABLE_WITH_USING, "executable-with-using",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An executable program has a PROCEDURE or ENTRY USING clause"))
+
+CB_DIAGDEF (4034, CB_DIAG_INVALID_ENTRY, "invalid-entry",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An ENTRY statement is not valid or is duplicated"))
+
+CB_DIAGDEF (4035, CB_DIAG_INVALID_EXIT, "invalid-exit",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An EXIT statement is not valid in this place"))
+
+CB_DIAGDEF (4036, CB_DIAG_INVALID_SORT, "invalid-sort",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A SORT statement has missing or invalid phrases"))
+
+CB_DIAGDEF (4037, CB_DIAG_USE_OUTSIDE_DECLARATIVES, "use-outside-declaratives",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A USE statement is outside DECLARATIVES"))
+
+CB_DIAGDEF (4038, CB_DIAG_INVALID_LINAGE_COUNTER, "invalid-linage-counter",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("LINAGE-COUNTER is used incorrectly"))
+
+CB_DIAGDEF (4039, CB_DIAG_WRONG_NAME_KIND, "wrong-name-kind",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A name of another kind is expected"))
+
+CB_DIAGDEF (4040, CB_DIAG_NOT_INDEXED, "not-indexed",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An item used with an index has no INDEXED BY phrase"))
+
+CB_DIAGDEF (4041, CB_DIAG_DUPLICATE_REFERENCE, "duplicate-reference",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A name is referenced more than once in the same list"))
+
+CB_DIAGDEF (4042, CB_DIAG_INVALID_EXPRESSION, "invalid-expression",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An expression is not valid"))
+
+CB_DIAGDEF (4043, CB_DIAG_IMPLICIT_SQLCA, "implicit-sqlca",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("Embedded SQL is used without EXEC SQL INCLUDE SQLCA"))
+
 /* 5xxx dialect conformance */
 
 CB_DIAGDEF (5001, CB_DIAG_ARCHAIC_FEATURE, "archaic-feature",
@@ -167,3 +369,9 @@ CB_DIAGDEF (5003, CB_DIAG_IGNORED_FEATURE, "ignored-feature",
 CB_DIAGDEF (5004, CB_DIAG_UNCONFORMABLE_FEATURE, "unconformable-feature",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("A feature does not conform to the selected dialect"))
+
+/* 9xxx internal errors and resource failures */
+
+CB_DIAGDEF (9003, CB_DIAG_SCANNER_BUFFER_OVERFLOW, "scanner-buffer-overflow",
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An internal buffer of the scanner overflowed"))
