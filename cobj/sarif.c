@@ -40,6 +40,9 @@
 #ifdef HAVE_UNISTD_H
 #include <unistd.h>
 #endif
+#ifndef _WIN32
+#include <sys/wait.h>
+#endif
 #ifdef _WIN32
 #include <io.h>
 #include <windows.h> /* MoveFileExW */
@@ -66,7 +69,8 @@ struct sarif_item {
   struct sarif_item *next;
   enum cb_diag_id id;
   int is_error;
-  char *file; /* NULL: no location */
+  int is_note; /* level "note" (is_error is 0) */
+  char *file;  /* NULL: no location */
   int line;
   char *text;
   char *logical_name; /* paragraph or section, or NULL */
@@ -79,6 +83,19 @@ static int sarif_started = 0;
 static int sarif_finished = 0;
 static int sarif_lost = 0; /* an item could not be allocated */
 static int unexpected_exit = 0;
+
+/*
+ * With -fdiagnostics-format=sarif, stderr must hold the document and
+ * nothing else.  From cb_sarif_start () on, file descriptor 2 points to a
+ * temporary capture file, which the commands run by cobj (javac, jar)
+ * inherit; the output of -v goes there too.  The document is written at
+ * the end to the original stderr, saved in saved_stderr.  The captured
+ * output is kept in the document: what a command wrote is attached to
+ * that command, the rest is reported as notes.
+ */
+static int saved_stderr = -1;
+static int capture_fd = -1;
+static long capture_done = 0; /* captured bytes already reported */
 
 static struct sarif_item *results = NULL;
 static struct sarif_item **results_tail = &results;
@@ -125,10 +142,202 @@ static int sarif_is_notification(enum cb_diag_id id) {
 /* the temporary file of the SARIF file while it is written, or NULL */
 static char *sarif_temp_name = NULL;
 
+/* A temporary file that is removed when it is closed or cobj ends;
+   writes always go to its end */
+static int open_capture(void) {
+#ifdef _WIN32
+  char dir[MAX_PATH];
+  char name[MAX_PATH];
+
+  if (!GetTempPathA(sizeof(dir), dir) ||
+      !GetTempFileNameA(dir, "cob", 0, name)) {
+    return -1;
+  }
+  return _open(name,
+               _O_RDWR | _O_CREAT | _O_TRUNC | _O_BINARY | _O_APPEND |
+                   _O_TEMPORARY,
+               _S_IREAD | _S_IWRITE);
+#else
+  FILE *fp = tmpfile();
+  int fd, flags;
+
+  if (!fp) {
+    return -1;
+  }
+  fd = dup(fileno(fp));
+  fclose(fp); /* the file stays until fd is closed */
+  if (fd < 0) {
+    return -1;
+  }
+  flags = fcntl(fd, F_GETFL);
+  if (flags == -1 || fcntl(fd, F_SETFL, flags | O_APPEND) == -1) {
+    close(fd);
+    return -1;
+  }
+  return fd;
+#endif
+}
+
+/* Point stderr to the capture file.  If that is not possible, the output
+   of other programs can still reach stderr. */
+static void start_capture(void) {
+  fflush(stderr);
+  capture_fd = open_capture();
+  if (capture_fd < 0) {
+    return;
+  }
+  saved_stderr = dup(2);
+  if (saved_stderr < 0 || dup2(capture_fd, 2) < 0) {
+    if (saved_stderr >= 0) {
+      close(saved_stderr);
+    }
+    close(capture_fd);
+    saved_stderr = -1;
+    capture_fd = -1;
+  }
+}
+
+/* Point stderr back to the original one */
+static void stop_capture(void) {
+  if (capture_fd < 0) {
+    return;
+  }
+  fflush(stderr);
+  dup2(saved_stderr, 2);
+  close(saved_stderr);
+  close(capture_fd);
+  saved_stderr = -1;
+  capture_fd = -1;
+}
+
+/* What was captured after the first DONE bytes, or NULL if nothing was;
+   DONE is set to the end of the captured output */
+static char *read_capture(long *done) {
+  long size, n = 0;
+  char *text;
+  int got;
+
+  fflush(stderr);
+  size = (long)lseek(capture_fd, 0, SEEK_END);
+  if (size <= *done) {
+    return NULL;
+  }
+  text = malloc((size_t)(size - *done) + 1);
+  if (!text) {
+    sarif_lost = 1;
+    *done = size;
+    return NULL;
+  }
+  if (lseek(capture_fd, *done, SEEK_SET) >= 0) {
+    while (n < size - *done &&
+           (got = (int)read(capture_fd, text + n,
+                            (unsigned int)(size - *done - n))) > 0) {
+      n += got;
+    }
+  }
+  text[n] = 0;
+  /* the commands write at the current position of the shared file */
+  lseek(capture_fd, 0, SEEK_END);
+  *done = size;
+  return text;
+}
+
+static void add_note(enum cb_diag_id id, const char *text) {
+  cb_sarif_add(id, 0, NULL, 0, text, NULL, NULL);
+  if (last_item && last_item->id == id) {
+    last_item->is_note = 1;
+  }
+}
+
+/* Captured output that belongs to no command (such as that of -v) */
+static void report_captured(void) {
+  char *text;
+
+  if (capture_fd < 0) {
+    return;
+  }
+  text = read_capture(&capture_done);
+  if (text) {
+    if (*text) {
+      add_note(CB_DIAG_CAPTURED_OUTPUT, text);
+    }
+    free(text);
+  }
+}
+
 void cb_sarif_start(void) {
   if (cb_diagnostics_format_sarif || cb_diagnostics_sarif_file) {
     sarif_started = 1;
   }
+  if (cb_diagnostics_format_sarif) {
+    start_capture();
+  }
+}
+
+/* Before cobj runs a command */
+void cb_sarif_command_begin(void) {
+  if (cb_sarif_collecting()) {
+    report_captured();
+  }
+}
+
+/* The exit status of a command run with system () */
+static int command_exit_status(int status) {
+#ifdef _WIN32
+  return status;
+#else
+  if (status != -1 && WIFEXITED(status)) {
+    return WEXITSTATUS(status);
+  }
+  return status;
+#endif
+}
+
+/*
+ * After cobj has run CMD.  A failure that cobj acts upon is a failure of
+ * the run: javac has its own ID, other commands share one.  The output of
+ * the command is attached to the message.  Output of a command that did
+ * not fail, or whose failure cobj ignores, is a note.
+ */
+void cb_sarif_command_end(const char *cmd, int is_javac, int status,
+                          int checked) {
+  char head[COB_SMALL_BUFF];
+  char *output = NULL;
+  char *text;
+
+  if (!cb_sarif_collecting()) {
+    return;
+  }
+  if (capture_fd >= 0) {
+    output = read_capture(&capture_done);
+  }
+  if (status != 0) {
+    if (is_javac) {
+      snprintf(head, sizeof(head), "javac failed with exit status %d",
+               command_exit_status(status));
+    } else {
+      snprintf(head, sizeof(head), "Command failed with exit status %d: %s",
+               command_exit_status(status), cmd);
+    }
+    text = sarif_strdup(head);
+    if (text && output && *output) {
+      text = sarif_append(text, "\n");
+      text = sarif_append(text, output);
+    }
+    if (text) {
+      if (checked) {
+        cb_sarif_add(is_javac ? CB_DIAG_JAVAC_FAILED
+                              : CB_DIAG_EXTERNAL_COMMAND_FAILED,
+                     1, NULL, 0, text, NULL, NULL);
+      } else {
+        add_note(CB_DIAG_CAPTURED_OUTPUT, text);
+      }
+      free(text);
+    }
+  } else if (output && *output) {
+    add_note(CB_DIAG_CAPTURED_OUTPUT, output);
+  }
+  free(output);
 }
 
 int cb_sarif_collecting(void) { return sarif_started && !sarif_finished; }
@@ -480,6 +689,21 @@ static const char *jlevel(int is_error) {
   return is_error ? "error" : "warning";
 }
 
+static const char *jlevel_of(const struct sarif_item *item) {
+  return item->is_note ? "note" : jlevel(item->is_error);
+}
+
+static const char *jlevel_default(enum cb_diag_level level) {
+  switch (level) {
+  case CB_DIAG_LEVEL_ERROR:
+    return "error";
+  case CB_DIAG_LEVEL_NOTE:
+    return "note";
+  default:
+    return "warning";
+  }
+}
+
 /* IDs used by the items of a list, in ascending order; returns the count */
 static int used_ids(const struct sarif_item *list, int *used) {
   const struct sarif_item *item;
@@ -520,7 +744,7 @@ static void jdescriptors(const char *key, const int *used, int n) {
     jkey_string("name", cb_diag_table[i].name);
     jkey_text("shortDescription", _(cb_diag_table[i].description));
     jopen("defaultConfiguration", '{');
-    jkey_string("level", jlevel(cb_diag_table[i].level == CB_DIAG_LEVEL_ERROR));
+    jkey_string("level", jlevel_default(cb_diag_table[i].level));
     jclose('}');
     if (cb_diag_table[i].wflag) {
       snprintf(buf, sizeof(buf), "-W%s", cb_diag_table[i].wflag);
@@ -553,7 +777,8 @@ static void write_document(FILE *out, int status, int status_known) {
   int nrules, nnotifs, n, successful = !sarif_lost && !unexpected_exit;
 
   for (item = notifications; item; item = item->next) {
-    if (item->is_error && cb_diag_table[item->id].code >= 9000) {
+    if (item->is_error && !item->is_note &&
+        cb_diag_table[item->id].code >= 9000) {
       successful = 0;
     }
   }
@@ -590,7 +815,7 @@ static void write_document(FILE *out, int status, int status_known) {
     jopen("toolExecutionNotifications", '[');
     for (item = notifications; item; item = item->next) {
       jopen(NULL, '{');
-      jkey_string("level", jlevel(item->is_error));
+      jkey_string("level", jlevel_of(item));
       jkey_text("message", item->text);
       jlocations(item);
       if (item->id != CB_DIAG_NONE) {
@@ -616,7 +841,7 @@ static void write_document(FILE *out, int status, int status_known) {
   for (item = results; item; item = item->next) {
     jopen(NULL, '{');
     jrule_ref("ruleId", "ruleIndex", item->id, rule_index);
-    jkey_string("level", jlevel(item->is_error));
+    jkey_string("level", jlevel_of(item));
     jkey_text("message", item->text);
     jlocations(item);
     if (item->related) {
@@ -762,6 +987,8 @@ static void sarif_finish(int status, int status_known) {
   if (!sarif_started || sarif_finished) {
     return;
   }
+  /* Output captured so far is part of the document, in the file too */
+  report_captured();
   /* The file is published first, so that a failure can be reported in
      the document on stderr */
   if (cb_diagnostics_sarif_file &&
@@ -773,6 +1000,8 @@ static void sarif_finish(int status, int status_known) {
                   _("cobj: cannot write SARIF file '%s': %s\n"),
                   cb_diagnostics_sarif_file, reason);
   }
+  report_captured();
+  stop_capture();
   sarif_finished = 1;
   if (cb_diagnostics_format_sarif) {
     write_document(stderr, status, status_known);

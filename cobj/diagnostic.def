@@ -697,3 +697,15 @@ CB_DIAGDEF (9006, CB_DIAG_TOO_MANY_JAVA_FILES, "too-many-java-files",
 CB_DIAGDEF (9007, CB_DIAG_SARIF_FILE_NOT_WRITTEN, "sarif-file-not-written",
 	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("The SARIF file cannot be written; an existing file is left unchanged"))
+
+CB_DIAGDEF (9008, CB_DIAG_JAVAC_FAILED, "javac-failed",
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("javac failed to compile the generated Java code"))
+
+CB_DIAGDEF (9009, CB_DIAG_EXTERNAL_COMMAND_FAILED, "external-command-failed",
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A command run by cobj, other than javac, failed"))
+
+CB_DIAGDEF (9010, CB_DIAG_CAPTURED_OUTPUT, "captured-output",
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_NOTE, NULL,
+	    N_("Output written to stderr by cobj -v or by a command run by cobj"))

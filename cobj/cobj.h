@@ -75,7 +75,11 @@ enum cb_diag_kind {
   CB_DIAG_TEXT_ONLY     /* command-line processing; never in SARIF */
 };
 
-enum cb_diag_level { CB_DIAG_LEVEL_ERROR, CB_DIAG_LEVEL_WARNING };
+enum cb_diag_level {
+  CB_DIAG_LEVEL_ERROR,
+  CB_DIAG_LEVEL_WARNING,
+  CB_DIAG_LEVEL_NOTE
+};
 
 enum cb_diag_id {
   CB_DIAG_NONE = 0, /* diagnostic without an ID yet */
@@ -448,6 +452,9 @@ extern void cb_sarif_add_plain(enum cb_diag_id id, int related, int is_error,
 extern void cb_sarif_finish(int status);
 extern void cb_sarif_finish_at_exit(void);
 extern void cb_sarif_abandon(void);
+extern void cb_sarif_command_begin(void);
+extern void cb_sarif_command_end(const char *cmd, int is_javac, int status,
+                                 int checked);
 
 /* others */
 extern int cb_flag_info_json;

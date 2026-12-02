@@ -1688,7 +1688,7 @@ static struct filename *process_filename(const char *filename) {
   return fn;
 }
 
-static int process(const char *cmd) {
+static int run_command(const char *cmd) {
   char *p;
   char *buffptr;
   size_t clen;
@@ -1730,6 +1730,26 @@ static int process(const char *cmd) {
     free(buffptr);
   }
   return ret;
+}
+
+/*
+ * Run a command.  With SARIF output, what the command writes to stderr
+ * and its failure are kept in the document.  CHECKED is 0 for a command
+ * whose failure cobj ignores.
+ */
+static int process_command(const char *cmd, int checked) {
+  int ret;
+
+  cb_sarif_command_begin();
+  ret = run_command(cmd);
+  cb_sarif_command_end(cmd, strncmp(cmd, "javac ", 6) == 0, ret, checked);
+  return ret;
+}
+
+static int process(const char *cmd) { return process_command(cmd, 1); }
+
+static int process_unchecked(const char *cmd) {
+  return process_command(cmd, 0);
 }
 
 /* Preprocess source */
@@ -2064,7 +2084,7 @@ static int process_compile_all(void) {
                cd_command, output_name_a, remove_cmd, package_dir_native,
                file_path_delimitor, *program_id, package_dir_native,
                file_path_delimitor, *program_id);
-      process(buff);
+      process_unchecked(buff);
     }
   }
 #undef BUFF_SIZE
@@ -2263,7 +2283,7 @@ static int process_link(struct filename *l) {
 #ifdef __hpux
   if (ret == 0) {
     sprintf(buff, "chatr -s +s enable %s%s 1>/dev/null 2>&1", name, COB_EXEEXT);
-    process(buff);
+    process_unchecked(buff);
   }
 #endif
 #ifdef COB_STRIP_CMD
@@ -2327,7 +2347,7 @@ static int process_build_single_jar() {
 #endif
   snprintf(buff, COB_MEDIUM_BUFF, "%s %s && %s %s%c*.class", cd_command,
            output_name_a, remove_cmd, package_dir_native, file_path_delimitor);
-  process(buff);
+  process_unchecked(buff);
   return ret;
 }
 
