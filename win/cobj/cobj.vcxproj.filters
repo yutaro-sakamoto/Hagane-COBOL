@@ -114,6 +114,9 @@
     <None Include="..\..\cobj\system.def">
       <Filter>Source Files</Filter>
     </None>
+    <None Include="..\..\cobj\diagnostic.def">
+      <Filter>Source Files</Filter>
+    </None>
     <None Include="..\..\cobj\warning.def">
       <Filter>Source Files</Filter>
     </None>

@@ -1,0 +1,103 @@
+/*
+ * Copyright (C) 2026 Luis Fidel Castellanos Diaz
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation; either version 3, or (at your option)
+ * any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this software; see the file COPYING.  If not, write to
+ * the Free Software Foundation, 51 Franklin Street, Fifth Floor
+ * Boston, MA 02110-1301 USA
+ */
+
+/*
+ * Stable identifiers of the diagnostics of cobj (issue #131).
+ *
+ * CB_DIAGDEF (code, tag, name, kind, level, wflag, description)
+ *
+ *   code         number of the ID; the SARIF ruleId is "HGC" followed by
+ *                the four digits.  The thousands digit gives the area:
+ *                  1xxx command line and configuration
+ *                  2xxx preprocessing (COPY, REPLACE, source format)
+ *                  3xxx syntax
+ *                  4xxx semantic checks
+ *                  5xxx dialect conformance (cb_verify)
+ *                  6xxx code generation
+ *                  9xxx internal errors and resource failures
+ *   tag          enumerator used at the call sites
+ *   name         short readable name (SARIF reportingDescriptor.name)
+ *   kind         CB_DIAG_RESULT       problem in the COBOL source
+ *                CB_DIAG_NOTIFICATION problem of the cobj run itself
+ *                CB_DIAG_TEXT_ONLY    command-line processing; never in SARIF
+ *   level        default level: CB_DIAG_LEVEL_ERROR or CB_DIAG_LEVEL_WARNING.
+ *                The level actually reported is decided by the call site.
+ *   wflag        name of the -W option in warning.def that controls the
+ *                diagnostic, or NULL
+ *   description  short description (SARIF shortDescription)
+ *
+ * Rules:
+ *   - One ID per condition, not per call site and not per message text.
+ *   - An ID is never renamed and never reused.  A diagnostic that is
+ *     removed keeps its entry, marked as retired in a comment.
+ *   - Lines that complete another diagnostic, such as
+ *     "'%s' previously defined here", have no ID of their own.
+ */
+
+/* 4xxx semantic checks */
+
+CB_DIAGDEF (4001, CB_DIAG_UNDEFINED_NAME, "undefined-name",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A name is used but not defined"))
+
+CB_DIAGDEF (4002, CB_DIAG_AMBIGUOUS_NAME, "ambiguous-name",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A name needs qualification because it is defined more than once"))
+
+CB_DIAGDEF (4003, CB_DIAG_REDEFINITION, "redefinition",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A name is defined more than once"))
+
+CB_DIAGDEF (4005, CB_DIAG_GROUP_ITEM_CLAUSE, "group-item-clause",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A group item has a clause that only elementary items can have"))
+
+CB_DIAGDEF (4006, CB_DIAG_LEVEL_CLAUSE_NOT_ALLOWED, "level-clause-not-allowed",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An item of this level cannot have the clause"))
+
+CB_DIAGDEF (4007, CB_DIAG_LEVEL_CLAUSE_REQUIRED, "level-clause-required",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An item of this level requires the clause"))
+
+CB_DIAGDEF (4008, CB_DIAG_LEVEL_CLAUSE_ONLY, "level-clause-only",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An item of this level can only have the given clause"))
+
+CB_DIAGDEF (4009, CB_DIAG_DATA_REDEFINITION, "data-item-redefinition",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "redefinition",
+	    N_("A data item name is redefined in an incompatible way"))
+
+/* 5xxx dialect conformance */
+
+CB_DIAGDEF (5001, CB_DIAG_ARCHAIC_FEATURE, "archaic-feature",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "archaic",
+	    N_("A feature is archaic in the selected dialect"))
+
+CB_DIAGDEF (5002, CB_DIAG_OBSOLETE_FEATURE, "obsolete-feature",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "obsolete",
+	    N_("A feature is obsolete in the selected dialect"))
+
+CB_DIAGDEF (5003, CB_DIAG_IGNORED_FEATURE, "ignored-feature",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("A feature is ignored in the selected dialect"))
+
+CB_DIAGDEF (5004, CB_DIAG_UNCONFORMABLE_FEATURE, "unconformable-feature",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A feature does not conform to the selected dialect"))

@@ -68,6 +68,36 @@ extern struct cb_exception {
 #include "warning.def"
 #undef CB_WARNDEF
 
+/* Stable diagnostic identifiers (diagnostic.def) */
+enum cb_diag_kind {
+  CB_DIAG_RESULT,       /* problem in the COBOL source */
+  CB_DIAG_NOTIFICATION, /* problem of the cobj run itself */
+  CB_DIAG_TEXT_ONLY     /* command-line processing; never in SARIF */
+};
+
+enum cb_diag_level { CB_DIAG_LEVEL_ERROR, CB_DIAG_LEVEL_WARNING };
+
+enum cb_diag_id {
+  CB_DIAG_NONE = 0, /* diagnostic without an ID yet */
+#undef CB_DIAGDEF
+#define CB_DIAGDEF(code, tag, name, kind, level, wflag, desc) tag,
+#include "diagnostic.def"
+#undef CB_DIAGDEF
+  CB_DIAG_MAX
+};
+
+struct cb_diag_def {
+  int code;
+  const char *name;
+  enum cb_diag_kind kind;
+  enum cb_diag_level level;
+  const char *wflag;
+  const char *description;
+};
+
+/* Indexed by enum cb_diag_id; entry CB_DIAG_NONE has code 0 */
+extern const struct cb_diag_def cb_diag_table[CB_DIAG_MAX];
+
 struct cb_text_list {
   const char *text;
   struct cb_text_list *next;
@@ -379,6 +409,10 @@ extern size_t suppress_warn;
 /* error.c */
 extern void cb_warning(const char *fmt, ...) COB_A_FORMAT12;
 extern void cb_error(const char *fmt, ...) COB_A_FORMAT12;
+extern void cb_warning_id(enum cb_diag_id id, const char *fmt,
+                          ...) COB_A_FORMAT23;
+extern void cb_error_id(enum cb_diag_id id, const char *fmt,
+                        ...) COB_A_FORMAT23;
 
 extern int cb_verify(const enum cb_support tag, const char *feature);
 
