@@ -196,6 +196,10 @@ CB_DIAGDEF (4003, CB_DIAG_REDEFINITION, "redefinition",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("A name is defined more than once"))
 
+CB_DIAGDEF (4004, CB_DIAG_INDEXED_KEY_NOT_IN_RECORD, "indexed-key-not-in-record",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A record key is not defined in the record of its file"))
+
 CB_DIAGDEF (4005, CB_DIAG_GROUP_ITEM_CLAUSE, "group-item-clause",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("A group item has a clause that only elementary items can have"))
@@ -416,6 +420,134 @@ CB_DIAGDEF (4059, CB_DIAG_INVALID_FUNCTION_REFMOD, "invalid-function-refmod",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("Reference modification of an intrinsic function is not valid"))
 
+CB_DIAGDEF (4060, CB_DIAG_MOVE_TYPE_MISMATCH, "move-type-mismatch",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "strict-typing",
+	    N_("The category of a sending item does not match the receiving item"))
+
+CB_DIAGDEF (4061, CB_DIAG_MOVE_VALUE_MISMATCH, "move-value-mismatch",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "constant",
+	    N_("A constant value does not fit the receiving item"))
+
+CB_DIAGDEF (4062, CB_DIAG_MOVE_TRUNCATION, "move-truncation",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "truncate",
+	    N_("A move can truncate the sending value"))
+
+CB_DIAGDEF (4063, CB_DIAG_INVALID_SEARCH_ALL, "invalid-search-all",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A SEARCH ALL condition or key is invalid"))
+
+CB_DIAGDEF (4064, CB_DIAG_INVALID_PROGRAM_ID, "invalid-program-id",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A program name cannot be used as a Java identifier"))
+
+CB_DIAGDEF (4065, CB_DIAG_OPERAND_TYPE_MISMATCH, "operand-type-mismatch",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("The operands of a statement or function have incompatible types or sizes"))
+
+CB_DIAGDEF (4066, CB_DIAG_NONINTEGER_TO_ALPHANUMERIC, "noninteger-to-alphanumeric",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("A non-integer numeric item is moved to an alphanumeric item"))
+
+CB_DIAGDEF (4067, CB_DIAG_GO_TO_ESCAPE_SECTION, "go-to-escape-section",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("A GO TO DEPENDING leaves the current section"))
+
+CB_DIAGDEF (4068, CB_DIAG_INVALID_GO_TO, "invalid-go-to",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A GO TO statement is invalid"))
+
+CB_DIAGDEF (4069, CB_DIAG_INVALID_ALLOCATE_FREE, "invalid-allocate-free",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An ALLOCATE or FREE statement is invalid"))
+
+CB_DIAGDEF (4070, CB_DIAG_INVALID_SET_STATEMENT, "invalid-set-statement",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A SET statement is invalid"))
+
+CB_DIAGDEF (4071, CB_DIAG_INVALID_INSPECT, "invalid-inspect",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An INSPECT or TRANSFORM statement is invalid"))
+
+CB_DIAGDEF (4072, CB_DIAG_NUMERIC_VALUE_EXPECTED, "numeric-value-expected",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A numeric or integer value is required"))
+
+CB_DIAGDEF (4073, CB_DIAG_SUBSCRIPT_COUNT, "subscript-count",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An item has the wrong number of subscripts"))
+
+CB_DIAGDEF (4074, CB_DIAG_OUT_OF_BOUNDS, "out-of-bounds",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A subscript or reference modifier is out of bounds"))
+
+CB_DIAGDEF (4075, CB_DIAG_INVALID_REFMOD, "invalid-refmod",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An item cannot be reference modified"))
+
+CB_DIAGDEF (4076, CB_DIAG_INVALID_CONDITION_NAME, "invalid-condition-name",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A condition-name is used incorrectly"))
+
+CB_DIAGDEF (4077, CB_DIAG_INVALID_EVALUATE, "invalid-evaluate",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An EVALUATE statement is invalid"))
+
+CB_DIAGDEF (4078, CB_DIAG_INVALID_DISPLAY_ACCEPT, "invalid-display-accept",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A DISPLAY or ACCEPT operand or device is invalid"))
+
+CB_DIAGDEF (4079, CB_DIAG_INVALID_MOVE, "invalid-move",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A MOVE statement is invalid"))
+
+CB_DIAGDEF (4080, CB_DIAG_INVALID_VALUE_CLAUSE, "invalid-value-clause",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A VALUE clause is invalid"))
+
+CB_DIAGDEF (4081, CB_DIAG_VALUE_EXCEEDS_SIZE, "value-exceeds-size",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, "constant",
+	    N_("A literal is larger than its receiving item"))
+
+CB_DIAGDEF (4082, CB_DIAG_UNSIGNED_NEGATIVE_VALUE, "unsigned-negative-value",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, "constant",
+	    N_("A negative value is given to an unsigned item"))
+
+CB_DIAGDEF (4083, CB_DIAG_INVALID_ALPHABET, "invalid-alphabet",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An alphabet has invalid or duplicate character values"))
+
+CB_DIAGDEF (4084, CB_DIAG_DIVISION_BY_ZERO, "division-by-zero",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A constant expression divides by zero"))
+
+CB_DIAGDEF (4085, CB_DIAG_INVALID_ASSIGN, "invalid-assign",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An ASSIGN data item is invalid"))
+
+CB_DIAGDEF (4086, CB_DIAG_CALL_PARAMETER_COUNT, "call-parameter-count",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A CALL passes the wrong number of parameters"))
+
+CB_DIAGDEF (4087, CB_DIAG_CALL_PARAMETER_LEVEL, "call-parameter-level",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "call-params",
+	    N_("A CALL parameter is not an 01 or 77 level item"))
+
+CB_DIAGDEF (4088, CB_DIAG_INVALID_RECORD_DEPENDING, "invalid-record-depending",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A RECORD DEPENDING item is invalid"))
+
+CB_DIAGDEF (4089, CB_DIAG_PARENTHESES, "parentheses",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "parentheses",
+	    N_("An AND within an OR has no parentheses"))
+
+CB_DIAGDEF (4090, CB_DIAG_PRECISION_LOSS, "precision-loss",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("A multiplication after a division can lose precision"))
+
+CB_DIAGDEF (4091, CB_DIAG_IMPLICIT_DEFINE, "implicit-define",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "implicit-define",
+	    N_("An item is defined implicitly"))
+
 /* 5xxx dialect conformance */
 
 CB_DIAGDEF (5001, CB_DIAG_ARCHAIC_FEATURE, "archaic-feature",
@@ -439,3 +571,7 @@ CB_DIAGDEF (5004, CB_DIAG_UNCONFORMABLE_FEATURE, "unconformable-feature",
 CB_DIAGDEF (9003, CB_DIAG_SCANNER_BUFFER_OVERFLOW, "scanner-buffer-overflow",
 	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("An internal buffer of the scanner overflowed"))
+
+CB_DIAGDEF (9004, CB_DIAG_UNEXPECTED_TREE, "unexpected-tree",
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("The compiler met an unexpected internal tree node"))

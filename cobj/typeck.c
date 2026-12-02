@@ -150,7 +150,8 @@ static size_t cb_validate_one(cb_tree x) {
       return 1;
     }
     if (CB_FIELD_P(y) && CB_FIELD(y)->level == 88) {
-      cb_error_x(x, _("Invalid use of 88 level item"));
+      cb_error_x_id(CB_DIAG_INVALID_CONDITION_NAME, x,
+                    _("Invalid use of 88 level item"));
       return 1;
     }
   }
@@ -167,7 +168,8 @@ static size_t cb_validate_numeric(cb_tree x) {
   if (CB_TREE_CATEGORY(x) == CB_CATEGORY_NUMERIC) {
     return 0;
   }
-  cb_error_x(x, _("'%s' must be a numeric type!"), cb_name(x));
+  cb_error_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH, x,
+                _("'%s' must be a numeric type!"), cb_name(x));
   return 1;
 }
 
@@ -200,7 +202,8 @@ static cb_tree cb_check_group_name(cb_tree x) {
     }
   }
 
-  cb_error_x(x, _("'%s' is not group name"), cb_name(x));
+  cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, x, _("'%s' is not group name"),
+                cb_name(x));
   return cb_error_node;
 }
 
@@ -214,7 +217,8 @@ static cb_tree cb_check_numeric_name(cb_tree x) {
     return x;
   }
 
-  cb_error_x(x, _("'%s' is not a numeric name"), cb_name(x));
+  cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, x, _("'%s' is not a numeric name"),
+                cb_name(x));
   return cb_error_node;
 }
 
@@ -229,7 +233,8 @@ static cb_tree cb_check_numeric_edited_name(cb_tree x) {
     return x;
   }
 
-  cb_error_x(x, _("'%s' is not numeric or numeric-edited name"), cb_name(x));
+  cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, x,
+                _("'%s' is not numeric or numeric-edited name"), cb_name(x));
   return cb_error_node;
 }
 
@@ -242,7 +247,8 @@ cb_tree cb_check_numeric_value(cb_tree x) {
     return x;
   }
 
-  cb_error_x(x, _("'%s' is not a numeric value"), cb_name(x));
+  cb_error_x_id(CB_DIAG_NUMERIC_VALUE_EXPECTED, x,
+                _("'%s' is not a numeric value"), cb_name(x));
   return cb_error_node;
 }
 
@@ -289,11 +295,13 @@ static cb_tree cb_check_integer_value(cb_tree x) {
     return x;
   default:
   invalid:
-    cb_error_x(x, _("'%s' is not an integer value"), cb_name(x));
+    cb_error_x_id(CB_DIAG_NUMERIC_VALUE_EXPECTED, x,
+                  _("'%s' is not an integer value"), cb_name(x));
     return cb_error_node;
   }
 invliteral:
-  cb_error_x(x, _("A positive numeric integer is required here"));
+  cb_error_x_id(CB_DIAG_NUMERIC_VALUE_EXPECTED, x,
+                _("A positive numeric integer is required here"));
   return cb_error_node;
 }
 
@@ -374,7 +382,8 @@ char *cb_encode_program_id(const char *name) {
   /* encode the initial digit */
   if (isdigit(*s)) {
     if (p + 4 >= buff_end) {
-      cb_error("PROGRAM-ID '%s' too long to encode", name);
+      cb_error_id(CB_DIAG_INVALID_PROGRAM_ID,
+                  "PROGRAM-ID '%s' too long to encode", name);
       *p = 0;
       return strdup((char *)buff);
     }
@@ -386,14 +395,16 @@ char *cb_encode_program_id(const char *name) {
 
   for (; *s; s++) {
     if (p + 1 >= buff_end) {
-      cb_error("PROGRAM-ID '%s' too long to encode", name);
+      cb_error_id(CB_DIAG_INVALID_PROGRAM_ID,
+                  "PROGRAM-ID '%s' too long to encode", name);
       break;
     }
     if (isalnum(*s) || *s == '_') {
       *p++ = *s;
     } else if (*s == '-') {
       if (p + 2 >= buff_end) {
-        cb_error("PROGRAM-ID '%s' too long to encode", name);
+        cb_error_id(CB_DIAG_INVALID_PROGRAM_ID,
+                    "PROGRAM-ID '%s' too long to encode", name);
         break;
       }
       *p++ = '_';
@@ -408,7 +419,8 @@ char *cb_encode_program_id(const char *name) {
         n = 1;
       }
       if (p + 1 + n * 2 >= buff_end) {
-        cb_error("PROGRAM-ID '%s' too long to encode", name);
+        cb_error_id(CB_DIAG_INVALID_PROGRAM_ID,
+                    "PROGRAM-ID '%s' too long to encode", name);
         break;
       }
       p += sprintf((char *)p, "_");
@@ -418,7 +430,8 @@ char *cb_encode_program_id(const char *name) {
       s += n - 1;
     } else {
       if (p + 3 >= buff_end) {
-        cb_error("PROGRAM-ID '%s' too long to encode", name);
+        cb_error_id(CB_DIAG_INVALID_PROGRAM_ID,
+                    "PROGRAM-ID '%s' too long to encode", name);
         break;
       }
       p += sprintf((char *)p, "_%02X", *s);
@@ -427,21 +440,24 @@ char *cb_encode_program_id(const char *name) {
 #else /*!I18N_UTF8*/
   for (; *s; s++) {
     if (p + 1 >= buff_end) {
-      cb_error("PROGRAM-ID '%s' too long to encode", name);
+      cb_error_id(CB_DIAG_INVALID_PROGRAM_ID,
+                  "PROGRAM-ID '%s' too long to encode", name);
       break;
     }
     if (isalnum(*s) || *s == '_') {
       *p++ = *s;
     } else if (*s == '-') {
       if (p + 2 >= buff_end) {
-        cb_error("PROGRAM-ID '%s' too long to encode", name);
+        cb_error_id(CB_DIAG_INVALID_PROGRAM_ID,
+                    "PROGRAM-ID '%s' too long to encode", name);
         break;
       }
       *p++ = '_';
       *p++ = '_';
     } else {
       if (p + 3 >= buff_end) {
-        cb_error("PROGRAM-ID '%s' too long to encode", name);
+        cb_error_id(CB_DIAG_INVALID_PROGRAM_ID,
+                    "PROGRAM-ID '%s' too long to encode", name);
         break;
       }
       p += sprintf((char *)p, "_%02X", *s);
@@ -484,7 +500,8 @@ const char *cb_build_program_id(cb_tree name, cb_tree alt_name) {
     s = cb_encode_program_id(CB_NAME(name));
   }
   if (cobc_check_valid_name(current_program->orig_source_name)) {
-    cb_error(_("PROGRAM-ID '%s' invalid"), current_program->orig_source_name);
+    cb_error_id(CB_DIAG_INVALID_PROGRAM_ID, _("PROGRAM-ID '%s' invalid"),
+                current_program->orig_source_name);
   }
   return s;
 }
@@ -500,9 +517,11 @@ void cb_define_switch_name(cb_tree name, cb_tree sname, const cb_tree flag,
   }
   if (CB_SYSTEM_NAME(sname)->category != CB_SWITCH_NAME) {
     if (!ref) {
-      cb_error_x(ref, _("Switch-name is expected '%s'"), CB_NAME(ref));
+      cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, ref,
+                    _("Switch-name is expected '%s'"), CB_NAME(ref));
     } else {
-      cb_error_x(name, _("'%s' with no Switch-name"), CB_NAME(name));
+      cb_error_x_id(CB_DIAG_INVALID_SPECIAL_NAMES, name,
+                    _("'%s' with no Switch-name"), CB_NAME(name));
     }
   } else {
     cb_tree switch_id = cb_int(CB_SYSTEM_NAME(sname)->token);
@@ -671,7 +690,8 @@ int cb_reference_type_check(cb_tree ref, cb_tree x, const char *name, int size,
     if (CB_TREE(pTmp) != cb_error_node) {
       if (pTmp->pic) {
         if (pTmp->pic->category != CB_CATEGORY_NUMERIC) {
-          cb_error_x(x, _("'%s' is not a numeric value"), pTmp->name);
+          cb_error_x_id(CB_DIAG_NUMERIC_VALUE_EXPECTED, x,
+                        _("'%s' is not a numeric value"), pTmp->name);
           ret = 1;
         }
       }
@@ -683,18 +703,22 @@ int cb_reference_type_check(cb_tree ref, cb_tree x, const char *name, int size,
       memset(strbuf, 0, sizeof(strbuf));
       sprintf(strbuf, "%s", CB_LITERAL(x)->data);
       if (type) {
-        cb_error_x(x, _("Offset of '%s' out of bounds: %s "), name, strbuf);
+        cb_error_x_id(CB_DIAG_OUT_OF_BOUNDS, x,
+                      _("Offset of '%s' out of bounds: %s "), name, strbuf);
       } else {
-        cb_error_x(x, _("Length of '%s' out of bounds: %s "), name, strbuf);
+        cb_error_x_id(CB_DIAG_OUT_OF_BOUNDS, x,
+                      _("Length of '%s' out of bounds: %s "), name, strbuf);
       }
       ret = 1;
     } else {
       offset = cb_get_int(x);
       if (offset < 1 || offset > size) {
         if (type) {
-          cb_error_x(x, _("Offset of '%s' out of bounds: %d"), name, offset);
+          cb_error_x_id(CB_DIAG_OUT_OF_BOUNDS, x,
+                        _("Offset of '%s' out of bounds: %d"), name, offset);
         } else {
-          cb_error_x(x, _("Length of '%s' out of bounds: %d"), name, offset);
+          cb_error_x_id(CB_DIAG_OUT_OF_BOUNDS, x,
+                        _("Length of '%s' out of bounds: %d"), name, offset);
         }
         ret = 1;
       }
@@ -743,11 +767,13 @@ cb_tree cb_build_identifier(cb_tree x) {
   /* check if it is a data name */
   if (!CB_FIELD_P(v)) {
     if (r->subs) {
-      cb_error_x(x, _("'%s' cannot be subscripted"), name);
+      cb_error_x_id(CB_DIAG_SUBSCRIPT_COUNT, x, _("'%s' cannot be subscripted"),
+                    name);
       return cb_error_node;
     }
     if (r->offset) {
-      cb_error_x(x, _("'%s' cannot be reference modified"), name);
+      cb_error_x_id(CB_DIAG_INVALID_REFMOD, x,
+                    _("'%s' cannot be reference modified"), name);
       return cb_error_node;
     }
     return x;
@@ -774,13 +800,16 @@ cb_tree cb_build_identifier(cb_tree x) {
   if (!r->all && cb_list_length(r->subs) != f->indexes) {
     switch (f->indexes) {
     case 0:
-      cb_error_x(x, _("'%s' cannot be subscripted"), name);
+      cb_error_x_id(CB_DIAG_SUBSCRIPT_COUNT, x, _("'%s' cannot be subscripted"),
+                    name);
       return cb_error_node;
     case 1:
-      cb_error_x(x, _("'%s' requires 1 subscript"), name);
+      cb_error_x_id(CB_DIAG_SUBSCRIPT_COUNT, x, _("'%s' requires 1 subscript"),
+                    name);
       return cb_error_node;
     default:
-      cb_error_x(x, _("'%s' requires %d subscripts"), name, f->indexes);
+      cb_error_x_id(CB_DIAG_SUBSCRIPT_COUNT, x,
+                    _("'%s' requires %d subscripts"), name, f->indexes);
       return cb_error_node;
     }
   }
@@ -802,7 +831,8 @@ cb_tree cb_build_identifier(cb_tree x) {
         if (CB_LITERAL_P(sub)) {
           n = cb_get_int(sub);
           if (n < 1 || n > p->occurs_max) {
-            cb_error_x(x, _("Subscript of '%s' out of bounds: %d"), name, n);
+            cb_error_x_id(CB_DIAG_OUT_OF_BOUNDS, x,
+                          _("Subscript of '%s' out of bounds: %d"), name, n);
           }
         }
 
@@ -959,11 +989,13 @@ cb_tree cb_build_const_length(cb_tree x) {
   memset(buff, 0, sizeof(buff));
   f = CB_FIELD(cb_ref(x));
   if (f->flag_any_length) {
-    cb_error(_("ANY LENGTH item not allowed here"));
+    cb_error_id(CB_DIAG_INVALID_ANY_LENGTH,
+                _("ANY LENGTH item not allowed here"));
     return cb_error_node;
   }
   if (f->level == 88) {
-    cb_error(_("88 level item not allowed here"));
+    cb_error_id(CB_DIAG_LEVEL_NOT_ALLOWED_HERE,
+                _("88 level item not allowed here"));
     return cb_error_node;
   }
   if (!f->flag_is_verified) {
@@ -1218,12 +1250,14 @@ void cb_validate_program_environment(struct cb_program *prog) {
     }
     if (dupls || unvals) {
       if (dupls) {
-        cb_error_x(l, _("Duplicate character values in alphabet '%s'"),
-                   cb_name(CB_VALUE(l)));
+        cb_error_x_id(CB_DIAG_INVALID_ALPHABET, l,
+                      _("Duplicate character values in alphabet '%s'"),
+                      cb_name(CB_VALUE(l)));
       }
       if (unvals) {
-        cb_error_x(l, _("Invalid character values in alphabet '%s'"),
-                   cb_name(CB_VALUE(l)));
+        cb_error_x_id(CB_DIAG_INVALID_ALPHABET, l,
+                      _("Invalid character values in alphabet '%s'"),
+                      cb_name(CB_VALUE(l)));
       }
       ap->low_val_char = 0;
       ap->high_val_char = 255;
@@ -1259,8 +1293,9 @@ void cb_validate_program_environment(struct cb_program *prog) {
           }
   */
   if (!CB_ALPHABET_NAME_P(x)) {
-    cb_error_x(prog->collating_sequence, _("'%s' not alphabet name"),
-               cb_name(prog->collating_sequence));
+    cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, prog->collating_sequence,
+                  _("'%s' not alphabet name"),
+                  cb_name(prog->collating_sequence));
     prog->collating_sequence = NULL;
     return;
   }
@@ -1317,7 +1352,8 @@ void cb_validate_program_data(struct cb_program *prog) {
       }
       if (CB_REFERENCE_P(assign) && CB_REFERENCE(assign)->word->count == 0) {
         if (cb_warn_implicit_define) {
-          cb_warning(_("'%s' will be implicitly defined"), CB_NAME(assign));
+          cb_warning_id(CB_DIAG_IMPLICIT_DEFINE,
+                        _("'%s' will be implicitly defined"), CB_NAME(assign));
         }
         x = cb_build_implicit_field(assign, COB_SMALL_BUFF);
         p = current_program->working_storage;
@@ -1334,8 +1370,8 @@ void cb_validate_program_data(struct cb_program *prog) {
       if (CB_REFERENCE_P(assign)) {
         x = cb_ref(assign);
         if (CB_FIELD_P(x) && CB_FIELD(x)->level == 88) {
-          cb_error_x(assign, _("ASSIGN data item '%s' invalid"),
-                     CB_NAME(assign));
+          cb_error_x_id(CB_DIAG_INVALID_ASSIGN, assign,
+                        _("ASSIGN data item '%s' invalid"), CB_NAME(assign));
         }
       }
     }
@@ -1346,9 +1382,9 @@ void cb_validate_program_data(struct cb_program *prog) {
     if (x == cb_error_node) {
       prog->cursor_pos = NULL;
     } else if (CB_FIELD(x)->size != 6 && CB_FIELD(x)->size != 4) {
-      cb_error_x(prog->cursor_pos,
-                 _("'%s' CURSOR is not 4 or 6 characters long"),
-                 cb_name(prog->cursor_pos));
+      cb_error_x_id(CB_DIAG_INVALID_SPECIAL_NAMES, prog->cursor_pos,
+                    _("'%s' CURSOR is not 4 or 6 characters long"),
+                    cb_name(prog->cursor_pos));
       prog->cursor_pos = NULL;
     }
   }
@@ -1357,9 +1393,9 @@ void cb_validate_program_data(struct cb_program *prog) {
     if (x == cb_error_node) {
       prog->crt_status = NULL;
     } else if (CB_FIELD(x)->size != 4) {
-      cb_error_x(prog->crt_status,
-                 _("'%s' CRT STATUS is not 4 characters long"),
-                 cb_name(prog->crt_status));
+      cb_error_x_id(CB_DIAG_INVALID_SPECIAL_NAMES, prog->crt_status,
+                    _("'%s' CRT STATUS is not 4 characters long"),
+                    cb_name(prog->crt_status));
       prog->crt_status = NULL;
     }
   } else {
@@ -1406,7 +1442,8 @@ void cb_validate_program_data(struct cb_program *prog) {
                                         } else {
         */
         if (!CB_REFERENCE_P(x) && !CB_FIELD_P(x)) {
-          cb_error(_("Invalid RECORD DEPENDING item"));
+          cb_error_id(CB_DIAG_INVALID_RECORD_DEPENDING,
+                      _("Invalid RECORD DEPENDING item"));
         }
       }
     }
@@ -1455,13 +1492,14 @@ static int check_section_escape(cb_tree x) {
         lp = CB_LABEL(cb_ref(CB_VALUE(l)));
         if (current_section && lp->section != current_section) {
           if (!lp->section) {
-            cb_warning_x(CB_TREE(current_statement),
-                         _("GO TO escape from SECTION %s"),
-                         current_section->name);
+            cb_warning_x_id(
+                CB_DIAG_GO_TO_ESCAPE_SECTION, CB_TREE(current_statement),
+                _("GO TO escape from SECTION %s"), current_section->name);
           } else {
-            cb_warning_x(CB_TREE(current_statement),
-                         _("GO TO escape from SECTION %s to %s"),
-                         current_section->name, lp->section->name);
+            cb_warning_x_id(CB_DIAG_GO_TO_ESCAPE_SECTION,
+                            CB_TREE(current_statement),
+                            _("GO TO escape from SECTION %s to %s"),
+                            current_section->name, lp->section->name);
           }
           rt++;
         }
@@ -1472,13 +1510,14 @@ static int check_section_escape(cb_tree x) {
       lp = CB_LABEL(cb_ref(gp->target));
       if (current_section && lp->section != current_section) {
         if (!lp->section) {
-          cb_warning_x(CB_TREE(current_statement),
-                       _("GO TO escape from SECTION %s"),
-                       current_section->name);
+          cb_warning_x_id(
+              CB_DIAG_GO_TO_ESCAPE_SECTION, CB_TREE(current_statement),
+              _("GO TO escape from SECTION %s"), current_section->name);
         } else {
-          cb_warning_x(CB_TREE(current_statement),
-                       _("GO TO escape from SECTION %s to %s"),
-                       current_section->name, lp->section->name);
+          cb_warning_x_id(CB_DIAG_GO_TO_ESCAPE_SECTION,
+                          CB_TREE(current_statement),
+                          _("GO TO escape from SECTION %s to %s"),
+                          current_section->name, lp->section->name);
         }
         rt++;
       }
@@ -1511,7 +1550,8 @@ void cb_validate_program_body(struct cb_program *prog) {
         CB_LABEL(v)->need_return = 1;
       }
     } else if (v != cb_error_node) {
-      cb_error_x(x, _("'%s' not procedure name"), cb_name(x));
+      cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, x, _("'%s' not procedure name"),
+                    cb_name(x));
     }
   }
 
@@ -1556,13 +1596,15 @@ int cb_validate_labels(struct cb_program *prog) {
       if (strcmp((const char *)label1->name, (const char *)label2->name) == 0) {
         if (!label2->section || !label2->section->name ||
             strcmp((char *)label2->section->name, "MAIN SECTION") == 0) {
-          cb_error_x(x2, _("Duplicate paragraph '%s' in the default section"),
-                     label2->name);
+          cb_error_x_id(CB_DIAG_REDEFINITION, x2,
+                        _("Duplicate paragraph '%s' in the default section"),
+                        label2->name);
         } else {
-          cb_error_x(x2, _("Duplicate paragraph '%s' in section '%s'"),
-                     label2->name, label2->section->name);
+          cb_error_x_id(CB_DIAG_REDEFINITION, x2,
+                        _("Duplicate paragraph '%s' in section '%s'"),
+                        label2->name, label2->section->name);
         }
-        cb_error_x(x1, _("'%s' previously defined here"), label1->name);
+        cb_error_x_related(x1, _("'%s' previously defined here"), label1->name);
         duplicate_count++;
       }
     }
@@ -1674,7 +1716,8 @@ static int expr_reduce(int token) {
       if (cb_warn_parentheses && op == '|') {
         if ((CB_BINARY_OP_P(VALUE(-3)) && CB_BINARY_OP(VALUE(-3))->op == '&') ||
             (CB_BINARY_OP_P(VALUE(-1)) && CB_BINARY_OP(VALUE(-1))->op == '&')) {
-          cb_warning(_("Suggest parentheses around AND within OR"));
+          cb_warning_id(CB_DIAG_PARENTHESES,
+                        _("Suggest parentheses around AND within OR"));
         }
       }
       TOKEN(-3) = 'x';
@@ -1933,17 +1976,17 @@ static cb_tree cb_expr_finish(void) {
   expr_reduce(0); /* reduce all */
 
   if (expr_index != 4) {
-    cb_error(_("Invalid expression"));
+    cb_error_id(CB_DIAG_INVALID_EXPRESSION, _("Invalid expression"));
     return cb_error_node;
   }
 
   if (!expr_stack[3].value) {
-    cb_error(_("Invalid expression"));
+    cb_error_id(CB_DIAG_INVALID_EXPRESSION, _("Invalid expression"));
     return cb_error_node;
   }
   expr_expand(&expr_stack[3].value);
   if (expr_stack[3].token != 'x') {
-    cb_error(_("Invalid expression"));
+    cb_error_id(CB_DIAG_INVALID_EXPRESSION, _("Invalid expression"));
     return cb_error_node;
   }
   return expr_stack[3].value;
@@ -1962,7 +2005,9 @@ static int check_div_mul_order(cb_tree n) {
     flg = 1;
   } else if (CB_BINARY_OP(n)->op == '*') {
     if (flg) {
-      cb_warning(_("MUL operation after DIV can cause the precision issue."));
+      cb_warning_id(
+          CB_DIAG_PRECISION_LOSS,
+          _("MUL operation after DIV can cause the precision issue."));
       flg = 0;
     }
   } else {
@@ -2478,7 +2523,7 @@ cb_tree cb_build_cond(cb_tree x) {
   cb_tree err = NULL;
 
   if (!x) {
-    cb_error_x(x, _("Invalid expression"));
+    cb_error_x_id(CB_DIAG_INVALID_EXPRESSION, x, _("Invalid expression"));
     return cb_error_node;
   }
 
@@ -2501,7 +2546,7 @@ cb_tree cb_build_cond(cb_tree x) {
       return cb_build_cond(build_cond_88(x));
     }
 
-    cb_error_x(x, _("Invalid expression"));
+    cb_error_x_id(CB_DIAG_INVALID_EXPRESSION, x, _("Invalid expression"));
     return cb_error_node;
   case CB_TAG_BINARY_OP:
     p = CB_BINARY_OP(x);
@@ -2531,7 +2576,8 @@ cb_tree cb_build_cond(cb_tree x) {
           decimal_free();
           decimal_free();
           decimal_stack = NULL;
-          cb_error_x(err, _("Invalid expression"));
+          cb_error_x_id(CB_DIAG_INVALID_EXPRESSION, err,
+                        _("Invalid expression"));
           return cb_error_node;
         }
         dpush(cb_build_method_call_2("compareTo", d1, d2));
@@ -2543,7 +2589,8 @@ cb_tree cb_build_cond(cb_tree x) {
         /* field comparison */
         if (national_kanji_comparison(p->x, p->y) ||
             national_kanji_comparison(p->y, p->x)) {
-          cb_error_x(x, _("Invalid expression test"));
+          cb_error_x_id(CB_DIAG_INVALID_EXPRESSION, x,
+                        _("Invalid expression test"));
         }
 
         if (CB_EXCEPTION_ENABLE(COB_EC_BOUND_SUBSCRIPT)) {
@@ -2621,7 +2668,7 @@ cb_tree cb_build_cond(cb_tree x) {
   default:
     break;
   }
-  cb_error_x(x, _("Invalid expression"));
+  cb_error_x_id(CB_DIAG_INVALID_EXPRESSION, x, _("Invalid expression"));
   return cb_error_node;
 }
 
@@ -3046,7 +3093,8 @@ void cb_emit_accept_mnemonic(cb_tree var, cb_tree mnemonic) {
       cb_emit(cb_build_funcall_1("CobolTerminal.accept", var));
       break;
     default:
-      cb_error_x(mnemonic, _("Invalid input stream '%s'"), cb_name(mnemonic));
+      cb_error_x_id(CB_DIAG_INVALID_DISPLAY_ACCEPT, mnemonic,
+                    _("Invalid input stream '%s'"), cb_name(mnemonic));
       break;
     }
   }
@@ -3062,7 +3110,8 @@ void cb_emit_accept_mnemonic(cb_tree var, cb_tree mnemonic) {
       cb_emit_accept_environment(var);
       break;
     default:
-      cb_error_x(mnemonic, _("Invalid interface name '%s'"), cb_name(mnemonic));
+      cb_error_x_id(CB_DIAG_INVALID_DISPLAY_ACCEPT, mnemonic,
+                    _("Invalid interface name '%s'"), cb_name(mnemonic));
       break;
     }
   }
@@ -3080,7 +3129,8 @@ void cb_emit_accept_name(cb_tree var, cb_tree name) {
       switch (CB_SYSTEM_NAME(sys)->token) {
       case CB_DEVICE_CONSOLE:
       case CB_DEVICE_SYSIN:
-        cb_warning_x(name, _("'%s' undefined in SPECIAL-NAMES"), CB_NAME(name));
+        cb_warning_x_id(CB_DIAG_UNDEFINED_NAME, name,
+                        _("'%s' undefined in SPECIAL-NAMES"), CB_NAME(name));
         cb_emit(cb_build_funcall_1("CobolTerminal.accept", var));
         return;
       default:
@@ -3089,7 +3139,8 @@ void cb_emit_accept_name(cb_tree var, cb_tree name) {
     }
   }
 
-  cb_error_x(name, _("'%s' undefined in SPECIAL-NAMES"), CB_NAME(name));
+  cb_error_x_id(CB_DIAG_UNDEFINED_NAME, name,
+                _("'%s' undefined in SPECIAL-NAMES"), CB_NAME(name));
 }
 
 /*
@@ -3110,21 +3161,21 @@ void cb_emit_allocate(cb_tree target1, cb_tree target2, cb_tree size,
   }
   if (target1) {
     if (!(CB_REFERENCE_P(target1) && cb_field(target1)->flag_item_based)) {
-      cb_error_x(CB_TREE(current_statement),
-                 _("Target of ALLOCATE is not a BASED item"));
+      cb_error_x_id(CB_DIAG_INVALID_ALLOCATE_FREE, CB_TREE(current_statement),
+                    _("Target of ALLOCATE is not a BASED item"));
     }
   }
   if (target2) {
     if (!(CB_REFERENCE_P(target2) &&
           CB_TREE_CLASS(target2) == CB_CLASS_POINTER)) {
-      cb_error_x(CB_TREE(current_statement),
-                 _("Target of RETURNING is not a data pointer"));
+      cb_error_x_id(CB_DIAG_INVALID_ALLOCATE_FREE, CB_TREE(current_statement),
+                    _("Target of RETURNING is not a data pointer"));
     }
   }
   if (size) {
     if (CB_TREE_CLASS(size) != CB_CLASS_NUMERIC) {
-      cb_error_x(CB_TREE(current_statement),
-                 _("The CHARACTERS field of ALLOCATE must be numeric"));
+      cb_error_x_id(CB_DIAG_INVALID_ALLOCATE_FREE, CB_TREE(current_statement),
+                    _("The CHARACTERS field of ALLOCATE must be numeric"));
     }
   }
   if (target1) {
@@ -3153,14 +3204,15 @@ void cb_emit_call(cb_tree prog, cb_tree cb_using, cb_tree returning,
 
   if (CB_INTRINSIC_P(prog)) {
     if (CB_INTRINSIC(prog)->intr_tab->category != CB_CATEGORY_ALPHANUMERIC) {
-      cb_error(_("Only alphanumeric FUNCTION types are allowed here"));
+      cb_error_id(CB_DIAG_INVALID_FUNCTION_ARGUMENTS,
+                  _("Only alphanumeric FUNCTION types are allowed here"));
       return;
     }
   }
   if (returning) {
     if (CB_TREE_CLASS(returning) != CB_CLASS_NUMERIC &&
         CB_TREE_CLASS(returning) != CB_CLASS_POINTER) {
-      cb_error(_("Invalid RETURNING field"));
+      cb_error_id(CB_DIAG_INVALID_RETURNING_ITEM, _("Invalid RETURNING field"));
       return;
     }
   }
@@ -3170,17 +3222,20 @@ void cb_emit_call(cb_tree prog, cb_tree cb_using, cb_tree returning,
       continue;
     }
     if (CB_CONST_P(x) && x != cb_null) {
-      cb_error_x(x, _("Figurative constant invalid here"));
+      cb_error_x_id(CB_DIAG_INVALID_MOVE, x,
+                    _("Figurative constant invalid here"));
     }
     if ((CB_REFERENCE_P(x) && CB_FIELD_P(CB_REFERENCE(x)->value)) ||
         CB_FIELD_P(x)) {
       if (cb_field(x)->level == 88) {
-        cb_error_x(x, _("'%s' Not a data name"), CB_NAME(x));
+        cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, x, _("'%s' Not a data name"),
+                      CB_NAME(x));
         return;
       }
       if (cb_warn_call_params && CB_PURPOSE_INT(l) == CB_CALL_BY_REFERENCE) {
         if (cb_field(x)->level != 01 && cb_field(x)->level != 77) {
-          cb_warning_x(x, _("'%s' is not 01 or 77 level item"), CB_NAME(x));
+          cb_warning_x_id(CB_DIAG_CALL_PARAMETER_LEVEL, x,
+                          _("'%s' is not 01 or 77 level item"), CB_NAME(x));
         }
       }
     }
@@ -3222,12 +3277,14 @@ void cb_emit_call(cb_tree prog, cb_tree cb_using, cb_tree returning,
         case C$MAKEDIR:
         case C$NARG:
         case C$PARAMSIZE:
-          cb_error(_("%s not implemented"), data);
+          cb_error_id(CB_DIAG_UNSUPPORTED_FEATURE, _("%s not implemented"),
+                      data);
           return;
         }
         if (psyst->syst_params > cb_list_length(cb_using)) {
-          cb_error(_("Wrong number of CALL parameters for '%s'"),
-                   (char *)psyst->syst_name);
+          cb_error_id(CB_DIAG_CALL_PARAMETER_COUNT,
+                      _("Wrong number of CALL parameters for '%s'"),
+                      (char *)psyst->syst_name);
           return;
         }
 
@@ -3270,8 +3327,8 @@ void cb_emit_close(cb_tree file, cb_tree opt) {
   }
   current_statement->file = file;
   if (CB_FILE(file)->organization == COB_ORG_SORT) {
-    cb_error_x(CB_TREE(current_statement),
-               _("Operation not allowed on SORT files"));
+    cb_error_x_id(CB_DIAG_INVALID_FOR_FILE_TYPE, CB_TREE(current_statement),
+                  _("Operation not allowed on SORT files"));
   }
   cb_emit(
       cb_build_method_call_3("close", file, opt, CB_FILE(file)->file_status));
@@ -3303,8 +3360,8 @@ void cb_emit_delete(cb_tree file) {
   }
   current_statement->file = file;
   if (CB_FILE(file)->organization == COB_ORG_SORT) {
-    cb_error_x(CB_TREE(current_statement),
-               _("Operation not allowed on SORT files"));
+    cb_error_x_id(CB_DIAG_INVALID_FOR_FILE_TYPE, CB_TREE(current_statement),
+                  _("Operation not allowed on SORT files"));
   }
   cb_emit(cb_build_method_call_2("delete", file, CB_FILE(file)->file_status));
 }
@@ -3323,8 +3380,8 @@ void cb_emit_delete_file(cb_tree file) {
   }
   current_statement->file = file;
   if (CB_FILE(file)->organization == COB_ORG_SORT) {
-    cb_error_x(CB_TREE(current_statement),
-               _("Operation not allowed on SORT files"));
+    cb_error_x_id(CB_DIAG_INVALID_FOR_FILE_TYPE, CB_TREE(current_statement),
+                  _("Operation not allowed on SORT files"));
   }
   cb_emit(cb_build_method_call_2("cob_delete_file", file,
                                  CB_FILE(file)->file_status));
@@ -3400,13 +3457,15 @@ void cb_emit_display(cb_tree values, cb_tree upon, cb_tree no_adv, cb_tree pos,
       break;
     case CB_TAG_REFERENCE:
       if (!CB_FIELD_P(CB_REFERENCE(x)->value)) {
-        cb_error_x(x, _("'%s' is an invalid type for DISPLAY operand"),
-                   cb_name(x));
+        cb_error_x_id(CB_DIAG_INVALID_DISPLAY_ACCEPT, x,
+                      _("'%s' is an invalid type for DISPLAY operand"),
+                      cb_name(x));
         return;
       }
       break;
     default:
-      cb_error_x(x, _("Invalid type for DISPLAY operand"));
+      cb_error_x_id(CB_DIAG_INVALID_DISPLAY_ACCEPT, x,
+                    _("Invalid type for DISPLAY operand"));
       return;
     }
   }
@@ -3486,7 +3545,8 @@ void cb_emit_display_mnemonic(cb_tree values, cb_tree mnemonic, cb_tree no_adv,
       cb_emit_env_value(v);
       break;
     default:
-      cb_error_x(mnemonic, _("Invalid interface name '%s'"), cb_name(mnemonic));
+      cb_error_x_id(CB_DIAG_INVALID_DISPLAY_ACCEPT, mnemonic,
+                    _("Invalid interface name '%s'"), cb_name(mnemonic));
       break;
     }
   } else {
@@ -3507,7 +3567,8 @@ cb_tree cb_build_display_upon(cb_tree x) {
   case CB_DEVICE_SYSERR:
     return cb_int1;
   default:
-    cb_error_x(x, _("Invalid output stream"));
+    cb_error_x_id(CB_DIAG_INVALID_DISPLAY_ACCEPT, x,
+                  _("Invalid output stream"));
     return cb_error_node;
   }
 }
@@ -3525,10 +3586,12 @@ cb_tree cb_build_display_upon_direct(cb_tree x) {
       switch (CB_SYSTEM_NAME(sys)->token) {
       case CB_DEVICE_CONSOLE:
       case CB_DEVICE_SYSOUT:
-        cb_warning_x(x, _("'%s' undefined in SPECIAL-NAMES"), name);
+        cb_warning_x_id(CB_DIAG_UNDEFINED_NAME, x,
+                        _("'%s' undefined in SPECIAL-NAMES"), name);
         return cb_int0;
       case CB_DEVICE_SYSERR:
-        cb_warning_x(x, _("'%s' undefined in SPECIAL-NAMES"), name);
+        cb_warning_x_id(CB_DIAG_UNDEFINED_NAME, x,
+                        _("'%s' undefined in SPECIAL-NAMES"), name);
         return cb_int1;
       default:
         break;
@@ -3536,7 +3599,8 @@ cb_tree cb_build_display_upon_direct(cb_tree x) {
     }
   }
 
-  cb_error_x(x, _("'%s' undefined in SPECIAL-NAMES"), name);
+  cb_error_x_id(CB_DIAG_UNDEFINED_NAME, x, _("'%s' undefined in SPECIAL-NAMES"),
+                name);
   return cb_error_node;
 }
 
@@ -3613,8 +3677,8 @@ static cb_tree evaluate_test(cb_tree s, cb_tree o) {
 
   if (CB_REFERENCE_P(x) && CB_FIELD_P(CB_REFERENCE(x)->value) &&
       CB_FIELD(CB_REFERENCE(x)->value)->level == 88) {
-    cb_error_x(CB_TREE(current_statement),
-               _("Invalid use of 88 level in WHEN expression"));
+    cb_error_x_id(CB_DIAG_INVALID_CONDITION_NAME, CB_TREE(current_statement),
+                  _("Invalid use of 88 level in WHEN expression"));
     return NULL;
   }
 
@@ -3686,8 +3750,9 @@ static cb_tree build_evaluate(cb_tree subject_list, cb_tree case_list) {
       }
     }
     if (!dummy_cond && (subjs || objs)) {
-      cb_error_x(CB_VALUE(whens) ? CB_VALUE(whens) : whens,
-                 _("Wrong number of WHEN parameters"));
+      cb_error_x_id(CB_DIAG_INVALID_EVALUATE,
+                    CB_VALUE(whens) ? CB_VALUE(whens) : whens,
+                    _("Wrong number of WHEN parameters"));
       dummy_cond = cb_false; /* suppress redundant error */
     }
     /* connect multiple WHEN's */
@@ -3873,10 +3938,11 @@ void cb_emit_free(cb_tree vars) {
       if (CB_CAST_P(CB_VALUE(l))) {
         f = cb_field(CB_CAST(CB_VALUE(l))->val);
         if (!f->flag_item_based) {
-          cb_error_x(CB_TREE(current_statement),
-                     _("Target %d of FREE, a data address identifier, must "
-                       "address a BASED data item"),
-                     i);
+          cb_error_x_id(CB_DIAG_INVALID_ALLOCATE_FREE,
+                        CB_TREE(current_statement),
+                        _("Target %d of FREE, a data address identifier, must "
+                          "address a BASED data item"),
+                        i);
         }
         cb_emit(cb_build_funcall_2("cob_free_alloc",
                                    cb_build_cast_address(CB_VALUE(l)), NULL));
@@ -3887,16 +3953,16 @@ void cb_emit_free(cb_tree vars) {
     } else if (CB_REF_OR_FIELD_P(CB_VALUE(l))) {
       f = cb_field(CB_VALUE(l));
       if (!f->flag_item_based) {
-        cb_error_x(CB_TREE(current_statement),
-                   _("Target %d of FREE, a data address identifier, must "
-                     "address a BASED data item"),
-                   i);
+        cb_error_x_id(CB_DIAG_INVALID_ALLOCATE_FREE, CB_TREE(current_statement),
+                      _("Target %d of FREE, a data address identifier, must "
+                        "address a BASED data item"),
+                      i);
       }
       cb_emit(cb_build_funcall_2(
           "cob_free_alloc", cb_build_cast_addr_of_addr(CB_VALUE(l)), NULL));
     } else {
-      cb_error_x(CB_TREE(current_statement),
-                 _("Target %d of FREE must be a data pointer"), i);
+      cb_error_x_id(CB_DIAG_INVALID_ALLOCATE_FREE, CB_TREE(current_statement),
+                    _("Target %d of FREE must be a data pointer"), i);
     }
   }
 }
@@ -3917,7 +3983,8 @@ void cb_emit_goto(cb_tree target, cb_tree depending) {
     if (target == NULL) {
       cb_verify(cb_goto_statement_without_name, "GO TO without procedure-name");
     } else if (CB_CHAIN(target)) {
-      cb_error(_("GO TO with multiple procedure-names"));
+      cb_error_id(CB_DIAG_INVALID_GO_TO,
+                  _("GO TO with multiple procedure-names"));
     } else {
       cb_emit(cb_build_goto(CB_VALUE(target), NULL));
     }
@@ -3990,18 +4057,20 @@ void cb_emit_inspect(cb_tree var, cb_tree body, cb_tree replacing,
     case CB_CATEGORY_NATIONAL:
       break;
     default:
-      cb_error(_("Invalid target for INSPECT"));
+      cb_error_id(CB_DIAG_INVALID_INSPECT, _("Invalid target for INSPECT"));
       return;
     }
     break;
   case CB_TAG_LITERAL:
     break;
   default:
-    cb_error(_("Invalid target for REPLACING/CONVERTING"));
+    cb_error_id(CB_DIAG_INVALID_INSPECT,
+                _("Invalid target for REPLACING/CONVERTING"));
     return;
   }
   if (replconv && sending_id) {
-    cb_error(_("Invalid target for REPLACING/CONVERTING"));
+    cb_error_id(CB_DIAG_INVALID_INSPECT,
+                _("Invalid target for REPLACING/CONVERTING"));
   }
   cb_emit(cb_build_funcall_2("CobolInspect.init", var, replacing));
   cb_emit_list(body);
@@ -4020,7 +4089,8 @@ cb_tree cb_build_tarrying_data(cb_tree x) {
 
 cb_tree cb_build_tarrying_characters(cb_tree l) {
   if (inspect_data == NULL) {
-    cb_error(_("Data name expected before CHARACTERS"));
+    cb_error_id(CB_DIAG_INVALID_INSPECT,
+                _("Data name expected before CHARACTERS"));
   }
   inspect_func = NULL;
   return cb_list_add(
@@ -4029,7 +4099,7 @@ cb_tree cb_build_tarrying_characters(cb_tree l) {
 
 cb_tree cb_build_tarrying_all(void) {
   if (inspect_data == NULL) {
-    cb_error(_("Data name expected before ALL"));
+    cb_error_id(CB_DIAG_INVALID_INSPECT, _("Data name expected before ALL"));
   }
   inspect_func = "CobolInspect.all";
   return NULL;
@@ -4037,7 +4107,8 @@ cb_tree cb_build_tarrying_all(void) {
 
 cb_tree cb_build_tarrying_leading(void) {
   if (inspect_data == NULL) {
-    cb_error(_("Data name expected before LEADING"));
+    cb_error_id(CB_DIAG_INVALID_INSPECT,
+                _("Data name expected before LEADING"));
   }
   inspect_func = "CobolInspect.leading";
   return NULL;
@@ -4045,7 +4116,8 @@ cb_tree cb_build_tarrying_leading(void) {
 
 cb_tree cb_build_tarrying_trailing(void) {
   if (inspect_data == NULL) {
-    cb_error(_("Data name expected before TRAILING"));
+    cb_error_id(CB_DIAG_INVALID_INSPECT,
+                _("Data name expected before TRAILING"));
   }
   inspect_func = "CobolInspect.trailing";
   return NULL;
@@ -4053,8 +4125,9 @@ cb_tree cb_build_tarrying_trailing(void) {
 
 cb_tree cb_build_tarrying_value(cb_tree x, cb_tree l) {
   if (inspect_func == NULL) {
-    cb_error_x(x, _("ALL, LEADING or TRAILING expected before '%s'"),
-               cb_name(x));
+    cb_error_x_id(CB_DIAG_INVALID_INSPECT, x,
+                  _("ALL, LEADING or TRAILING expected before '%s'"),
+                  cb_name(x));
   }
   return cb_list_add(l, cb_build_funcall_2(inspect_func, inspect_data, x));
 }
@@ -4070,7 +4143,8 @@ static int cb_validate_single_char_data(cb_tree x) {
       char msgbuf[256];
       memset(msgbuf, 0, sizeof(msgbuf));
       strncpy(msgbuf, (char *)lp->data, 253);
-      cb_error_x(x, "Illegal replacement size: '%s'.", msgbuf);
+      cb_error_x_id(CB_DIAG_INVALID_INSPECT, x,
+                    "Illegal replacement size: '%s'.", msgbuf);
       rt = 1;
     }
   } else {
@@ -4097,7 +4171,8 @@ static int check_equal_data_size(cb_tree x, cb_tree y) {
     cb_get_jisword_buff((char *)CB_FIELD(cb_ref(x))->name, msgbuf1,
                         sizeof(msgbuf1));
   } else {
-    cb_error_x(x, "Unexpected tag %d.", CB_TREE_TAG(x));
+    cb_error_x_id(CB_DIAG_UNEXPECTED_TREE, x, "Unexpected tag %d.",
+                  CB_TREE_TAG(x));
     rt = 1;
   }
   if (CB_LITERAL_P(y)) {
@@ -4110,11 +4185,13 @@ static int check_equal_data_size(cb_tree x, cb_tree y) {
     cb_get_jisword_buff((char *)CB_FIELD(cb_ref(y))->name, msgbuf2,
                         sizeof(msgbuf2));
   } else {
-    cb_error_x(y, "Unexpected tag %d.", CB_TREE_TAG(y));
+    cb_error_x_id(CB_DIAG_UNEXPECTED_TREE, y, "Unexpected tag %d.",
+                  CB_TREE_TAG(y));
     rt = 1;
   }
   if (!rt && len1 != len2) {
-    cb_error_x(x, "%s and %s have not same size!", msgbuf1, msgbuf2);
+    cb_error_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH, x,
+                  "%s and %s have not same size!", msgbuf1, msgbuf2);
     rt = (int)(len1 - len2);
   }
   return rt;
@@ -4148,10 +4225,12 @@ static int cb_validate_inspect_convertible(cb_tree x, cb_tree y) {
       for (i = 0, nc = 0; !rt && i < n; i += nc) {
         nc = COB_U8BYTE_1(data1[i]);
         if (!nc) {
-          cb_error_x(x, "Unexpected char in literal.");
+          cb_error_x_id(CB_DIAG_INVALID_LITERAL, x,
+                        "Unexpected char in literal.");
           rt = 1;
         } else if (nc != 1 && nc != COB_U8CSIZ) {
-          cb_error_x(x, "Illegal conversion chars.");
+          cb_error_x_id(CB_DIAG_INVALID_INSPECT, x,
+                        "Illegal conversion chars.");
           rt = 1;
         }
       }
@@ -4168,10 +4247,11 @@ static int cb_validate_inspect_convertible(cb_tree x, cb_tree y) {
     for (i = 0, nc = 0; !rt && i < n; i += nc) {
       nc = COB_U8BYTE_1(data1[i]);
       if (!nc) {
-        cb_error_x(x, "Unexpected char in literal.");
+        cb_error_x_id(CB_DIAG_INVALID_LITERAL, x,
+                      "Unexpected char in literal.");
         rt = 1;
       } else if (nc != COB_U8BYTE_1(data2[i])) {
-        cb_error_x(x, "Illegal conversion chars.");
+        cb_error_x_id(CB_DIAG_INVALID_INSPECT, x, "Illegal conversion chars.");
         rt = 1;
       }
     }
@@ -4228,11 +4308,13 @@ int cb_validate_inspect(cb_tree var, cb_tree x, cb_tree y) {
       if (CB_TREE_CATEGORY(var) == CB_CATEGORY_NATIONAL ||
           CB_TREE_CATEGORY(var) == CB_CATEGORY_NATIONAL_EDITED) {
         if (s1 != 2) {
-          cb_error_x(x, "Illegal replacement size: %s", name1);
+          cb_error_x_id(CB_DIAG_INVALID_INSPECT, x,
+                        "Illegal replacement size: %s", name1);
         }
       } else {
         if (s1 != 1) {
-          cb_error_x(x, "Illegal replacement size: %s", name1);
+          cb_error_x_id(CB_DIAG_INVALID_INSPECT, x,
+                        "Illegal replacement size: %s", name1);
         }
       }
     }
@@ -4262,7 +4344,8 @@ int cb_validate_inspect(cb_tree var, cb_tree x, cb_tree y) {
   if (s1 != s2 && y != cb_zero && y != cb_space && y != cb_quote &&
       y != cb_high && y != cb_low && x != cb_zero && x != cb_space &&
       x != cb_quote && x != cb_high && x != cb_low) {
-    cb_error_x(x, "%s and %s have not same size!", name1, name2);
+    cb_error_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH, x,
+                  "%s and %s have not same size!", name1, name2);
     return 0;
   }
   switch (CB_TREE_CATEGORY(var)) {
@@ -4273,14 +4356,16 @@ int cb_validate_inspect(cb_tree var, cb_tree x, cb_tree y) {
       if (CB_TREE_CATEGORY(y) != CB_CATEGORY_NATIONAL &&
           CB_TREE_CATEGORY(y) != CB_CATEGORY_NATIONAL_EDITED && y != cb_zero &&
           y != cb_space && y != cb_quote && y != cb_high && y != cb_low) {
-        cb_warning_x(y, _("%s and %s have not same type!"), name1, name2);
+        cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH, y,
+                        _("%s and %s have not same type!"), name1, name2);
       }
     }
     break;
   default:
     if (CB_TREE_CATEGORY(y) != CB_TREE_CATEGORY(x) && y != cb_zero &&
         y != cb_space && y != cb_quote && y != cb_high && y != cb_low) {
-      cb_warning_x(y, _("%s and %s have not same type!"), name1, name2);
+      cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH, y,
+                      _("%s and %s have not same type!"), name1, name2);
     }
     break;
   }
@@ -4370,18 +4455,20 @@ static void warning_destination(cb_tree x) {
 
   if (!strcmp(f->name, "RETURN-CODE") || !strcmp(f->name, "SORT-RETURN") ||
       !strcmp(f->name, "NUMBER-OF-CALL-PARAMETERS")) {
-    cb_warning(_("Internal register '%s' defined as BINARY-LONG"), f->name);
+    cb_warning_related(_("Internal register '%s' defined as BINARY-LONG"),
+                       f->name);
   } else if (f->pic) {
-    cb_warning_x(loc, _("'%s' defined here as PIC %s"),
-                 check_filler_name((char *)f->name), f->pic->orig);
+    cb_warning_x_related(loc, _("'%s' defined here as PIC %s"),
+                         check_filler_name((char *)f->name), f->pic->orig);
   } else {
-    cb_warning_x(loc, _("'%s' defined here as a group of length %d"),
-                 check_filler_name((char *)f->name), f->size);
+    cb_warning_x_related(loc, _("'%s' defined here as a group of length %d"),
+                         check_filler_name((char *)f->name), f->size);
   }
 }
 
-static int move_error(cb_tree src, cb_tree dst, const size_t value_flag,
-                      const int flag, const int src_flag, const char *msg) {
+static int move_error(enum cb_diag_id id, cb_tree src, cb_tree dst,
+                      const size_t value_flag, const int flag,
+                      const int src_flag, const char *msg) {
   cb_tree loc;
 
   if (suppress_warn) {
@@ -4391,11 +4478,11 @@ static int move_error(cb_tree src, cb_tree dst, const size_t value_flag,
 
   if (value_flag) {
     /* VALUE clause */
-    cb_warning_x(loc, msg);
+    cb_warning_x_id(id, loc, msg);
   } else {
     /* MOVE statement */
     if (flag) {
-      cb_warning_x(loc, msg);
+      cb_warning_x_id(id, loc, msg);
       if (src_flag) {
         warning_destination(src);
       }
@@ -4421,28 +4508,30 @@ static void error_destination(cb_tree x) {
 
   if (!strcmp(f->name, "RETURN-CODE") || !strcmp(f->name, "SORT-RETURN") ||
       !strcmp(f->name, "NUMBER-OF-CALL-PARAMETERS")) {
-    cb_error(_("Internal register '%s' defined as BINARY-LONG"), f->name);
+    cb_error_related(_("Internal register '%s' defined as BINARY-LONG"),
+                     f->name);
   } else if (f->pic) {
-    cb_error_x(loc, _("'%s' defined here as PIC %s"),
-               check_filler_name((char *)f->name), f->pic->orig);
+    cb_error_x_related(loc, _("'%s' defined here as PIC %s"),
+                       check_filler_name((char *)f->name), f->pic->orig);
   } else {
-    cb_error_x(loc, _("'%s' defined here as a group of length %d"),
-               check_filler_name((char *)f->name), f->size);
+    cb_error_x_related(loc, _("'%s' defined here as a group of length %d"),
+                       check_filler_name((char *)f->name), f->size);
   }
 }
 
-static int move_error2(cb_tree src, cb_tree dst, const size_t value_flag,
-                       const int flag, const int src_flag, const char *msg) {
+static int move_error2(enum cb_diag_id id, cb_tree src, cb_tree dst,
+                       const size_t value_flag, const int flag,
+                       const int src_flag, const char *msg) {
   cb_tree loc;
 
   loc = src->source_line ? src : dst;
   if (value_flag) {
     /* VALUE clause */
-    cb_error_x(loc, msg);
+    cb_error_x_id(id, loc, msg);
   } else {
     /* MOVE statement */
     if (flag) {
-      cb_error_x(loc, msg);
+      cb_error_x_id(id, loc, msg);
       if (src_flag) {
         error_destination(src);
       }
@@ -4493,7 +4582,7 @@ int validate_move(cb_tree src, cb_tree dst, size_t is_value) {
     goto invalid;
   }
   if (CB_TREE_CATEGORY(dst) == CB_CATEGORY_BOOLEAN) {
-    cb_error_x(loc, _("Invalid destination for MOVE"));
+    cb_error_x_id(CB_DIAG_INVALID_MOVE, loc, _("Invalid destination for MOVE"));
     return -1;
   }
 
@@ -4633,11 +4722,13 @@ int validate_move(cb_tree src, cb_tree dst, size_t is_value) {
       /* sign check */
       if (l->sign != 0 && !f->pic->have_sign) {
         if (is_value) {
-          cb_error_x(loc, _("Data item not signed"));
+          cb_error_x_id(CB_DIAG_UNSIGNED_NEGATIVE_VALUE, loc,
+                        _("Data item not signed"));
           return -1;
         }
         if (cb_warn_constant) {
-          cb_warning_x(loc, _("Ignoring negative sign"));
+          cb_warning_x_id(CB_DIAG_UNSIGNED_NEGATIVE_VALUE, loc,
+                          _("Ignoring negative sign"));
         }
       }
 
@@ -4857,7 +4948,8 @@ int validate_move(cb_tree src, cb_tree dst, size_t is_value) {
   case CB_TAG_FIELD:
   case CB_TAG_REFERENCE:
     if (CB_REFERENCE_P(src) && CB_ALPHABET_NAME_P(CB_REFERENCE(src)->value)) {
-      cb_error_x(loc, _("'%s' is not a field"), cb_name(src));
+      cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, loc, _("'%s' is not a field"),
+                    cb_name(src));
       return -1;
     }
     if (CB_REFERENCE_P(src) && CB_FILE_P(CB_REFERENCE(src)->value)) {
@@ -4971,7 +5063,8 @@ int validate_move(cb_tree src, cb_tree dst, size_t is_value) {
           if (cb_move_noninteger_to_alphanumeric == CB_ERROR) {
             goto invalid;
           }
-          cb_warning_x(loc, _("Move non-integer to alphanumeric"));
+          cb_warning_x_id(CB_DIAG_NONINTEGER_TO_ALPHANUMERIC, loc,
+                          _("Move non-integer to alphanumeric"));
           break;
         }
         if (CB_TREE_CATEGORY(src) == CB_CATEGORY_NUMERIC &&
@@ -5019,7 +5112,8 @@ int validate_move(cb_tree src, cb_tree dst, size_t is_value) {
           if (cb_move_noninteger_to_alphanumeric == CB_ERROR) {
             goto invalid;
           }
-          cb_warning_x(loc, _("Move non-integer to alphanumeric"));
+          cb_warning_x_id(CB_DIAG_NONINTEGER_TO_ALPHANUMERIC, loc,
+                          _("Move non-integer to alphanumeric"));
           break;
         }
         if (CB_TREE_CATEGORY(src) == CB_CATEGORY_NUMERIC &&
@@ -5045,7 +5139,7 @@ int validate_move(cb_tree src, cb_tree dst, size_t is_value) {
       }
       break;
     default:
-      cb_error_x(loc, _("Invalid source for MOVE"));
+      cb_error_x_id(CB_DIAG_INVALID_MOVE, loc, _("Invalid source for MOVE"));
       return -1;
     }
     break;
@@ -5062,60 +5156,65 @@ int validate_move(cb_tree src, cb_tree dst, size_t is_value) {
 
 invalid:
   if (is_value) {
-    cb_error_x(loc, _("Invalid VALUE clause"));
+    cb_error_x_id(CB_DIAG_INVALID_VALUE_CLAUSE, loc, _("Invalid VALUE clause"));
   } else {
-    cb_error_x(loc, _("Invalid MOVE statement"));
+    cb_error_x_id(CB_DIAG_INVALID_MOVE, loc, _("Invalid MOVE statement"));
     return 0;
   }
   return -1;
 
 numlit_overflow:
   if (is_value) {
-    cb_error_x(loc, _("Invalid VALUE clause - literal exceeds data size"));
+    cb_error_x_id(CB_DIAG_VALUE_EXCEEDS_SIZE, loc,
+                  _("Invalid VALUE clause - literal exceeds data size"));
     return -1;
   }
   if (cb_warn_constant) {
-    cb_warning_x(loc, _("Numeric literal exceeds data size"));
+    cb_warning_x_id(CB_DIAG_VALUE_EXCEEDS_SIZE, loc,
+                    _("Numeric literal exceeds data size"));
   }
   return 0;
 
 expect_numeric:
   if (cb_enable_expect_numeric_error) {
-    return move_error2(src, dst, is_value, 1, 0,
+    return move_error2(CB_DIAG_MOVE_TYPE_MISMATCH, src, dst, is_value, 1, 0,
                        _("Numeric value is expected"));
   }
 
-  return move_error(src, dst, is_value, cb_warn_strict_typing, 0,
-                    _("Numeric value is expected"));
+  return move_error(CB_DIAG_MOVE_TYPE_MISMATCH, src, dst, is_value,
+                    cb_warn_strict_typing, 0, _("Numeric value is expected"));
 
 expect_alphanumeric:
-  return move_error(src, dst, is_value, cb_warn_strict_typing, 0,
+  return move_error(CB_DIAG_MOVE_TYPE_MISMATCH, src, dst, is_value,
+                    cb_warn_strict_typing, 0,
                     _("Alphanumeric value is expected"));
 
 expect_national:
-  return move_error(src, dst, is_value, cb_warn_strict_typing, 0,
-                    _("National value is expected"));
+  return move_error(CB_DIAG_MOVE_TYPE_MISMATCH, src, dst, is_value,
+                    cb_warn_strict_typing, 0, _("National value is expected"));
 
 value_mismatch:
-  return move_error(src, dst, is_value, cb_warn_constant, 0,
+  return move_error(CB_DIAG_MOVE_VALUE_MISMATCH, src, dst, is_value,
+                    cb_warn_constant, 0,
                     _("Value does not fit the picture string"));
 
 size_overflow:
-  return move_error(src, dst, is_value, cb_warn_constant, 0,
-                    _("Value size exceeds data size"));
+  return move_error(CB_DIAG_MOVE_VALUE_MISMATCH, src, dst, is_value,
+                    cb_warn_constant, 0, _("Value size exceeds data size"));
 
 size_overflow_1:
-  return move_error(src, dst, is_value, cb_warn_truncate, 1,
+  return move_error(CB_DIAG_MOVE_TRUNCATION, src, dst, is_value,
+                    cb_warn_truncate, 1,
                     _("Sending field larger than receiving field"));
 
 size_overflow_2:
-  return move_error(src, dst, is_value, cb_warn_truncate, 1,
-                    _("Some digits may be truncated"));
+  return move_error(CB_DIAG_MOVE_TRUNCATION, src, dst, is_value,
+                    cb_warn_truncate, 1, _("Some digits may be truncated"));
 
 #ifdef I18N_UTF8
 invalid_national:
-  return move_error(src, dst, is_value, cb_warn_constant, 1,
-                    _("Invalid NATIONAL string."));
+  return move_error(CB_DIAG_MOVE_VALUE_MISMATCH, src, dst, is_value,
+                    cb_warn_constant, 1, _("Invalid NATIONAL string."));
 #endif /*I18N_UTF8*/
 }
 
@@ -5664,7 +5763,8 @@ cb_tree cb_build_move(cb_tree src, cb_tree dst) {
   }
 
   if (CB_REFERENCE_P(src) && CB_ALPHABET_NAME_P(CB_REFERENCE(src)->value)) {
-    cb_error_x(src, _("'%s' is not a field"), cb_name(src));
+    cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, src, _("'%s' is not a field"),
+                  cb_name(src));
     return cb_error_node;
   }
   if (CB_INDEX_P(dst)) {
@@ -5760,8 +5860,8 @@ void cb_emit_open(cb_tree file, cb_tree mode, cb_tree sharing) {
   current_statement->file = file;
 
   if (CB_FILE(file)->organization == COB_ORG_SORT) {
-    cb_error_x(CB_TREE(current_statement),
-               _("Operation not allowed on SORT files"));
+    cb_error_x_id(CB_DIAG_INVALID_FOR_FILE_TYPE, CB_TREE(current_statement),
+                  _("Operation not allowed on SORT files"));
   }
   if (sharing == NULL) {
     sharing = CB_FILE(file)->sharing ? CB_FILE(file)->sharing : cb_int0;
@@ -5900,16 +6000,16 @@ void cb_emit_read(cb_tree ref, const cb_tree next, cb_tree into, cb_tree keys,
   }
   rec = cb_build_field_reference(CB_FILE(file)->record, ref);
   if (CB_FILE(file)->organization == COB_ORG_SORT) {
-    cb_error_x(CB_TREE(current_statement),
-               _("Operation not allowed on SORT files"));
+    cb_error_x_id(CB_DIAG_INVALID_FOR_FILE_TYPE, CB_TREE(current_statement),
+                  _("Operation not allowed on SORT files"));
   }
   if (next == cb_int1 || next == cb_int2 ||
       CB_FILE(file)->access_mode == COB_ACCESS_SEQUENTIAL) {
     /* READ NEXT/PREVIOUS */
     if (next == cb_int2) {
       if (CB_FILE(file)->organization != COB_ORG_INDEXED) {
-        cb_error_x(
-            CB_TREE(current_statement),
+        cb_error_x_id(
+            CB_DIAG_INVALID_FOR_FILE_TYPE, CB_TREE(current_statement),
             _("READ PREVIOUS only allowed for INDEXED SEQUENTIAL files"));
       }
       read_opts |= COB_READ_PREVIOUS;
@@ -5917,7 +6017,8 @@ void cb_emit_read(cb_tree ref, const cb_tree next, cb_tree into, cb_tree keys,
       read_opts |= COB_READ_NEXT;
     }
     if (keys) {
-      cb_warning(_("KEY ignored with sequential READ"));
+      cb_warning_id(CB_DIAG_CLAUSE_IGNORED,
+                    _("KEY ignored with sequential READ"));
     }
     cb_emit(cb_build_method_call_4("read", file, cb_int0,
                                    CB_FILE(file)->file_status,
@@ -5930,7 +6031,8 @@ void cb_emit_read(cb_tree ref, const cb_tree next, cb_tree into, cb_tree keys,
         key = CB_LIST(keys)->value;
       }
       if (!key) {
-        cb_error_x(CB_TREE(current_statement), _("Undefined compound keys"));
+        cb_error_x_id(CB_DIAG_INDEXED_KEY_NOT_IN_RECORD,
+                      CB_TREE(current_statement), _("Undefined compound keys"));
         return;
       }
     }
@@ -5957,28 +6059,28 @@ void cb_emit_rewrite(cb_tree record, cb_tree from, const cb_tree lockopt) {
     return;
   }
   if (!CB_REF_OR_FIELD_P(cb_ref(record))) {
-    cb_error_x(CB_TREE(current_statement),
-               _("REWRITE requires a record name as subject"));
+    cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, CB_TREE(current_statement),
+                  _("REWRITE requires a record name as subject"));
     return;
   }
   if (cb_field(record)->storage != CB_STORAGE_FILE) {
-    cb_error_x(CB_TREE(current_statement),
-               _("REWRITE subject does not refer to a record name"));
+    cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, CB_TREE(current_statement),
+                  _("REWRITE subject does not refer to a record name"));
     return;
   }
   file = CB_TREE(CB_FIELD(cb_ref(record))->file);
   current_statement->file = file;
   if (CB_FILE(file)->organization == COB_ORG_SORT) {
-    cb_error_x(CB_TREE(current_statement),
-               _("Operation not allowed on SORT files"));
+    cb_error_x_id(CB_DIAG_INVALID_FOR_FILE_TYPE, CB_TREE(current_statement),
+                  _("Operation not allowed on SORT files"));
   } else if (current_statement->handler_id == COB_EC_I_O_INVALID_KEY &&
              (CB_FILE(file)->organization != COB_ORG_RELATIVE &&
               CB_FILE(file)->organization != COB_ORG_INDEXED)) {
-    cb_error_x(CB_TREE(current_statement),
-               _("INVALID KEY clause invalid with this file type"));
+    cb_error_x_id(CB_DIAG_INVALID_FOR_FILE_TYPE, CB_TREE(current_statement),
+                  _("INVALID KEY clause invalid with this file type"));
   } else if ((CB_FILE(file)->lock_mode & COB_LOCK_AUTOMATIC) && lockopt) {
-    cb_error_x(CB_TREE(current_statement),
-               _("LOCK clause invalid with file LOCK AUTOMATIC"));
+    cb_error_x_id(CB_DIAG_INVALID_FOR_FILE_TYPE, CB_TREE(current_statement),
+                  _("LOCK clause invalid with file LOCK AUTOMATIC"));
   } else if (lockopt == cb_int1) {
     opts = COB_WRITE_LOCK;
   }
@@ -6008,20 +6110,20 @@ void cb_emit_release(cb_tree record, cb_tree from) {
     return;
   }
   if (!CB_REF_OR_FIELD_P(cb_ref(record))) {
-    cb_error_x(CB_TREE(current_statement),
-               _("RELEASE requires a record name as subject"));
+    cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, CB_TREE(current_statement),
+                  _("RELEASE requires a record name as subject"));
     return;
   }
   if (cb_field(record)->storage != CB_STORAGE_FILE) {
-    cb_error_x(CB_TREE(current_statement),
-               _("RELEASE subject does not refer to a record name"));
+    cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, CB_TREE(current_statement),
+                  _("RELEASE subject does not refer to a record name"));
     return;
   }
   f = CB_FIELD(cb_ref(record));
   file = CB_TREE(f->file);
   if (CB_FILE(file)->organization != COB_ORG_SORT) {
-    cb_error_x(CB_TREE(current_statement),
-               _("RELEASE not allowed on this record item"));
+    cb_error_x_id(CB_DIAG_INVALID_FOR_FILE_TYPE, CB_TREE(current_statement),
+                  _("RELEASE not allowed on this record item"));
     return;
   }
   current_statement->file = file;
@@ -6108,11 +6210,13 @@ static void search_set_keys(struct cb_field *f, cb_tree x) {
       }
     }
     if (i == f->nkeys) {
-      cb_error_x(x, _("Undeclared key '%s'"), cb_field(p->x)->name);
+      cb_error_x_id(CB_DIAG_INVALID_SEARCH_ALL, x, _("Undeclared key '%s'"),
+                    cb_field(p->x)->name);
     }
     break;
   default:
-    cb_error_x(x, _("Invalid SEARCH ALL condition"));
+    cb_error_x_id(CB_DIAG_INVALID_SEARCH_ALL, x,
+                  _("Invalid SEARCH ALL condition"));
     break;
   }
 }
@@ -6211,7 +6315,7 @@ void cb_emit_set_to(cb_tree vars, cb_tree x) {
 		}
 	}
 	if (l || (class != CB_CLASS_INDEX && class != CB_CLASS_POINTER)) {
-		cb_error_x (CB_TREE (current_statement),
+		cb_error_x_id (CB_DIAG_INVALID_SET_STATEMENT, CB_TREE (current_statement),
 			    _("The targets of SET must be either indexes or pointers"));
 		return;
 	}
@@ -6223,12 +6327,14 @@ void cb_emit_set_to(cb_tree vars, cb_tree x) {
       for (l = vars; l; l = CB_CHAIN(l)) {
         v = CB_VALUE(l);
         if (!CB_REFERENCE_P(v)) {
-          cb_error_x(CB_TREE(current_statement),
-                     _("SET targets must be PROGRAM-POINTER"));
+          cb_error_x_id(CB_DIAG_INVALID_SET_STATEMENT,
+                        CB_TREE(current_statement),
+                        _("SET targets must be PROGRAM-POINTER"));
           CB_VALUE(l) = cb_error_node;
         } else if (CB_FIELD(cb_ref(v))->usage != CB_USAGE_PROGRAM_POINTER) {
-          cb_error_x(CB_TREE(current_statement),
-                     _("SET targets must be PROGRAM-POINTER"));
+          cb_error_x_id(CB_DIAG_INVALID_SET_STATEMENT,
+                        CB_TREE(current_statement),
+                        _("SET targets must be PROGRAM-POINTER"));
           CB_VALUE(l) = cb_error_node;
         }
       }
@@ -6242,8 +6348,9 @@ void cb_emit_set_to(cb_tree vars, cb_tree x) {
       if (p->type == CB_CAST_ADDRESS &&
           !CB_FIELD(cb_ref(p->val))->flag_item_based &&
           CB_FIELD(cb_ref(p->val))->storage != CB_STORAGE_LINKAGE) {
-        cb_error_x(p->val, _("The address of '%s' cannot be changed"),
-                   cb_name(p->val));
+        cb_error_x_id(CB_DIAG_INVALID_SET_STATEMENT, p->val,
+                      _("The address of '%s' cannot be changed"),
+                      cb_name(p->val));
         CB_VALUE(l) = cb_error_node;
       }
     }
@@ -6293,12 +6400,14 @@ void cb_emit_set_true(cb_tree l) {
     }
     if (!(CB_REFERENCE_P(x) && CB_FIELD_P(CB_REFERENCE(x)->value)) &&
         !CB_FIELD_P(x)) {
-      cb_error_x(x, _("Invalid SET statement"));
+      cb_error_x_id(CB_DIAG_INVALID_SET_STATEMENT, x,
+                    _("Invalid SET statement"));
       return;
     }
     struct cb_field *f = cb_field(x);
     if (f->level != 88) {
-      cb_error_x(x, _("Invalid SET statement"));
+      cb_error_x_id(CB_DIAG_INVALID_SET_STATEMENT, x,
+                    _("Invalid SET statement"));
       return;
     }
     cb_tree ref = cb_build_field_reference(f->parent, x);
@@ -6318,16 +6427,19 @@ void cb_emit_set_false(cb_tree l) {
     }
     if (!(CB_REFERENCE_P(x) && CB_FIELD_P(CB_REFERENCE(x)->value)) &&
         !CB_FIELD_P(x)) {
-      cb_error_x(x, _("Invalid SET statement"));
+      cb_error_x_id(CB_DIAG_INVALID_SET_STATEMENT, x,
+                    _("Invalid SET statement"));
       return;
     }
     struct cb_field *f = cb_field(x);
     if (f->level != 88) {
-      cb_error_x(x, _("Invalid SET statement"));
+      cb_error_x_id(CB_DIAG_INVALID_SET_STATEMENT, x,
+                    _("Invalid SET statement"));
       return;
     }
     if (!f->false_88) {
-      cb_error_x(x, _("Field does not have FALSE clause"));
+      cb_error_x_id(CB_DIAG_INVALID_CONDITION_NAME, x,
+                    _("Field does not have FALSE clause"));
       return;
     }
     cb_tree ref = cb_build_field_reference(f->parent, x);
@@ -6358,7 +6470,7 @@ void cb_emit_sort_init(cb_tree name, cb_tree keys, cb_tree col) {
 
   if (CB_FILE_P(cb_ref(name))) {
     if (CB_FILE(cb_ref(name))->organization != COB_ORG_SORT) {
-      cb_error_x(name, _("Invalid SORT filename"));
+      cb_error_x_id(CB_DIAG_INVALID_SORT, name, _("Invalid SORT filename"));
     }
     cb_field(current_program->cb_sort_return)->count++;
     /*cb_emit (cb_build_sort_init ("cob_file_sort_init", cb_ref (name),
@@ -6378,7 +6490,8 @@ void cb_emit_sort_init(cb_tree name, cb_tree keys, cb_tree col) {
   } else {
     struct cb_field *f = CB_FIELD(cb_ref(name));
     if (keys == NULL) {
-      cb_error_x(name, _("Table sort without keys not implemented yet"));
+      cb_error_x_id(CB_DIAG_UNSUPPORTED_FEATURE, name,
+                    _("Table sort without keys not implemented yet"));
     }
     cb_emit(cb_build_funcall_2("CobolFileSort.sortTableInit",
                                cb_int(cb_list_length(keys)), col));
@@ -6400,7 +6513,7 @@ void cb_emit_sort_using(cb_tree file, cb_tree l) {
   }
   for (; l; l = CB_CHAIN(l)) {
     if (CB_FILE(cb_ref(CB_VALUE(l)))->organization == COB_ORG_SORT) {
-      cb_error(_("Invalid SORT USING parameter"));
+      cb_error_id(CB_DIAG_INVALID_SORT, _("Invalid SORT USING parameter"));
     }
     cb_emit(cb_build_funcall_2("CobolFileSort.sortUsing", cb_ref(file),
                                cb_ref(CB_VALUE(l))));
@@ -6422,7 +6535,7 @@ void cb_emit_sort_giving(cb_tree file, cb_tree l) {
   }
   for (p = l; p; p = CB_CHAIN(p)) {
     if (CB_FILE(cb_ref(CB_VALUE(p)))->organization == COB_ORG_SORT) {
-      cb_error(_("Invalid SORT GIVING parameter"));
+      cb_error_id(CB_DIAG_INVALID_SORT, _("Invalid SORT GIVING parameter"));
     }
   }
   listlen = cb_list_length(l);
@@ -6460,7 +6573,8 @@ void cb_emit_start(cb_tree file, cb_tree op, cb_tree keys) {
       key = CB_LIST(keys)->value;
     }
     if (!key) {
-      cb_error_x(CB_TREE(current_statement), _("Undefined compound keys"));
+      cb_error_x_id(CB_DIAG_INDEXED_KEY_NOT_IN_RECORD,
+                    CB_TREE(current_statement), _("Undefined compound keys"));
       return;
     }
   }
@@ -6591,8 +6705,9 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
           case CB_USAGE_DOUBLE:
           case CB_USAGE_PACKED:
           case CB_USAGE_COMP_5:
-            cb_warning_x(CB_PAIR_Y(item_value),
-                         _("%s  must be a non-comp type!"), name1);
+            cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                            CB_PAIR_Y(item_value),
+                            _("%s  must be a non-comp type!"), name1);
             break;
           default:
             break;
@@ -6610,8 +6725,9 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
           case CB_USAGE_DOUBLE:
           case CB_USAGE_PACKED:
           case CB_USAGE_COMP_5:
-            cb_warning_x(CB_PAIR_X(CB_VALUE(item_purpose)),
-                         _("%s  must be a non-comp type!"), name2);
+            cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                            CB_PAIR_X(CB_VALUE(item_purpose)),
+                            _("%s  must be a non-comp type!"), name2);
             break;
           default:
             break;
@@ -6620,7 +6736,8 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
         default:
           break;
         }
-        cb_error_x(into, "%s must be a non-edit type!", name3);
+        cb_error_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH, into,
+                      "%s must be a non-edit type!", name3);
         break;
       case CB_CATEGORY_NUMERIC:
         switch (CB_TREE_CATEGORY(CB_PAIR_Y(item_value))) {
@@ -6632,8 +6749,9 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
           case CB_USAGE_DOUBLE:
           case CB_USAGE_PACKED:
           case CB_USAGE_COMP_5:
-            cb_warning_x(CB_PAIR_Y(item_value),
-                         _("%s  must be a non-comp type!"), name1);
+            cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                            CB_PAIR_Y(item_value),
+                            _("%s  must be a non-comp type!"), name1);
             break;
           default:
             break;
@@ -6642,8 +6760,9 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
 #ifndef I18N_UTF8
         case CB_CATEGORY_NATIONAL:
         case CB_CATEGORY_NATIONAL_EDITED:
-          cb_warning_x(into, _("%s and %s and %s have not same national type!"),
-                       name1, name2, name3);
+          cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH, into,
+                          _("%s and %s and %s have not same national type!"),
+                          name1, name2, name3);
           break;
 #endif /*I18N_UTF8*/
         default:
@@ -6658,8 +6777,9 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
           case CB_USAGE_DOUBLE:
           case CB_USAGE_PACKED:
           case CB_USAGE_COMP_5:
-            cb_warning_x(CB_PAIR_X(CB_VALUE(item_purpose)),
-                         _("%s  must be a non-comp type!"), name2);
+            cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                            CB_PAIR_X(CB_VALUE(item_purpose)),
+                            _("%s  must be a non-comp type!"), name2);
             break;
           default:
             break;
@@ -6668,8 +6788,9 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
 #ifndef I18N_UTF8
         case CB_CATEGORY_NATIONAL:
         case CB_CATEGORY_NATIONAL_EDITED:
-          cb_warning_x(into, _("%s and %s and %s have not same national type!"),
-                       name1, name2, name3);
+          cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH, into,
+                          _("%s and %s and %s have not same national type!"),
+                          name1, name2, name3);
           break;
 #endif /*I18N_UTF8*/
         default:
@@ -6681,7 +6802,8 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
         case CB_USAGE_DOUBLE:
         case CB_USAGE_PACKED:
         case CB_USAGE_COMP_5:
-          cb_warning_x(into, _("%s  must be a non-comp type!"), name3);
+          cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH, into,
+                          _("%s  must be a non-comp type!"), name3);
           break;
         default:
           break;
@@ -6711,17 +6833,19 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
               case CB_USAGE_DOUBLE:
               case CB_USAGE_PACKED:
               case CB_USAGE_COMP_5:
-                cb_warning_x(CB_PAIR_X(CB_VALUE(item_purpose)),
-                             _("%s  must be a non-comp type!"), name2);
+                cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                                CB_PAIR_X(CB_VALUE(item_purpose)),
+                                _("%s  must be a non-comp type!"), name2);
                 break;
               default:
                 break;
               }
             default:
 #ifndef I18N_UTF8
-              cb_warning_x(into,
-                           _("%s and %s and %s have not same national type!"),
-                           name1, name2, name3);
+              cb_warning_x_id(
+                  CB_DIAG_OPERAND_TYPE_MISMATCH, into,
+                  _("%s and %s and %s have not same national type!"), name1,
+                  name2, name3);
 #endif /*I18N_UTF8*/
               break;
             }
@@ -6735,8 +6859,9 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
           case CB_USAGE_DOUBLE:
           case CB_USAGE_PACKED:
           case CB_USAGE_COMP_5:
-            cb_warning_x(CB_PAIR_Y(item_value),
-                         _("%s  must be a non-comp type!"), name1);
+            cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                            CB_PAIR_Y(item_value),
+                            _("%s  must be a non-comp type!"), name1);
             break;
           default:
             break;
@@ -6748,12 +6873,13 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
               CB_PAIR_X(CB_VALUE(item_purpose)) == cb_quote ||
               CB_PAIR_X(CB_VALUE(item_purpose)) == cb_high ||
               CB_PAIR_X(CB_VALUE(item_purpose)) == cb_low) {
-            cb_warning_x(into, _("%s and %s have not same national type!"),
-                         name1, name3);
+            cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH, into,
+                            _("%s and %s have not same national type!"), name1,
+                            name3);
           } else {
-            cb_warning_x(into,
-                         _("%s and %s and %s have not same national type!"),
-                         name1, name2, name3);
+            cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH, into,
+                            _("%s and %s and %s have not same national type!"),
+                            name1, name2, name3);
           }
 #endif /*I18N_UTF8*/
           break;
@@ -6786,8 +6912,9 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
               case CB_USAGE_DOUBLE:
               case CB_USAGE_PACKED:
               case CB_USAGE_COMP_5:
-                cb_warning_x(CB_PAIR_X(CB_VALUE(item_purpose)),
-                             _("%s  must be a non-comp type!"), name2);
+                cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                                CB_PAIR_X(CB_VALUE(item_purpose)),
+                                _("%s  must be a non-comp type!"), name2);
                 break;
               default:
                 break;
@@ -6795,9 +6922,10 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
               break;
             default:
 #ifndef I18N_UTF8
-              cb_warning_x(into,
-                           _("%s and %s and %s have not same national type!"),
-                           name1, name2, name3);
+              cb_warning_x_id(
+                  CB_DIAG_OPERAND_TYPE_MISMATCH, into,
+                  _("%s and %s and %s have not same national type!"), name1,
+                  name2, name3);
 #endif /*I18N_UTF8*/
               break;
             }
@@ -6818,8 +6946,9 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
             case CB_USAGE_DOUBLE:
             case CB_USAGE_PACKED:
             case CB_USAGE_COMP_5:
-              cb_warning_x(CB_PAIR_Y(item_value),
-                           _("%s  must be a non-comp type!"), name1);
+              cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                              CB_PAIR_Y(item_value),
+                              _("%s  must be a non-comp type!"), name1);
               break;
             default:
               break;
@@ -6828,9 +6957,10 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
 #ifndef I18N_UTF8
             case CB_CATEGORY_NATIONAL:
             case CB_CATEGORY_NATIONAL_EDITED:
-              cb_warning_x(into,
-                           _("%s and %s and %s have not same national type!"),
-                           name1, name2, name3);
+              cb_warning_x_id(
+                  CB_DIAG_OPERAND_TYPE_MISMATCH, into,
+                  _("%s and %s and %s have not same national type!"), name1,
+                  name2, name3);
               break;
 #endif /*I18N_UTF8*/
             case CB_CATEGORY_NUMERIC:
@@ -6842,8 +6972,9 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
               case CB_USAGE_DOUBLE:
               case CB_USAGE_PACKED:
               case CB_USAGE_COMP_5:
-                cb_warning_x(CB_PAIR_X(CB_VALUE(item_purpose)),
-                             _("%s  must be a non-comp type!"), name2);
+                cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                                CB_PAIR_X(CB_VALUE(item_purpose)),
+                                _("%s  must be a non-comp type!"), name2);
                 break;
               default:
                 break;
@@ -6856,8 +6987,9 @@ static void cb_validate_string(cb_tree items, cb_tree into) {
           break;
         default:
 #ifndef I18N_UTF8
-          cb_warning_x(into, _("%s and %s and %s have not same national type!"),
-                       name1, name2, name3);
+          cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH, into,
+                          _("%s and %s and %s have not same national type!"),
+                          name1, name2, name3);
 #endif /*I18N_UTF8*/
           break;
         }
@@ -6972,7 +7104,8 @@ static void cb_validate_unstring(cb_tree name, cb_tree delimited,
     case CB_USAGE_DOUBLE:
     case CB_USAGE_PACKED:
     case CB_USAGE_COMP_5:
-      cb_warning_x(name, _("%s  must be a non-comp type!"), name1);
+      cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH, name,
+                      _("%s  must be a non-comp type!"), name1);
       break;
     default:
       break;
@@ -7038,8 +7171,9 @@ static void cb_validate_unstring(cb_tree name, cb_tree delimited,
             case CB_USAGE_DOUBLE:
             case CB_USAGE_PACKED:
             case CB_USAGE_COMP_5:
-              cb_warning_x(CB_FUNCALL(CB_PAIR_Y(item_value1))->argv[0],
-                           _("%s  must be a non-comp type!"), name2);
+              cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                              CB_FUNCALL(CB_PAIR_Y(item_value1))->argv[0],
+                              _("%s  must be a non-comp type!"), name2);
               break;
             default:
               break;
@@ -7113,8 +7247,9 @@ static void cb_validate_unstring(cb_tree name, cb_tree delimited,
             case CB_USAGE_DOUBLE:
             case CB_USAGE_PACKED:
             case CB_USAGE_COMP_5:
-              cb_warning_x(CB_FUNCALL(CB_PAIR_Y(item_value2))->argv[0],
-                           _("%s  must be a non-comp type!"), name3);
+              cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                              CB_FUNCALL(CB_PAIR_Y(item_value2))->argv[0],
+                              _("%s  must be a non-comp type!"), name3);
               break;
             default:
               break;
@@ -7132,12 +7267,14 @@ static void cb_validate_unstring(cb_tree name, cb_tree delimited,
               strcat(buff, name3);
             }
             strcat(buff, ",");
-            cb_error_x(CB_FUNCALL(CB_PAIR_Y(item_value2))->argv[0],
-                       "%s must be a non-edit type!", name3);
+            cb_error_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                          CB_FUNCALL(CB_PAIR_Y(item_value2))->argv[0],
+                          "%s must be a non-edit type!", name3);
             break;
           case CB_CATEGORY_NATIONAL_EDITED:
-            cb_error_x(CB_FUNCALL(CB_PAIR_Y(item_value2))->argv[0],
-                       "%s must be a non-edit type!", name3);
+            cb_error_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                          CB_FUNCALL(CB_PAIR_Y(item_value2))->argv[0],
+                          "%s must be a non-edit type!", name3);
             break;
           default:
             if (sizeof(buff) == 0) {
@@ -7184,8 +7321,9 @@ static void cb_validate_unstring(cb_tree name, cb_tree delimited,
             case CB_USAGE_DOUBLE:
             case CB_USAGE_PACKED:
             case CB_USAGE_COMP_5:
-              cb_warning_x(CB_FUNCALL(CB_PAIR_Y(item_value2))->argv[1],
-                           _("%s  must be a non-comp type!"), name4);
+              cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                              CB_FUNCALL(CB_PAIR_Y(item_value2))->argv[1],
+                              _("%s  must be a non-comp type!"), name4);
               break;
             default:
               break;
@@ -7222,8 +7360,9 @@ static void cb_validate_unstring(cb_tree name, cb_tree delimited,
           case CB_CATEGORY_NUMERIC:
             break;
           default:
-            cb_error_x(CB_FUNCALL(CB_PAIR_Y(item_value2))->argv[2],
-                       "%s  must be a numeric type!", name5);
+            cb_error_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH,
+                          CB_FUNCALL(CB_PAIR_Y(item_value2))->argv[2],
+                          "%s  must be a numeric type!", name5);
             break;
           }
         }
@@ -7235,7 +7374,8 @@ static void cb_validate_unstring(cb_tree name, cb_tree delimited,
     buff[strlen(buff) - 1] = '\0';
   }
   if (nationalflg != 1 && nationalflg2 == 1) {
-    cb_warning_x(name, _("%s must be national type!"), buff);
+    cb_warning_x_id(CB_DIAG_OPERAND_TYPE_MISMATCH, name,
+                    _("%s must be national type!"), buff);
   }
 }
 
@@ -7296,31 +7436,32 @@ void cb_emit_write(cb_tree record, cb_tree from, cb_tree opt,
 
   if (record != cb_error_node && cb_ref(record) != cb_error_node) {
     if (!CB_REF_OR_FIELD_P(cb_ref(record))) {
-      cb_error_x(CB_TREE(current_statement),
-                 _("WRITE requires a record name as subject"));
+      cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, CB_TREE(current_statement),
+                    _("WRITE requires a record name as subject"));
       return;
     }
     if (cb_field(record)->storage != CB_STORAGE_FILE) {
-      cb_error_x(CB_TREE(current_statement),
-                 _("WRITE subject does not refer to a record name"));
+      cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, CB_TREE(current_statement),
+                    _("WRITE subject does not refer to a record name"));
       return;
     }
     cb_tree file = CB_TREE(CB_FIELD(cb_ref(record))->file);
     current_statement->file = file;
     if (CB_FILE(file)->organization == COB_ORG_SORT) {
-      cb_error_x(CB_TREE(current_statement),
-                 _("Operation not allowed on SORT files"));
+      cb_error_x_id(CB_DIAG_INVALID_FOR_FILE_TYPE, CB_TREE(current_statement),
+                    _("Operation not allowed on SORT files"));
     } else if (current_statement->handler_id == COB_EC_I_O_INVALID_KEY &&
                (CB_FILE(file)->organization != COB_ORG_RELATIVE &&
                 CB_FILE(file)->organization != COB_ORG_INDEXED)) {
-      cb_error_x(CB_TREE(current_statement),
-                 _("INVALID KEY clause invalid with this file type"));
+      cb_error_x_id(CB_DIAG_INVALID_FOR_FILE_TYPE, CB_TREE(current_statement),
+                    _("INVALID KEY clause invalid with this file type"));
     } else if (lockopt) {
       if ((CB_FILE(file)->lock_mode & COB_LOCK_AUTOMATIC)) {
-        cb_error_x(CB_TREE(current_statement),
-                   _("LOCK clause invalid with file LOCK AUTOMATIC"));
+        cb_error_x_id(CB_DIAG_INVALID_FOR_FILE_TYPE, CB_TREE(current_statement),
+                      _("LOCK clause invalid with file LOCK AUTOMATIC"));
       } else if (opt != cb_int0) {
-        cb_error_x(CB_TREE(current_statement), _("LOCK clause invalid here"));
+        cb_error_x_id(CB_DIAG_INVALID_FOR_FILE_TYPE, CB_TREE(current_statement),
+                      _("LOCK clause invalid here"));
       } else if (lockopt == cb_int1) {
         opt = cb_int_flag(COB_WRITE_LOCK, CB_INT_FLAG_WRITE);
       }
@@ -7388,7 +7529,8 @@ cb_tree cb_build_write_advancing_mnemonic(const cb_tree pos, cb_tree mnemonic) {
     return cb_int_flag(opt | COB_WRITE_CHANNEL | COB_WRITE_PAGE | token,
                        CB_INT_FLAG_WRITE);
   default:
-    cb_error_x(mnemonic, _("Invalid mnemonic name"));
+    cb_error_x_id(CB_DIAG_WRONG_NAME_KIND, mnemonic,
+                  _("Invalid mnemonic name"));
     return cb_error_node;
   }
 }
@@ -7409,7 +7551,7 @@ cb_tree cb_check_zero_division(cb_tree x) {
   }
 
   if (cb_get_int(x) == 0) {
-    cb_error_x(x, _("Detected division by zero."));
+    cb_error_x_id(CB_DIAG_DIVISION_BY_ZERO, x, _("Detected division by zero."));
     return cb_error_node;
   }
 
@@ -7440,12 +7582,14 @@ static void validate_indexed_file_key(const cb_tree key,
   }
   if (!flag_valid_key) {
     if (flag_alternate) {
-      cb_error_x(
-          key, _("An alternate indexed key '%s' is not found in a file record"),
+      cb_error_x_id(
+          CB_DIAG_INDEXED_KEY_NOT_IN_RECORD, key,
+          _("An alternate indexed key '%s' is not found in a file record"),
           cb_field(key)->name);
     } else {
-      cb_error_x(key, _("An indexed key '%s' is not found in a file record"),
-                 cb_field(key)->name);
+      cb_error_x_id(CB_DIAG_INDEXED_KEY_NOT_IN_RECORD, key,
+                    _("An indexed key '%s' is not found in a file record"),
+                    cb_field(key)->name);
     }
   }
 }
