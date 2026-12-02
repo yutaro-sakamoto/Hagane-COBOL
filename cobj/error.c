@@ -421,6 +421,54 @@ void cb_error_x_related(cb_tree x, const char *fmt, ...) {
   va_end(ap);
 }
 
+/*
+ * Messages written without the "file:line: Error:" form: command-line and
+ * configuration errors, internal errors and resource failures.  The text
+ * is written to stderr exactly as given, and nothing is counted.
+ */
+static void print_plain(enum cb_diag_id id, int related, const char *fmt,
+                        va_list ap) {
+  if (!related) {
+    current_diag_id = id;
+  }
+  current_diag_related = related;
+  vfprintf(stderr, fmt, ap);
+}
+
+void cb_diag_print(enum cb_diag_id id, const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_plain(id, 0, fmt, ap);
+  va_end(ap);
+}
+
+void cb_diag_print_related(const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_plain(CB_DIAG_NONE, 1, fmt, ap);
+  va_end(ap);
+}
+
+void cb_diag_puts(enum cb_diag_id id, const char *str) {
+  current_diag_id = id;
+  current_diag_related = 0;
+  fputs(str, stderr);
+}
+
+/* perror () with an ID; errno is not changed before the call */
+void cb_diag_perror(enum cb_diag_id id, const char *str) {
+  current_diag_id = id;
+  current_diag_related = 0;
+  perror(str);
+}
+
+void cb_diag_perror_related(const char *str) {
+  current_diag_related = 1;
+  perror(str);
+}
+
 int cb_verify(const enum cb_support tag, const char *feature) {
   switch (tag) {
   case CB_OK:

@@ -2166,7 +2166,7 @@ static int decimal_compute(const int op, cb_tree x, cb_tree y) {
     func = "pow";
     break;
   default:
-    fprintf(stderr, "Unexpected operation %d\n", op);
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected operation %d\n", op);
     return 1; /* don't ABORT (), continue parsing */
   }
   dpush(cb_build_method_call_2(func, x, y));
@@ -2186,7 +2186,7 @@ static int decimal_expand(cb_tree d, cb_tree x) {
       dpush(cb_build_method_call_2("set", d, cb_int0));
       current_program->gen_decset = 1;
     } else {
-      fprintf(stderr, "Unexpected constant expansion\n");
+      cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected constant expansion\n");
       rt = 1; /* don't ABORT (), continue parsing */
     }
     break;
@@ -2239,7 +2239,8 @@ static int decimal_expand(cb_tree d, cb_tree x) {
     dpush(cb_build_method_call_2("setField", d, x));
     break;
   default:
-    fprintf(stderr, "Unexpected tree tag %d\n", CB_TREE_TAG(x));
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected tree tag %d\n",
+                  CB_TREE_TAG(x));
     rt = 1; /* don't ABORT (), continue parsing */
   }
   return rt;
@@ -5149,7 +5150,8 @@ int validate_move(cb_tree src, cb_tree dst, size_t is_value) {
     /* TODO: check this */
     break;
   default:
-    fprintf(stderr, "Invalid tree tag %d\n", CB_TREE_TAG(src));
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Invalid tree tag %d\n",
+                  CB_TREE_TAG(src));
     goto invalid; /* don't ABORT (), continue parsing */
   }
   return 0;

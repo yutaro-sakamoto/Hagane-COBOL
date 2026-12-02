@@ -50,6 +50,96 @@
  *     "'%s' previously defined here", have no ID of their own.
  */
 
+/* 1xxx command line and configuration files (text only) */
+
+CB_DIAGDEF (1001, CB_DIAG_INVALID_STD, "invalid-std",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("The dialect given with -std cannot be loaded"))
+
+CB_DIAGDEF (1002, CB_DIAG_INVALID_CONSTANT_OPTION, "invalid-constant-option",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A constant definition given on the command line is invalid"))
+
+CB_DIAGDEF (1003, CB_DIAG_UNSUPPORTED_OPTION, "unsupported-option",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("An option or option value is not supported"))
+
+CB_DIAGDEF (1004, CB_DIAG_CONFLICTING_OPTIONS, "conflicting-options",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("Options that cannot be combined are given together"))
+
+CB_DIAGDEF (1005, CB_DIAG_MISSING_OPTION_ARGUMENT, "missing-option-argument",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An option is given without its argument"))
+
+CB_DIAGDEF (1006, CB_DIAG_INVALID_DIRECTORY, "invalid-directory",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A directory given as an option argument is invalid"))
+
+CB_DIAGDEF (1007, CB_DIAG_INVALID_OPTION_VALUE, "invalid-option-value",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("An option argument is invalid"))
+
+CB_DIAGDEF (1008, CB_DIAG_CANNOT_OPEN_OPTION_FILE, "cannot-open-option-file",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A file named by an option cannot be opened"))
+
+CB_DIAGDEF (1009, CB_DIAG_SUSPICIOUS_OPTION, "suspicious-option",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("An option looks like a mistyped option"))
+
+CB_DIAGDEF (1010, CB_DIAG_OPTION_BUFFER_OVERFLOW, "option-buffer-overflow",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("Option arguments exceed the size of an internal buffer"))
+
+CB_DIAGDEF (1011, CB_DIAG_NO_INPUT_FILES, "no-input-files",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("No input file is given"))
+
+CB_DIAGDEF (1012, CB_DIAG_TOO_MANY_INPUT_FILES, "too-many-input-files",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("More input files are given than cobj accepts"))
+
+CB_DIAGDEF (1013, CB_DIAG_INPUT_FILE_NOT_FOUND, "input-file-not-found",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An input file does not exist"))
+
+CB_DIAGDEF (1014, CB_DIAG_INVALID_INPUT_FILE_NAME, "invalid-input-file-name",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("The base name of an input file is not valid"))
+
+CB_DIAGDEF (1015, CB_DIAG_MISSING_DEPENDENCY_TARGET, "missing-dependency-target",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A dependency file is requested without a target"))
+
+CB_DIAGDEF (1101, CB_DIAG_CONFIG_INVALID_LINE, "config-invalid-line",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A line of a configuration file is invalid"))
+
+CB_DIAGDEF (1102, CB_DIAG_CONFIG_INVALID_VALUE, "config-invalid-value",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A configuration entry has an invalid value"))
+
+CB_DIAGDEF (1103, CB_DIAG_CONFIG_UNSUPPORTED_VALUE, "config-unsupported-value",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A configuration entry has an unsupported value"))
+
+CB_DIAGDEF (1104, CB_DIAG_CONFIG_CANNOT_OPEN, "config-cannot-open",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A configuration file cannot be opened"))
+
+CB_DIAGDEF (1105, CB_DIAG_CONFIG_UNKNOWN_TAG, "config-unknown-tag",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A configuration file uses an unknown tag"))
+
+CB_DIAGDEF (1106, CB_DIAG_CONFIG_MISSING_DEFINITION, "config-missing-definition",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A configuration file does not define a required entry"))
+
+CB_DIAGDEF (1107, CB_DIAG_CONFIG_LOAD_FAILED, "config-load-failed",
+	    CB_DIAG_TEXT_ONLY, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("The default configuration file cannot be loaded"))
+
 /* 2xxx preprocessing */
 
 CB_DIAGDEF (2001, CB_DIAG_INVALID_CONTINUATION, "invalid-line-continuation",
@@ -181,6 +271,10 @@ CB_DIAGDEF (3015, CB_DIAG_ZERO_LENGTH_LITERAL, "zero-length-literal",
 CB_DIAGDEF (3016, CB_DIAG_INVALID_LITERAL, "invalid-literal",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("A literal is not valid for its type"))
+
+CB_DIAGDEF (3017, CB_DIAG_ESQL_SYNTAX_ERROR, "esql-syntax-error",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("An EXEC SQL block has a syntax error"))
 
 /* 4xxx semantic checks */
 
@@ -548,6 +642,10 @@ CB_DIAGDEF (4091, CB_DIAG_IMPLICIT_DEFINE, "implicit-define",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "implicit-define",
 	    N_("An item is defined implicitly"))
 
+CB_DIAGDEF (4092, CB_DIAG_CLASS_NAME_CASE_CONFLICT, "class-name-case-conflict",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("Program names differ only in letter case"))
+
 /* 5xxx dialect conformance */
 
 CB_DIAGDEF (5001, CB_DIAG_ARCHAIC_FEATURE, "archaic-feature",
@@ -568,6 +666,14 @@ CB_DIAGDEF (5004, CB_DIAG_UNCONFORMABLE_FEATURE, "unconformable-feature",
 
 /* 9xxx internal errors and resource failures */
 
+CB_DIAGDEF (9001, CB_DIAG_INTERNAL_COMPILER_ERROR, "internal-compiler-error",
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("The compiler stopped because of an internal error"))
+
+CB_DIAGDEF (9002, CB_DIAG_OUT_OF_MEMORY, "out-of-memory",
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("The compiler cannot allocate memory"))
+
 CB_DIAGDEF (9003, CB_DIAG_SCANNER_BUFFER_OVERFLOW, "scanner-buffer-overflow",
 	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("An internal buffer of the scanner overflowed"))
@@ -575,3 +681,11 @@ CB_DIAGDEF (9003, CB_DIAG_SCANNER_BUFFER_OVERFLOW, "scanner-buffer-overflow",
 CB_DIAGDEF (9004, CB_DIAG_UNEXPECTED_TREE, "unexpected-tree",
 	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("The compiler met an unexpected internal tree node"))
+
+CB_DIAGDEF (9005, CB_DIAG_CANNOT_OPEN_FILE, "cannot-open-file",
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A file that the compiler reads or writes cannot be opened"))
+
+CB_DIAGDEF (9006, CB_DIAG_TOO_MANY_JAVA_FILES, "too-many-java-files",
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("Too many Java files for one compilation command"))

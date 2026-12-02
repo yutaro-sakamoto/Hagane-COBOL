@@ -93,12 +93,14 @@ static char *read_string(const char *text) {
 }
 
 static void invalid_value(const char *fname, const int line, const char *name) {
-  fprintf(stderr, _("%s:%d: invalid value for '%s'\n"), fname, line, name);
+  cb_diag_print(CB_DIAG_CONFIG_INVALID_VALUE,
+                _("%s:%d: invalid value for '%s'\n"), fname, line, name);
 }
 
 static void unsupported_value(const char *fname, const int line,
                               const char *val) {
-  fprintf(stderr, _("%s:%d: '%s' not supported\n"), fname, line, val);
+  cb_diag_print(CB_DIAG_CONFIG_UNSUPPORTED_VALUE,
+                _("%s:%d: '%s' not supported\n"), fname, line, val);
 }
 
 int cb_load_std(const char *name) { return cb_load_conf(name, 1, 1); }
@@ -140,7 +142,7 @@ int cb_load_conf(const char *fname, const int check_nodef,
   /* open the config file */
   fp = fopen(name, "r");
   if (fp == NULL) {
-    perror(name);
+    cb_diag_perror(CB_DIAG_CONFIG_CANNOT_OPEN, name);
     return -1;
   }
 
@@ -168,7 +170,8 @@ int cb_load_conf(const char *fname, const int check_nodef,
     /* get the tag */
     s = strpbrk(buff, " \t:=");
     if (!s) {
-      fprintf(stderr, "%s:%d: invalid line\n", fname, line);
+      cb_diag_print(CB_DIAG_CONFIG_INVALID_LINE, "%s:%d: invalid line\n", fname,
+                    line);
       ret = -1;
       continue;
     }
@@ -181,7 +184,8 @@ int cb_load_conf(const char *fname, const int check_nodef,
       }
     }
     if (!config_table[i].name) {
-      fprintf(stderr, "%s:%d: unknown tag '%s'\n", fname, line, buff);
+      cb_diag_print(CB_DIAG_CONFIG_UNKNOWN_TAG, "%s:%d: unknown tag '%s'\n",
+                    fname, line, buff);
       ret = -1;
       continue;
     }
@@ -331,7 +335,8 @@ int cb_load_conf(const char *fname, const int check_nodef,
       }
       break;
     default:
-      fprintf(stderr, _("%s:%d: invalid type for '%s'\n"), fname, line, name);
+      cb_diag_print(CB_DIAG_CONFIG_INVALID_VALUE,
+                    _("%s:%d: invalid type for '%s'\n"), fname, line, name);
       ret = -1;
       break;
     }
@@ -351,8 +356,9 @@ int cb_load_conf(const char *fname, const int check_nodef,
   if (check_nodef) {
     for (i = 2; config_table[i].name; i++) {
       if (config_table[i].val == NULL) {
-        fprintf(stderr, "%s: no definition of '%s'\n", fname,
-                config_table[i].name);
+        cb_diag_print(CB_DIAG_CONFIG_MISSING_DEFINITION,
+                      "%s: no definition of '%s'\n", fname,
+                      config_table[i].name);
         ret = -1;
       }
     }

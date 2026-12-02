@@ -520,7 +520,8 @@ enum cb_category cb_tree_category(cb_tree x) {
       x->category = CB_CATEGORY_PROGRAM_POINTER;
       break;
     default:
-      fprintf(stderr, "Unexpected cast type -> %d\n", p->type);
+      cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected cast type -> %d\n",
+                    p->type);
       ABORT();
     }
     break;
@@ -566,8 +567,8 @@ enum cb_category cb_tree_category(cb_tree x) {
     x->category = CB_CATEGORY_BOOLEAN;
     break;
   default:
-    fprintf(stderr, "Unknown tree tag %d Category %d\n", CB_TREE_TAG(x),
-            x->category);
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unknown tree tag %d Category %d\n",
+                  CB_TREE_TAG(x), x->category);
     ABORT();
   }
 
@@ -610,7 +611,8 @@ int cb_tree_type(cb_tree x) {
     case CB_USAGE_PACKED:
       return COB_TYPE_NUMERIC_PACKED;
     default:
-      fprintf(stderr, "Unexpected numeric usage -> %d\n", f->usage);
+      cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected numeric usage -> %d\n",
+                    f->usage);
       ABORT();
     }
   case CB_CATEGORY_NUMERIC_EDITED:
@@ -620,7 +622,8 @@ int cb_tree_type(cb_tree x) {
   case CB_CATEGORY_PROGRAM_POINTER:
     return COB_TYPE_NUMERIC_BINARY;
   default:
-    fprintf(stderr, "Unexpected category -> %d\n", CB_TREE_CATEGORY(x));
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected category -> %d\n",
+                  CB_TREE_CATEGORY(x));
     ABORT();
   }
   /* NOT REACHED */
@@ -1729,7 +1732,8 @@ int cb_field_size(cb_tree x) {
       return f->size;
     }
   default:
-    fprintf(stderr, "Unexpected tree tag %d\n", CB_TREE_TAG(x));
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected tree tag %d\n",
+                  CB_TREE_TAG(x));
     ABORT();
   }
   /* NOT REACHED */
@@ -2258,7 +2262,7 @@ cb_tree cb_build_binary_op(cb_tree x, int op, cb_tree y) {
     break;
 
   default:
-    fprintf(stderr, "Unexpected operator -> %d\n", op);
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected operator -> %d\n", op);
     ABORT();
   }
 

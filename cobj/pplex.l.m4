@@ -658,7 +658,7 @@ ppopen (const char *name, struct cb_joining_ext *joining_ext, struct cb_replace_
 		if (cb_source_file) {
 			cb_error_id (CB_DIAG_COPYBOOK_NOT_FOUND, _("%s: %s"), name, strerror (errno));
 		} else {
-			perror (name);
+			cb_diag_perror (CB_DIAG_CANNOT_OPEN_FILE, name);
 		}
 		return -1;
 	}
