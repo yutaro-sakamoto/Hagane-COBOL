@@ -50,6 +50,72 @@
  *     "'%s' previously defined here", have no ID of their own.
  */
 
+/* 2xxx preprocessing */
+
+CB_DIAGDEF (2001, CB_DIAG_INVALID_CONTINUATION, "invalid-line-continuation",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A continuation line does not continue the literal correctly"))
+
+CB_DIAGDEF (2002, CB_DIAG_TEXT_AFTER_COLUMN, "text-after-column-limit",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "column-overflow",
+	    N_("Source text appears after the last column of the program text area"))
+
+CB_DIAGDEF (2003, CB_DIAG_COPYBOOK_NOT_FOUND, "copybook-not-found",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A copybook cannot be found or opened"))
+
+CB_DIAGDEF (2004, CB_DIAG_PROCESS_IGNORED, "process-statement-ignored",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("A PROCESS statement is ignored"))
+
+CB_DIAGDEF (2005, CB_DIAG_INVALID_DIRECTIVE, "invalid-directive",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("A compiler directive is not recognized and is ignored"))
+
+CB_DIAGDEF (2006, CB_DIAG_IF_NESTED_TOO_DEEP, "if-nested-too-deep",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("$IF directives are nested too deeply"))
+
+CB_DIAGDEF (2007, CB_DIAG_INVALID_IF, "invalid-if-directive",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A $IF directive has missing or invalid arguments"))
+
+CB_DIAGDEF (2008, CB_DIAG_IF_VALUE_NOT_STRING, "if-value-not-string",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A $IF directive compares an alphanumeric constant with a value that is not a string"))
+
+CB_DIAGDEF (2009, CB_DIAG_UNMATCHED_DIRECTIVE, "unmatched-conditional-directive",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A $ELSE or $END directive has no matching $IF"))
+
+CB_DIAGDEF (2010, CB_DIAG_DUPLICATE_ELSE, "duplicate-else-directive",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A $IF directive has more than one $ELSE"))
+
+CB_DIAGDEF (2011, CB_DIAG_INVALID_SET, "invalid-set-directive",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A $SET directive is not recognized"))
+
+CB_DIAGDEF (2012, CB_DIAG_INVALID_DOLLAR_DIRECTIVE, "invalid-dollar-directive",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A $ directive is not recognized"))
+
+CB_DIAGDEF (2013, CB_DIAG_CONDITIONAL_STATE, "conditional-directive-state",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A conditional directive cannot be processed after an earlier error in the $IF nesting"))
+
+CB_DIAGDEF (2014, CB_DIAG_MISSING_FINAL_NEWLINE, "missing-final-newline",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("The last line of a source file is not terminated by a newline"))
+
+CB_DIAGDEF (2015, CB_DIAG_INVALID_INDICATOR, "invalid-indicator",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("The indicator area of a fixed-format line has an invalid character"))
+
+CB_DIAGDEF (2016, CB_DIAG_PP_SYNTAX_ERROR, "preprocessor-syntax-error",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A COPY or REPLACE statement has a syntax error"))
+
 /* 4xxx semantic checks */
 
 CB_DIAGDEF (4001, CB_DIAG_UNDEFINED_NAME, "undefined-name",

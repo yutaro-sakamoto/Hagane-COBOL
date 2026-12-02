@@ -37,7 +37,7 @@
 
 #define YYDEBUG		1
 #define YYERROR_VERBOSE	1
-#define pperror cb_error
+#define pperror(...) cb_error_id (CB_DIAG_PP_SYNTAX_ERROR, __VA_ARGS__)
 
 static char *fix_filename (char *name);
 static char *fold_lower (char *name);
