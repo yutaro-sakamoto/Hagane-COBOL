@@ -431,6 +431,10 @@ extern void cb_diag_print(enum cb_diag_id id, const char *fmt,
 extern void cb_diag_print_warning(enum cb_diag_id id, const char *fmt,
                                   ...) COB_A_FORMAT23;
 extern void cb_diag_print_related(const char *fmt, ...) COB_A_FORMAT12;
+/* marks of text in the encoding of the OS or locale (see cb_os_text) */
+#define CB_OS_TEXT_BEGIN '\x1e'
+#define CB_OS_TEXT_END '\x1f'
+extern const char *cb_os_text(const char *str);
 extern void cb_diag_puts(enum cb_diag_id id, const char *str);
 extern void cb_diag_perror(enum cb_diag_id id, const char *str);
 extern void cb_diag_perror_related(const char *str);

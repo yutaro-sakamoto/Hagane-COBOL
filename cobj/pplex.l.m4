@@ -656,7 +656,7 @@ ppopen (const char *name, struct cb_joining_ext *joining_ext, struct cb_replace_
 	ppin = fopen (name, "rb");
 	if (!ppin) {
 		if (cb_source_file) {
-			cb_error_id (CB_DIAG_COPYBOOK_NOT_FOUND, _("%s: %s"), name, strerror (errno));
+			cb_error_id (CB_DIAG_COPYBOOK_NOT_FOUND, _("%s: %s"), cb_os_text (name), cb_os_text (strerror (errno)));
 		} else {
 			cb_diag_perror (CB_DIAG_CANNOT_OPEN_FILE, name);
 		}
@@ -732,7 +732,7 @@ ppcopy (const char *name, const char *lib, struct cb_joining_ext *joining_ext, s
 			}
 		}
 	}
-	cb_error_id (CB_DIAG_COPYBOOK_NOT_FOUND, _("%s: %s"), name, strerror (errno));
+	cb_error_id (CB_DIAG_COPYBOOK_NOT_FOUND, _("%s: %s"), name, cb_os_text (strerror (errno)));
 	return -1;
 }
 

@@ -43,6 +43,10 @@
 #ifndef _WIN32
 #include <sys/wait.h>
 #endif
+#if !defined(_WIN32) && defined(HAVE_ICONV)
+#include <iconv.h>
+#include <langinfo.h>
+#endif
 #ifdef _WIN32
 #include <io.h>
 #include <windows.h> /* MoveFileExW */
@@ -70,6 +74,8 @@ struct sarif_item {
   enum cb_diag_id id;
   int is_error;
   int is_note; /* level "note" (is_error is 0) */
+  int os_text; /* text in the OS or locale encoding, not in that of the
+                  COBOL source (see utf8_text) */
   char *file;  /* NULL: no location */
   int line;
   char *text;
@@ -369,6 +375,8 @@ void cb_sarif_add(enum cb_diag_id id, int is_error, const char *file, int line,
   item->logical_name = sarif_strdup(logical_name);
   item->logical_fqn = sarif_strdup(logical_fqn);
   item->related_tail = &item->related;
+  /* results are about the COBOL source; notifications about the run */
+  item->os_text = sarif_is_notification(id);
   if (sarif_is_notification(id)) {
     *notifications_tail = item;
     notifications_tail = &item->next;
@@ -441,6 +449,162 @@ static void jnext(void) {
     fputc('\n', jout);
   }
   jindent();
+}
+
+/*
+ * Conversion to UTF-8, by origin of the text (issue #131):
+ *   - text from the COBOL source (names, literals) is CP932 in the
+ *     Shift_JIS build and UTF-8 in the UTF-8 build;
+ *   - paths, strerror () messages and the output of other programs are in
+ *     the encoding of the locale (POSIX) or the ANSI code page (Windows).
+ * A diagnostic message is converted part by part: the parts marked with
+ * cb_os_text () are OS text, the rest has the origin of the diagnostic.
+ * Bytes that cannot be converted become U+FFFD; if a converter is not
+ * available, the bytes are kept, and jstring () replaces invalid UTF-8.
+ */
+enum text_origin { ORIGIN_SOURCE, ORIGIN_OS };
+
+/* Append LEN bytes of S, converted from ORIGIN, to *OUT (size *SIZE) */
+#ifdef _WIN32
+static unsigned int origin_codepage(enum text_origin origin) {
+#ifdef I18N_UTF8
+  return origin == ORIGIN_SOURCE ? CP_UTF8 : GetACP();
+#else
+  return origin == ORIGIN_SOURCE ? 932 : GetACP();
+#endif
+}
+#elif defined(HAVE_ICONV)
+static iconv_t origin_iconv(enum text_origin origin) {
+  static iconv_t cd[2] = {(iconv_t)-2, (iconv_t)-2};
+  const char *from;
+
+  if (cd[origin] == (iconv_t)-2) {
+#ifdef I18N_UTF8
+    from = origin == ORIGIN_SOURCE ? "UTF-8" : nl_langinfo(CODESET);
+#else
+    from = origin == ORIGIN_SOURCE ? "CP932" : nl_langinfo(CODESET);
+#endif
+    /* In the C locale the codeset is ASCII, which says nothing about
+       bytes above 0x7F: they are taken as UTF-8, as is usual for paths */
+    if (!from || !*from || !strcmp(from, "UTF-8") || !strcmp(from, "utf8") ||
+        !strcmp(from, "ANSI_X3.4-1968") || !strcmp(from, "US-ASCII") ||
+        !strcmp(from, "646")) {
+      cd[origin] = (iconv_t)-1; /* already UTF-8 */
+    } else {
+      cd[origin] = iconv_open("UTF-8", from);
+    }
+  }
+  return cd[origin];
+}
+#endif
+
+static char *append_converted(char *out, const char *s, size_t len,
+                              enum text_origin origin) {
+  char *part = NULL;
+  size_t olen = out ? strlen(out) : 0;
+  char *p;
+
+#ifdef _WIN32
+  {
+    unsigned int cp = origin_codepage(origin);
+    int nw, nu;
+    wchar_t *w;
+
+    if (cp != CP_UTF8 && len > 0) {
+      nw = MultiByteToWideChar(cp, 0, s, (int)len, NULL, 0);
+      w = nw > 0 ? malloc(sizeof(wchar_t) * (size_t)nw) : NULL;
+      if (w && MultiByteToWideChar(cp, 0, s, (int)len, w, nw) == nw) {
+        nu = WideCharToMultiByte(CP_UTF8, 0, w, nw, NULL, 0, NULL, NULL);
+        part = nu > 0 ? malloc((size_t)nu + 1) : NULL;
+        if (part) {
+          WideCharToMultiByte(CP_UTF8, 0, w, nw, part, nu, NULL, NULL);
+          part[nu] = 0;
+        }
+      }
+      free(w);
+    }
+  }
+#elif defined(HAVE_ICONV)
+  {
+    iconv_t cd = origin_iconv(origin);
+    ICONV_CONST char *in;
+    char *o;
+    size_t inleft, outleft, cap;
+
+    if (cd != (iconv_t)-1 && len > 0) {
+      cap = len * 4 + 4;
+      part = malloc(cap);
+      if (part) {
+        iconv(cd, NULL, NULL, NULL, NULL);
+        in = (ICONV_CONST char *)s;
+        inleft = len;
+        o = part;
+        outleft = cap - 1;
+        while (inleft > 0) {
+          if (iconv(cd, &in, &inleft, &o, &outleft) != (size_t)-1) {
+            break;
+          }
+          if (errno == E2BIG || outleft < 3) {
+            break; /* cannot happen: 4 bytes for each byte */
+          }
+          /* invalid or incomplete sequence: U+FFFD for one byte */
+          memcpy(o, "\xEF\xBF\xBD", 3);
+          o += 3;
+          outleft -= 3;
+          in++;
+          inleft--;
+          iconv(cd, NULL, NULL, NULL, NULL);
+        }
+        *o = 0;
+      }
+    }
+  }
+#else
+  (void)origin;
+#endif
+  if (!part) {
+    /* no conversion: the bytes as they are */
+    part = malloc(len + 1);
+    if (!part) {
+      sarif_lost = 1;
+      return out;
+    }
+    memcpy(part, s, len);
+    part[len] = 0;
+  }
+  p = realloc(out, olen + strlen(part) + 1);
+  if (!p) {
+    sarif_lost = 1;
+    free(part);
+    return out;
+  }
+  strcpy(p + olen, part);
+  free(part);
+  return p;
+}
+
+/* UTF-8 text of S, whose parts outside cb_os_text () marks have the
+   origin OS_DEFAULT ? ORIGIN_OS : ORIGIN_SOURCE.  The caller frees it. */
+static char *utf8_text(const char *s, int os_default) {
+  enum text_origin base = os_default ? ORIGIN_OS : ORIGIN_SOURCE;
+  enum text_origin origin = base;
+  const char *start = s;
+  char *out = NULL;
+
+  if (!s) {
+    return NULL;
+  }
+  for (;; s++) {
+    if (*s == 0 || *s == CB_OS_TEXT_BEGIN || *s == CB_OS_TEXT_END) {
+      out = append_converted(out, start, (size_t)(s - start), origin);
+      if (*s == 0) {
+        break;
+      }
+      origin = *s == CB_OS_TEXT_BEGIN ? ORIGIN_OS : base;
+      start = s + 1;
+    }
+  }
+  return out;
 }
 
 /*
@@ -602,6 +766,22 @@ static void jkey_text(const char *key, const char *text) {
   jclose('}');
 }
 
+/* The "message" of a diagnostic, converted to UTF-8 */
+static void jkey_message(const char *text, int os_text) {
+  char *utf8 = utf8_text(text, os_text);
+
+  jkey_text("message", utf8 ? utf8 : text);
+  free(utf8);
+}
+
+/* A string from the COBOL source, converted to UTF-8 */
+static void jkey_source_string(const char *key, const char *value) {
+  char *utf8 = utf8_text(value, 0);
+
+  jkey_string(key, utf8 ? utf8 : value);
+  free(utf8);
+}
+
 /*
  * URI reference of a file name (RFC 3986).  Unreserved characters and
  * the "/" separator are written as they are; everything else is
@@ -611,13 +791,26 @@ static void jkey_text(const char *key, const char *text) {
  */
 static void juri(const char *file) {
   static const char hex[] = "0123456789ABCDEF";
-  const unsigned char *p = (const unsigned char *)file;
+  const unsigned char *p;
   char *buf, *q;
+#ifdef _WIN32
+  /* on Windows the bytes are in the ANSI code page: percent-encode their
+     UTF-8 form; on POSIX the bytes of the path are encoded as they are */
+  char *utf8 = utf8_text(file, 1);
+
+  if (utf8) {
+    file = utf8;
+  }
+#endif
+  p = (const unsigned char *)file;
 
   buf = malloc(strlen(file) * 3 + 16);
   if (!buf) {
     sarif_lost = 1;
     jstring("");
+#ifdef _WIN32
+    free(utf8);
+#endif
     return;
   }
   q = buf;
@@ -649,6 +842,9 @@ static void juri(const char *file) {
   *q = 0;
   jstring(buf);
   free(buf);
+#ifdef _WIN32
+  free(utf8);
+#endif
 }
 
 static void jphysical(const char *file, int line) {
@@ -675,8 +871,8 @@ static void jlocations(const struct sarif_item *item) {
   if (item->logical_fqn) {
     jopen("logicalLocations", '[');
     jopen(NULL, '{');
-    jkey_string("name", item->logical_name);
-    jkey_string("fullyQualifiedName", item->logical_fqn);
+    jkey_source_string("name", item->logical_name);
+    jkey_source_string("fullyQualifiedName", item->logical_fqn);
     jkey_string("kind", "function");
     jclose('}');
     jclose(']');
@@ -816,7 +1012,7 @@ static void write_document(FILE *out, int status, int status_known) {
     for (item = notifications; item; item = item->next) {
       jopen(NULL, '{');
       jkey_string("level", jlevel_of(item));
-      jkey_text("message", item->text);
+      jkey_message(item->text, item->os_text);
       jlocations(item);
       if (item->id != CB_DIAG_NONE) {
         jopen("descriptor", '{');
@@ -842,14 +1038,14 @@ static void write_document(FILE *out, int status, int status_known) {
     jopen(NULL, '{');
     jrule_ref("ruleId", "ruleIndex", item->id, rule_index);
     jkey_string("level", jlevel_of(item));
-    jkey_text("message", item->text);
+    jkey_message(item->text, item->os_text);
     jlocations(item);
     if (item->related) {
       jopen("relatedLocations", '[');
       for (n = 1, rel = item->related; rel; rel = rel->next, n++) {
         jopen(NULL, '{');
         jkey_int("id", n);
-        jkey_text("message", rel->text);
+        jkey_message(rel->text, item->os_text);
         if (rel->file) {
           jphysical(rel->file, rel->line);
         }

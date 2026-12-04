@@ -189,6 +189,40 @@ static void print_error_source_context(const char *file, const int line) {
 }
 
 /*
+ * Text in a diagnostic message that does not come from the COBOL source,
+ * such as a path or a strerror () message, is in the encoding of the OS
+ * or the locale.  cb_os_text () marks such an argument, so that the SARIF
+ * output converts it as such; the marks are never written.  The result is
+ * valid until cb_os_text () has been called CB_OS_TEXT_BUFFERS more times.
+ */
+#define CB_OS_TEXT_BUFFERS 4
+
+const char *cb_os_text(const char *str) {
+  static char buff[CB_OS_TEXT_BUFFERS][COB_SMALL_BUFF];
+  static int next = 0;
+  const int err = errno; /* an argument next to it may use errno */
+  char *p = buff[next];
+
+  next = (next + 1) % CB_OS_TEXT_BUFFERS;
+  snprintf(p, COB_SMALL_BUFF, "%c%s%c", CB_OS_TEXT_BEGIN, str ? str : "",
+           CB_OS_TEXT_END);
+  errno = err;
+  return p;
+}
+
+/* Copy of STR without the marks of cb_os_text () */
+static void strip_os_text_marks(char *dst, const char *src, size_t size) {
+  size_t n = 0;
+
+  for (; *src && n + 1 < size; src++) {
+    if (*src != CB_OS_TEXT_BEGIN && *src != CB_OS_TEXT_END) {
+      dst[n++] = *src;
+    }
+  }
+  dst[n] = 0;
+}
+
+/*
  * Paragraph (or section) the diagnostic is in, for the SARIF output:
  * name, and PROGRAM.SECTION.PARAGRAPH.  Returns 0 when neither is known.
  */
@@ -203,8 +237,12 @@ static int logical_location(char *name, size_t name_size, char *fqn,
     cb_get_jisword_buff((const char *)current_paragraph->name, paragraph,
                         sizeof(paragraph));
   }
+  /* the parser names the section it opens itself "MAIN" (statements
+     without a paragraph) or "MAIN SECTION" (paragraphs without a section);
+     neither is written by the user */
   if (current_section &&
-      strcmp((const char *)(current_section->name), "MAIN")) {
+      strcmp((const char *)(current_section->name), "MAIN") &&
+      strcmp((const char *)(current_section->name), "MAIN SECTION")) {
     cb_get_jisword_buff((const char *)current_section->name, section,
                         sizeof(section));
   }
@@ -336,7 +374,10 @@ static void print_error(enum cb_diag_id id, int related, int is_error,
       break;
     }
     if (text) {
-      fprintf(stderr, "%s\n", errmsgbuff);
+      char plain[COB_NORMAL_BUFF];
+
+      strip_os_text_marks(plain, errmsgbuff, sizeof(plain));
+      fprintf(stderr, "%s\n", plain);
     }
   }
   for (cnt = 0; cnt < max_names; cnt++) {
