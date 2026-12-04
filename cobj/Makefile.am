@@ -18,11 +18,11 @@
 # Boston, MA 02110-1301 USA
 
 bin_PROGRAMS = cobj
-cobj_SOURCES = cobj.c cobj.h config.c tree.c tree.h reserved.c error.c \
+cobj_SOURCES = cobj.c cobj.h config.c tree.c tree.h reserved.c error.c sarif.c \
 	parser.c parser.h scanner.c field.c typeck.c codegen.c esql.c \
 	esql-parser.c esql-parser.h esql-scanner.c \
 	ppparse.c ppparse.h pplex.c \
-	config.def flag.def warning.def exception.def system.def
+	config.def flag.def warning.def diagnostic.def exception.def system.def
 
 cobj_CFLAGS = -I$(top_srcdir)
 cobj_LDADD = $(COBJ_LIBS) $(top_builddir)/lib/libsupport.a

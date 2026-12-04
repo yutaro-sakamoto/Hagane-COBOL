@@ -15,7 +15,7 @@ void esql_error(const char *msg);
 void esql_parser_init(void);
 
 void esql_error(const char *msg) {
-  cb_error("ESQL parse error: %s", msg);
+  cb_error_id(CB_DIAG_ESQL_SYNTAX_ERROR, "ESQL parse error: %s", msg);
 }
 
 /* Parse result: set by grammar actions, read by cb_parse_exec_sql */

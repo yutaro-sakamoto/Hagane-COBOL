@@ -22,6 +22,7 @@
 #include "config.h"
 
 #include <ctype.h>
+#include <errno.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,6 +40,21 @@
 
 static char *errnamebuff = NULL;
 static char *errmsgbuff = NULL;
+
+const struct cb_diag_def cb_diag_table[CB_DIAG_MAX] = {
+    {0, NULL, CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL, NULL},
+#undef CB_DIAGDEF
+#define CB_DIAGDEF(code, tag, name, kind, level, wflag, desc)                  \
+  {code, name, kind, level, wflag, desc},
+#include "diagnostic.def"
+#undef CB_DIAGDEF
+};
+
+/* The diagnostic being printed, for the structured output.  A related line
+   (such as "previously defined here") belongs to the diagnostic before it
+   and has no ID of its own. */
+static enum cb_diag_id current_diag_id = CB_DIAG_NONE;
+static int current_diag_related = 0;
 
 /* Source file the context is currently read from, the line the stream is
    positioned at, and the buffer one source line is read into.  The file is
@@ -172,8 +188,80 @@ static void print_error_source_context(const char *file, const int line) {
   print_source_context(line);
 }
 
-static void print_error(char *file, int line, const char *prefix,
+/*
+ * Text in a diagnostic message that does not come from the COBOL source,
+ * such as a path or a strerror () message, is in the encoding of the OS
+ * or the locale.  cb_os_text () marks such an argument, so that the SARIF
+ * output converts it as such; the marks are never written.  The result is
+ * valid until cb_os_text () has been called CB_OS_TEXT_BUFFERS more times.
+ */
+#define CB_OS_TEXT_BUFFERS 4
+
+const char *cb_os_text(const char *str) {
+  static char buff[CB_OS_TEXT_BUFFERS][COB_SMALL_BUFF];
+  static int next = 0;
+  const int err = errno; /* an argument next to it may use errno */
+  char *p = buff[next];
+
+  next = (next + 1) % CB_OS_TEXT_BUFFERS;
+  snprintf(p, COB_SMALL_BUFF, "%c%s%c", CB_OS_TEXT_BEGIN, str ? str : "",
+           CB_OS_TEXT_END);
+  errno = err;
+  return p;
+}
+
+/* Copy of STR without the marks of cb_os_text () */
+static void strip_os_text_marks(char *dst, const char *src, size_t size) {
+  size_t n = 0;
+
+  for (; *src && n + 1 < size; src++) {
+    if (*src != CB_OS_TEXT_BEGIN && *src != CB_OS_TEXT_END) {
+      dst[n++] = *src;
+    }
+  }
+  dst[n] = 0;
+}
+
+/*
+ * Paragraph (or section) the diagnostic is in, for the SARIF output:
+ * name, and PROGRAM.SECTION.PARAGRAPH.  Returns 0 when neither is known.
+ */
+static int logical_location(char *name, size_t name_size, char *fqn,
+                            size_t fqn_size) {
+  char program[COB_MINI_BUFF] = "";
+  char section[COB_MINI_BUFF] = "";
+  char paragraph[COB_MINI_BUFF] = "";
+
+  if (current_paragraph && strstr((const char *)(current_paragraph->name),
+                                  "_SECTION__DEFAULT_PARAGRAPH") == NULL) {
+    cb_get_jisword_buff((const char *)current_paragraph->name, paragraph,
+                        sizeof(paragraph));
+  }
+  /* the parser names the section it opens itself "MAIN" (statements
+     without a paragraph) or "MAIN SECTION" (paragraphs without a section);
+     neither is written by the user */
+  if (current_section &&
+      strcmp((const char *)(current_section->name), "MAIN") &&
+      strcmp((const char *)(current_section->name), "MAIN SECTION")) {
+    cb_get_jisword_buff((const char *)current_section->name, section,
+                        sizeof(section));
+  }
+  if (!paragraph[0] && !section[0]) {
+    return 0;
+  }
+  if (current_program && current_program->program_id) {
+    snprintf(program, sizeof(program), "%s", current_program->program_id);
+  }
+  snprintf(name, name_size, "%s", paragraph[0] ? paragraph : section);
+  snprintf(fqn, fqn_size, "%s%s%s%s%s", program, section[0] ? "." : "", section,
+           paragraph[0] ? "." : "", paragraph);
+  return 1;
+}
+
+static void print_error(enum cb_diag_id id, int related, int is_error,
+                        char *file, int line, const char *prefix,
                         const char *fmt, va_list ap) {
+  const int text = !cb_sarif_text_suppressed();
   int flag_too_many_names = 0;
   static struct cb_label *last_section = NULL;
   static struct cb_label *last_paragraph = NULL;
@@ -186,6 +274,11 @@ static void print_error(char *file, int line, const char *prefix,
   file = file ? file : cb_source_file;
   line = line ? line : cb_source_line;
 
+  if (!related) {
+    current_diag_id = id;
+  }
+  current_diag_related = related;
+
   /* print the paragraph or section name */
   if (current_section != last_section || current_paragraph != last_paragraph) {
     char msgword[COB_MINI_BUFF];
@@ -193,19 +286,25 @@ static void print_error(char *file, int line, const char *prefix,
                                     "_SECTION__DEFAULT_PARAGRAPH") == NULL) {
       cb_get_jisword_buff((const char *)current_paragraph->name, msgword,
                           sizeof(msgword));
-      fprintf(stderr, _("%s: In paragraph '%s':\n"), file, msgword);
+      if (text) {
+        fprintf(stderr, _("%s: In paragraph '%s':\n"), file, msgword);
+      }
     } else if (current_section &&
                strcmp((const char *)(current_section->name), "MAIN")) {
       cb_get_jisword_buff((const char *)current_section->name, msgword,
                           sizeof(msgword));
-      fprintf(stderr, _("%s: In section '%s':\n"), file, msgword);
+      if (text) {
+        fprintf(stderr, _("%s: In section '%s':\n"), file, msgword);
+      }
     }
     last_section = current_section;
     last_paragraph = current_paragraph;
   }
 
   /* print error */
-  fprintf(stderr, "%s:%d: %s", file, line, prefix);
+  if (text) {
+    fprintf(stderr, "%s:%d: %s", file, line, prefix);
+  }
   if (!errmsgbuff) {
     errmsgbuff = cobc_malloc(COB_NORMAL_BUFF);
   }
@@ -239,8 +338,14 @@ static void print_error(char *file, int line, const char *prefix,
   }
 
   if (flag_too_many_names) {
-    fputs(_("Internal error: Too many params in message. output suppressed.\n"),
-          stderr);
+    snprintf(errmsgbuff, COB_NORMAL_BUFF, "%s",
+             _("Internal error: Too many params in message. output "
+               "suppressed."));
+    if (text) {
+      fputs(_("Internal error: Too many params in message. output "
+              "suppressed.\n"),
+            stderr);
+    }
   } else {
     /* error output */
     switch (cnt) {
@@ -268,7 +373,12 @@ static void print_error(char *file, int line, const char *prefix,
                allname[2], allname[3], allname[4]);
       break;
     }
-    fprintf(stderr, "%s\n", errmsgbuff);
+    if (text) {
+      char plain[COB_NORMAL_BUFF];
+
+      strip_os_text_marks(plain, errmsgbuff, sizeof(plain));
+      fprintf(stderr, "%s\n", plain);
+    }
   }
   for (cnt = 0; cnt < max_names; cnt++) {
     if (p_bfree[cnt]) {
@@ -276,7 +386,22 @@ static void print_error(char *file, int line, const char *prefix,
     }
   }
 
-  print_error_source_context(file, line);
+  if (cb_sarif_collecting()) {
+    if (related) {
+      cb_sarif_add_related(file, line, errmsgbuff);
+    } else {
+      char name[COB_MINI_BUFF];
+      char fqn[COB_SMALL_BUFF];
+      const int known = logical_location(name, sizeof(name), fqn, sizeof(fqn));
+
+      cb_sarif_add(id, is_error, file, line, errmsgbuff, known ? name : NULL,
+                   known ? fqn : NULL);
+    }
+  }
+
+  if (text) {
+    print_error_source_context(file, line);
+  }
 }
 
 char *check_filler_name(char *name) {
@@ -286,44 +411,241 @@ char *check_filler_name(char *name) {
   return name;
 }
 
+/* Print a warning or an error at file:line (NULL and 0 for the current
+   position of the scanner) and count it. */
+static void print_diagnostic(enum cb_diag_id id, int related, char *file,
+                             int line, int is_error, const char *fmt,
+                             va_list ap) {
+  print_error(id, related, is_error, file, line,
+              is_error ? "Error: " : "Warning: ", fmt, ap);
+  if (is_error) {
+    errorcount++;
+  } else {
+    warningcount++;
+  }
+}
+
 void cb_warning(const char *fmt, ...) {
   va_list ap;
 
   va_start(ap, fmt);
-  print_error(NULL, 0, "Warning: ", fmt, ap);
+  print_diagnostic(CB_DIAG_NONE, 0, NULL, 0, 0, fmt, ap);
   va_end(ap);
-
-  warningcount++;
 }
 
 void cb_error(const char *fmt, ...) {
   va_list ap;
 
   va_start(ap, fmt);
-  print_error(NULL, 0, "Error: ", fmt, ap);
+  print_diagnostic(CB_DIAG_NONE, 0, NULL, 0, 1, fmt, ap);
   va_end(ap);
-
-  errorcount++;
 }
 
 void cb_warning_x(cb_tree x, const char *fmt, ...) {
   va_list ap;
 
   va_start(ap, fmt);
-  print_error((char *)(x->source_file), x->source_line, "Warning: ", fmt, ap);
+  print_diagnostic(CB_DIAG_NONE, 0, (char *)(x->source_file), x->source_line, 0,
+                   fmt, ap);
   va_end(ap);
-
-  warningcount++;
 }
 
 void cb_error_x(cb_tree x, const char *fmt, ...) {
   va_list ap;
 
   va_start(ap, fmt);
-  print_error((char *)(x->source_file), x->source_line, "Error: ", fmt, ap);
+  print_diagnostic(CB_DIAG_NONE, 0, (char *)(x->source_file), x->source_line, 1,
+                   fmt, ap);
   va_end(ap);
+}
 
-  errorcount++;
+void cb_warning_id(enum cb_diag_id id, const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_diagnostic(id, 0, NULL, 0, 0, fmt, ap);
+  va_end(ap);
+}
+
+void cb_error_id(enum cb_diag_id id, const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_diagnostic(id, 0, NULL, 0, 1, fmt, ap);
+  va_end(ap);
+}
+
+void cb_warning_x_id(enum cb_diag_id id, cb_tree x, const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_diagnostic(id, 0, (char *)(x->source_file), x->source_line, 0, fmt, ap);
+  va_end(ap);
+}
+
+void cb_error_x_id(enum cb_diag_id id, cb_tree x, const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_diagnostic(id, 0, (char *)(x->source_file), x->source_line, 1, fmt, ap);
+  va_end(ap);
+}
+
+/* A line that completes the diagnostic printed just before it */
+void cb_warning_related(const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_diagnostic(CB_DIAG_NONE, 1, NULL, 0, 0, fmt, ap);
+  va_end(ap);
+}
+
+void cb_error_related(const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_diagnostic(CB_DIAG_NONE, 1, NULL, 0, 1, fmt, ap);
+  va_end(ap);
+}
+
+void cb_warning_x_related(cb_tree x, const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_diagnostic(CB_DIAG_NONE, 1, (char *)(x->source_file), x->source_line, 0,
+                   fmt, ap);
+  va_end(ap);
+}
+
+void cb_error_x_related(cb_tree x, const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_diagnostic(CB_DIAG_NONE, 1, (char *)(x->source_file), x->source_line, 1,
+                   fmt, ap);
+  va_end(ap);
+}
+
+/*
+ * Messages written without the "file:line: Error:" form: command-line and
+ * configuration errors, internal errors and resource failures.  The text
+ * is written to stderr exactly as given, and nothing is counted.  After
+ * cb_sarif_start (), the SARIF output gets the same text.
+ */
+static void print_plain_text(enum cb_diag_id id, int related, int is_error,
+                             const char *str) {
+  if (!cb_sarif_text_suppressed()) {
+    fputs(str, stderr);
+  }
+  cb_sarif_add_plain(id, related, is_error, str);
+}
+
+static void print_plain(enum cb_diag_id id, int related, int is_error,
+                        const char *fmt, va_list ap) {
+  char buff[COB_MEDIUM_BUFF];
+  char *str = buff;
+  va_list ap2;
+  int len;
+
+  if (!related) {
+    current_diag_id = id;
+  }
+  current_diag_related = related;
+  if (!cb_sarif_collecting()) {
+    vfprintf(stderr, fmt, ap);
+    return;
+  }
+  va_copy(ap2, ap);
+  len = vsnprintf(buff, sizeof(buff), fmt, ap);
+  if (len >= (int)sizeof(buff)) {
+    str = malloc((size_t)len + 1);
+    if (str) {
+      vsnprintf(str, (size_t)len + 1, fmt, ap2);
+    } else {
+      str = buff;
+    }
+  }
+  va_end(ap2);
+  print_plain_text(id, related, is_error, str);
+  if (str != buff) {
+    free(str);
+  }
+}
+
+static int default_is_error(enum cb_diag_id id) {
+  return cb_diag_table[id].level == CB_DIAG_LEVEL_ERROR;
+}
+
+void cb_diag_print(enum cb_diag_id id, const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_plain(id, 0, default_is_error(id), fmt, ap);
+  va_end(ap);
+}
+
+/* For a condition whose ID is an error by default, reported as a warning */
+void cb_diag_print_warning(enum cb_diag_id id, const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_plain(id, 0, 0, fmt, ap);
+  va_end(ap);
+}
+
+void cb_diag_print_related(const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  print_plain(CB_DIAG_NONE, 1, 0, fmt, ap);
+  va_end(ap);
+}
+
+void cb_diag_puts(enum cb_diag_id id, const char *str) {
+  current_diag_id = id;
+  current_diag_related = 0;
+  if (!cb_sarif_collecting()) {
+    fputs(str, stderr);
+    return;
+  }
+  print_plain_text(id, 0, default_is_error(id), str);
+}
+
+/* perror () with an ID; the text is the one perror () writes */
+static void print_perror(enum cb_diag_id id, int related, const char *str) {
+  const int err = errno;
+  char buff[COB_MEDIUM_BUFF];
+
+  if (!cb_sarif_collecting()) {
+    perror(str);
+    return;
+  }
+  if (str && *str) {
+    snprintf(buff, sizeof(buff), "%s: %s\n", str, strerror(err));
+  } else {
+    snprintf(buff, sizeof(buff), "%s\n", strerror(err));
+  }
+  print_plain_text(id, related, related ? 0 : default_is_error(id), buff);
+}
+
+void cb_diag_perror(enum cb_diag_id id, const char *str) {
+  current_diag_id = id;
+  current_diag_related = 0;
+  print_perror(id, 0, str);
+}
+
+void cb_diag_perror_related(const char *str) {
+  current_diag_related = 1;
+  print_perror(CB_DIAG_NONE, 1, str);
+}
+
+/* flex exits with this status after a fatal error (YY_EXIT_FAILURE) */
+#define SCANNER_EXIT_FAILURE 2
+
+void cb_scanner_fatal_error(const char *msg) {
+  cb_diag_print(CB_DIAG_INTERNAL_COMPILER_ERROR, "%s\n", msg);
+  cb_sarif_finish(SCANNER_EXIT_FAILURE);
+  exit(SCANNER_EXIT_FAILURE);
 }
 
 int cb_verify(const enum cb_support tag, const char *feature) {
@@ -334,23 +656,26 @@ int cb_verify(const enum cb_support tag, const char *feature) {
     return 1;
   case CB_ARCHAIC:
     if (cb_warn_archaic) {
-      cb_warning(_("%s is archaic in %s"), feature, cb_config_name);
+      cb_warning_id(CB_DIAG_ARCHAIC_FEATURE, _("%s is archaic in %s"), feature,
+                    cb_config_name);
     }
     return 1;
   case CB_OBSOLETE:
     if (cb_warn_obsolete) {
-      cb_warning(_("%s is obsolete in %s"), feature, cb_config_name);
+      cb_warning_id(CB_DIAG_OBSOLETE_FEATURE, _("%s is obsolete in %s"),
+                    feature, cb_config_name);
     }
     return 1;
   case CB_SKIP:
     return 0;
   case CB_IGNORE:
-    cb_warning(_("%s ignored"), feature);
+    cb_warning_id(CB_DIAG_IGNORED_FEATURE, _("%s ignored"), feature);
     return 0;
   case CB_ERROR:
     return 0;
   case CB_UNCONFORMABLE:
-    cb_error(_("%s does not conform to %s"), feature, cb_config_name);
+    cb_error_id(CB_DIAG_UNCONFORMABLE_FEATURE, _("%s does not conform to %s"),
+                feature, cb_config_name);
     return 0;
   }
   return 0;
@@ -360,20 +685,22 @@ void redefinition_error(cb_tree x) {
   struct cb_word *w;
 
   w = CB_REFERENCE(x)->word;
-  cb_error_x(x, _("Redefinition of '%s'"), w->name);
-  cb_error_x(CB_VALUE(w->items), _("'%s' previously defined here"), w->name);
+  cb_error_x_id(CB_DIAG_REDEFINITION, x, _("Redefinition of '%s'"), w->name);
+  cb_error_x_related(CB_VALUE(w->items), _("'%s' previously defined here"),
+                     w->name);
 }
 
 void redefinition_warning(cb_tree x, cb_tree y) {
   struct cb_word *w;
 
   w = CB_REFERENCE(x)->word;
-  cb_warning_x(x, _("Redefinition of '%s'"), w->name);
+  cb_warning_x_id(CB_DIAG_DATA_REDEFINITION, x, _("Redefinition of '%s'"),
+                  w->name);
   if (y) {
-    cb_warning_x(y, _("'%s' previously defined here"), w->name);
+    cb_warning_x_related(y, _("'%s' previously defined here"), w->name);
   } else {
-    cb_warning_x(CB_VALUE(w->items), _("'%s' previously defined here"),
-                 w->name);
+    cb_warning_x_related(CB_VALUE(w->items), _("'%s' previously defined here"),
+                         w->name);
   }
 }
 
@@ -404,7 +731,7 @@ void undefined_error(cb_tree x) {
     jisword_cat(CB_NAME(c), errnamebuff, COB_NORMAL_MAX);
     strncat(errnamebuff, "'", COB_NORMAL_MAX);
   }
-  cb_error_x(x, _("%s undefined"), errnamebuff);
+  cb_error_x_id(CB_DIAG_UNDEFINED_NAME, x, _("%s undefined"), errnamebuff);
 }
 
 void ambiguous_error(cb_tree x) {
@@ -424,7 +751,8 @@ void ambiguous_error(cb_tree x) {
       jisword_cat(CB_NAME(l), errnamebuff, COB_NORMAL_MAX);
       strncat(errnamebuff, "'", COB_NORMAL_MAX);
     }
-    cb_error_x(x, _("%s ambiguous; need qualification"), errnamebuff);
+    cb_error_x_id(CB_DIAG_AMBIGUOUS_NAME, x,
+                  _("%s ambiguous; need qualification"), errnamebuff);
     w->error = 1;
 
     /* display all fields with the same name */
@@ -454,27 +782,31 @@ void ambiguous_error(cb_tree x) {
         break;
       }
       strcat(errnamebuff, _(" defined here"));
-      cb_error_x(y, errnamebuff);
+      cb_error_x_related(y, errnamebuff);
     }
   }
 }
 
 void group_error(cb_tree x, const char *clause) {
-  cb_error_x(x, _("Group item '%s' cannot have %s clause"),
-             check_filler_name(cb_name(x)), clause);
+  cb_error_x_id(CB_DIAG_GROUP_ITEM_CLAUSE, x,
+                _("Group item '%s' cannot have %s clause"),
+                check_filler_name(cb_name(x)), clause);
 }
 
 void level_redundant_error(cb_tree x, const char *clause) {
-  cb_error_x(x, _("Level %02d item '%s' cannot have %s clause"),
-             cb_field(x)->level, check_filler_name(cb_name(x)), clause);
+  cb_error_x_id(CB_DIAG_LEVEL_CLAUSE_NOT_ALLOWED, x,
+                _("Level %02d item '%s' cannot have %s clause"),
+                cb_field(x)->level, check_filler_name(cb_name(x)), clause);
 }
 
 void level_require_error(cb_tree x, const char *clause) {
-  cb_error_x(x, _("Level %02d item '%s' requires %s clause"),
-             cb_field(x)->level, check_filler_name(cb_name(x)), clause);
+  cb_error_x_id(CB_DIAG_LEVEL_CLAUSE_REQUIRED, x,
+                _("Level %02d item '%s' requires %s clause"),
+                cb_field(x)->level, check_filler_name(cb_name(x)), clause);
 }
 
 void level_except_error(cb_tree x, const char *clause) {
-  cb_error_x(x, _("Level %02d item '%s' cannot have other than %s clause"),
-             cb_field(x)->level, check_filler_name(cb_name(x)), clause);
+  cb_error_x_id(CB_DIAG_LEVEL_CLAUSE_ONLY, x,
+                _("Level %02d item '%s' cannot have other than %s clause"),
+                cb_field(x)->level, check_filler_name(cb_name(x)), clause);
 }

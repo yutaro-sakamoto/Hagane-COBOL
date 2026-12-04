@@ -59,6 +59,9 @@
     <ClCompile Include="..\..\cobj\error.c">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\cobj\sarif.c">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="..\..\cobj\field.c">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -112,6 +115,9 @@
       <Filter>Source Files</Filter>
     </None>
     <None Include="..\..\cobj\system.def">
+      <Filter>Source Files</Filter>
+    </None>
+    <None Include="..\..\cobj\diagnostic.def">
       <Filter>Source Files</Filter>
     </None>
     <None Include="..\..\cobj\warning.def">

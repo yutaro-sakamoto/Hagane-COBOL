@@ -188,6 +188,16 @@ AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <time.h>]], [[timezone = 3600;]])]
 # Checks for internationalization stuff
 AM_ICONV
 
+# The Shift_JIS build converts COBOL source text from CP932 to UTF-8 for
+# the SARIF diagnostics output, which needs a working iconv.  The UTF-8
+# build does not.
+if test "$enable_utf8" != "yes" && test "$am_func_iconv" != "yes"; then
+  AC_MSG_WARN([no working iconv was found.
+Japanese text in the SARIF diagnostics output (-fdiagnostics-format=sarif)
+cannot be converted from Shift_JIS to UTF-8.  On RHEL 9 family systems,
+install the glibc-gconv-extra package and run configure again.])
+fi
+
 # Checks for getopt_long.
 # Cygwin has getopt_long_only prototype in kpathsea/getopt.h
 # FreeBSD has gnugetopt library - needs checking

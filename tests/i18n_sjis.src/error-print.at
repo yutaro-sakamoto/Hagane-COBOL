@@ -127,3 +127,37 @@ AT_CHECK([${COMPILE} -free prog.cob], [1], [],
 ])
 
 AT_CLEANUP
+
+AT_SETUP([SARIF output of Japanese names])
+
+AT_DATA([prog.cob], [
+       identification division.
+       program-id. prog.
+       procedure division.
+       ŒvŽZˆ—.
+           display –¢’è‹`€–Ú.
+           stop run.
+])
+
+AT_DATA([copy.cob], [
+       identification division.
+       program-id. prog.
+       procedure division.
+           copy "‘¶Ý‚µ‚È‚¢".
+           stop run.
+])
+
+# The SARIF document is UTF-8, whatever the encoding of the source: the
+# names come from the source; the strerror () text after the copybook name
+# keeps the encoding of the locale.  The patterns are the UTF-8 bytes.
+AT_CHECK([printf '\047\346\234\252\345\256\232\347\276\251\351\240\205\347\233\256\047 undefined\n"name": "\350\250\210\347\256\227\345\207\246\347\220\206"\n"fullyQualifiedName": "prog.\350\250\210\347\256\227\345\207\246\347\220\206"\n' > names.txt], [0])
+AT_CHECK([printf '"text": "\345\255\230\345\234\250\343\201\227\343\201\252\343\201\204: \n' > copy.txt], [0])
+
+AT_CHECK([${COMPILE_ONLY} -fdiagnostics-format=sarif prog.cob 2> prog.sarif], [1])
+AT_CHECK([grep -c -F -f names.txt prog.sarif], [0], [3
+])
+AT_CHECK([${COMPILE_ONLY} -fdiagnostics-format=sarif copy.cob 2> copy.sarif], [1])
+AT_CHECK([grep -c -F -f copy.txt copy.sarif], [0], [1
+])
+
+AT_CLEANUP

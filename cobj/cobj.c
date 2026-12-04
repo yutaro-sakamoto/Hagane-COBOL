@@ -156,6 +156,8 @@ int cb_default_select_lock_mode = COB_LOCK_MANUAL;
 #define OPTION_ID_JAR (1026)
 #define OPTION_ID_INFO_JSON (1027)
 #define OPTION_ID_LOCK_MODE_AUTOMATIC (1028)
+#define OPTION_ID_DIAGNOSTICS_FORMAT (1029)
+#define OPTION_ID_DIAGNOSTICS_SARIF_FILE (1030)
 
 int external_flg = 0;
 int errorcount = 0;
@@ -321,6 +323,10 @@ static const struct option long_options[] = {
     {"constant", optional_argument, NULL, '3'},
     {"fdefaultbyte", required_argument, NULL, OPTION_ID_DEFAULT_BYTE},
     {"lock-mode-automatic", no_argument, NULL, OPTION_ID_LOCK_MODE_AUTOMATIC},
+    {"fdiagnostics-format", required_argument, NULL,
+     OPTION_ID_DIAGNOSTICS_FORMAT},
+    {"fdiagnostics-sarif-file", required_argument, NULL,
+     OPTION_ID_DIAGNOSTICS_SARIF_FILE},
 #undef CB_FLAG
 #define CB_FLAG(var, name, doc)                                                \
   {"f" name, no_argument, &var, 1}, {"fno-" name, no_argument, &var, 0},
@@ -355,15 +361,17 @@ static const char *cob_copy_dir;
  */
 
 void cobc_abort(const char *filename, const int linenum) {
-  fprintf(stderr, "%s:%d: Internal compiler error\n", filename, linenum);
+  cb_diag_print(CB_DIAG_INTERNAL_COMPILER_ERROR,
+                "%s:%d: Internal compiler error\n", filename, linenum);
   (void)longjmp(cob_jmpbuf, 1);
 }
 
 void cobc_tree_cast_error(cb_tree x, const char *filen, const int linenum,
                           const int tagnum) {
-  fprintf(stderr, "%s:%d: Invalid type cast from '%s'\n", filen, linenum,
-          x ? cb_name(x) : "null");
-  fprintf(stderr, "Tag 1 %d Tag 2 %d\n", x ? CB_TREE_TAG(x) : 0, tagnum);
+  cb_diag_print(CB_DIAG_INTERNAL_COMPILER_ERROR,
+                "%s:%d: Invalid type cast from '%s'\n", filen, linenum,
+                x ? cb_name(x) : "null");
+  cb_diag_print_related("Tag 1 %d Tag 2 %d\n", x ? CB_TREE_TAG(x) : 0, tagnum);
   (void)longjmp(cob_jmpbuf, 1);
 }
 
@@ -372,8 +380,8 @@ void *cobc_malloc(const size_t size) {
 
   mptr = calloc(1, size);
   if (!mptr) {
-    fprintf(stderr, "Cannot allocate %d bytes of memory - Aborting\n",
-            (int)size);
+    cb_diag_print(CB_DIAG_OUT_OF_MEMORY,
+                  "Cannot allocate %d bytes of memory - Aborting\n", (int)size);
     fflush(stderr);
     (void)longjmp(cob_jmpbuf, 1);
   }
@@ -385,8 +393,9 @@ void *cobc_realloc(void *prevptr, const size_t size) {
 
   mptr = realloc(prevptr, size);
   if (!mptr) {
-    fprintf(stderr, "Cannot reallocate %d bytes of memory - Aborting\n",
-            (int)size);
+    cb_diag_print(CB_DIAG_OUT_OF_MEMORY,
+                  "Cannot reallocate %d bytes of memory - Aborting\n",
+                  (int)size);
     fflush(stderr);
     (void)longjmp(cob_jmpbuf, 1);
   }
@@ -448,14 +457,16 @@ void cb_constant_list_add(char *buff) {
 
   if ((s1 && s2) || buff == s1 || buff == s2) {
     /* ERROR */
-    fprintf(stderr, "Invalid format constant option : %s \n", buff);
+    cb_diag_print(CB_DIAG_INVALID_CONSTANT_OPTION,
+                  "Invalid format constant option : %s \n", buff);
     free(p);
     return;
   } else if (s1) {
     if (strlen(s1) < 3 || s1 == strrchr(buff, '\"') ||
         strlen(strchr(s1 + 1, '\"')) > 1) {
       /* ERROR */
-      fprintf(stderr, "Invalid format constant option1 : %s \n", buff);
+      cb_diag_print(CB_DIAG_INVALID_CONSTANT_OPTION,
+                    "Invalid format constant option1 : %s \n", buff);
       free(p->name);
       free(p->alphavalue);
       free(p);
@@ -468,7 +479,8 @@ void cb_constant_list_add(char *buff) {
     p->type = CB_CONSTANT_TYPE_ALPANUM;
     p->numvalue = -1;
   } else if (s2) {
-    cb_warning(_("'%s' not implemented"), "CONSTANT NUMLIC LITERAL");
+    cb_warning_id(CB_DIAG_UNSUPPORTED_OPTION, _("'%s' not implemented"),
+                  "CONSTANT NUMLIC LITERAL");
     free(p);
     return;
   } else {
@@ -781,6 +793,8 @@ static void cobc_clean_up(int status) {
   int i;
   char buff[COB_SMALL_BUFF];
 
+  cb_sarif_finish(status);
+
   if (cb_listing_file) {
     fclose(cb_listing_file);
     cb_listing_file = NULL;
@@ -818,16 +832,17 @@ static void cobc_clean_up(int status) {
   }
 }
 
-static void cobc_terminate(const char *str) {
-  fprintf(stderr, "cobj: ");
+static void cobc_terminate(enum cb_diag_id id, const char *str) {
+  cb_diag_print(id, "cobj: ");
   fflush(stderr);
-  perror(str);
+  cb_diag_perror_related(str);
   cobc_clean_up(1);
   exit(1);
 }
 
 #ifdef HAVE_SIGNAL_H
 static void cobc_sig_handler(int sig) {
+  cb_sarif_abandon();
   save_temps = 0;
   cobc_clean_up(1);
   switch (sig) {
@@ -925,6 +940,10 @@ static void cobc_print_usage(void) {
          "representing a character"));
   puts(_("  -lock-mode-automatic              Set the default lock mode of "
          "select clauses to AUTOMATIC"));
+  puts(_("  -fdiagnostics-format=<format>     Format of the diagnostics on "
+         "stderr: text (default) or sarif"));
+  puts(_("  -fdiagnostics-sarif-file=<file>   Also write the diagnostics to "
+         "<file> in SARIF"));
   puts(_("  -info-json-dir=<dir>              Specify the directory path of "
          "JSON files that hold information of COBOL programs"));
   puts(_("  -java-package(=<package name>)    Specify the package name of the "
@@ -961,7 +980,8 @@ static void cobc_print_usage(void) {
 }
 
 static void cobc_options_error(void) {
-  fprintf(stderr, "Only one of options 'E', 'S', 'C' 'c' may be specified\n");
+  cb_diag_print(CB_DIAG_CONFLICTING_OPTIONS,
+                "Only one of options 'E', 'S', 'C' 'c' may be specified\n");
   exit(1);
 }
 
@@ -1047,7 +1067,8 @@ static int process_command_line(const int argc, char *argv[]) {
     case 'b':
       /* -b : Generate combined library module */
       if (cb_flag_main || cb_flag_module) {
-        fprintf(stderr, "Only one of options 'm', 'x', 'b' may be specified\n");
+        cb_diag_print(CB_DIAG_CONFLICTING_OPTIONS,
+                      "Only one of options 'm', 'x', 'b' may be specified\n");
         exit(1);
       }
       cb_flag_library = 1;
@@ -1056,7 +1077,8 @@ static int process_command_line(const int argc, char *argv[]) {
     case 'x':
       /* -x : Generate executable */
       if (cb_flag_module || cb_flag_library) {
-        fprintf(stderr, "Only one of options 'm', 'x', 'b' may be specified\n");
+        cb_diag_print(CB_DIAG_CONFLICTING_OPTIONS,
+                      "Only one of options 'm', 'x', 'b' may be specified\n");
         exit(1);
       }
       cb_flag_main = 1;
@@ -1071,11 +1093,13 @@ static int process_command_line(const int argc, char *argv[]) {
       /* -o : the directory where class files are stored */
       /* -class-file-dir : the directory where class files are stored */
       if (optarg == NULL || *optarg == '\0') {
-        fprintf(stderr, "Error: Missing directory path argument\n");
+        cb_diag_print(CB_DIAG_MISSING_OPTION_ARGUMENT,
+                      "Error: Missing directory path argument\n");
         exit(1);
       }
       if (stat(optarg, &st) != 0 || !(S_ISDIR(st.st_mode))) {
-        fprintf(stderr, "Error: '%s' is not a valid directory\n", optarg);
+        cb_diag_print(CB_DIAG_INVALID_DIRECTORY,
+                      "Error: '%s' is not a valid directory\n", optarg);
         exit(1);
       }
       output_name = strdup(optarg);
@@ -1085,11 +1109,13 @@ static int process_command_line(const int argc, char *argv[]) {
       /* -j : the directory where java files are stored */
       /* -java-source-dir : the directory where java files are stored */
       if (optarg == NULL || *optarg == '\0') {
-        fprintf(stderr, "Error: Missing directory path argument\n");
+        cb_diag_print(CB_DIAG_MISSING_OPTION_ARGUMENT,
+                      "Error: Missing directory path argument\n");
         exit(1);
       }
       if (stat(optarg, &st) != 0 || !(S_ISDIR(st.st_mode))) {
-        fprintf(stderr, "Error: '%s' is not a valid directory\n", optarg);
+        cb_diag_print(CB_DIAG_INVALID_DIRECTORY,
+                      "Error: '%s' is not a valid directory\n", optarg);
         exit(1);
       }
       java_source_dir = strdup(optarg);
@@ -1108,7 +1134,8 @@ static int process_command_line(const int argc, char *argv[]) {
       /* -std=<xx> : Specify dialect */
       snprintf(ext, COB_MINI_MAX, "%s.conf", optarg);
       if (cb_load_std(ext) != 0) {
-        fprintf(stderr, _("Invalid option -std=%s\n"), optarg);
+        cb_diag_print(CB_DIAG_INVALID_STD, _("Invalid option -std=%s\n"),
+                      optarg);
         exit(1);
       }
       break;
@@ -1135,10 +1162,11 @@ static int process_command_line(const int argc, char *argv[]) {
       save_temps = 1;
       if (optarg) {
         if (stat(optarg, &st) != 0 || !(S_ISDIR(st.st_mode))) {
-          fprintf(stderr,
-                  "Warning - '%s' is not a directory, defaulting to current "
-                  "directory\n",
-                  optarg);
+          cb_diag_print(
+              CB_DIAG_INVALID_DIRECTORY,
+              "Warning - '%s' is not a directory, defaulting to current "
+              "directory\n",
+              optarg);
           fflush(stderr);
         } else {
           save_temps_dir = optarg;
@@ -1168,8 +1196,9 @@ static int process_command_line(const int argc, char *argv[]) {
           break;
         }
       }
-      fprintf(stderr,
-              "Warning - An invalid name of a directory for json files\n");
+      cb_diag_print(
+          CB_DIAG_INVALID_DIRECTORY,
+          "Warning - An invalid name of a directory for json files\n");
       fflush(stderr);
       break;
 
@@ -1183,7 +1212,8 @@ static int process_command_line(const int argc, char *argv[]) {
           break;
         }
       }
-      fprintf(stderr, "Warning - An invalid name for a jar file\n");
+      cb_diag_print(CB_DIAG_INVALID_OPTION_VALUE,
+                    "Warning - An invalid name for a jar file\n");
       fflush(stderr);
       break;
 
@@ -1197,12 +1227,37 @@ static int process_command_line(const int argc, char *argv[]) {
           break;
         }
       }
-      fprintf(stderr, "Warning - '%s' is an invalid 1-byte value\n", optarg);
+      cb_diag_print(CB_DIAG_INVALID_OPTION_VALUE,
+                    "Warning - '%s' is an invalid 1-byte value\n", optarg);
       fflush(stderr);
       break;
 
     case OPTION_ID_LOCK_MODE_AUTOMATIC:
       cb_default_select_lock_mode = COB_LOCK_AUTOMATIC;
+      break;
+
+    case OPTION_ID_DIAGNOSTICS_FORMAT:
+      /* -fdiagnostics-format=text|sarif : the last one given is used */
+      if (!strcmp(optarg, "text")) {
+        cb_diagnostics_format_sarif = 0;
+      } else if (!strcmp(optarg, "sarif")) {
+        cb_diagnostics_format_sarif = 1;
+      } else {
+        cb_diag_print(CB_DIAG_INVALID_OPTION_VALUE,
+                      "Invalid option -fdiagnostics-format=%s\n", optarg);
+        exit(1);
+      }
+      break;
+
+    case OPTION_ID_DIAGNOSTICS_SARIF_FILE:
+      /* -fdiagnostics-sarif-file=PATH : the last one given is used */
+      if (*optarg == '\0') {
+        cb_diag_print(CB_DIAG_MISSING_OPTION_ARGUMENT,
+                      "Error: Missing file path argument for "
+                      "-fdiagnostics-sarif-file\n");
+        exit(1);
+      }
+      cb_diagnostics_sarif_file = optarg;
       break;
 
     case '3': /* --constant */
@@ -1215,24 +1270,26 @@ static int process_command_line(const int argc, char *argv[]) {
       /* -t : Generate listing */
       cb_listing_file = fopen(optarg, "w");
       if (!cb_listing_file) {
-        perror(optarg);
+        cb_diag_perror(CB_DIAG_CANNOT_OPEN_OPTION_FILE, optarg);
       }
       break;
 
     case 'D':
       /* -D  : Define for C-Compiler */
       if (!strcasecmp(optarg, "ebug")) {
-        fprintf(stderr,
-                "Warning - passing '%s' to compiler - did you intend to use "
-                "-debug?\n",
-                optarg);
+        cb_diag_print(
+            CB_DIAG_SUSPICIOUS_OPTION,
+            "Warning - passing '%s' to compiler - did you intend to use "
+            "-debug?\n",
+            optarg);
         fflush(stderr);
       }
 #ifdef _MSC_VER
       if (strlen(cob_define_flags) + strlen(optarg) + 6 >=
           sizeof(cob_define_flags)) {
-        fprintf(stderr, "Error: cob_define_flags buffer overflow with -D %s\n",
-                optarg);
+        cb_diag_print(CB_DIAG_OPTION_BUFFER_OVERFLOW,
+                      "Error: cob_define_flags buffer overflow with -D %s\n",
+                      optarg);
         exit(1);
       }
       strcat(cob_define_flags, "/D \"");
@@ -1241,8 +1298,9 @@ static int process_command_line(const int argc, char *argv[]) {
 #else
       if (strlen(cob_define_flags) + strlen(optarg) + 3 >=
           sizeof(cob_define_flags)) {
-        fprintf(stderr, "Error: cob_define_flags buffer overflow with -D %s\n",
-                optarg);
+        cb_diag_print(CB_DIAG_OPTION_BUFFER_OVERFLOW,
+                      "Error: cob_define_flags buffer overflow with -D %s\n",
+                      optarg);
         exit(1);
       }
       strcat(cob_define_flags, "-D");
@@ -1260,7 +1318,7 @@ static int process_command_line(const int argc, char *argv[]) {
       /* -MF */
       cb_depend_file = fopen(optarg, "w");
       if (!cb_depend_file) {
-        perror(optarg);
+        cb_diag_perror(CB_DIAG_CANNOT_OPEN_OPTION_FILE, optarg);
       }
       break;
 
@@ -1268,16 +1326,18 @@ static int process_command_line(const int argc, char *argv[]) {
 #ifdef _MSC_VER
       if (strlen(cob_define_flags) + strlen(optarg) + 5 >=
           sizeof(cob_define_flags)) {
-        fprintf(stderr, "Error: cob_define_flags buffer overflow with -I %s\n",
-                optarg);
+        cb_diag_print(CB_DIAG_OPTION_BUFFER_OVERFLOW,
+                      "Error: cob_define_flags buffer overflow with -I %s\n",
+                      optarg);
         exit(1);
       }
       strcat(cob_define_flags, "/I ");
 #else
       if (strlen(cob_define_flags) + strlen(optarg) + 4 >=
           sizeof(cob_define_flags)) {
-        fprintf(stderr, "Error: cob_define_flags buffer overflow with -I %s\n",
-                optarg);
+        cb_diag_print(CB_DIAG_OPTION_BUFFER_OVERFLOW,
+                      "Error: cob_define_flags buffer overflow with -I %s\n",
+                      optarg);
         exit(1);
       }
       strcat(cob_define_flags, "-I");
@@ -1368,7 +1428,8 @@ static int process_command_line(const int argc, char *argv[]) {
   /* Load default configuration file if necessary */
   if (cb_config_name == NULL) {
     if (cb_load_std("default.conf") != 0) {
-      fprintf(stderr, "Error: failed to load the initial config file\n");
+      cb_diag_print(CB_DIAG_CONFIG_LOAD_FAILED,
+                    "Error: failed to load the initial config file\n");
       exit(1);
     }
   }
@@ -1382,7 +1443,8 @@ static int process_command_line(const int argc, char *argv[]) {
   }
 
   if (cb_flag_fold_copy_lower && cb_flag_fold_copy_upper) {
-    fprintf(stderr, "Error: Invalid option combination\n");
+    cb_diag_print(CB_DIAG_CONFLICTING_OPTIONS,
+                  "Error: Invalid option combination\n");
     exit(1);
   }
 
@@ -1515,11 +1577,12 @@ static struct filename *process_filename(const char *filename) {
   char basename[COB_SMALL_BUFF];
 
   if (stat(filename, &st) != 0) {
-    cobc_terminate(filename);
+    cobc_terminate(CB_DIAG_INPUT_FILE_NOT_FOUND, filename);
   }
   file_basename(filename, basename);
   if (cobc_check_valid_name(basename)) {
-    fprintf(stderr, "Invalid file base name - %s\n", basename);
+    cb_diag_print(CB_DIAG_INVALID_INPUT_FILE_NAME,
+                  "Invalid file base name - %s\n", basename);
     return NULL;
   }
   fn = cobc_malloc(sizeof(struct filename));
@@ -1625,7 +1688,7 @@ static struct filename *process_filename(const char *filename) {
   return fn;
 }
 
-static int process(const char *cmd) {
+static int run_command(const char *cmd) {
   char *p;
   char *buffptr;
   size_t clen;
@@ -1669,6 +1732,26 @@ static int process(const char *cmd) {
   return ret;
 }
 
+/*
+ * Run a command.  With SARIF output, what the command writes to stderr
+ * and its failure are kept in the document.  CHECKED is 0 for a command
+ * whose failure cobj ignores.
+ */
+static int process_command(const char *cmd, int checked) {
+  int ret;
+
+  cb_sarif_command_begin();
+  ret = run_command(cmd);
+  cb_sarif_command_end(cmd, strncmp(cmd, "javac ", 6) == 0, ret, checked);
+  return ret;
+}
+
+static int process(const char *cmd) { return process_command(cmd, 1); }
+
+static int process_unchecked(const char *cmd) {
+  return process_command(cmd, 0);
+}
+
 /* Preprocess source */
 
 static int preprocess(struct filename *fn) {
@@ -1681,7 +1764,7 @@ static int preprocess(struct filename *fn) {
   if (output_name || cb_compile_level > CB_LEVEL_PREPROCESS) {
     ppout = fopen(fn->preprocess, "w");
     if (!ppout) {
-      cobc_terminate(fn->preprocess);
+      cobc_terminate(CB_DIAG_CANNOT_OPEN_FILE, fn->preprocess);
     }
   } else {
     ppout = stdout;
@@ -1694,6 +1777,7 @@ static int preprocess(struct filename *fn) {
         unlink(fn->preprocess);
       }
     }
+    cb_sarif_finish(1);
     exit(1);
   }
 
@@ -1773,7 +1857,9 @@ static int preprocess(struct filename *fn) {
   /* Output dependency list */
   if (cb_depend_file) {
     if (!cb_depend_target) {
-      fputs(_("-MT must be given to specify target file\n"), stderr);
+      cb_diag_puts(CB_DIAG_MISSING_DEPENDENCY_TARGET,
+                   _("-MT must be given to specify target file\n"));
+      cb_sarif_finish(1);
       exit(1);
     }
     fprintf(cb_depend_file, "%s: \\\n", cb_depend_target);
@@ -1807,7 +1893,7 @@ static int process_translate(struct filename *fn) {
   /* open the input file */
   yyin = fopen(fn->preprocess, "r");
   if (!yyin) {
-    cobc_terminate(fn->preprocess);
+    cobc_terminate(CB_DIAG_CANNOT_OPEN_FILE, fn->preprocess);
   }
 
   if (verbose_output) {
@@ -1849,9 +1935,10 @@ static int process_translate(struct filename *fn) {
     for (r = q->next_program; r; r = r->next_program) {
       if (strcmp(q->program_id, r->program_id) != 0 &&
           strcasecmp(q->program_id, r->program_id) == 0) {
-        cb_error(_("Class names '%s' and '%s' differ only in letter case "
-                   "and cannot coexist on a case-insensitive file system"),
-                 q->program_id, r->program_id);
+        cb_error_id(CB_DIAG_CLASS_NAME_CASE_CONFLICT,
+                    _("Class names '%s' and '%s' differ only in letter case "
+                      "and cannot coexist on a case-insensitive file system"),
+                    q->program_id, r->program_id);
         return -1;
       }
     }
@@ -1929,7 +2016,8 @@ static int process_compile_all(void) {
     if (strlen(java_files) + strlen(java_source_dir_a) + strlen(*program_id) +
             10 >
         JAVA_FILES_MAX_LEN) {
-      fprintf(stderr, "Too many Java files to compile at once\n");
+      cb_diag_print(CB_DIAG_TOO_MANY_JAVA_FILES,
+                    "Too many Java files to compile at once\n");
       return -1;
     }
     strcat(java_files, java_source_dir_a);
@@ -1996,7 +2084,7 @@ static int process_compile_all(void) {
                cd_command, output_name_a, remove_cmd, package_dir_native,
                file_path_delimitor, *program_id, package_dir_native,
                file_path_delimitor, *program_id);
-      process(buff);
+      process_unchecked(buff);
     }
   }
 #undef BUFF_SIZE
@@ -2195,7 +2283,7 @@ static int process_link(struct filename *l) {
 #ifdef __hpux
   if (ret == 0) {
     sprintf(buff, "chatr -s +s enable %s%s 1>/dev/null 2>&1", name, COB_EXEEXT);
-    process(buff);
+    process_unchecked(buff);
   }
 #endif
 #ifdef COB_STRIP_CMD
@@ -2259,7 +2347,7 @@ static int process_build_single_jar() {
 #endif
   snprintf(buff, COB_MEDIUM_BUFF, "%s %s && %s %s%c*.class", cd_command,
            output_name_a, remove_cmd, package_dir_native, file_path_delimitor);
-  process(buff);
+  process_unchecked(buff);
   return ret;
 }
 
@@ -2389,7 +2477,7 @@ int main(int argc, char *argv[]) {
 
   /* Check the filename */
   if (iargs == argc) {
-    fprintf(stderr, "cobj: No input files\n");
+    cb_diag_print(CB_DIAG_NO_INPUT_FILES, "cobj: No input files\n");
     exit(1);
   }
 
@@ -2415,8 +2503,8 @@ int main(int argc, char *argv[]) {
   file_list = NULL;
 
   if (setjmp(cob_jmpbuf) != 0) {
-    fprintf(stderr, "Aborting compile of %s at line %d\n", cb_source_file,
-            cb_source_line);
+    cb_diag_print_related("Aborting compile of %s at line %d\n", cb_source_file,
+                          cb_source_line);
     fflush(stderr);
     if (yyout) {
       fflush(yyout);
@@ -2456,8 +2544,9 @@ int main(int argc, char *argv[]) {
     exit(1);
   }*/
   if (cb_flag_sign_ascii && cb_flag_sign_ebcdic) {
-    fprintf(stderr,
-            "Only one of -fsign-ascii or -fsign-ebcdic may be specified\n");
+    cb_diag_print(
+        CB_DIAG_CONFLICTING_OPTIONS,
+        "Only one of -fsign-ascii or -fsign-ebcdic may be specified\n");
     exit(1);
   }
   if (cb_flag_sign_ascii) {
@@ -2473,10 +2562,16 @@ int main(int argc, char *argv[]) {
 
   /* Check if the number of COBOL programs exceeds the limit */
   if (argc - iargs > PROGRAM_ID_LIST_MAX_LEN) {
-    fprintf(stderr, "Error: Too many COBOL programs (max %d)\n",
-            PROGRAM_ID_LIST_MAX_LEN);
+    cb_diag_print(CB_DIAG_TOO_MANY_INPUT_FILES,
+                  "Error: Too many COBOL programs (max %d)\n",
+                  PROGRAM_ID_LIST_MAX_LEN);
     exit(1);
   }
+
+  /* The command line has been processed: diagnostics go to SARIF from here
+     on when it is requested */
+  cb_sarif_start();
+  atexit(cb_sarif_finish_at_exit);
 
   while (iargs < argc) {
     fn = process_filename(argv[iargs++]);
@@ -2547,7 +2642,8 @@ int main(int argc, char *argv[]) {
 
     /* Build executable */
     if (cb_compile_level == CB_LEVEL_EXECUTABLE) {
-      fprintf(stderr, "Building executable files is not supported");
+      cb_diag_print(CB_DIAG_UNSUPPORTED_OPTION,
+                    "Building executable files is not supported");
     }
   }
 
