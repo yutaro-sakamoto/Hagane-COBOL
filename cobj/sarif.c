@@ -148,49 +148,89 @@ static int sarif_is_notification(enum cb_diag_id id) {
 /* the temporary file of the SARIF file while it is written, or NULL */
 static char *sarif_temp_name = NULL;
 
-/* A temporary file that is removed when it is closed or cobj ends;
-   writes always go to its end */
+/* errno of the failure to create the capture file, or 0 */
+static int capture_errno = 0;
+
+/* A temporary file, removed when it is closed or cobj ends; writes always
+   go to its end.  On POSIX it is in the directory of cobj's own temporary
+   files (TMPDIR, which cobj sets when it is not set); on Windows, in the
+   directory given by GetTempPathA (). */
 static int open_capture(void) {
 #ifdef _WIN32
   char dir[MAX_PATH];
   char name[MAX_PATH];
+  int fd, err;
 
   if (!GetTempPathA(sizeof(dir), dir) ||
       !GetTempFileNameA(dir, "cob", 0, name)) {
+    errno = EACCES;
     return -1;
   }
-  return _open(name,
-               _O_RDWR | _O_CREAT | _O_TRUNC | _O_BINARY | _O_APPEND |
-                   _O_TEMPORARY,
-               _S_IREAD | _S_IWRITE);
+  fd = _open(name,
+             _O_RDWR | _O_CREAT | _O_TRUNC | _O_BINARY | _O_APPEND |
+                 _O_TEMPORARY,
+             _S_IREAD | _S_IWRITE);
+  if (fd < 0) {
+    /* GetTempFileNameA () has created the file */
+    err = errno;
+    DeleteFileA(name);
+    errno = err;
+  }
+  return fd;
 #else
-  FILE *fp = tmpfile();
-  int fd, flags;
+  const char *dir = getenv("TMPDIR");
+  char *name;
+  int fd, flags, err;
 
-  if (!fp) {
+  if (!dir || !*dir) {
+    dir = "/tmp";
+  }
+  name = malloc(strlen(dir) + sizeof("/cobjXXXXXX"));
+  if (!name) {
+    errno = ENOMEM;
     return -1;
   }
-  fd = dup(fileno(fp));
-  fclose(fp); /* the file stays until fd is closed */
+  sprintf(name, "%s/cobjXXXXXX", dir);
+  fd = mkstemp(name);
+  if (fd >= 0) {
+    unlink(name); /* the file stays until fd is closed */
+  }
+  free(name);
   if (fd < 0) {
     return -1;
   }
   flags = fcntl(fd, F_GETFL);
   if (flags == -1 || fcntl(fd, F_SETFL, flags | O_APPEND) == -1) {
+    err = errno;
     close(fd);
+    errno = err;
     return -1;
   }
   return fd;
 #endif
 }
 
-/* Point stderr to the capture file.  If that is not possible, the output
-   of other programs can still reach stderr. */
+/* The null device, for output that cannot be captured */
+static int open_null(void) {
+#ifdef _WIN32
+  return _open("NUL", _O_RDWR | _O_BINARY);
+#else
+  return open("/dev/null", O_RDWR);
+#endif
+}
+
+/* Point stderr to the capture file.  If it cannot be created, stderr
+   points to the null device, so that the output of other programs cannot
+   break the document, and the failure is reported in the document. */
 static void start_capture(void) {
   fflush(stderr);
   capture_fd = open_capture();
   if (capture_fd < 0) {
-    return;
+    capture_errno = errno ? errno : EIO;
+    capture_fd = open_null();
+    if (capture_fd < 0) {
+      return;
+    }
   }
   saved_stderr = dup(2);
   if (saved_stderr < 0 || dup2(capture_fd, 2) < 0) {
@@ -277,6 +317,12 @@ void cb_sarif_start(void) {
   }
   if (cb_diagnostics_format_sarif) {
     start_capture();
+    if (capture_errno) {
+      cb_diag_print(CB_DIAG_OUTPUT_NOT_CAPTURED,
+                    _("cobj: cannot capture the output of other programs "
+                      "on stderr: %s\n"),
+                    strerror(capture_errno));
+    }
   }
 }
 
@@ -1064,16 +1110,68 @@ static void write_document(FILE *out, int status, int status_known) {
   fflush(out);
 }
 
+/* Forget the temporary file; remove it first if REMOVE.  The name is
+   cleared before it is freed, for cb_sarif_abandon (). */
+static void drop_temp_name(int remove) {
+  char *p = sarif_temp_name;
+
+  if (p && remove) {
+#ifdef _WIN32
+    DeleteFileA(p);
+#else
+    unlink(p);
+#endif
+  }
+  sarif_temp_name = NULL;
+  free(p);
+}
+
+/* Write the document to FP and close it */
+static int write_and_close(FILE *fp, int status, int status_known,
+                           const char **reason) {
+  int failed, err;
+
+  write_document(fp, status, status_known);
+  failed = ferror(fp);
+  err = errno;
+  if (fclose(fp) != 0 && !failed) {
+    failed = 1;
+    err = errno;
+  }
+  if (failed) {
+    *reason = strerror(err ? err : EIO);
+    return -1;
+  }
+  return 0;
+}
+
+/* Write the document to NAME directly, for a destination that is not a
+   regular file, such as a FIFO or a device */
+static int write_file_directly(const char *name, int status, int status_known,
+                               const char **reason) {
+  FILE *fp = fopen(name, "wb");
+
+  if (!fp) {
+    *reason = strerror(errno);
+    return -1;
+  }
+  return write_and_close(fp, status, status_known, reason);
+}
+
 /*
- * Publish the document as the file NAME: write it to a new temporary file
+ * Publish the document as the file NAME, a regular file or a new one:
+ * write it to a new temporary file
  * in the same directory, then rename that file to NAME (rename () on
  * POSIX, MoveFileExW () with MOVEFILE_REPLACE_EXISTING on Windows).  The
  * publication is atomic where the file system makes the rename atomic; it
  * says nothing about durability.  On failure, NAME is left unchanged, the
  * temporary file is removed, and the reason is returned in REASON.
+ * OLD is the status of the existing regular file NAME, whose permissions
+ * the new file keeps, or NULL.
  */
-static int publish_file(const char *name, int status, int status_known,
-                        const char **reason) {
+static int publish_by_rename(const char *name, const struct stat *old,
+                             int status, int status_known,
+                             const char **reason) {
   size_t len = strlen(name);
   FILE *fp;
   int fd, err, failed;
@@ -1089,7 +1187,10 @@ static int publish_file(const char *name, int status, int status_known,
   memcpy(sarif_temp_name, name, len);
   strcpy(sarif_temp_name + len, ".XXXXXX");
 #ifdef _WIN32
-  if (_mktemp_s(sarif_temp_name, len + 8) != 0) {
+  (void)old;
+  err = _mktemp_s(sarif_temp_name, len + 8);
+  if (err != 0) {
+    errno = err;
     fd = -1;
   } else {
     fd = _open(sarif_temp_name, _O_CREAT | _O_EXCL | _O_WRONLY | _O_BINARY,
@@ -1099,16 +1200,19 @@ static int publish_file(const char *name, int status, int status_known,
   fd = mkstemp(sarif_temp_name);
   if (fd >= 0) {
     /* mkstemp () creates the file for the owner only; give it the
-       permissions a new file gets */
-    mask = umask(0);
-    umask(mask);
-    fchmod(fd, 0666 & ~mask);
+       permissions of the file it replaces, or those a new file gets */
+    if (old) {
+      fchmod(fd, old->st_mode & 0777);
+    } else {
+      mask = umask(0);
+      umask(mask);
+      fchmod(fd, 0666 & ~mask);
+    }
   }
 #endif
   if (fd < 0) {
     *reason = strerror(errno);
-    free(sarif_temp_name);
-    sarif_temp_name = NULL;
+    drop_temp_name(0);
     return -1;
   }
   fp = fdopen(fd, "wb");
@@ -1125,12 +1229,14 @@ static int publish_file(const char *name, int status, int status_known,
     err = errno;
   }
   if (failed) {
+    err = err ? err : EIO;
     goto fail;
   }
 #ifdef _WIN32
   {
     wchar_t *wfrom = NULL, *wto = NULL;
     int nfrom, nto, ok = 0;
+    DWORD error = 0;
 
     nfrom = MultiByteToWideChar(CP_ACP, 0, sarif_temp_name, -1, NULL, 0);
     nto = MultiByteToWideChar(CP_ACP, 0, name, -1, NULL, 0);
@@ -1140,20 +1246,25 @@ static int publish_file(const char *name, int status, int status_known,
     }
     if (wfrom && wto &&
         MultiByteToWideChar(CP_ACP, 0, sarif_temp_name, -1, wfrom, nfrom) &&
-        MultiByteToWideChar(CP_ACP, 0, name, -1, wto, nto) &&
-        MoveFileExW(wfrom, wto, MOVEFILE_REPLACE_EXISTING)) {
-      ok = 1;
+        MultiByteToWideChar(CP_ACP, 0, name, -1, wto, nto)) {
+      if (MoveFileExW(wfrom, wto, MOVEFILE_REPLACE_EXISTING)) {
+        ok = 1;
+      } else {
+        error = GetLastError(); /* before anything else can change it */
+      }
     }
     free(wfrom);
     free(wto);
     if (!ok) {
-      static char buff[48];
+      static char buff[64];
 
-      snprintf(buff, sizeof(buff), "MoveFileExW failed (error %lu)",
-               (unsigned long)GetLastError());
-      DeleteFileA(sarif_temp_name);
-      free(sarif_temp_name);
-      sarif_temp_name = NULL;
+      if (error) {
+        snprintf(buff, sizeof(buff), "MoveFileExW failed (error %lu)",
+                 (unsigned long)error);
+      } else {
+        snprintf(buff, sizeof(buff), "the file name cannot be converted");
+      }
+      drop_temp_name(1);
       *reason = buff;
       return -1;
     }
@@ -1164,16 +1275,106 @@ static int publish_file(const char *name, int status, int status_known,
     goto fail;
   }
 #endif
-  free(sarif_temp_name);
-  sarif_temp_name = NULL;
+  drop_temp_name(0);
   return 0;
 
 fail:
-  unlink(sarif_temp_name);
-  free(sarif_temp_name);
-  sarif_temp_name = NULL;
+  drop_temp_name(1);
   *reason = strerror(err);
   return -1;
+}
+
+#ifndef _WIN32
+/* Whether FD is open on the file whose status is ST */
+static int is_same_file(int fd, const struct stat *st) {
+  struct stat fst;
+
+  return fd >= 0 && fstat(fd, &fst) == 0 && fst.st_dev == st->st_dev &&
+         fst.st_ino == st->st_ino;
+}
+
+/* The standard output or the original standard error of cobj, if the file
+   whose status is ST is one of them, or -1 */
+static int standard_stream_fd(const struct stat *st) {
+  if (is_same_file(1, st)) {
+    return 1;
+  }
+  if (capture_fd < 0) {
+    return is_same_file(2, st) ? 2 : -1;
+  }
+  /* /dev/stderr points to the capture file while stderr is captured */
+  if (is_same_file(saved_stderr, st) ||
+      (!capture_errno && is_same_file(capture_fd, st))) {
+    return saved_stderr;
+  }
+  return -1;
+}
+
+/* Write the document to the open file FD, such as the standard output: it
+   is not opened again, which would truncate a file the shell appends to */
+static int write_fd_directly(int fd, int status, int status_known,
+                             const char **reason) {
+  int copy;
+  FILE *fp;
+
+  fflush(stdout);
+  fflush(stderr);
+  copy = dup(fd);
+  if (copy < 0) {
+    *reason = strerror(errno);
+    return -1;
+  }
+  fp = fdopen(copy, "wb");
+  if (!fp) {
+    *reason = strerror(errno);
+    close(copy);
+    return -1;
+  }
+  return write_and_close(fp, status, status_known, reason);
+}
+#endif
+
+/*
+ * Publish the document as the file NAME.
+ *   - The standard output or the standard error of cobj, such as
+ *     /dev/stdout, is written through the open file descriptor, so that
+ *     the file it is redirected to is neither replaced nor truncated.
+ *   - Another destination that exists and is not a regular file (a FIFO, a
+ *     device) is written directly: it cannot be replaced.
+ *   - A symbolic link is followed, so that the file it points to is
+ *     replaced, not the link.  A link that cannot be resolved, such as one
+ *     that points to nothing, is replaced itself.
+ *   - Otherwise see publish_by_rename ().
+ * The first two cases cannot leave an existing destination unchanged on a
+ * failure, and a FIFO with no reader blocks, as with a shell redirection.
+ */
+static int publish_file(const char *name, int status, int status_known,
+                        const char **reason) {
+#ifdef _WIN32
+  return publish_by_rename(name, NULL, status, status_known, reason);
+#else
+  struct stat st, lst;
+  char *real = NULL;
+  int ret, fd;
+
+  if (stat(name, &st) != 0) {
+    return publish_by_rename(name, NULL, status, status_known, reason);
+  }
+  fd = standard_stream_fd(&st);
+  if (fd >= 0) {
+    return write_fd_directly(fd, status, status_known, reason);
+  }
+  if (!S_ISREG(st.st_mode)) {
+    return write_file_directly(name, status, status_known, reason);
+  }
+  if (lstat(name, &lst) == 0 && S_ISLNK(lst.st_mode)) {
+    real = realpath(name, NULL);
+  }
+  ret =
+      publish_by_rename(real ? real : name, &st, status, status_known, reason);
+  free(real);
+  return ret;
+#endif
 }
 
 /* Write the document.  Runs at most once; later calls do nothing. */

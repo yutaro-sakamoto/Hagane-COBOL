@@ -19,6 +19,9 @@
 #   - a retired ID (CB_DIAGRETIRED) keeps its code, tag and name reserved:
 #     they are checked for uniqueness and order like those of the other
 #     entries, and its tag must not be used by the sources;
+#   - an ID that names a -W option is only reported under that option: it
+#     is not passed directly to a function that reports it unconditionally
+#     (an error, or a message without a source location);
 #   - no diagnostic is emitted without an ID: the sources call none of
 #     cb_error, cb_warning, cb_error_x and cb_warning_x, outside comments
 #     (their _id and _related forms are used instead).
@@ -58,7 +61,7 @@ my $retired = qr/CB_DIAGRETIRED\s*\(\s*(\d+)\s*,\s*(CB_DIAG_\w+)\s*,
                  \s*"([^"]*)"\s*\)/x;
 my $count_raw = () = $def =~ /^CB_DIAGDEF\b/mg;
 my $retired_raw = () = $def =~ /^CB_DIAGRETIRED\b/mg;
-my (%code, %tag, %name, @tags, @retired_tags);
+my (%code, %tag, %name, %wflag, @tags, @retired_tags);
 my $last = 0;
 my $count = 0;
 my $retired_count = 0;
@@ -90,6 +93,7 @@ while ($def =~ /$entry|$retired/g) {
       ($1, $2, $3, $4, $5, $6, $7);
     $count++;
     check_identity($code, $tag, $name);
+    ($wflag{$tag} = $wflag) =~ tr/"//d if $wflag ne 'NULL';
     problem("kind $kind of $code is unknown")
       unless $kind =~ /^CB_DIAG_(RESULT|NOTIFICATION|TEXT_ONLY)$/;
     problem("level $level of $code is unknown")
@@ -135,6 +139,15 @@ my %used;
 for my $file (@sources) {
     my $text = strip_comments(slurp($file));
     $used{$1}++ while $text =~ /\b(CB_DIAG_[A-Z0-9_]+)\b/g;
+    # the -W option controls a warning; an error is reported anyway
+    while ($text =~ /\b(cb_error\w*|cb_diag_print|cb_diag_perror)\s*\(\s*
+                     (CB_DIAG_\w+)/gx) {
+        my ($func, $tag) = ($1, $2);
+        next unless $wflag{$tag};
+        my $line = 1 + (() = substr($text, 0, $-[0]) =~ /\n/g);
+        problem("$file:$line: $tag names -W$wflag{$tag} but $func "
+              . "reports it whatever the option");
+    }
     next if $file eq 'error.c';    # defines the functions
     my $line = 1;
     for my $l (split /\n/, $text) {

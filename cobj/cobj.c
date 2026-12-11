@@ -1758,6 +1758,11 @@ static int preprocess(struct filename *fn) {
   struct cb_text_list *l;
 
   errorcount = 0;
+  /* no source is being read yet: ppopen () tells a COPY statement from
+     the input file by this, and the diagnostics must not point into the
+     previous input file */
+  cb_source_file = NULL;
+  cb_source_line = 0;
   /* INCLUDE SQLCA 検出フラグをソースファイルごとにリセットする。 */
   cb_sqlca_include_seen = 0;
 

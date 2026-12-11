@@ -389,3 +389,125 @@ AT_CHECK([tr -d '\r' < out.sarif | grep -e '"ruleId"' -e '"startLine"' -e '"exec
 ])
 
 AT_CLEANUP
+
+AT_SETUP([-fdiagnostics-format=sarif VALUE clause warnings])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       DATA                        DIVISION.
+       WORKING-STORAGE             SECTION.
+       01 WS-NUM                   PIC 9(3) VALUE "ABC".
+       01 WS-ALNUM                 PIC X(2) VALUE "ABCD".
+       PROCEDURE                   DIVISION.
+           GOBACK.
+])
+
+# The warnings about VALUE clauses are not controlled by the -W options of
+# the warnings about MOVE statements, so their IDs name no option
+AT_CHECK([${COBJ} -fsyntax-only -Wno-strict-typing -Wno-constant -fdiagnostics-format=sarif prog.cbl 2> out.sarif], [0])
+AT_CHECK([tr -d '\r' < out.sarif | grep -e '"ruleId"' -e '^          "level"' -e '"warningOption"'], [0],
+[          "ruleId": "HGC4095",
+          "level": "warning",
+          "ruleId": "HGC4096",
+          "level": "warning",
+])
+
+# enable-expect-numeric-error makes it an error, without a -W option
+AT_CHECK([${COBJ} -fsyntax-only -std=default-jp -fdiagnostics-format=sarif prog.cbl 2> jp.sarif], [1])
+AT_CHECK([tr -d '\r' < jp.sarif | grep -e '"ruleId"' -e '^          "level"' -e '"warningOption"'], [0],
+[          "ruleId": "HGC4072",
+          "level": "error",
+          "ruleId": "HGC4096",
+          "level": "warning",
+])
+
+AT_CLEANUP
+
+AT_SETUP([-fdiagnostics-format=sarif logical location after -Wcompat])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 OUTER.
+       PROCEDURE                   DIVISION.
+       S1                          SECTION.
+       P1.
+           DISPLAY "A".
+       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 INNER.
+       DATA                        DIVISION.
+       WORKING-STORAGE             SECTION.
+       01 WS-NUM                   PIC 9(3) VALUE "ABC".
+       PROCEDURE                   DIVISION.
+           GOBACK.
+       END PROGRAM                 INNER.
+       END PROGRAM                 OUTER.
+])
+
+# The -Wcompat checks of OUTER walk its paragraphs; a diagnostic in the
+# DATA DIVISION of INNER is in no paragraph, not in P1 of OUTER
+AT_CHECK([${COBJ} -fsyntax-only -Wcompat -fdiagnostics-format=sarif prog.cbl 2> out.sarif], [0])
+AT_CHECK([tr -d '\r' < out.sarif | grep -e '"ruleId"' -e '"startLine"' -e '"fullyQualifiedName"'], [0],
+[          "ruleId": "HGC4095",
+                  "startLine": 12
+])
+# nor does the text output say "In paragraph 'P1'"
+AT_CHECK([${COBJ} -fsyntax-only -Wcompat -fno-diagnostics-show-caret prog.cbl], [0], [],
+[prog.cbl:12: Warning: Numeric value is expected
+])
+
+AT_CLEANUP
+
+AT_SETUP([-fdiagnostics-sarif-file destination that is not a regular file])
+AT_SKIP_IF([test -n "$IS_WINDOWS"])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       PROCEDURE                   DIVISION.
+           GOBACK.
+])
+
+# A symbolic link is followed: the file it points to is replaced, with the
+# permissions it had, and the link stays
+AT_CHECK([mkdir shared && echo old > shared/real.sarif && chmod 600 shared/real.sarif && ln -s shared/real.sarif link.sarif], [0])
+AT_CHECK([${COBJ} -fsyntax-only -fdiagnostics-sarif-file=link.sarif prog.cbl], [0])
+AT_CHECK([test -h link.sarif && grep '"version": "2.1.0"' shared/real.sarif > /dev/null], [0])
+AT_CHECK([ls -l shared/real.sarif | cut -c1-10], [0], [-rw-------
+])
+
+# A FIFO is written to, not replaced
+AT_CHECK([mkfifo fifo || exit 77], [0])
+AT_CHECK([timeout 60 cat fifo > fifo.out & ${COBJ} -fsyntax-only -fdiagnostics-sarif-file=fifo prog.cbl; status=$?; wait; exit $status], [0])
+AT_CHECK([test -p fifo && grep '"version": "2.1.0"' fifo.out > /dev/null], [0])
+
+# The standard output is written through its file descriptor: the file
+# the shell appends it to is neither replaced nor truncated
+AT_CHECK([echo "previous line" > log.txt && ls -i log.txt > inode-before.txt], [0])
+AT_CHECK([${COBJ} -fsyntax-only -fdiagnostics-sarif-file=/dev/stdout prog.cbl >> log.txt], [0])
+AT_CHECK([ls -i log.txt | diff inode-before.txt - && head -n 1 log.txt && grep -c '"version": "2.1.0"' log.txt], [0],
+[previous line
+1
+])
+
+AT_CLEANUP
+
+AT_SETUP([-fdiagnostics-format=sarif when stderr cannot be captured])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       PROCEDURE                   DIVISION.
+           GOBACK.
+])
+
+# With no directory for temporary files, the output of other programs
+# cannot be captured; the document on stderr stays one JSON document and
+# says so (cobj then fails for want of its own temporary file)
+AT_CHECK([TMPDIR="`pwd`/nonexistent" ${COBJ} -fsyntax-only -fdiagnostics-format=sarif prog.cbl 2> out.sarif], [1])
+AT_CHECK([tr -d '\r' < out.sarif | head -n 1; tr -d '\r' < out.sarif | tail -n 1], [0], [{
+}
+])
+AT_CHECK([grep '"HGC9011"' out.sarif > /dev/null], [0])
+
+AT_CLEANUP

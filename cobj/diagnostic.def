@@ -40,7 +40,8 @@
  *                processed (cb_sarif_start) are text only, whatever their
  *                kind.  An ID that can also be reported later is a
  *                notification.
- *   level        default level: CB_DIAG_LEVEL_ERROR or CB_DIAG_LEVEL_WARNING.
+ *   level        default level: CB_DIAG_LEVEL_ERROR, CB_DIAG_LEVEL_WARNING or
+ *                CB_DIAG_LEVEL_NOTE.
  *                The level actually reported is decided by the call site.
  *   wflag        name of the -W option in warning.def that controls the
  *                diagnostic, or NULL
@@ -533,15 +534,15 @@ CB_DIAGDEF (4059, CB_DIAG_INVALID_FUNCTION_REFMOD, "invalid-function-refmod",
 
 CB_DIAGDEF (4060, CB_DIAG_MOVE_TYPE_MISMATCH, "move-type-mismatch",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "strict-typing",
-	    N_("The category of a sending item does not match the receiving item"))
+	    N_("The category of a sending item of a MOVE does not match the receiving item"))
 
 CB_DIAGDEF (4061, CB_DIAG_MOVE_VALUE_MISMATCH, "move-value-mismatch",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "constant",
-	    N_("A constant value does not fit the receiving item"))
+	    N_("A constant value moved to an item does not fit the item"))
 
 CB_DIAGDEF (4062, CB_DIAG_MOVE_TRUNCATION, "move-truncation",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "truncate",
-	    N_("A move can truncate the sending value"))
+	    N_("A MOVE can truncate the sending value"))
 
 CB_DIAGDEF (4063, CB_DIAG_INVALID_SEARCH_ALL, "invalid-search-all",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
@@ -560,7 +561,7 @@ CB_DIAGDEF (4066, CB_DIAG_NONINTEGER_TO_ALPHANUMERIC, "noninteger-to-alphanumeri
 	    N_("A non-integer numeric item is moved to an alphanumeric item"))
 
 CB_DIAGDEF (4067, CB_DIAG_GO_TO_ESCAPE_SECTION, "go-to-escape-section",
-	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "compat",
 	    N_("A GO TO DEPENDING leaves the current section"))
 
 CB_DIAGDEF (4068, CB_DIAG_INVALID_GO_TO, "invalid-go-to",
@@ -652,7 +653,7 @@ CB_DIAGDEF (4089, CB_DIAG_PARENTHESES, "parentheses",
 	    N_("An AND within an OR has no parentheses"))
 
 CB_DIAGDEF (4090, CB_DIAG_PRECISION_LOSS, "precision-loss",
-	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "compat",
 	    N_("A multiplication after a division can lose precision"))
 
 CB_DIAGDEF (4091, CB_DIAG_IMPLICIT_DEFINE, "implicit-define",
@@ -670,6 +671,18 @@ CB_DIAGDEF (4093, CB_DIAG_LITERAL_EXCEEDS_SIZE, "literal-exceeds-size",
 CB_DIAGDEF (4094, CB_DIAG_NEGATIVE_SIGN_IGNORED, "negative-sign-ignored",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "constant",
 	    N_("A negative literal is moved to an unsigned item and its sign is ignored"))
+
+CB_DIAGDEF (4095, CB_DIAG_VALUE_TYPE_MISMATCH, "value-type-mismatch",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("The literal of a VALUE clause does not match the category of its item"))
+
+CB_DIAGDEF (4096, CB_DIAG_VALUE_MISMATCH, "value-mismatch",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("The literal of a VALUE clause does not fit its item"))
+
+CB_DIAGDEF (4097, CB_DIAG_VALUE_TRUNCATION, "value-truncation",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("The literal of a VALUE clause can be truncated"))
 
 /* 5xxx dialect conformance */
 
@@ -730,3 +743,7 @@ CB_DIAGDEF (9009, CB_DIAG_EXTERNAL_COMMAND_FAILED, "external-command-failed",
 CB_DIAGDEF (9010, CB_DIAG_CAPTURED_OUTPUT, "captured-output",
 	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_NOTE, NULL,
 	    N_("Output written to stderr by cobj -v or by a command run by cobj"))
+
+CB_DIAGDEF (9011, CB_DIAG_OUTPUT_NOT_CAPTURED, "output-not-captured",
+	    CB_DIAG_NOTIFICATION, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("The output of other programs on stderr cannot be captured for the SARIF document"))
