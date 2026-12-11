@@ -1,0 +1,130 @@
+#!/usr/bin/perl
+#
+# Copyright (C) 2026 Luis Fidel Castellanos Diaz
+#
+# This program is free software; you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation; either version 3, or (at your option)
+# any later version.
+#
+# Check the diagnostic table (diagnostic.def) and its use (issue #131).
+# Run it in the cobj directory; it exits with status 1 on a problem.
+#
+#   - every entry is well formed; codes, tags and names are unique, and the
+#     codes are in ascending order and in their ranges;
+#   - the kind fits the range: 1xxx text only or notification, 2xxx to
+#     8xxx result, 9xxx notification;
+#   - every tag is used by the sources (an ID with no use is either a
+#     mistake or should be marked as retired);
+#   - no diagnostic is emitted without an ID: the sources call none of
+#     cb_error, cb_warning, cb_error_x and cb_warning_x, outside comments
+#     (their _id and _related forms are used instead).
+#
+# Generated files are not read: their sources (.y, .l.m4) are.
+
+use strict;
+use warnings;
+
+my @sources = (
+    glob('*.c'), 'parser.y', 'ppparse.y', 'esql-parser.y',
+    'pplex.l.m4', 'scanner.l.m4', 'esql-scanner.l'
+);
+my %generated = map { $_ => 1 } qw(parser.c ppparse.c esql-parser.c
+  pplex.c scanner.c esql-scanner.c);
+@sources = grep { !$generated{$_} } @sources;
+
+my $errors = 0;
+sub problem { print STDERR "check-diagnostics: @_\n"; $errors++; }
+
+sub slurp {
+    my ($name) = @_;
+    open(my $fh, '<', $name) or die "check-diagnostics: $name: $!\n";
+    local $/;
+    my $text = <$fh>;
+    close($fh);
+    return $text;
+}
+
+# --- the table ---
+my $def = slurp('diagnostic.def');
+my $entry = qr/CB_DIAGDEF\s*\(\s*(\d+)\s*,\s*(CB_DIAG_\w+)\s*,\s*"([^"]*)"\s*,
+               \s*(CB_DIAG_\w+)\s*,\s*(CB_DIAG_LEVEL_\w+)\s*,\s*(NULL|"[^"]*")\s*,
+               \s*N_\("((?:[^"\\]|\\.)*)"\)\s*\)/x;
+my $count_raw = () = $def =~ /^CB_DIAGDEF\b/mg;
+my (%code, %tag, %name, @tags);
+my $last = 0;
+my $count = 0;
+while ($def =~ /$entry/g) {
+    my ($code, $tag, $name, $kind, $level, $wflag, $desc) =
+      ($1, $2, $3, $4, $5, $6, $7);
+    $count++;
+    problem("code $code is used twice") if $code{$code}++;
+    problem("tag $tag is used twice")   if $tag{$tag}++;
+    problem("name $name is used twice") if $name{$name}++;
+    problem("code $code is not after $last") if $code <= $last;
+    $last = $code;
+    problem("code $code is out of the range 1000-9999")
+      if $code < 1000 || $code > 9999;
+    problem("name '$name' of $code is not lower-case words with hyphens")
+      unless $name =~ /^[a-z0-9]+(-[a-z0-9]+)*$/;
+    problem("kind $kind of $code is unknown")
+      unless $kind =~ /^CB_DIAG_(RESULT|NOTIFICATION|TEXT_ONLY)$/;
+    problem("level $level of $code is unknown")
+      unless $level =~ /^CB_DIAG_LEVEL_(ERROR|WARNING|NOTE)$/;
+    my $range = int($code / 1000);
+    if ($range == 1) {
+        problem("$code: a 1xxx ID must be text only or a notification")
+          unless $kind =~ /TEXT_ONLY|NOTIFICATION/;
+    } elsif ($range == 9) {
+        problem("$code: a 9xxx ID must be a notification")
+          unless $kind eq 'CB_DIAG_NOTIFICATION';
+    } else {
+        problem("$code: a ${range}xxx ID must be a result")
+          unless $kind eq 'CB_DIAG_RESULT';
+    }
+    problem("$code has an empty description") if $desc eq '';
+    push @tags, $tag;
+}
+problem("diagnostic.def has $count_raw entries, $count of them well formed")
+  if $count != $count_raw;
+problem("diagnostic.def has no entries") if $count == 0;
+
+# --- the sources, without comments ---
+sub strip_comments {
+    my ($text) = @_;
+    # keep string and character literals; drop /* */ and // comments
+    $text =~ s{
+        ("(?:[^"\\\n]|\\.)*")
+      | ('(?:[^'\\\n]|\\.)*')
+      | (/\*.*?\*/)
+      | (//[^\n]*)
+    }{
+        defined $1 ? $1 : defined $2 ? $2 :
+        defined $3 ? "\n" x scalar(() = $3 =~ /\n/g) : ''
+    }gsex;
+    return $text;
+}
+
+my %used;
+for my $file (@sources) {
+    my $text = strip_comments(slurp($file));
+    $used{$1}++ while $text =~ /\b(CB_DIAG_[A-Z0-9_]+)\b/g;
+    next if $file eq 'error.c';    # defines the functions
+    my $line = 1;
+    for my $l (split /\n/, $text) {
+        if ($l =~ /\b(cb_error|cb_warning|cb_error_x|cb_warning_x)\s*\(/) {
+            problem("$file:$line: $1 without an ID");
+        }
+        $line++;
+    }
+}
+for my $tag (@tags) {
+    problem("$tag is defined but never used") unless $used{$tag};
+}
+
+if ($errors) {
+    print STDERR "check-diagnostics: $errors problem(s)\n";
+    exit 1;
+}
+print "check-diagnostics: $count IDs, no problems\n";
+exit 0;

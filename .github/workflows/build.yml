@@ -42,7 +42,10 @@ jobs:
         if: inputs.os == 'almalinux:9'
         run: |
           dnf -y update
-          dnf install -y gcc make autoconf diffutils gettext bison flex
+          # glibc-gconv-extra provides the EUC-JP and CP932 converters.
+          # Without EUC-JP, the iconv check of configure (AM_ICONV) reports
+          # iconv as not working and cobj is built without HAVE_ICONV.
+          dnf install -y gcc make autoconf diffutils gettext bison flex glibc-gconv-extra
 
       - name: Checkout Hagane COBOL
         uses: actions/checkout@v7

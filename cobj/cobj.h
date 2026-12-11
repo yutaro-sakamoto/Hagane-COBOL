@@ -68,6 +68,40 @@ extern struct cb_exception {
 #include "warning.def"
 #undef CB_WARNDEF
 
+/* Stable diagnostic identifiers (diagnostic.def) */
+enum cb_diag_kind {
+  CB_DIAG_RESULT,       /* problem in the COBOL source */
+  CB_DIAG_NOTIFICATION, /* problem of the cobj run itself */
+  CB_DIAG_TEXT_ONLY     /* command-line processing; never in SARIF */
+};
+
+enum cb_diag_level {
+  CB_DIAG_LEVEL_ERROR,
+  CB_DIAG_LEVEL_WARNING,
+  CB_DIAG_LEVEL_NOTE
+};
+
+enum cb_diag_id {
+  CB_DIAG_NONE = 0, /* diagnostic without an ID yet */
+#undef CB_DIAGDEF
+#define CB_DIAGDEF(code, tag, name, kind, level, wflag, desc) tag,
+#include "diagnostic.def"
+#undef CB_DIAGDEF
+  CB_DIAG_MAX
+};
+
+struct cb_diag_def {
+  int code;
+  const char *name;
+  enum cb_diag_kind kind;
+  enum cb_diag_level level;
+  const char *wflag;
+  const char *description;
+};
+
+/* Indexed by enum cb_diag_id; entry CB_DIAG_NONE has code 0 */
+extern const struct cb_diag_def cb_diag_table[CB_DIAG_MAX];
+
 struct cb_text_list {
   const char *text;
   struct cb_text_list *next;
@@ -175,6 +209,13 @@ extern void *cobc_realloc(void *prevptr, const size_t size);
 
 DECLNORET extern void cobc_abort(const char *filename,
                                  const int linenum) COB_A_NORETURN;
+
+/* Fatal errors of the flex scanners, which include this header: the same
+   text as flex writes, then the SARIF output is finished.  The function
+   does not return; yy_fatal_error stays referenced so that the static
+   function flex generates is not unused. */
+DECLNORET extern void cb_scanner_fatal_error(const char *msg) COB_A_NORETURN;
+#define YY_FATAL_ERROR(msg) (cb_scanner_fatal_error(msg), yy_fatal_error(msg))
 
 extern size_t cobc_check_valid_name(char *name);
 
@@ -379,8 +420,45 @@ extern size_t suppress_warn;
 /* error.c */
 extern void cb_warning(const char *fmt, ...) COB_A_FORMAT12;
 extern void cb_error(const char *fmt, ...) COB_A_FORMAT12;
+extern void cb_warning_id(enum cb_diag_id id, const char *fmt,
+                          ...) COB_A_FORMAT23;
+extern void cb_error_id(enum cb_diag_id id, const char *fmt,
+                        ...) COB_A_FORMAT23;
+extern void cb_warning_related(const char *fmt, ...) COB_A_FORMAT12;
+extern void cb_error_related(const char *fmt, ...) COB_A_FORMAT12;
+extern void cb_diag_print(enum cb_diag_id id, const char *fmt,
+                          ...) COB_A_FORMAT23;
+extern void cb_diag_print_warning(enum cb_diag_id id, const char *fmt,
+                                  ...) COB_A_FORMAT23;
+extern void cb_diag_print_related(const char *fmt, ...) COB_A_FORMAT12;
+/* marks of text in the encoding of the OS or locale (see cb_os_text) */
+#define CB_OS_TEXT_BEGIN '\x1e'
+#define CB_OS_TEXT_END '\x1f'
+extern const char *cb_os_text(const char *str);
+extern void cb_diag_puts(enum cb_diag_id id, const char *str);
+extern void cb_diag_perror(enum cb_diag_id id, const char *str);
+extern void cb_diag_perror_related(const char *str);
 
 extern int cb_verify(const enum cb_support tag, const char *feature);
+
+/* sarif.c */
+extern int cb_diagnostics_format_sarif;
+extern char *cb_diagnostics_sarif_file;
+extern void cb_sarif_start(void);
+extern int cb_sarif_collecting(void);
+extern int cb_sarif_text_suppressed(void);
+extern void cb_sarif_add(enum cb_diag_id id, int is_error, const char *file,
+                         int line, const char *text, const char *logical_name,
+                         const char *logical_fqn);
+extern void cb_sarif_add_related(const char *file, int line, const char *text);
+extern void cb_sarif_add_plain(enum cb_diag_id id, int related, int is_error,
+                               const char *text);
+extern void cb_sarif_finish(int status);
+extern void cb_sarif_finish_at_exit(void);
+extern void cb_sarif_abandon(void);
+extern void cb_sarif_command_begin(void);
+extern void cb_sarif_command_end(const char *cmd, int is_javac, int status,
+                                 int checked);
 
 /* others */
 extern int cb_flag_info_json;

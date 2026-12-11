@@ -1556,6 +1556,13 @@ extern void cb_list_map(cb_tree (*func)(cb_tree x), cb_tree l);
 /* error.c */
 extern void cb_warning_x(cb_tree x, const char *fmt, ...) COB_A_FORMAT23;
 extern void cb_error_x(cb_tree x, const char *fmt, ...) COB_A_FORMAT23;
+extern void cb_warning_x_id(enum cb_diag_id id, cb_tree x, const char *fmt,
+                            ...) COB_A_FORMAT34;
+extern void cb_error_x_id(enum cb_diag_id id, cb_tree x, const char *fmt,
+                          ...) COB_A_FORMAT34;
+extern void cb_warning_x_related(cb_tree x, const char *fmt,
+                                 ...) COB_A_FORMAT23;
+extern void cb_error_x_related(cb_tree x, const char *fmt, ...) COB_A_FORMAT23;
 
 extern char *check_filler_name(char *name);
 extern void redefinition_error(cb_tree x);

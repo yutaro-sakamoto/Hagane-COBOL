@@ -33,11 +33,11 @@
 #include "cobj.h"
 #include "tree.h"
 
-#define yyerror			cb_error
+#define yyerror(...)		cb_error_id (CB_DIAG_SYNTAX_ERROR, __VA_ARGS__)
 #define YYDEBUG			1
 #define YYERROR_VERBOSE		1
 
-#define PENDING(x)		cb_warning (_("'%s' not implemented"), x)
+#define PENDING(x)		cb_warning_id (CB_DIAG_UNSUPPORTED_FEATURE, _("'%s' not implemented"), x)
 
 #define emit_statement(x) \
   current_program->exec_list = cb_cons (x, current_program->exec_list)
@@ -128,7 +128,7 @@ static void
 BEGIN_STATEMENT (const char *name, const size_t term)
 {
 	if (cb_warn_unreachable && check_unreached) {
-		cb_warning (_("Unreachable statement '%s'"), (char *)name);
+		cb_warning_id (CB_DIAG_UNREACHABLE_STATEMENT, _("Unreachable statement '%s'"), (char *)name);
 	}
 	current_statement = cb_build_statement ((char *)name);
 	CB_TREE (current_statement)->source_file = (unsigned char *)cb_source_file;
@@ -179,26 +179,26 @@ emit_entry (const char *name, const int encode, cb_tree using_list)
 		if (x != cb_error_node && cb_ref (x) != cb_error_node) {
 			f = CB_FIELD (cb_ref (x));
 			if (f->level != 01 && f->level != 77) {
-				cb_error_x (x, _("'%s' not level 01 or 77"), cb_name (x));
+				cb_error_x_id (CB_DIAG_INVALID_USING_PARAMETER, x, _("'%s' not level 01 or 77"), cb_name (x));
 			}
 			if (!current_program->flag_chained) {
 				if (f->storage != CB_STORAGE_LINKAGE) {
-					cb_error_x (x, _("'%s' is not in LINKAGE SECTION"), cb_name (x));
+					cb_error_x_id (CB_DIAG_INVALID_USING_PARAMETER, x, _("'%s' is not in LINKAGE SECTION"), cb_name (x));
 				}
 				if (f->flag_item_based || f->flag_external) {
-					cb_error_x (x, _("'%s' can not be BASED/EXTERNAL"), cb_name (x));
+					cb_error_x_id (CB_DIAG_INVALID_USING_PARAMETER, x, _("'%s' can not be BASED/EXTERNAL"), cb_name (x));
 				}
 				f->flag_is_pdiv_parm = 1;
 			} else {
 				if (f->storage != CB_STORAGE_WORKING) {
-					cb_error_x (x, _("'%s' is not in WORKING-STORAGE SECTION"), cb_name (x));
+					cb_error_x_id (CB_DIAG_INVALID_USING_PARAMETER, x, _("'%s' is not in WORKING-STORAGE SECTION"), cb_name (x));
 				}
 				f->flag_chained = 1;
 				f->param_num = parmnum;
 				parmnum++;
 			}
 			if (f->redefines) {
-				cb_error_x (x, _("'%s' REDEFINES field not allowed here"), cb_name (x));
+				cb_error_x_id (CB_DIAG_INVALID_USING_PARAMETER, x, _("'%s' REDEFINES field not allowed here"), cb_name (x));
 			}
 		}
 	}
@@ -215,14 +215,14 @@ emit_entry (const char *name, const int encode, cb_tree using_list)
 				}
 			}
 			if (!l && !f->redefines) {
-				cb_warning (_("LINKAGE item '%s' is not a PROCEDURE USING parameter"), f->name);
+				cb_warning_id (CB_DIAG_LINKAGE_NOT_PARAMETER, _("LINKAGE item '%s' is not a PROCEDURE USING parameter"), f->name);
 			}
 		}
 	}
 
 	for (l = current_program->entry_list; l; l = CB_CHAIN (l)) {
 		if (strcmp ((const char *)name, (const char *)(CB_LABEL(CB_PURPOSE(l))->name)) == 0) {
-			cb_error_x (CB_TREE (current_statement), _("ENTRY '%s' duplicated"), name);
+			cb_error_x_id (CB_DIAG_INVALID_ENTRY, CB_TREE (current_statement), _("ENTRY '%s' duplicated"), name);
 		}
 	}
 
@@ -235,7 +235,7 @@ terminator_warning (const size_t termid)
 {
 	check_unreached = 0;
 	if (cb_warn_terminator && term_array[termid]) {
-		cb_warning_x (CB_TREE (current_statement),
+		cb_warning_x_id (CB_DIAG_STATEMENT_NOT_TERMINATED, CB_TREE (current_statement),
 			_("%s statement not terminated by END-%s"),
 			current_statement->name, current_statement->name);
 	}
@@ -248,7 +248,7 @@ static void
 terminator_error (void)
 {
 	check_unreached = 0;
-	cb_error_x (CB_TREE (current_statement),
+	cb_error_x_id (CB_DIAG_STATEMENT_NOT_TERMINATED, CB_TREE (current_statement),
 			_("%s statement not terminated by END-%s"),
 			current_statement->name, current_statement->name);
 }
@@ -286,7 +286,7 @@ setup_use_file (struct cb_file *fileptr)
 	struct cb_file	*newptr;
 
 	if (fileptr->organization == COB_ORG_SORT) {
-		cb_error (_("USE statement invalid for SORT file"));
+		cb_error_id (CB_DIAG_INVALID_FOR_FILE_TYPE, _("USE statement invalid for SORT file"));
 	}
 	if (fileptr->global) {
 		newptr = cobc_malloc (sizeof(struct cb_file));
@@ -804,7 +804,7 @@ start:
 		cb_validate_program_body (current_program);
 	}
 	if (depth > 1) {
-		cb_error (_("Multiple PROGRAM-ID's without matching END PROGRAM"));
+		cb_error_id (CB_DIAG_MISSING_END_PROGRAM, _("Multiple PROGRAM-ID's without matching END PROGRAM"));
 	}
 	if (errorcount > 0) {
 		YYABORT;
@@ -884,7 +884,7 @@ end_program:
 	if (cb_allow_end_program_with_wrong_name) {
 		/* ignore wrong program-id. */
 	} else if (strcmp (stack_progid[depth], s)) {
-		cb_error (_("END PROGRAM '%s' is different to PROGRAM-ID '%s'"),
+		cb_error_id (CB_DIAG_END_PROGRAM_MISMATCH, _("END PROGRAM '%s' is different to PROGRAM-ID '%s'"),
 			s, stack_progid[depth]);
 	}
 	if (!current_program->flag_validated) {
@@ -910,7 +910,7 @@ end_mandatory:
 		depth--;
 	}
 	if (strcmp (stack_progid[depth], s)) {
-		cb_error (_("END PROGRAM '%s' is different to PROGRAM-ID '%s'"),
+		cb_error_id (CB_DIAG_END_PROGRAM_MISMATCH, _("END PROGRAM '%s' is different to PROGRAM-ID '%s'"),
 			s, stack_progid[depth]);
 	}
 	if (!current_program->flag_validated) {
@@ -936,7 +936,7 @@ end_function:
 		depth--;
 	}
 	if (strcmp (stack_progid[depth], s)) {
-		cb_error (_("END FUNCTION '%s' is different to FUNCTION-ID '%s'"),
+		cb_error_id (CB_DIAG_END_PROGRAM_MISMATCH, _("END FUNCTION '%s' is different to FUNCTION-ID '%s'"),
 			s, stack_progid[depth]);
 	}
 	if (!current_program->flag_validated) {
@@ -964,7 +964,7 @@ identification_division:
 		stack_progid[depth] = (char *)(CB_NAME ($3));
 	}
 	if(strcmp("MAIN", stack_progid[depth]) == 0) {
-		cb_error (_("PROGRAM-ID should not be MAIN"));
+		cb_error_id (CB_DIAG_PROGRAM_ID_MAIN, _("PROGRAM-ID should not be MAIN"));
 	}
 	if (prog_end) {
 		if (!current_program->flag_validated) {
@@ -1000,7 +1000,7 @@ identification_division:
 function_division:
   FUNCTION_ID '.' program_name as_literal '.'
   {
-	cb_error (_("FUNCTION-ID is not yet implemented"));
+	cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("FUNCTION-ID is not yet implemented"));
 	current_section = NULL;
 	current_paragraph = NULL;
 	if (CB_LITERAL_P ($3)) {
@@ -1059,14 +1059,14 @@ program_type_clause:
   COMMON
   {
 	if (!current_program->nested_level) {
-		cb_error (_("COMMON may only be used in a nested program"));
+		cb_error_id (CB_DIAG_COMMON_OUTSIDE_NESTED, _("COMMON may only be used in a nested program"));
 	}
 	current_program->flag_common = 1;
   }
 | COMMON _init_or_recurs
   {
 	if (!current_program->nested_level) {
-		cb_error (_("COMMON may only be used in a nested program"));
+		cb_error_id (CB_DIAG_COMMON_OUTSIDE_NESTED, _("COMMON may only be used in a nested program"));
 	}
 	current_program->flag_common = 1;
   }
@@ -1106,7 +1106,7 @@ configuration_section:
   configuration_list
   {
 	if (current_program->nested_level) {
-		cb_error (_("CONFIGURATION SECTION not allowed in nested programs"));
+		cb_error_id (CB_DIAG_NESTED_PROGRAM_RESTRICTION, _("CONFIGURATION SECTION not allowed in nested programs"));
 	}
   }
 ;
@@ -1276,9 +1276,9 @@ mnemonic_name_clause:
   {
 	save_tree_1 = lookup_system_name (CB_NAME ($1));
 	if (save_tree_1 == cb_error_node) {
-		cb_error_x ($1, _("Unknown system-name '%s'"), CB_NAME ($1));
+		cb_error_x_id (CB_DIAG_UNKNOWN_SYSTEM_NAME, $1, _("Unknown system-name '%s'"), CB_NAME ($1));
 	} else if (CB_SYSTEM_NAME(save_tree_1)->token != CB_DEVICE_CONSOLE) {
-		cb_error_x (save_tree_1, _("Invalid CRT clause"));
+		cb_error_x_id (CB_DIAG_INVALID_SPECIAL_NAMES, save_tree_1, _("Invalid CRT clause"));
 	}
 	/* current_program->flag_screen = 1; */
   }
@@ -1286,7 +1286,7 @@ mnemonic_name_clause:
   {
 	save_tree_1 = lookup_system_name (CB_NAME ($1));
 	if (save_tree_1 == cb_error_node) {
-		cb_error_x ($1, _("Unknown system-name '%s'"), CB_NAME ($1));
+		cb_error_x_id (CB_DIAG_UNKNOWN_SYSTEM_NAME, $1, _("Unknown system-name '%s'"), CB_NAME ($1));
 	} else {
 		cb_define ($3, save_tree_1);
 	}
@@ -1297,7 +1297,7 @@ mnemonic_name_clause:
   {
 	save_tree_1 = lookup_system_name (CB_NAME ($1));
 	if (save_tree_1 == cb_error_node) {
-		cb_error_x ($1, _("Unknown system-name '%s'"), CB_NAME ($1));
+		cb_error_x_id (CB_DIAG_UNKNOWN_SYSTEM_NAME, $1, _("Unknown system-name '%s'"), CB_NAME ($1));
 	}
 	save_tree_2 = NULL;
   }
@@ -1307,13 +1307,13 @@ mnemonic_name_clause:
 	if (cb_enable_special_names_argument_clause) {
 		save_tree_1 = lookup_system_name ("ARGUMENT-NUMBER");
 		if (save_tree_1 == cb_error_node) {
-			cb_error_x ($1, _("Unknown system-name '%s'"), CB_NAME ($1));
+			cb_error_x_id (CB_DIAG_UNKNOWN_SYSTEM_NAME, $1, _("Unknown system-name '%s'"), CB_NAME ($1));
 		} else {
 			cb_define ($3, save_tree_1);
 		}
 		save_tree_2 = $3;
 	} else {
-		cb_error (_("SPECIAL-NAMES with ARGUMENT-NUMBER clause is not yet supported"));
+		cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("SPECIAL-NAMES with ARGUMENT-NUMBER clause is not yet supported"));
 	}
   }
 | ARGUMENT_VALUE _is undefined_word
@@ -1321,13 +1321,13 @@ mnemonic_name_clause:
 	if (cb_enable_special_names_argument_clause) {
 		save_tree_1 = lookup_system_name ("ARGUMENT-VALUE");
 		if (save_tree_1 == cb_error_node) {
-			cb_error_x ($1, _("Unknown system-name '%s'"), CB_NAME ($1));
+			cb_error_x_id (CB_DIAG_UNKNOWN_SYSTEM_NAME, $1, _("Unknown system-name '%s'"), CB_NAME ($1));
 		} else {
 			cb_define ($3, save_tree_1);
 		}
 		save_tree_2 = $3;
 	} else {
-		cb_error (_("SPECIAL-NAMES with ARGUMENT-VALUE clause is not yet supported"));
+		cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("SPECIAL-NAMES with ARGUMENT-VALUE clause is not yet supported"));
 	}
   }
 | ENVIRONMENT_NAME _is undefined_word
@@ -1335,13 +1335,13 @@ mnemonic_name_clause:
 	if (cb_enable_special_names_environment_clause) {
 		save_tree_1 = lookup_system_name ("ENVIRONMENT-NAME");
 		if (save_tree_1 == cb_error_node) {
-			cb_error_x ($1, _("Unknown system-name '%s'"), CB_NAME ($1));
+			cb_error_x_id (CB_DIAG_UNKNOWN_SYSTEM_NAME, $1, _("Unknown system-name '%s'"), CB_NAME ($1));
 		} else {
 			cb_define ($3, save_tree_1);
 		}
 		save_tree_2 = $3;
 	} else {
-		cb_error (_("SPECIAL-NAMES with ENVIRONMENT-NAME clause is not yet supported"));
+		cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("SPECIAL-NAMES with ENVIRONMENT-NAME clause is not yet supported"));
 	}
   }
 | ENVIRONMENT_VALUE _is undefined_word
@@ -1349,13 +1349,13 @@ mnemonic_name_clause:
 	if (cb_enable_special_names_environment_clause) {
 		save_tree_1 = lookup_system_name ("ENVIRONMENT-VALUE");
 		if (save_tree_1 == cb_error_node) {
-			cb_error_x ($1, _("Unknown system-name '%s'"), CB_NAME ($1));
+			cb_error_x_id (CB_DIAG_UNKNOWN_SYSTEM_NAME, $1, _("Unknown system-name '%s'"), CB_NAME ($1));
 		} else {
 			cb_define ($3, save_tree_1);
 		}
 		save_tree_2 = $3;
 	} else {
-		cb_error (_("SPECIAL-NAMES with ENVIRONMENT-VALUE clause is not yet supported"));
+		cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("SPECIAL-NAMES with ENVIRONMENT-VALUE clause is not yet supported"));
 	}
   }
 ;
@@ -1373,7 +1373,7 @@ special_name_mnemonic_on_off:
   on_or_off _status _is undefined_word
   {
 	if (!save_tree_2 && !cb_switch_no_mnemonic) {
-		cb_error_x ($4, _("'%s' with no mnemonic name"), CB_NAME ($4));
+		cb_error_x_id (CB_DIAG_INVALID_SPECIAL_NAMES, $4, _("'%s' with no mnemonic name"), CB_NAME ($4));
 	} else {
 		cb_define_switch_name ($4, save_tree_1, $1, save_tree_2);
 	}
@@ -1473,7 +1473,7 @@ symbolic_characters_list:
   char_list _is_are integer_list
   {
 	if (cb_list_length ($1) != cb_list_length ($3)) {
-		cb_error (_("Invalid SYMBOLIC clause"));
+		cb_error_id (CB_DIAG_INVALID_SPECIAL_NAMES, _("Invalid SYMBOLIC clause"));
 		$$ = NULL;
 	} else {
 		$$ = NULL;
@@ -1544,7 +1544,7 @@ currency_sign_clause:
 	unsigned char *s = CB_LITERAL ($4)->data;
 
 	if (CB_LITERAL ($4)->size != 1) {
-		cb_error_x ($4, _("Invalid currency sign '%s'"), s);
+		cb_error_x_id (CB_DIAG_INVALID_SPECIAL_NAMES, $4, _("Invalid currency sign '%s'"), s);
 	}
 	switch (*s) {
 	case '0':
@@ -1593,7 +1593,7 @@ currency_sign_clause:
 	case '=':
 	case '"':
 	case ' ':
-		cb_error_x ($4, _("Invalid currency sign '%s'"), s);
+		cb_error_x_id (CB_DIAG_INVALID_SPECIAL_NAMES, $4, _("Invalid currency sign '%s'"), s);
 		break;
 	default:
 		break;
@@ -1652,18 +1652,18 @@ input_output_section:
   {
 	/* hack for MF compatibility */
 	if (cb_relaxed_syntax_check) {
-		cb_warning (_("INPUT-OUTPUT SECTION header missing - assumed"));
+		cb_warning_id (CB_DIAG_SECTION_HEADER_MISSING, _("INPUT-OUTPUT SECTION header missing - assumed"));
 	} else {
-		cb_error (_("INPUT-OUTPUT SECTION header missing"));
+		cb_error_id (CB_DIAG_SECTION_HEADER_MISSING, _("INPUT-OUTPUT SECTION header missing"));
 	}
   } file_control_sequence
 | I_O_CONTROL '.'
   {
 	/* hack for MF compatibility */
 	if (cb_relaxed_syntax_check) {
-		cb_warning (_("INPUT-OUTPUT SECTION header missing - assumed"));
+		cb_warning_id (CB_DIAG_SECTION_HEADER_MISSING, _("INPUT-OUTPUT SECTION header missing - assumed"));
 	} else {
-		cb_error (_("INPUT-OUTPUT SECTION header missing"));
+		cb_error_id (CB_DIAG_SECTION_HEADER_MISSING, _("INPUT-OUTPUT SECTION header missing"));
 	}
   } opt_i_o_control
 ;
@@ -1967,7 +1967,7 @@ organization:
   INDEXED
   {
 	if (organized_seen) {
-		cb_error (_("Invalid or duplicate ORGANIZED clause"));
+		cb_error_id (CB_DIAG_INVALID_ORGANIZATION, _("Invalid or duplicate ORGANIZED clause"));
 	} else {
 		current_file->organization = COB_ORG_INDEXED;
 		organized_seen = 1;
@@ -1976,7 +1976,7 @@ organization:
 | RECORD _binary SEQUENTIAL
   {
 	if (organized_seen) {
-		cb_error (_("Invalid or duplicate ORGANIZED clause"));
+		cb_error_id (CB_DIAG_INVALID_ORGANIZATION, _("Invalid or duplicate ORGANIZED clause"));
 	} else {
 		current_file->organization = COB_ORG_SEQUENTIAL;
 		organized_seen = 1;
@@ -1985,7 +1985,7 @@ organization:
 | SEQUENTIAL
   {
 	if (organized_seen) {
-		cb_error (_("Invalid or duplicate ORGANIZED clause"));
+		cb_error_id (CB_DIAG_INVALID_ORGANIZATION, _("Invalid or duplicate ORGANIZED clause"));
 	} else {
 		current_file->organization = cb_default_organization;
 		organized_seen = 1;
@@ -1994,7 +1994,7 @@ organization:
 | RELATIVE
   {
 	if (organized_seen) {
-		cb_error (_("Invalid or duplicate ORGANIZED clause"));
+		cb_error_id (CB_DIAG_INVALID_ORGANIZATION, _("Invalid or duplicate ORGANIZED clause"));
 	} else {
 		current_file->organization = COB_ORG_RELATIVE;
 		organized_seen = 1;
@@ -2003,7 +2003,7 @@ organization:
 | LINE SEQUENTIAL
   {
 	if (organized_seen) {
-		cb_error (_("Invalid or duplicate ORGANIZED clause"));
+		cb_error_id (CB_DIAG_INVALID_ORGANIZATION, _("Invalid or duplicate ORGANIZED clause"));
 	} else {
 		current_file->organization = COB_ORG_LINE_SEQUENTIAL;
 		organized_seen = 1;
@@ -2036,7 +2036,7 @@ record_key_clause:
   {
 
 	if($5 == cb_int1) {
-		cb_error (_("Record keys with duplicates are not yet supported"));
+		cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("Record keys with duplicates are not yet supported"));
 	}
 
 	current_file->key = $4;
@@ -2049,7 +2049,7 @@ record_key_clause:
 	struct cb_key_component *comp;
 
 	if($7 == cb_int1) {
-		cb_error (_("Record keys with duplicates are not yet supported"));
+		cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("Record keys with duplicates are not yet supported"));
 	}
 
 	/* generate field (in w-s) for composite-key */
@@ -2246,9 +2246,9 @@ file_section:
   {
 	/* hack for MF compatibility */
 	if (cb_relaxed_syntax_check) {
-		cb_warning (_("FILE SECTION header missing - assumed"));
+		cb_warning_id (CB_DIAG_SECTION_HEADER_MISSING, _("FILE SECTION header missing - assumed"));
 	} else {
-		cb_error (_("FILE SECTION header missing"));
+		cb_error_id (CB_DIAG_SECTION_HEADER_MISSING, _("FILE SECTION header missing"));
 	}
 	current_storage = CB_STORAGE_FILE;
   }
@@ -2266,7 +2266,7 @@ file_description:
 	if ($3 && $3 != cb_error_node) {
 		finalize_file (current_file, CB_FIELD ($3));
 	} else {
-		cb_error (_("RECORD description missing or invalid"));
+		cb_error_id (CB_DIAG_RECORD_DESCRIPTION_MISSING, _("RECORD description missing or invalid"));
 	}
   }
 ;
@@ -2278,7 +2278,7 @@ file_description_sequence_without_type:
 	if ($2 && $2 != cb_error_node) {
 		finalize_file (current_file, CB_FIELD ($2));
 	} else {
-		cb_error (_("RECORD description missing or invalid"));
+		cb_error_id (CB_DIAG_RECORD_DESCRIPTION_MISSING, _("RECORD description missing or invalid"));
 	}
   }
 | file_description_sequence_without_type file_description
@@ -2321,14 +2321,14 @@ file_description_clause:
   _is EXTERNAL
   {
 	if (current_file->global) {
-		cb_error (_("File cannot have both EXTERNAL and GLOBAL clauses"));
+		cb_error_id (CB_DIAG_CONFLICTING_CLAUSES, _("File cannot have both EXTERNAL and GLOBAL clauses"));
 	}
 	current_file->external = 1;
   }
 | _is GLOBAL
   {
 	if (current_file->external) {
-		cb_error (_("File cannot have both EXTERNAL and GLOBAL clauses"));
+		cb_error_id (CB_DIAG_CONFLICTING_CLAUSES, _("File cannot have both EXTERNAL and GLOBAL clauses"));
 	}
 	current_file->global = 1;
   }
@@ -2361,12 +2361,12 @@ record_clause:
   RECORD _contains integer _characters
   {
 	if (current_file->organization == COB_ORG_LINE_SEQUENTIAL) {
-		cb_warning (_("RECORD clause ignored for LINE SEQUENTIAL"));
+		cb_warning_id (CB_DIAG_CLAUSE_IGNORED, _("RECORD clause ignored for LINE SEQUENTIAL"));
 	} else {
 		current_file->record_max = cb_get_int ($3);
 		if (current_file->record_max < 1)  {
 			current_file->record_max = 1;
-			cb_error (_("RECORD clause invalid"));
+			cb_error_id (CB_DIAG_INVALID_RECORD_CLAUSE, _("RECORD clause invalid"));
 		}
 	}
   }
@@ -2375,7 +2375,7 @@ record_clause:
 	int	error_ind = 0;
 
 	if (current_file->organization == COB_ORG_LINE_SEQUENTIAL) {
-		cb_warning (_("RECORD clause ignored for LINE SEQUENTIAL"));
+		cb_warning_id (CB_DIAG_CLAUSE_IGNORED, _("RECORD clause ignored for LINE SEQUENTIAL"));
 	} else {
 		current_file->record_min = cb_get_int ($3);
 		current_file->record_max = cb_get_int ($5);
@@ -2391,7 +2391,7 @@ record_clause:
 			error_ind = 1;
 		}
 		if (error_ind) {
-			cb_error (_("RECORD clause invalid"));
+			cb_error_id (CB_DIAG_INVALID_RECORD_CLAUSE, _("RECORD clause invalid"));
 		}
 	}
   }
@@ -2414,7 +2414,7 @@ record_clause:
 		error_ind = 1;
 	}
 	if (error_ind) {
-		cb_error (_("RECORD clause invalid"));
+		cb_error_id (CB_DIAG_INVALID_RECORD_CLAUSE, _("RECORD clause invalid"));
 	}
   }
 ;
@@ -2490,7 +2490,7 @@ linage_clause:
   {
 	if (current_file->organization != COB_ORG_LINE_SEQUENTIAL
 	    && current_file->organization != COB_ORG_SEQUENTIAL) {
-		cb_error (_("LINAGE clause with wrong file type"));
+		cb_error_id (CB_DIAG_INVALID_FOR_FILE_TYPE, _("LINAGE clause with wrong file type"));
 		$$ = cb_error_node;
 	} else {
 		current_file->linage = $3;
@@ -2552,7 +2552,7 @@ code_set_clause:
 
 		x = cb_ref ($3);
 		if (!CB_ALPHABET_NAME_P (x)) {
-			cb_error_x ($3, _("Alphabet-name is expected '%s'"), cb_name ($3));
+			cb_error_x_id (CB_DIAG_WRONG_NAME_KIND, $3, _("Alphabet-name is expected '%s'"), cb_name ($3));
 		} else if (CB_ALPHABET_NAME (x)->custom_list) {
 			PENDING ("CODE-SET");
 		}
@@ -2565,11 +2565,11 @@ code_set_clause:
 report_clause:
   REPORT _is report_name
   {
-	cb_warning (_("file descriptor REPORT IS"));
+	cb_warning_id (CB_DIAG_UNSUPPORTED_FEATURE, _("file descriptor REPORT IS"));
   }
 | REPORTS _are report_name
   {
-	cb_warning (_("file descriptor REPORTS ARE"));
+	cb_warning_id (CB_DIAG_UNSUPPORTED_FEATURE, _("file descriptor REPORTS ARE"));
   }
 ;
 
@@ -2651,7 +2651,7 @@ data_description:
   data_description_clause_sequence _maybe_next_level_number
   {
 	if (!qualifier && (current_field->level == 66 || current_field->flag_item_78)) {
-		cb_error (_("Item requires a data name"));
+		cb_error_id (CB_DIAG_DATA_NAME_REQUIRED, _("Item requires a data name"));
 	}
 	if (current_field->flag_item_78) {
 		/* Reset to last non-78 item */
@@ -2676,7 +2676,7 @@ data_description:
   value_cond_clause
   {
 	if (!qualifier) {
-		cb_error (_("Item requires a data name"));
+		cb_error_id (CB_DIAG_DATA_NAME_REQUIRED, _("Item requires a data name"));
 	}
 	cb_validate_88_item (current_field);
 	if (!description_field) {
@@ -2754,7 +2754,7 @@ const_global:
 | _is GLOBAL
   {
 	current_field->flag_is_global = 1;
-	cb_error (_("CONSTANT with GLOBAL clause is not yet supported"));
+	cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("CONSTANT with GLOBAL clause is not yet supported"));
   }
 ;
 
@@ -2772,7 +2772,7 @@ constant_entry:
 
 	level = cb_get_level ($1);
 	if (level && level != 1) {
-		cb_error (_("CONSTANT item not at 01 level"));
+		cb_error_id (CB_DIAG_LEVEL_CLAUSE_NOT_ALLOWED, _("CONSTANT item not at 01 level"));
 	}
 	x = cb_build_constant ($2, $6);
 	CB_FIELD (x)->flag_item_78 = 1;
@@ -2825,9 +2825,9 @@ redefines_clause:
 	if ($0 != NULL) {
 		/* hack for MF compatibility */
 		if (cb_relaxed_syntax_check) {
-			cb_warning_x ($2, _("REDEFINES clause should follow entry-name"));
+			cb_warning_x_id (CB_DIAG_REDEFINES_POSITION, $2, _("REDEFINES clause should follow entry-name"));
 		} else {
-			cb_error_x ($2, _("REDEFINES clause must follow entry-name"));
+			cb_error_x_id (CB_DIAG_REDEFINES_POSITION, $2, _("REDEFINES clause must follow entry-name"));
 		}
 	}
 
@@ -2845,17 +2845,17 @@ external_clause:
   _is EXTERNAL as_extname
   {
 	if (current_storage != CB_STORAGE_WORKING) {
-		cb_error (_("EXTERNAL not allowed here"));
+		cb_error_id (CB_DIAG_CLAUSE_NOT_ALLOWED_HERE, _("EXTERNAL not allowed here"));
 	} else if (current_field->level != 1 && current_field->level != 77) {
-		cb_error (_("EXTERNAL only allowed at 01/77 level"));
+		cb_error_id (CB_DIAG_LEVEL_CLAUSE_NOT_ALLOWED, _("EXTERNAL only allowed at 01/77 level"));
 	} else if (!qualifier) {
-		cb_error (_("EXTERNAL requires a data name"));
+		cb_error_id (CB_DIAG_DATA_NAME_REQUIRED, _("EXTERNAL requires a data name"));
 	} else if (current_field->flag_is_global) {
-		cb_error (_("GLOBAL and EXTERNAL are mutually exclusive"));
+		cb_error_id (CB_DIAG_CONFLICTING_CLAUSES, _("GLOBAL and EXTERNAL are mutually exclusive"));
 	} else if (current_field->flag_item_based) {
-		cb_error (_("BASED and EXTERNAL are mutually exclusive"));
+		cb_error_id (CB_DIAG_CONFLICTING_CLAUSES, _("BASED and EXTERNAL are mutually exclusive"));
 	} else if (current_field->redefines) {
-		cb_error (_("EXTERNAL and REDEFINES are mutually exclusive"));
+		cb_error_id (CB_DIAG_CONFLICTING_CLAUSES, _("EXTERNAL and REDEFINES are mutually exclusive"));
 	} else {
 		current_field->flag_external = 1;
 		has_external = 1;
@@ -2880,13 +2880,13 @@ global_clause:
   _is GLOBAL
   {
 	if (current_field->level != 1 && current_field->level != 77) {
-		cb_error (_("GLOBAL only allowed at 01/77 level"));
+		cb_error_id (CB_DIAG_LEVEL_CLAUSE_NOT_ALLOWED, _("GLOBAL only allowed at 01/77 level"));
 	} else if (!qualifier) {
-		cb_error (_("GLOBAL requires a data name"));
+		cb_error_id (CB_DIAG_DATA_NAME_REQUIRED, _("GLOBAL requires a data name"));
 	} else if (current_field->flag_external) {
-		cb_error (_("GLOBAL and EXTERNAL are mutually exclusive"));
+		cb_error_id (CB_DIAG_CONFLICTING_CLAUSES, _("GLOBAL and EXTERNAL are mutually exclusive"));
 	} else if (current_storage == CB_STORAGE_LOCAL) {
-		cb_error (_("GLOBAL not allowed here"));
+		cb_error_id (CB_DIAG_CLAUSE_NOT_ALLOWED_HERE, _("GLOBAL not allowed here"));
 	} else {
 		current_field->flag_is_global = 1;
 	}
@@ -2914,12 +2914,12 @@ usage:
 | COMP_1			
 {
 	current_field->usage = CB_USAGE_FLOAT; 
-	cb_error (_("COMP-1 not implemented"));
+	cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("COMP-1 not implemented"));
 }
 | COMP_2			
 { 
 	current_field->usage = CB_USAGE_DOUBLE; 
-	cb_error (_("COMP-2 not implemented"));
+	cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("COMP-2 not implemented"));
 }
 | COMP_3			{ current_field->usage = CB_USAGE_PACKED; }
 | COMP_4			{ current_field->usage = CB_USAGE_BINARY; }
@@ -3018,7 +3018,7 @@ occurs_clause:
 	current_field->occurs_max = $3 ? cb_get_int ($3) : cb_get_int ($2);
 	current_field->indexes++;
 	if (current_field->indexes > COB_MAX_SUBSCRIPTS) {
-		cb_error (_("Maximum OCCURS depth exceeded"));
+		cb_error_id (CB_DIAG_OCCURS_DEPTH, _("Maximum OCCURS depth exceeded"));
 	}
 	current_field->flag_occurs = 1;
   }
@@ -3145,17 +3145,17 @@ based_clause:
 	if (current_storage != CB_STORAGE_WORKING &&
 	    current_storage != CB_STORAGE_LINKAGE &&
 	    current_storage != CB_STORAGE_LOCAL) {
-		cb_error (_("BASED not allowed here"));
+		cb_error_id (CB_DIAG_CLAUSE_NOT_ALLOWED_HERE, _("BASED not allowed here"));
 	} else if (current_field->level != 1 && current_field->level != 77) {
-		cb_error (_("BASED only allowed at 01/77 level"));
+		cb_error_id (CB_DIAG_LEVEL_CLAUSE_NOT_ALLOWED, _("BASED only allowed at 01/77 level"));
 	} else if (!qualifier) {
-		cb_error (_("BASED requires a data name"));
+		cb_error_id (CB_DIAG_DATA_NAME_REQUIRED, _("BASED requires a data name"));
 	} else if (current_field->flag_external) {
-		cb_error (_("BASED and EXTERNAL are mutually exclusive"));
+		cb_error_id (CB_DIAG_CONFLICTING_CLAUSES, _("BASED and EXTERNAL are mutually exclusive"));
 	} else if (current_field->redefines) {
-		cb_error (_("BASED and REDEFINES are mutually exclusive"));
+		cb_error_id (CB_DIAG_CONFLICTING_CLAUSES, _("BASED and REDEFINES are mutually exclusive"));
 	} else if (current_field->flag_any_length) {
-		cb_error (_("BASED and ANY LENGTH are mutually exclusive"));
+		cb_error_id (CB_DIAG_CONFLICTING_CLAUSES, _("BASED and ANY LENGTH are mutually exclusive"));
 	} else {
 		current_field->flag_item_based = 1;
 	}
@@ -3187,7 +3187,7 @@ false_is:
 | TOK_FALSE _is literal
   {
 	if (current_field->level != 88) {
-		cb_error (_("FALSE clause only allowed for 88 level"));
+		cb_error_id (CB_DIAG_LEVEL_CLAUSE_NOT_ALLOWED, _("FALSE clause only allowed for 88 level"));
 	}
 	current_field->false_88 = cb_list_init ($3);
   }
@@ -3202,7 +3202,7 @@ renames_clause:
 	if (cb_ref ($2) != cb_error_node) {
 		if (CB_FIELD (cb_ref ($2))->level == 01 ||
 		    CB_FIELD (cb_ref ($2))->level > 50) {
-			cb_error (_("RENAMES may not reference a level 01 or > 50"));
+			cb_error_id (CB_DIAG_INVALID_RENAMES, _("RENAMES may not reference a level 01 or > 50"));
 		} else {
 			current_field->redefines = CB_FIELD (cb_ref ($2));
 			current_field->pic = current_field->redefines->pic;
@@ -3214,10 +3214,10 @@ renames_clause:
 	if (cb_ref ($2) != cb_error_node && cb_ref ($4) != cb_error_node) {
 		if (CB_FIELD (cb_ref ($2))->level == 01 ||
 		    CB_FIELD (cb_ref ($2))->level > 50) {
-			cb_error (_("RENAMES may not reference a level 01 or > 50"));
+			cb_error_id (CB_DIAG_INVALID_RENAMES, _("RENAMES may not reference a level 01 or > 50"));
 		} else if (CB_FIELD (cb_ref ($4))->level == 01 ||
 		    CB_FIELD (cb_ref ($4))->level > 50) {
-			cb_error (_("RENAMES may not reference a level 01 or > 50"));
+			cb_error_id (CB_DIAG_INVALID_RENAMES, _("RENAMES may not reference a level 01 or > 50"));
 		} else {
 			current_field->redefines = CB_FIELD (cb_ref ($2));
 			current_field->rename_thru = CB_FIELD (cb_ref ($4));
@@ -3232,7 +3232,7 @@ any_length_clause:
   ANY LENGTH
   {
 	if (current_field->flag_item_based) {
-		cb_error (_("BASED and ANY LENGTH are mutually exclusive"));
+		cb_error_id (CB_DIAG_CONFLICTING_CLAUSES, _("BASED and ANY LENGTH are mutually exclusive"));
 	} else {
 		current_field->flag_any_length = 1;
 	}
@@ -3255,10 +3255,10 @@ varying_clause:
 local_storage_section:
 | LOCAL_STORAGE SECTION '.'
   {
-	cb_error (_("LOCAL-STORAGE SECTION is not supported"));
+	cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("LOCAL-STORAGE SECTION is not supported"));
 	current_storage = CB_STORAGE_LOCAL;
 	if (current_program->nested_level) {
-		cb_error (_("LOCAL-STORAGE not allowed in nested programs"));
+		cb_error_id (CB_DIAG_NESTED_PROGRAM_RESTRICTION, _("LOCAL-STORAGE not allowed in nested programs"));
 	}
   }
   record_description_list
@@ -3291,7 +3291,7 @@ linkage_section:
 report_section:
 | REPORT SECTION '.'
   {
-	cb_error (_("REPORT SECTION not supported"));
+	cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("REPORT SECTION not supported"));
 	current_storage = CB_STORAGE_REPORT;
   }
   opt_report_description_list
@@ -3324,7 +3324,7 @@ report_description_entry:
 report_description_options:
   /* empty */
   {
-	cb_warning (_("Report description using defaults"));
+	cb_warning_id (CB_DIAG_UNSUPPORTED_FEATURE, _("Report description using defaults"));
   }
 | report_description_options report_description_option
 ;
@@ -3332,7 +3332,7 @@ report_description_options:
 report_description_option:
   _is GLOBAL
   {
-	cb_error (_("GLOBAL is not allowed with RD"));
+	cb_error_id (CB_DIAG_CONFLICTING_CLAUSES, _("GLOBAL is not allowed with RD"));
   }
 | CODE _is id_or_lit
 | control_clause
@@ -3411,7 +3411,7 @@ report_group_options: /* empty */
 ;
 
 report_group_option:
-  type_clause { cb_warning (_("looking for Report line TYPE")); }
+  type_clause { cb_warning_id (CB_DIAG_UNSUPPORTED_FEATURE, _("looking for Report line TYPE")); }
 | next_group_clause
 | line_clause
 | picture_clause
@@ -3518,7 +3518,7 @@ report_name:
 screen_section:
 | SCREEN SECTION '.'		{ current_storage = CB_STORAGE_SCREEN; }
   {
-	cb_error (_("SCREEN SECTION is not supported"));
+	cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("SCREEN SECTION is not supported"));
   }
 ;
 
@@ -3544,7 +3544,7 @@ procedure_division:
   procedure_declaratives
   {
 	if (current_program->flag_main && !current_program->flag_chained && $3) {
-		cb_error (_("Executable program requested but PROCEDURE/ENTRY has USING clause"));
+		cb_error_id (CB_DIAG_EXECUTABLE_WITH_USING, _("Executable program requested but PROCEDURE/ENTRY has USING clause"));
 	}
 	emit_entry (current_program->program_id, 0, $3); /* main entry point */
 	if (current_program->source_name) {
@@ -3607,7 +3607,7 @@ procedure_type:
 | _by VALUE
   {
 	if (current_program->flag_chained) {
-		cb_error (_("BY VALUE not allowed in CHAINED program"));
+		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("BY VALUE not allowed in CHAINED program"));
 	} else {
 		call_mode = CB_CALL_BY_VALUE;
 	}
@@ -3619,7 +3619,7 @@ size_optional:
 | SIZE _is AUTO
   {
 	if (call_mode != CB_CALL_BY_VALUE) {
-		cb_error (_("SIZE only allowed for BY VALUE items"));
+		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("SIZE only allowed for BY VALUE items"));
 	} else {
 		size_mode = CB_SIZE_AUTO;
 	}
@@ -3627,7 +3627,7 @@ size_optional:
 | SIZE _is DEFAULT
   {
 	if (call_mode != CB_CALL_BY_VALUE) {
-		cb_error (_("SIZE only allowed for BY VALUE items"));
+		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("SIZE only allowed for BY VALUE items"));
 	} else {
 		size_mode = CB_SIZE_4;
 	}
@@ -3637,9 +3637,9 @@ size_optional:
 	unsigned char *s = CB_LITERAL ($4)->data;
 
 	if (call_mode != CB_CALL_BY_VALUE) {
-		cb_error (_("SIZE only allowed for BY VALUE items"));
+		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("SIZE only allowed for BY VALUE items"));
 	} else if (CB_LITERAL ($4)->size != 1) {
-		cb_error_x ($4, _("Invalid value for SIZE"));
+		cb_error_x_id (CB_DIAG_INVALID_SIZE, $4, _("Invalid value for SIZE"));
 	} else {
 		size_mode = CB_SIZE_UNSIGNED;
 		switch (*s) {
@@ -3656,7 +3656,7 @@ size_optional:
 			size_mode |= CB_SIZE_8;
 			break;
 		default:
-			cb_error_x ($4, _("Invalid value for SIZE"));
+			cb_error_x_id (CB_DIAG_INVALID_SIZE, $4, _("Invalid value for SIZE"));
 			break;
 		}
 	}
@@ -3666,9 +3666,9 @@ size_optional:
 	unsigned char *s = CB_LITERAL ($3)->data;
 
 	if (call_mode != CB_CALL_BY_VALUE) {
-		cb_error (_("SIZE only allowed for BY VALUE items"));
+		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("SIZE only allowed for BY VALUE items"));
 	} else if (CB_LITERAL ($3)->size != 1) {
-		cb_error_x ($3, _("Invalid value for SIZE"));
+		cb_error_x_id (CB_DIAG_INVALID_SIZE, $3, _("Invalid value for SIZE"));
 	} else {
 		size_mode = 0;
 		switch (*s) {
@@ -3685,7 +3685,7 @@ size_optional:
 			size_mode = CB_SIZE_8;
 			break;
 		default:
-			cb_error_x ($3, _("Invalid value for SIZE"));
+			cb_error_x_id (CB_DIAG_INVALID_SIZE, $3, _("Invalid value for SIZE"));
 			break;
 		}
 	}
@@ -3697,7 +3697,7 @@ procedure_optional:
 | OPTIONAL
   {
 	if (call_mode != CB_CALL_BY_REFERENCE) {
-		cb_error (_("OPTIONAL only allowed for BY REFERENCE items"));
+		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("OPTIONAL only allowed for BY REFERENCE items"));
 	}
   }
 ;
@@ -3706,7 +3706,7 @@ procedure_returning:
   /* empty */
   {
 	if (current_program->prog_type == CB_FUNCTION_TYPE) {
-		cb_error (_("RETURNING clause is required for a FUNCTION"));
+		cb_error_id (CB_DIAG_RETURNING_REQUIRED, _("RETURNING clause is required for a FUNCTION"));
 	}
   }
 | RETURNING WORD
@@ -3714,7 +3714,7 @@ procedure_returning:
 	if (cb_ref ($2) != cb_error_node) {
 		current_program->returning = $2;
 		if (cb_field ($2)->storage != CB_STORAGE_LINKAGE) {
-			cb_error (_("RETURNING item is not defined in LINKAGE SECTION"));
+			cb_error_id (CB_DIAG_INVALID_RETURNING_ITEM, _("RETURNING item is not defined in LINKAGE SECTION"));
 		}
 	}
   }
@@ -3857,7 +3857,7 @@ invalid_statement:
 	non_const_word = 0;
 	check_unreached = 0;
 	if ($1 != cb_error_node) {
-		cb_error_x ($1, _("Unknown statement '%s'"), CB_NAME ($1));
+		cb_error_x_id (CB_DIAG_UNKNOWN_STATEMENT, $1, _("Unknown statement '%s'"), CB_NAME ($1));
 	}
 	YYERROR;
   }
@@ -4208,7 +4208,7 @@ allocate_returning:
 alter_statement:
   ALTER alter_options
   {
-	cb_error (_("ALTER statement is obsolete and unsupported"));
+	cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("ALTER statement is obsolete and unsupported"));
   }
 ;
 
@@ -4254,7 +4254,7 @@ call_param:
   call_type OMITTED
   {
 	if (call_mode != CB_CALL_BY_REFERENCE) {
-		cb_error (_("OMITTED only allowed with BY REFERENCE"));
+		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("OMITTED only allowed with BY REFERENCE"));
 	}
 	$$ = cb_build_pair (cb_int (call_mode), cb_null);
   }
@@ -4274,7 +4274,7 @@ call_type:
 | _by CONTENT
   {
 	if (current_program->flag_chained) {
-		cb_error (_("BY CONTENT not allowed in CHAINED program"));
+		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("BY CONTENT not allowed in CHAINED program"));
 	} else {
 		call_mode = CB_CALL_BY_CONTENT;
 	}
@@ -4282,7 +4282,7 @@ call_type:
 | _by VALUE
   {
 	if (current_program->flag_chained) {
-		cb_error (_("BY VALUE not allowed in CHAINED program"));
+		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("BY VALUE not allowed in CHAINED program"));
 	} else {
 		call_mode = CB_CALL_BY_VALUE;
 	}
@@ -4627,10 +4627,10 @@ entry_statement:
   LITERAL call_using
   {
 	if (current_program->nested_level) {
-		cb_error (_("ENTRY is invalid in nested program"));
+		cb_error_id (CB_DIAG_NESTED_PROGRAM_RESTRICTION, _("ENTRY is invalid in nested program"));
 	} else if (cb_verify (cb_entry_statement, "ENTRY")) {
 		if (cobc_check_valid_name ((char *)(CB_LITERAL ($3)->data))) {
-			cb_error (_("ENTRY '%s' invalid"), (char *)(CB_LITERAL ($3)->data));
+			cb_error_id (CB_DIAG_INVALID_ENTRY, _("ENTRY '%s' invalid"), (char *)(CB_LITERAL ($3)->data));
 		}
 		emit_entry ((char *)(CB_LITERAL ($3)->data), 1, $4);
 	}
@@ -4668,7 +4668,7 @@ evaluate_subject_list:
   evaluate_subject
   {
  	if (!cb_allow_missing_also_clause_in_evaluate && $2 != cb_int1) {
- 		cb_error  (_("Invalid expression"));
+ 		cb_error_id  (CB_DIAG_INVALID_EXPRESSION, _("Invalid expression"));
  	}
  	$$ = cb_list_add ($1, $3);
   }
@@ -4739,7 +4739,7 @@ evaluate_case:
   statement_list
   {
 	if (!cb_allow_empty_imperative_statement && $3 == NULL) {
-		cb_error (_("syntax error"));
+		cb_error_id (CB_DIAG_SYNTAX_ERROR, _("syntax error"));
 	}
 	$$ = cb_cons ($3, $1);
 	eval_inc2 = 0;
@@ -4758,7 +4758,7 @@ evaluate_other:
   statement_list
   {
 	if (!cb_allow_empty_imperative_statement && $3 == NULL) {
-		cb_error (_("syntax error"));
+		cb_error_id (CB_DIAG_SYNTAX_ERROR, _("syntax error"));
 	}
 	$$ = cb_cons ($3, NULL);
 	eval_inc2 = 0;
@@ -4777,7 +4777,7 @@ evaluate_object_list:
   evaluate_object
   {
  	if (!cb_allow_missing_also_clause_in_evaluate && $2 != cb_int1) {
- 		cb_error  (_("Invalid expression"));
+ 		cb_error_id  (CB_DIAG_INVALID_EXPRESSION, _("Invalid expression"));
  	}
  	$$ = cb_list_add ($1, $3);
   }
@@ -4842,7 +4842,7 @@ exit_body:
 | PROGRAM
   {
 	if (in_declaratives && use_global_ind) {
-		cb_error (_("EXIT PROGRAM is not allowed within a USE GLOBAL procedure"));
+		cb_error_id (CB_DIAG_INVALID_EXIT, _("EXIT PROGRAM is not allowed within a USE GLOBAL procedure"));
 	}
 	check_unreached = 1;
 	cb_emit_exit (0);
@@ -4850,7 +4850,7 @@ exit_body:
 | PERFORM
   {
 	if (!perform_stack) {
-		cb_error (_("EXIT PERFORM is only valid with inline PERFORM"));
+		cb_error_id (CB_DIAG_INVALID_EXIT, _("EXIT PERFORM is only valid with inline PERFORM"));
 	} else {
 		cb_emit_java_break ();
 	}
@@ -4858,7 +4858,7 @@ exit_body:
 | PERFORM CYCLE
   {
 	if (!perform_stack) {
-		cb_error (_("EXIT PERFORM is only valid with inline PERFORM"));
+		cb_error_id (CB_DIAG_INVALID_EXIT, _("EXIT PERFORM is only valid with inline PERFORM"));
 	} else {
 		cb_emit_java_continue ();
 	}
@@ -4869,7 +4869,7 @@ exit_body:
 	char	name[64];
 
 	if (!current_section) {
-		cb_error (_("EXIT SECTION is only valid with an active SECTION"));
+		cb_error_id (CB_DIAG_INVALID_EXIT, _("EXIT SECTION is only valid with an active SECTION"));
 	} else {
 		if (!current_section->exit_label) {
 			sprintf (name, "EXIT SECTION %d", cb_id);
@@ -4887,7 +4887,7 @@ exit_body:
 	char	name[64];
 
 	if (!current_paragraph) {
-		cb_error (_("EXIT PARAGRAPH is only valid with an active PARAGRAPH"));
+		cb_error_id (CB_DIAG_INVALID_EXIT, _("EXIT PARAGRAPH is only valid with an active PARAGRAPH"));
 	} else {
 		if (!current_paragraph->exit_label) {
 			sprintf (name, "EXIT PARAGRAPH %d", cb_id);
@@ -4980,7 +4980,7 @@ if_statement:
   end_if
   {
 	if (!cb_allow_empty_imperative_statement && $6 == NULL) {
-		cb_error (_("syntax error"));
+		cb_error_id (CB_DIAG_SYNTAX_ERROR, _("syntax error"));
 	}
 	cb_emit_if ($3, $6, $7);
   }
@@ -4999,7 +4999,7 @@ if_else_sentence:
   statement_list
   {
 	if (!cb_allow_empty_imperative_statement && $3 == NULL) {
-		cb_error (_("syntax error"));
+		cb_error_id (CB_DIAG_SYNTAX_ERROR, _("syntax error"));
 	}
 	$$ = $3;
   }
@@ -5175,7 +5175,7 @@ replacing_region:
 			$$ = cb_build_replacing_trailing ($1, $3, $4);
 			break;
 		default:
-			cb_error (_("INSPECT missing a keyword"));
+			cb_error_id (CB_DIAG_INSPECT_KEYWORD_MISSING, _("INSPECT missing a keyword"));
 			$$ = cb_error_node;
 			break;
 	}
@@ -5422,11 +5422,11 @@ read_statement:
 		if ($8 &&
 		      (CB_FILE(cb_ref ($3))->organization != COB_ORG_RELATIVE &&
 		       CB_FILE(cb_ref ($3))->organization != COB_ORG_INDEXED)) {
-			cb_error (_("KEY clause invalid with this file type"));
+			cb_error_id (CB_DIAG_INVALID_FOR_FILE_TYPE, _("KEY clause invalid with this file type"));
 		} else if (current_statement->handler_id == COB_EC_I_O_INVALID_KEY &&
 		      (CB_FILE(cb_ref ($3))->organization != COB_ORG_RELATIVE &&
 		       CB_FILE(cb_ref ($3))->organization != COB_ORG_INDEXED)) {
-			cb_error (_("INVALID KEY clause invalid with this file type"));
+			cb_error_id (CB_DIAG_INVALID_FOR_FILE_TYPE, _("INVALID KEY clause invalid with this file type"));
 		} else {
 			cb_emit_read ($3, $4, $6, $8, $7);
 		}
@@ -5734,7 +5734,7 @@ sort_body:
   {
 	cb_emit_sort_init ($1, $2, $4);
 	if (CB_FILE_P (cb_ref ($1)) && $2 == NULL) {
-		cb_error (_("File sort requires KEY phrase"));
+		cb_error_id (CB_DIAG_INVALID_SORT, _("File sort requires KEY phrase"));
 	}
 	/* used in sort_input/sort_output */
 	save_tree_1 = $1;
@@ -5756,7 +5756,7 @@ sort_key_list:
 	cb_tree l;
 
 	if (!cb_allow_is_in_sort_key_spec && $5 != NULL) {
-		cb_error (_("syntax error"));
+		cb_error_id (CB_DIAG_SYNTAX_ERROR, _("syntax error"));
 		$$ = cb_error_node;
 	} else {
 		if ($6 == NULL) {
@@ -5788,13 +5788,13 @@ sort_input:
   /* empty */
   {
 	if (CB_FILE_P (cb_ref (save_tree_1))) {
-		cb_error (_("File sort requires USING or INPUT PROCEDURE"));
+		cb_error_id (CB_DIAG_INVALID_SORT, _("File sort requires USING or INPUT PROCEDURE"));
 	}
   }
 | USING file_name_list
   {
 	if (!CB_FILE_P (cb_ref (save_tree_1))) {
-		cb_error (_("USING invalid with table SORT"));
+		cb_error_id (CB_DIAG_INVALID_SORT, _("USING invalid with table SORT"));
 	} else {
 		cb_emit_sort_using (save_tree_1, $2);
 	}
@@ -5802,7 +5802,7 @@ sort_input:
 | INPUT PROCEDURE _is perform_procedure
   {
 	if (!CB_FILE_P (cb_ref (save_tree_1))) {
-		cb_error (_("INPUT PROCEDURE invalid with table SORT"));
+		cb_error_id (CB_DIAG_INVALID_SORT, _("INPUT PROCEDURE invalid with table SORT"));
 	} else {
 		cb_emit_sort_input ($4, save_tree_1);
 	}
@@ -5813,13 +5813,13 @@ sort_output:
   /* empty */
   {
 	if (CB_FILE_P (cb_ref (save_tree_1))) {
-		cb_error (_("File sort requires GIVING or OUTPUT PROCEDURE"));
+		cb_error_id (CB_DIAG_INVALID_SORT, _("File sort requires GIVING or OUTPUT PROCEDURE"));
 	}
   }
 | GIVING file_name_list
   {
 	if (!CB_FILE_P (cb_ref (save_tree_1))) {
-		cb_error (_("GIVING invalid with table SORT"));
+		cb_error_id (CB_DIAG_INVALID_SORT, _("GIVING invalid with table SORT"));
 	} else {
 		cb_emit_sort_giving (save_tree_1, $2);
 	}
@@ -5827,7 +5827,7 @@ sort_output:
 | OUTPUT PROCEDURE _is perform_procedure
   {
 	if (!CB_FILE_P (cb_ref (save_tree_1))) {
-		cb_error (_("OUTPUT PROCEDURE invalid with table SORT"));
+		cb_error_id (CB_DIAG_INVALID_SORT, _("OUTPUT PROCEDURE invalid with table SORT"));
 	} else {
 		cb_emit_sort_output ($4, save_tree_1);
 	}
@@ -5848,13 +5848,13 @@ start_statement:
 	if (CB_FILE_P (cb_ref ($3))) {
 		if (CB_FILE (cb_ref ($3))->organization != COB_ORG_INDEXED &&
 		     CB_FILE (cb_ref ($3))->organization != COB_ORG_RELATIVE) {
-			cb_error (_("START not allowed on SEQUENTIAL files"));
+			cb_error_id (CB_DIAG_INVALID_FOR_FILE_TYPE, _("START not allowed on SEQUENTIAL files"));
 			$$ = cb_error_node;
 		} else {
 			cb_emit_start ($3, $4, $5);
 		}
 	} else {
-		cb_error_x ($3, _("'%s' is not a file name"), CB_NAME ($3));
+		cb_error_x_id (CB_DIAG_WRONG_NAME_KIND, $3, _("'%s' is not a file name"), CB_NAME ($3));
 		$$ = cb_error_node;
 	}
   }
@@ -6121,9 +6121,9 @@ use_exception:
   _on use_exception_target
   {
 	if (!in_declaratives) {
-		cb_error (_("USE statement must be within DECLARATIVES"));
+		cb_error_id (CB_DIAG_USE_OUTSIDE_DECLARATIVES, _("USE statement must be within DECLARATIVES"));
 	} else if (!current_section) {
-		cb_error (_("SECTION header missing before USE statement"));
+		cb_error_id (CB_DIAG_SECTION_HEADER_MISSING, _("SECTION header missing before USE statement"));
 	} else {
 		current_section->need_begin = 1;
 		current_section->need_return = 1;
@@ -6692,10 +6692,10 @@ linage_counter:
   LINAGE_COUNTER
   {
 	if (current_linage > 1) {
-		cb_error (_("LINAGE-COUNTER must be qualified here"));
+		cb_error_id (CB_DIAG_INVALID_LINAGE_COUNTER, _("LINAGE-COUNTER must be qualified here"));
 		$$ = cb_error_node;
 	} else if (current_linage == 0) {
-		cb_error (_("Invalid LINAGE-COUNTER usage"));
+		cb_error_id (CB_DIAG_INVALID_LINAGE_COUNTER, _("Invalid LINAGE-COUNTER usage"));
 		$$ = cb_error_node;
 	} else {
 		$$ = linage_file->linage_ctr;
@@ -6706,7 +6706,7 @@ linage_counter:
 	if (CB_FILE_P (cb_ref ($3))) {
 		$$ = CB_FILE (cb_ref ($3))->linage_ctr;
 	} else {
-		cb_error_x ($3, _("'%s' is not a file name"), CB_NAME ($3));
+		cb_error_x_id (CB_DIAG_WRONG_NAME_KIND, $3, _("'%s' is not a file name"), CB_NAME ($3));
 		$$ = cb_error_node;
 	}
   }
@@ -6736,10 +6736,10 @@ record_name:
 	if ((x = cb_build_identifier ($1)) != cb_error_node &&
 	    (r = cb_ref (x)) != cb_error_node) {
 		if (!CB_FIELD_P(r)) {
-			cb_error_x (x, _("Field name expected."));
+			cb_error_x_id (CB_DIAG_WRONG_NAME_KIND, x, _("Field name expected."));
 			x = cb_error_node;
 		} else if (!CB_FIELD(r)->file) {
-			cb_error_x (x, _("Record name expected."));
+			cb_error_x_id (CB_DIAG_WRONG_NAME_KIND, x, _("Record name expected."));
 			x = cb_error_node;
 		}
 	}
@@ -6758,8 +6758,8 @@ table_name:
 	if (!CB_FIELD_P (x)) {
 		$$ = cb_error_node;
 	} else if (!CB_FIELD (x)->index_list) {
-		cb_error_x ($1, _("'%s' not indexed"), cb_name ($1));
-		cb_error_x (x, _("'%s' defined here"), cb_name (x));
+		cb_error_x_id (CB_DIAG_NOT_INDEXED, $1, _("'%s' not indexed"), cb_name ($1));
+		cb_error_x_related (x, _("'%s' defined here"), cb_name (x));
 		$$ = cb_error_node;
 	} else {
 		$$ = $1;
@@ -6781,7 +6781,7 @@ file_name_list:
 	if ($2 != cb_error_node) {
 		for (l = $1; l; l = CB_CHAIN (l)) {
 			if (!strcasecmp (CB_NAME ($2), CB_NAME (CB_VALUE (l)))) {
-				cb_error_x ($2, _("Multiple reference to '%s' "), CB_NAME ($2));
+				cb_error_x_id (CB_DIAG_DUPLICATE_REFERENCE, $2, _("Multiple reference to '%s' "), CB_NAME ($2));
 			}
 		}
 		$$ = cb_list_add ($1, $2);
@@ -6795,7 +6795,7 @@ file_name:
 	if (CB_FILE_P (cb_ref ($1))) {
 		$$ = $1;
 	} else {
-		cb_error_x ($1, _("'%s' is not a file name"), CB_NAME ($1));
+		cb_error_x_id (CB_DIAG_WRONG_NAME_KIND, $1, _("'%s' is not a file name"), CB_NAME ($1));
 		$$ = cb_error_node;
 	}
   }
@@ -7051,9 +7051,9 @@ integer:
   LITERAL
   {
 	if (cb_tree_category ($1) != CB_CATEGORY_NUMERIC) {
-		cb_error (_("Integer value expected"));
+		cb_error_id (CB_DIAG_INTEGER_EXPECTED, _("Integer value expected"));
 	} else if (CB_LITERAL ($1)->sign < 0 || CB_LITERAL ($1)->scale) {
-		cb_error (_("Integer value expected"));
+		cb_error_id (CB_DIAG_INTEGER_EXPECTED, _("Integer value expected"));
 	}
 	$$ = $1;
   }
@@ -7340,7 +7340,7 @@ exec_sql_statement:
 		esql_sqlca_injected = 1;
 		esql_inject_sqlca ();
 		if (!cb_sqlca_include_seen) {
-			cb_warning_x ($1,
+			cb_warning_x_id (CB_DIAG_IMPLICIT_SQLCA, $1,
 				_("embedded SQL is used without 'EXEC SQL INCLUDE SQLCA END-EXEC'; SQLCA is declared implicitly"));
 		}
 	}

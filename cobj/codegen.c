@@ -904,7 +904,7 @@ static void joutput_base(struct cb_field *f) {
   top = cb_field_founder(f);
 
   if (f->flag_item_78) {
-    fprintf(stderr, "Unexpected CONSTANT item\n");
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected CONSTANT item\n");
     ABORT();
   }
 
@@ -1051,7 +1051,8 @@ static void joutput_data(cb_tree x) {
     }
     /* Fall through */
   default:
-    fprintf(stderr, "Unexpected tree tag %d\n", CB_TREE_TAG(x));
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected tree tag %d\n",
+                  CB_TREE_TAG(x));
     ABORT();
   }
 }
@@ -1109,7 +1110,8 @@ static void joutput_size(cb_tree x) {
     }
     break;
   default:
-    fprintf(stderr, "Unexpected tree tag %d\n", CB_TREE_TAG(x));
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected tree tag %d\n",
+                  CB_TREE_TAG(x));
     ABORT();
   }
 }
@@ -1249,7 +1251,8 @@ static void joutput_attr(cb_tree x) {
     id = lookup_attr(COB_TYPE_ALPHANUMERIC, 0, 0, 0, NULL, 0);
     break;
   default:
-    fprintf(stderr, "Unexpected tree tag %d\n", CB_TREE_TAG(x));
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected tree tag %d\n",
+                  CB_TREE_TAG(x));
     ABORT();
   }
   joutput("%s%d%s", CB_PREFIX_ATTR, id, lookup_attr_suffix(id));
@@ -1544,7 +1547,8 @@ static void joutput_integer(cb_tree x) {
       joutput_func_1("CobolResolve.resolveToPointer", x);
       break;
     default:
-      fprintf(stderr, "Unexpected cast type %d\n", cp->type);
+      cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected cast type %d\n",
+                    cp->type);
       ABORT();
     }
     break;
@@ -1657,7 +1661,8 @@ static void joutput_integer(cb_tree x) {
     joutput(".getInt()");
     break;
   default:
-    fprintf(stderr, "Unexpected tree tag %d\n", CB_TREE_TAG(x));
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected tree tag %d\n",
+                  CB_TREE_TAG(x));
     ABORT();
   }
 }
@@ -2013,7 +2018,8 @@ static void joutput_param(cb_tree x, int id) {
     joutput(")");
     break;
   default:
-    fprintf(stderr, "Unexpected tree tag %d\n", CB_TREE_TAG(x));
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected tree tag %d\n",
+                  CB_TREE_TAG(x));
     ABORT();
   }
 }
@@ -2253,7 +2259,8 @@ static void joutput_cond(cb_tree x, int save_flag) {
     }
     break;
   default:
-    fprintf(stderr, "Unexpected tree tag %d\n", CB_TREE_TAG(x));
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected tree tag %d\n",
+                  CB_TREE_TAG(x));
     ABORT();
   }
 }
@@ -2277,7 +2284,7 @@ static int initialize_type(struct cb_initialize *p, struct cb_field *f,
                            int topfield) {
 
   if (f->flag_item_78) {
-    fprintf(stderr, "Unexpected CONSTANT item\n");
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected CONSTANT item\n");
     ABORT();
   }
 
@@ -2708,7 +2715,8 @@ static void joutput_initialize_one(struct cb_initialize *p, cb_tree x) {
       }
       break;
     default:
-      fprintf(stderr, "Unexpected tree category %d\n", CB_TREE_CATEGORY(x));
+      cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected tree category %d\n",
+                    CB_TREE_CATEGORY(x));
       ABORT();
     }
   }
@@ -4233,7 +4241,8 @@ static void joutput_exec_sql(struct cb_exec_sql *p) {
     break;
 
   default:
-    cb_error("Unknown EXEC SQL command type: %d", p->command);
+    cb_error_id(CB_DIAG_UNEXPECTED_TREE, "Unknown EXEC SQL command type: %d",
+                p->command);
     break;
   }
 }
@@ -4466,8 +4475,9 @@ static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
       if (CB_REFERENCE_P(target_val)) {
         struct cb_field *target_f = cb_field(target_val);
         if (target_f->parent != NULL) {
-          fprintf(stderr, "SET ADDRESS OF is only supported for 01/77 level "
-                          "LINKAGE items\n");
+          cb_diag_print(CB_DIAG_INTERNAL_COMPILER_ERROR,
+                        "SET ADDRESS OF is only supported for 01/77 level "
+                        "LINKAGE items\n");
           ABORT();
         }
       }
@@ -4624,7 +4634,8 @@ static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
 
     break;
   default:
-    fprintf(stderr, "Unexpected tree tag %d\n", CB_TREE_TAG(x));
+    cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected tree tag %d\n",
+                  CB_TREE_TAG(x));
     ABORT();
   }
 }
@@ -4966,7 +4977,9 @@ static void write_json_info(struct cb_program *prog) {
 
   FILE *fp = fopen(json_file_path, "w");
   if (!fp) {
-    fprintf(stderr, "Warning: failed to open a json file %s\n", json_file_path);
+    cb_diag_print_warning(CB_DIAG_CANNOT_OPEN_FILE,
+                          "Warning: failed to open a json file %s\n",
+                          json_file_path);
     return;
   }
 
@@ -6736,7 +6749,8 @@ static void joutput_label_variable_name(char *s, int key,
 
 static void joutput_label_variable(struct cb_label *label) {
   if (!label) {
-    fprintf(stderr, "[internal error] label is null\n");
+    cb_diag_print(CB_DIAG_INTERNAL_COMPILER_ERROR,
+                  "[internal error] label is null\n");
     return;
   }
   int id = CB_LABEL(label)->id;
@@ -6747,8 +6761,9 @@ static void joutput_label_variable(struct cb_label *label) {
       return;
     }
   }
-  fprintf(stderr, "[internal error] cannot find label_id: %d %s\n",
-          CB_LABEL(label)->id, CB_LABEL(label)->name);
+  cb_diag_print(CB_DIAG_INTERNAL_COMPILER_ERROR,
+                "[internal error] cannot find label_id: %d %s\n",
+                CB_LABEL(label)->id, CB_LABEL(label)->name);
 }
 
 static void joutput_label_variable_by_value(int value) {
@@ -6759,7 +6774,8 @@ static void joutput_label_variable_by_value(int value) {
       return;
     }
   }
-  fprintf(stderr, "[internal error] cannot find label_value: %d\n", value);
+  cb_diag_print(CB_DIAG_INTERNAL_COMPILER_ERROR,
+                "[internal error] cannot find label_value: %d\n", value);
 }
 
 static void destroy_label_id_map() {
