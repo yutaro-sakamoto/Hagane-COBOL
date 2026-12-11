@@ -279,7 +279,7 @@ terminator_warning (const size_t termid)
 {
 	check_unreached = 0;
 	if (cb_warn_terminator && term_array[termid]) {
-		cb_warning_x_id (CB_DIAG_STATEMENT_NOT_TERMINATED, CB_TREE (current_statement),
+		cb_warning_x_id (CB_DIAG_IMPLICIT_SCOPE_TERMINATION, CB_TREE (current_statement),
 			_("%s statement not terminated by END-%s"),
 			current_statement->name, current_statement->name);
 	}

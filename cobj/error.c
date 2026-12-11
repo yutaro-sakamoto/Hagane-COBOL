@@ -44,10 +44,12 @@ static char *errmsgbuff = NULL;
 const struct cb_diag_def cb_diag_table[CB_DIAG_MAX] = {
     {0, NULL, CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL, NULL},
 #undef CB_DIAGDEF
+#define CB_DIAGRETIRED(code, tag, name)
 #define CB_DIAGDEF(code, tag, name, kind, level, wflag, desc)                  \
   {code, name, kind, level, wflag, desc},
 #include "diagnostic.def"
 #undef CB_DIAGDEF
+#undef CB_DIAGRETIRED
 };
 
 /* The diagnostic being printed, for the structured output.  A related line
@@ -249,8 +251,11 @@ static int logical_location(char *name, size_t name_size, char *fqn,
   if (!paragraph[0] && !section[0]) {
     return 0;
   }
-  if (current_program && current_program->program_id) {
-    snprintf(program, sizeof(program), "%s", current_program->program_id);
+  /* the PROGRAM-ID as written in the source, not program_id, which is
+     encoded for use as a Java class name */
+  if (current_program && current_program->written_program_id) {
+    cb_get_jisword_buff(current_program->written_program_id, program,
+                        sizeof(program));
   }
   snprintf(name, name_size, "%s", paragraph[0] ? paragraph : section);
   snprintf(fqn, fqn_size, "%s%s%s%s%s", program, section[0] ? "." : "", section,

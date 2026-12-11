@@ -472,6 +472,14 @@ char *cb_encode_program_id(const char *name) {
 const char *cb_build_program_id(cb_tree name, cb_tree alt_name) {
   const char *s;
 
+  /* the name as written, without the AS literal, for diagnostics */
+  if (CB_LITERAL_P(name)) {
+    current_program->written_program_id =
+        strdup((char *)CB_LITERAL(name)->data);
+  } else {
+    current_program->written_program_id = strdup(CB_NAME(name));
+  }
+
   /* This needs some more thought, should we generate an entry
           point per program source name ?
           if (alt_name) {
@@ -4728,7 +4736,7 @@ int validate_move(cb_tree src, cb_tree dst, size_t is_value) {
           return -1;
         }
         if (cb_warn_constant) {
-          cb_warning_x_id(CB_DIAG_UNSIGNED_NEGATIVE_VALUE, loc,
+          cb_warning_x_id(CB_DIAG_NEGATIVE_SIGN_IGNORED, loc,
                           _("Ignoring negative sign"));
         }
       }
@@ -5172,7 +5180,7 @@ numlit_overflow:
     return -1;
   }
   if (cb_warn_constant) {
-    cb_warning_x_id(CB_DIAG_VALUE_EXCEEDS_SIZE, loc,
+    cb_warning_x_id(CB_DIAG_LITERAL_EXCEEDS_SIZE, loc,
                     _("Numeric literal exceeds data size"));
   }
   return 0;
@@ -6352,6 +6360,14 @@ void cb_emit_set_to(cb_tree vars, cb_tree x) {
           CB_FIELD(cb_ref(p->val))->storage != CB_STORAGE_LINKAGE) {
         cb_error_x_id(CB_DIAG_INVALID_SET_STATEMENT, p->val,
                       _("The address of '%s' cannot be changed"),
+                      cb_name(p->val));
+        CB_VALUE(l) = cb_error_node;
+      } else if (p->type == CB_CAST_ADDRESS &&
+                 CB_FIELD(cb_ref(p->val))->parent != NULL) {
+        /* only a 01/77 level item has an address of its own */
+        cb_error_x_id(CB_DIAG_INVALID_SET_STATEMENT, p->val,
+                      _("The address of '%s' cannot be changed; it is not a "
+                        "01/77 level item"),
                       cb_name(p->val));
         CB_VALUE(l) = cb_error_node;
       }

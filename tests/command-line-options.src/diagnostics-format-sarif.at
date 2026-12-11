@@ -253,3 +253,139 @@ AT_CHECK([grep '"executionSuccessful": false' out.sarif > /dev/null], [0])
 AT_CHECK([grep 'javac failed with exit status 1\\nfake javac error' out.sarif > /dev/null], [0])
 
 AT_CLEANUP
+
+AT_SETUP([-fdiagnostics-format=sarif program name and -W options])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 PROG-A.
+       DATA                        DIVISION.
+       WORKING-STORAGE             SECTION.
+       01 WS-BIN                   PIC 9(2) COMP-5.
+       01 WS-VAL                   PIC 9(2) COMP-5 VALUE 99999.
+       PROCEDURE                   DIVISION.
+       MAIN-SECTION                SECTION.
+       CALC-PARA.
+           MOVE 99999 TO WS-BIN.
+           MOVE -1 TO WS-BIN.
+           IF WS-BIN = 1 CONTINUE.
+           PERFORM 2 TIMES CONTINUE.
+           GOBACK.
+])
+
+# A condition that is an error in one place and a warning controlled by a
+# -W option in another has two IDs: only the warning names the option.
+AT_DATA([expected-rules.sarif], [          "rules": @<:@
+            {
+              "id": "HGC3003",
+              "name": "statement-not-terminated",
+              "shortDescription": {
+                "text": "A statement that requires its explicit scope terminator is not terminated by it"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "HGC3018",
+              "name": "implicit-scope-termination",
+              "shortDescription": {
+                "text": "A statement is terminated without its explicit scope terminator"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "warningOption": "-Wterminator"
+              }
+            },
+            {
+              "id": "HGC4081",
+              "name": "value-exceeds-size",
+              "shortDescription": {
+                "text": "The literal of a VALUE clause is larger than its item"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            },
+            {
+              "id": "HGC4093",
+              "name": "literal-exceeds-size",
+              "shortDescription": {
+                "text": "A numeric literal moved to an item is larger than the item"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "warningOption": "-Wconstant"
+              }
+            },
+            {
+              "id": "HGC4094",
+              "name": "negative-sign-ignored",
+              "shortDescription": {
+                "text": "A negative literal is moved to an unsigned item and its sign is ignored"
+              },
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "warningOption": "-Wconstant"
+              }
+            }
+          @:>@
+])
+
+# The program part of fullyQualifiedName is the PROGRAM-ID as written,
+# not the name of the generated Java class (PROG__A).
+AT_DATA([expected-results.txt], [          "ruleId": "HGC4081",
+                  "startLine": 7
+          "ruleId": "HGC4093",
+                  "startLine": 11
+                  "fullyQualifiedName": "PROG-A.MAIN-SECTION.CALC-PARA",
+          "ruleId": "HGC4094",
+                  "startLine": 12
+                  "fullyQualifiedName": "PROG-A.MAIN-SECTION.CALC-PARA",
+          "ruleId": "HGC3018",
+                  "startLine": 13
+                  "fullyQualifiedName": "PROG-A.MAIN-SECTION.CALC-PARA",
+          "ruleId": "HGC3003",
+                  "startLine": 14
+                  "fullyQualifiedName": "PROG-A.MAIN-SECTION.CALC-PARA",
+])
+
+AT_CHECK([${COBJ} -fsyntax-only -Wterminator -Wconstant -fdiagnostics-format=sarif prog.cbl 2> out.sarif], [1])
+AT_CHECK([tr -d '\r' < out.sarif | sed -n -e '/"rules"/,/^          @:>@$/p' | diff expected-rules.sarif -], [0])
+AT_CHECK([tr -d '\r' < out.sarif | grep -e '"ruleId"' -e '"startLine"' -e '"fullyQualifiedName"' | diff expected-results.txt -], [0])
+
+AT_CLEANUP
+
+AT_SETUP([-fdiagnostics-format=sarif SET ADDRESS OF a subordinate item])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       DATA                        DIVISION.
+       LINKAGE                     SECTION.
+       01 G.
+          05 H                     PIC X.
+       PROCEDURE                   DIVISION.
+           SET ADDRESS OF H TO NULL.
+           GOBACK.
+])
+
+# An error in the source found before code generation, not an internal
+# error of cobj.
+AT_CHECK([${COBJ} -fsyntax-only -fno-diagnostics-show-caret prog.cbl], [1], [],
+[prog.cbl:9: Error: The address of 'H' cannot be changed; it is not a 01/77 level item
+])
+AT_CHECK([${COBJ} -fsyntax-only -fdiagnostics-format=sarif prog.cbl 2> out.sarif], [1])
+AT_CHECK([tr -d '\r' < out.sarif | grep -e '"ruleId"' -e '"startLine"' -e '"executionSuccessful"'], [0],
+[          "executionSuccessful": true,
+          "ruleId": "HGC4070",
+                  "startLine": 9
+])
+
+AT_CLEANUP

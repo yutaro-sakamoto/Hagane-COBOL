@@ -46,10 +46,19 @@
  *                diagnostic, or NULL
  *   description  short description (SARIF shortDescription)
  *
+ * CB_DIAGRETIRED (code, tag, name)
+ *
+ *   An ID that is no longer reported.  It stays at its place in the table,
+ *   in the order of the codes, so that its code, tag and name are never
+ *   given to another diagnostic.  It expands to nothing: the tag is not an
+ *   enumerator, so a call site that still uses it does not compile.
+ *
  * Rules:
  *   - One ID per condition, not per call site and not per message text.
- *   - An ID is never renamed and never reused.  A diagnostic that is
- *     removed keeps its entry, marked as retired in a comment.
+ *   - An ID is never renamed and never reused.  When a diagnostic is
+ *     removed, its CB_DIAGDEF entry is replaced by a CB_DIAGRETIRED entry
+ *     with the same code, tag and name, for example
+ *       CB_DIAGRETIRED (4999, CB_DIAG_SOME_CHECK, "some-check")
  *   - Lines that complete another diagnostic, such as
  *     "'%s' previously defined here", have no ID of their own.
  */
@@ -221,8 +230,8 @@ CB_DIAGDEF (3002, CB_DIAG_UNKNOWN_STATEMENT, "unknown-statement",
 	    N_("A word is used as a statement but is not a known statement"))
 
 CB_DIAGDEF (3003, CB_DIAG_STATEMENT_NOT_TERMINATED, "statement-not-terminated",
-	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, "terminator",
-	    N_("A statement is not terminated by its explicit scope terminator"))
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A statement that requires its explicit scope terminator is not terminated by it"))
 
 CB_DIAGDEF (3004, CB_DIAG_UNREACHABLE_STATEMENT, "unreachable-statement",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "unreachable",
@@ -279,6 +288,10 @@ CB_DIAGDEF (3016, CB_DIAG_INVALID_LITERAL, "invalid-literal",
 CB_DIAGDEF (3017, CB_DIAG_ESQL_SYNTAX_ERROR, "esql-syntax-error",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("An EXEC SQL block has a syntax error"))
+
+CB_DIAGDEF (3018, CB_DIAG_IMPLICIT_SCOPE_TERMINATION, "implicit-scope-termination",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "terminator",
+	    N_("A statement is terminated without its explicit scope terminator"))
 
 /* 4xxx semantic checks */
 
@@ -603,12 +616,12 @@ CB_DIAGDEF (4080, CB_DIAG_INVALID_VALUE_CLAUSE, "invalid-value-clause",
 	    N_("A VALUE clause is invalid"))
 
 CB_DIAGDEF (4081, CB_DIAG_VALUE_EXCEEDS_SIZE, "value-exceeds-size",
-	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, "constant",
-	    N_("A literal is larger than its receiving item"))
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("The literal of a VALUE clause is larger than its item"))
 
 CB_DIAGDEF (4082, CB_DIAG_UNSIGNED_NEGATIVE_VALUE, "unsigned-negative-value",
-	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, "constant",
-	    N_("A negative value is given to an unsigned item"))
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
+	    N_("A VALUE clause gives a negative value to an unsigned item"))
 
 CB_DIAGDEF (4083, CB_DIAG_INVALID_ALPHABET, "invalid-alphabet",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
@@ -649,6 +662,14 @@ CB_DIAGDEF (4091, CB_DIAG_IMPLICIT_DEFINE, "implicit-define",
 CB_DIAGDEF (4092, CB_DIAG_CLASS_NAME_CASE_CONFLICT, "class-name-case-conflict",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("Program names differ only in letter case"))
+
+CB_DIAGDEF (4093, CB_DIAG_LITERAL_EXCEEDS_SIZE, "literal-exceeds-size",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "constant",
+	    N_("A numeric literal moved to an item is larger than the item"))
+
+CB_DIAGDEF (4094, CB_DIAG_NEGATIVE_SIGN_IGNORED, "negative-sign-ignored",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "constant",
+	    N_("A negative literal is moved to an unsigned item and its sign is ignored"))
 
 /* 5xxx dialect conformance */
 
