@@ -493,6 +493,9 @@ AT_CHECK([ls -i log.txt | diff inode-before.txt - && head -n 1 log.txt && grep -
 AT_CLEANUP
 
 AT_SETUP([-fdiagnostics-format=sarif when stderr cannot be captured])
+# TMPDIR gives the directory of the temporary files only on POSIX; on
+# Windows, cobj uses that of GetTempPathA ()
+AT_SKIP_IF([test -n "$IS_WINDOWS"])
 
 AT_DATA([prog.cbl], [
        IDENTIFICATION              DIVISION.
