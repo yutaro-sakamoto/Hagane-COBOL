@@ -65,6 +65,9 @@ It remembers the language the visitor switches to (in `localStorage` under the k
 It finds the page in the other language by adding or removing the `/ja` prefix of the path (`/x` and `/ja/x`), so every page must exist in both languages at mirrored paths.
 When you add, move, or remove a page in `website/`, do the same in `website/ja/`.
 
+The logo and icons (favicon, logo, social media images) are in `website/public/brand/`. They are licensed under CC BY 4.0, unlike the rest of the repository; see `website/public/brand/README.md` for the files, colors and usage guidelines.
+Files in `website/public/` are served as they are and are not built as pages. Styles added to the default VitePress theme are in `website/.vitepress/theme/custom.css`.
+
 ## Javadoc of libcobj
 
 The Javadoc comments in the libcobj sources are written in Japanese.
