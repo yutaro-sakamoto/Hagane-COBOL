@@ -478,7 +478,14 @@ AT_CHECK([ls -l shared/real.sarif | cut -c1-10], [0], [-rw-------
 
 # A FIFO is written to, not replaced
 AT_CHECK([mkfifo fifo || exit 77], [0])
-AT_CHECK([timeout 60 cat fifo > fifo.out & ${COBJ} -fsyntax-only -fdiagnostics-sarif-file=fifo prog.cbl; status=$?; wait; exit $status], [0])
+# The reader blocks until the FIFO is opened for writing; a watchdog stops
+# it if cobj never does, so that the test fails instead of hanging
+AT_CHECK([cat fifo > fifo.out & reader=$!
+( sleep 60; kill $reader ) > /dev/null 2>&1 & watchdog=$!
+${COBJ} -fsyntax-only -fdiagnostics-sarif-file=fifo prog.cbl; status=$?
+wait $reader
+kill $watchdog 2> /dev/null
+exit $status], [0])
 AT_CHECK([test -p fifo && grep '"version": "2.1.0"' fifo.out > /dev/null], [0])
 
 # The standard output is written through its file descriptor: the file
@@ -512,5 +519,41 @@ AT_CHECK([tr -d '\r' < out.sarif | head -n 1; tr -d '\r' < out.sarif | tail -n 1
 }
 ])
 AT_CHECK([grep '"HGC9011"' out.sarif > /dev/null], [0])
+
+AT_CLEANUP
+
+AT_SETUP([-fdiagnostics-sarif-file destination that is read-only])
+# root may write to any file; Windows has no such permission bits here
+AT_SKIP_IF([test -n "$IS_WINDOWS"])
+AT_SKIP_IF([test "`id -u`" = 0])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       PROCEDURE                   DIVISION.
+           GOBACK.
+])
+
+# As with a shell redirection, a file that cobj may not write to is not
+# replaced; the exit status of the compilation is kept
+AT_CHECK([echo old > out.sarif && chmod 444 out.sarif], [0])
+AT_CHECK([${COBJ} -fsyntax-only -fdiagnostics-sarif-file=out.sarif prog.cbl], [0], [],
+[cobj: cannot write SARIF file 'out.sarif': Permission denied
+])
+AT_CHECK([cat out.sarif], [0], [old
+])
+
+# A symbolic link is judged by the file it points to; both stay unchanged
+AT_CHECK([ln -s out.sarif link.sarif], [0])
+AT_CHECK([${COBJ} -fsyntax-only -fdiagnostics-sarif-file=link.sarif prog.cbl], [0], [],
+[cobj: cannot write SARIF file 'link.sarif': Permission denied
+])
+AT_CHECK([test -h link.sarif && cat out.sarif], [0], [old
+])
+
+# With the document on stderr, the failure is reported in it
+AT_CHECK([${COBJ} -fsyntax-only -fdiagnostics-format=sarif -fdiagnostics-sarif-file=out.sarif prog.cbl 2> err.sarif], [0])
+AT_CHECK([grep -c '"HGC9007"' err.sarif && grep '"executionSuccessful": false' err.sarif > /dev/null], [0], [2
+])
 
 AT_CLEANUP

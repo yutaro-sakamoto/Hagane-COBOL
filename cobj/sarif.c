@@ -1200,8 +1200,14 @@ static int publish_by_rename(const char *name, const struct stat *old,
   fd = mkstemp(sarif_temp_name);
   if (fd >= 0) {
     /* mkstemp () creates the file for the owner only; give it the
-       permissions of the file it replaces, or those a new file gets */
+       owner, group and permissions of the file it replaces, as far as
+       cobj may (only root can give it another owner, and a user only a
+       group the user belongs to), or the permissions a new file gets */
     if (old) {
+      if (fchown(fd, old->st_uid, old->st_gid) != 0 &&
+          fchown(fd, (uid_t)-1, old->st_gid) != 0) {
+        /* the file keeps the owner and group of cobj */
+      }
       fchmod(fd, old->st_mode & 0777);
     } else {
       mask = umask(0);
@@ -1344,7 +1350,13 @@ static int write_fd_directly(int fd, int status, int status_known,
  *   - A symbolic link is followed, so that the file it points to is
  *     replaced, not the link.  A link that cannot be resolved, such as one
  *     that points to nothing, is replaced itself.
- *   - Otherwise see publish_by_rename ().
+ *   - An existing regular file that cobj may not write to is not
+ *     replaced, as a shell redirection would fail: renaming needs only
+ *     the permission to write to the directory.  Unlike a redirection,
+ *     the publication fails when the directory is not writable.
+ *   - Otherwise see publish_by_rename ().  The new file gets the owner,
+ *     group and permissions of the file it replaces as far as possible,
+ *     but not its other hard links, ACLs or extended attributes.
  * The first two cases cannot leave an existing destination unchanged on a
  * failure, and a FIFO with no reader blocks, as with a shell redirection.
  */
@@ -1366,6 +1378,10 @@ static int publish_file(const char *name, int status, int status_known,
   }
   if (!S_ISREG(st.st_mode)) {
     return write_file_directly(name, status, status_known, reason);
+  }
+  if (access(name, W_OK) != 0) {
+    *reason = strerror(errno);
+    return -1;
   }
   if (lstat(name, &lst) == 0 && S_ISLNK(lst.st_mode)) {
     real = realpath(name, NULL);

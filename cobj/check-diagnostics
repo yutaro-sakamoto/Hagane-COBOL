@@ -27,6 +27,13 @@
 #     (their _id and _related forms are used instead).
 #
 # Generated files are not read: their sources (.y, .l.m4) are.
+#
+# The checks are lexical.  In particular, the check of the -W options sees
+# only an ID written as the first argument of a reporting function: an ID
+# passed through a helper (such as move_error () of typeck.c) or a macro
+# is not seen, nor is a warning function called with such an ID without
+# the test of its cb_warn_* flag.  Such uses are to be checked by review
+# and by tests.
 
 use strict;
 use warnings;
