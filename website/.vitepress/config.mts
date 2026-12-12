@@ -44,7 +44,7 @@ export default defineConfig({
     ['meta', { property: 'og:image', content: `${site}/brand/social-preview.png` }],
     ['meta', { property: 'og:image:width', content: '1280' }],
     ['meta', { property: 'og:image:height', content: '640' }],
-    ['meta', { property: 'og:image:alt', content: 'Hagane COBOL: A COBOL compiler that translates COBOL programs to Java programs' }],
+    ['meta', { property: 'og:image:alt', content: 'Hagane COBOL logo' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     // Chooses the language on the first visit and remembers the language the
     // visitor switches to. Shared with the Javadoc (see language.js).
