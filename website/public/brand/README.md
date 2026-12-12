@@ -1,6 +1,6 @@
 # Hagane COBOL logo and icons
 
-[日本語](#日本語)
+[日本語](#hagane-cobolのロゴとアイコン日本語)
 
 The mark is the kanji 鋼 (*hagane*, "steel") followed by a red dot.
 The dot is the period that ends every COBOL sentence, and on the off-white
@@ -39,12 +39,14 @@ Copyright (c) 2026 Yutaro Sakamoto.
 The images are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 See [LICENSE](./LICENSE).
 
-When you use them, credit them, for example:
-"Hagane COBOL logo by Yutaro Sakamoto, CC BY 4.0".
+When you use them, credit them with a link to the license, for example:
+"Hagane COBOL logo by Yutaro Sakamoto, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)".
+If you modify them, also say that you did.
 
 ## Usage guidelines
 
-CC BY 4.0 covers copyright only; it grants no trademark rights.
+CC BY 4.0 covers copyright and similar rights only; it grants no trademark rights
+and no permission to suggest endorsement (Sections 2(b)(2) and 2(a)(6)).
 Apart from the license, please follow these guidelines for the name and the logo.
 
 You are welcome to use the logo to refer to Hagane COBOL, for example:
@@ -61,7 +63,9 @@ Please do not:
 
 ---
 
-## 日本語
+# Hagane COBOLのロゴとアイコン（日本語）
+
+[English](#hagane-cobol-logo-and-icons)
 
 マークは漢字の「鋼」に朱い点を添えたものです。
 点はCOBOLの文を締めくくるピリオドであり、生成りの地の上では日の丸にもなります。
@@ -98,12 +102,13 @@ Copyright (c) 2026 Yutaro Sakamoto.
 画像は[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)の下で提供しています。
 [LICENSE](./LICENSE)を参照してください。
 
-利用するときは、たとえば次のようにクレジットを表示してください。
-「Hagane COBOL logo by Yutaro Sakamoto, CC BY 4.0」
+利用するときは、ライセンスへのリンクを添えて、たとえば次のようにクレジットを表示してください。
+「Hagane COBOL logo by Yutaro Sakamoto, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)」
+改変した場合は、改変したことも書いてください。
 
 ## 利用ルール
 
-CC BY 4.0が扱うのは著作権だけで、商標の権利は許諾していません。
+CC BY 4.0が扱うのは著作権とそれに類する権利だけで、商標の権利や、推薦・後援を装う許可は与えていません（第2条(b)(2)と第2条(a)(6)）。
 ライセンスとは別に、名前とロゴについては以下のルールに従ってください。
 
 Hagane COBOLを指し示すためにロゴを使うのは歓迎します。たとえば次のような使い方です。

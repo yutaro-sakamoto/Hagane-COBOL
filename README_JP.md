@@ -51,7 +51,7 @@ Hagane COBOLは、これまで[opensource COBOL 4J](https://github.com/opensourc
 
 ## ライセンス
 ランタイムライブラリであるlibcobjはLGPL 3、それ以外のソフトウェアやライブラリはGPL 3の下で配布されています。
-[website/public/brand/](./website/public/brand/)にあるロゴとアイコンの画像は[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)の下で提供しています。[利用ルール](./website/public/brand/README.md#日本語)も参照してください。
+[website/public/brand/](./website/public/brand/)にあるロゴとアイコンの画像は[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)の下で提供しています。[利用ルール](./website/public/brand/README.md#hagane-cobolのロゴとアイコン日本語)も参照してください。
 
 ## 動作環境
 Hagane COBOLは、下記の環境でテストされています：

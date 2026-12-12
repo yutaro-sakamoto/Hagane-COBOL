@@ -15,8 +15,9 @@ export default defineConfig({
   // Files in public/ (such as brand/README.md) are served as they are, not as pages.
   srcExclude: ['public/**'],
   // Tell search engines that each page has an English and a Japanese version
-  // (/x and /ja/x), so that both are indexed.
-  transformHead({ pageData }) {
+  // (/x and /ja/x), so that both are indexed. Also describe the page for the
+  // card shown when it is shared on X, Slack, etc.
+  transformHead({ pageData, title, description }) {
     if (pageData.isNotFound) {
       return []
     }
@@ -28,13 +29,22 @@ export default defineConfig({
       ['link', { rel: 'alternate', hreflang: 'en', href: `${site}/${path}` }],
       ['link', { rel: 'alternate', hreflang: 'ja', href: `${site}/ja/${path}` }],
       ['link', { rel: 'alternate', hreflang: 'x-default', href: `${site}/${path}` }],
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { property: 'og:url', content: `${site}/${pageData.relativePath.startsWith('ja/') ? 'ja/' : ''}${path}` }],
     ]
   },
   head: [
     ['link', { rel: 'icon', href: '/brand/icon.svg', type: 'image/svg+xml' }],
     ['link', { rel: 'apple-touch-icon', href: '/brand/apple-touch-icon.png' }],
-    // The card shown when a page is shared on X, Slack, etc.
+    // The card shown when a page is shared on X, Slack, etc. The title,
+    // description and URL of each page are added in transformHead.
+    ['meta', { property: 'og:type', content: 'website' }],
+    ['meta', { property: 'og:site_name', content: 'Hagane COBOL' }],
     ['meta', { property: 'og:image', content: `${site}/brand/social-preview.png` }],
+    ['meta', { property: 'og:image:width', content: '1280' }],
+    ['meta', { property: 'og:image:height', content: '640' }],
+    ['meta', { property: 'og:image:alt', content: 'Hagane COBOL: A COBOL compiler that translates COBOL programs to Java programs' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     // Chooses the language on the first visit and remembers the language the
     // visitor switches to. Shared with the Javadoc (see language.js).
