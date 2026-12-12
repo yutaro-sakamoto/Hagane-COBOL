@@ -12,6 +12,8 @@ export default defineConfig({
   // /ja/javadoc/libcobj/ (Japanese) after the build.
   ignoreDeadLinks: [/\/javadoc\//],
   lastUpdated: false,
+  // Files in public/ (such as brand/README.md) are served as they are, not as pages.
+  srcExclude: ['public/**'],
   // Tell search engines that each page has an English and a Japanese version
   // (/x and /ja/x), so that both are indexed.
   transformHead({ pageData }) {
@@ -29,14 +31,20 @@ export default defineConfig({
     ]
   },
   head: [
-    ['link', { rel: 'icon', href: '/favicon.svg' }],
+    ['link', { rel: 'icon', href: '/brand/icon.svg', type: 'image/svg+xml' }],
+    ['link', { rel: 'apple-touch-icon', href: '/brand/apple-touch-icon.png' }],
+    // The card shown when a page is shared on X, Slack, etc.
+    ['meta', { property: 'og:image', content: `${site}/brand/social-preview.png` }],
+    ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     // Chooses the language on the first visit and remembers the language the
     // visitor switches to. Shared with the Javadoc (see language.js).
     ['script', { src: '/language.js' }],
   ],
 
   themeConfig: {
-    logo: '/favicon.svg',
+    // The logo already contains the name "Hagane COBOL.", so the title text is hidden.
+    logo: { light: '/brand/logo.svg', dark: '/brand/logo-dark.svg', alt: 'Hagane COBOL' },
+    siteTitle: false,
     socialLinks: [{ icon: 'github', link: repo }],
     search: { provider: 'local' },
   },

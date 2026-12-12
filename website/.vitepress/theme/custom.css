@@ -1,0 +1,22 @@
+/* The logo in the navigation bar is the icon and the name "Hagane COBOL.",
+   so it needs to be taller than the default 24px for the name to be legible. */
+:root {
+  --vp-nav-logo-height: 32px;
+  /* Show the name in the hero in the text color, not the default blue,
+     so that it does not compete with the red period of the logo. */
+  --vp-home-hero-name-color: var(--vp-c-text-1);
+}
+
+/* The icon in the hero of the home page. The SVG declares 64x64, so it has to
+   be sized explicitly to be shown large. */
+.VPHero .image-src {
+  width: 160px;
+  height: 160px;
+}
+
+@media (min-width: 960px) {
+  .VPHero .image-src {
+    width: 256px;
+    height: 256px;
+  }
+}

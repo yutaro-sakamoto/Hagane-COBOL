@@ -1,4 +1,9 @@
-# Hagane COBOL
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="website/public/brand/logo-dark.svg">
+    <img src="website/public/brand/logo.svg" alt="Hagane COBOL" height="64">
+  </picture>
+</h1>
 
 [日本語版README](./README_JP.md)
 
@@ -51,6 +56,7 @@ See [CHANGELOG.md](./CHANGELOG.md) for details.
 
 libcobj, the runtime libraries, are distributed under the the GNU Lesser General Public License Version 3.
 Other software and libraries are distributed under the GNU GENERAL PUBLIC LICENSE Version 3.
+The logo and icon images in [website/public/brand/](./website/public/brand/) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see the [usage guidelines](./website/public/brand/README.md).
 
 ## Requirements
 
