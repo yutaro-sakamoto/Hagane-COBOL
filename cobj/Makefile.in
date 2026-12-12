@@ -129,7 +129,9 @@ am_cobj_OBJECTS = cobj-cobj.$(OBJEXT) cobj-config.$(OBJEXT) \
 	cobj-esql-parser.$(OBJEXT) cobj-esql-scanner.$(OBJEXT) \
 	cobj-ppparse.$(OBJEXT) cobj-pplex.$(OBJEXT)
 cobj_OBJECTS = $(am_cobj_OBJECTS)
-cobj_DEPENDENCIES = $(top_builddir)/lib/libsupport.a
+am__DEPENDENCIES_1 =
+cobj_DEPENDENCIES = $(top_builddir)/lib/libsupport.a \
+	$(am__DEPENDENCIES_1)
 AM_V_lt = $(am__v_lt_@AM_V@)
 am__v_lt_ = $(am__v_lt_@AM_DEFAULT_V@)
 am__v_lt_0 = --silent
@@ -375,7 +377,7 @@ cobj_SOURCES = cobj.c cobj.h config.c tree.c tree.h reserved.c error.c sarif.c \
 	config.def flag.def warning.def diagnostic.def exception.def system.def
 
 cobj_CFLAGS = -I$(top_srcdir)
-cobj_LDADD = $(COBJ_LIBS) $(top_builddir)/lib/libsupport.a
+cobj_LDADD = $(COBJ_LIBS) $(top_builddir)/lib/libsupport.a $(LIBICONV)
 BUILT_SOURCES = parser.c parser.h scanner.c ppparse.c ppparse.h pplex.c \
 	esql-parser.c esql-parser.h esql-scanner.c
 

@@ -147,6 +147,15 @@ AT_DATA([copy.cob], [
            stop run.
 ])
 
+AT_DATA([progid.cob], [
+       identification division.
+       program-id. ‹‹—^ŒvŽZ.
+       procedure division.
+       ŒvŽZˆ—.
+           display –¢’è‹`€–Ú.
+           stop run.
+])
+
 # The SARIF document is UTF-8, whatever the encoding of the source: the
 # names come from the source; the strerror () text after the copybook name
 # keeps the encoding of the locale.  The patterns are the UTF-8 bytes.
@@ -158,6 +167,10 @@ AT_CHECK([grep -c -F -f names.txt prog.sarif], [0], [3
 ])
 AT_CHECK([${COMPILE_ONLY} -fdiagnostics-format=sarif copy.cob 2> copy.sarif], [1])
 AT_CHECK([grep -c -F -f copy.txt copy.sarif], [0], [1
+])
+AT_CHECK([${COMPILE_ONLY} -fdiagnostics-format=sarif progid.cob 2> progid.sarif], [1])
+AT_CHECK([printf '"fullyQualifiedName": "\347\265\246\344\270\216\350\250\210\347\256\227\056\350\250\210\347\256\227\345\207\246\347\220\206"\n' > progid.txt], [0])
+AT_CHECK([grep -c -F -f progid.txt progid.sarif], [0], [1
 ])
 
 AT_CLEANUP

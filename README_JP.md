@@ -71,7 +71,7 @@ sudo apt-get install -y default-jdk build-essential bison flex gettext texinfo l
 #### AlmaLinux 9
 ```
 dnf -y update
-dnf install -y java-11-openjdk-devel gcc make bison flex automake autoconf diffutils gettext
+dnf install -y java-11-openjdk-devel gcc make bison flex automake autoconf diffutils gettext glibc-gconv-extra
 ```
 
 ### Hagane COBOLのインストール

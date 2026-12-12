@@ -15,12 +15,25 @@
 #   - the kind fits the range: 1xxx text only or notification, 2xxx to
 #     8xxx result, 9xxx notification;
 #   - every tag is used by the sources (an ID with no use is either a
-#     mistake or should be marked as retired);
+#     mistake or should be retired);
+#   - a retired ID (CB_DIAGRETIRED) keeps its code, tag and name reserved:
+#     they are checked for uniqueness and order like those of the other
+#     entries, and its tag must not be used by the sources;
+#   - an ID that names a -W option is only reported under that option: it
+#     is not passed directly to a function that reports it unconditionally
+#     (an error, or a message without a source location);
 #   - no diagnostic is emitted without an ID: the sources call none of
 #     cb_error, cb_warning, cb_error_x and cb_warning_x, outside comments
 #     (their _id and _related forms are used instead).
 #
 # Generated files are not read: their sources (.y, .l.m4) are.
+#
+# The checks are lexical.  In particular, the check of the -W options sees
+# only an ID written as the first argument of a reporting function: an ID
+# passed through a helper (such as move_error () of typeck.c) or a macro
+# is not seen, nor is a warning function called with such an ID without
+# the test of its cb_warn_* flag.  Such uses are to be checked by review
+# and by tests.
 
 use strict;
 use warnings;
@@ -46,18 +59,23 @@ sub slurp {
 }
 
 # --- the table ---
-my $def = slurp('diagnostic.def');
+# the comments of the table describe the entries with examples: drop them
+my $def = strip_comments(slurp('diagnostic.def'));
 my $entry = qr/CB_DIAGDEF\s*\(\s*(\d+)\s*,\s*(CB_DIAG_\w+)\s*,\s*"([^"]*)"\s*,
                \s*(CB_DIAG_\w+)\s*,\s*(CB_DIAG_LEVEL_\w+)\s*,\s*(NULL|"[^"]*")\s*,
                \s*N_\("((?:[^"\\]|\\.)*)"\)\s*\)/x;
+my $retired = qr/CB_DIAGRETIRED\s*\(\s*(\d+)\s*,\s*(CB_DIAG_\w+)\s*,
+                 \s*"([^"]*)"\s*\)/x;
 my $count_raw = () = $def =~ /^CB_DIAGDEF\b/mg;
-my (%code, %tag, %name, @tags);
+my $retired_raw = () = $def =~ /^CB_DIAGRETIRED\b/mg;
+my (%code, %tag, %name, %wflag, @tags, @retired_tags);
 my $last = 0;
 my $count = 0;
-while ($def =~ /$entry/g) {
-    my ($code, $tag, $name, $kind, $level, $wflag, $desc) =
-      ($1, $2, $3, $4, $5, $6, $7);
-    $count++;
+my $retired_count = 0;
+
+# what every entry has, retired or not: unique code, tag and name, in order
+sub check_identity {
+    my ($code, $tag, $name) = @_;
     problem("code $code is used twice") if $code{$code}++;
     problem("tag $tag is used twice")   if $tag{$tag}++;
     problem("name $name is used twice") if $name{$name}++;
@@ -67,6 +85,22 @@ while ($def =~ /$entry/g) {
       if $code < 1000 || $code > 9999;
     problem("name '$name' of $code is not lower-case words with hyphens")
       unless $name =~ /^[a-z0-9]+(-[a-z0-9]+)*$/;
+}
+
+# both kinds of entries, in the order of the table
+while ($def =~ /$entry|$retired/g) {
+    if (defined $8) {
+        my ($code, $tag, $name) = ($8, $9, $10);
+        $retired_count++;
+        check_identity($code, $tag, $name);
+        push @retired_tags, $tag;
+        next;
+    }
+    my ($code, $tag, $name, $kind, $level, $wflag, $desc) =
+      ($1, $2, $3, $4, $5, $6, $7);
+    $count++;
+    check_identity($code, $tag, $name);
+    ($wflag{$tag} = $wflag) =~ tr/"//d if $wflag ne 'NULL';
     problem("kind $kind of $code is unknown")
       unless $kind =~ /^CB_DIAG_(RESULT|NOTIFICATION|TEXT_ONLY)$/;
     problem("level $level of $code is unknown")
@@ -87,6 +121,9 @@ while ($def =~ /$entry/g) {
 }
 problem("diagnostic.def has $count_raw entries, $count of them well formed")
   if $count != $count_raw;
+problem("diagnostic.def has $retired_raw retired entries, "
+      . "$retired_count of them well formed")
+  if $retired_count != $retired_raw;
 problem("diagnostic.def has no entries") if $count == 0;
 
 # --- the sources, without comments ---
@@ -109,6 +146,15 @@ my %used;
 for my $file (@sources) {
     my $text = strip_comments(slurp($file));
     $used{$1}++ while $text =~ /\b(CB_DIAG_[A-Z0-9_]+)\b/g;
+    # the -W option controls a warning; an error is reported anyway
+    while ($text =~ /\b(cb_error\w*|cb_diag_print|cb_diag_perror)\s*\(\s*
+                     (CB_DIAG_\w+)/gx) {
+        my ($func, $tag) = ($1, $2);
+        next unless $wflag{$tag};
+        my $line = 1 + (() = substr($text, 0, $-[0]) =~ /\n/g);
+        problem("$file:$line: $tag names -W$wflag{$tag} but $func "
+              . "reports it whatever the option");
+    }
     next if $file eq 'error.c';    # defines the functions
     my $line = 1;
     for my $l (split /\n/, $text) {
@@ -121,10 +167,13 @@ for my $file (@sources) {
 for my $tag (@tags) {
     problem("$tag is defined but never used") unless $used{$tag};
 }
+for my $tag (@retired_tags) {
+    problem("$tag is retired but still used") if $used{$tag};
+}
 
 if ($errors) {
     print STDERR "check-diagnostics: $errors problem(s)\n";
     exit 1;
 }
-print "check-diagnostics: $count IDs, no problems\n";
+print "check-diagnostics: $count IDs, $retired_count retired, no problems\n";
 exit 0;
