@@ -55,7 +55,10 @@ export default defineConfig({
     // The logo already contains the name "Hagane COBOL.", so the title text is hidden.
     logo: { light: '/brand/logo.svg', dark: '/brand/logo-dark.svg', alt: 'Hagane COBOL' },
     siteTitle: false,
-    socialLinks: [{ icon: 'github', link: repo }],
+    socialLinks: [
+      { icon: 'github', link: repo },
+      { icon: 'x', link: 'https://x.com/HaganeCOBOL' },
+    ],
     search: { provider: 'local' },
   },
 
@@ -84,9 +87,6 @@ export default defineConfig({
             items: [{ text: 'Usage', link: '/guide/usage' }],
           },
         ],
-        footer: {
-          message: 'libcobj is released under the LGPL v3. Other parts are released under the GPL v3.',
-        },
       },
     },
     ja: {
@@ -114,9 +114,6 @@ export default defineConfig({
             items: [{ text: '使い方', link: '/ja/guide/usage' }],
           },
         ],
-        footer: {
-          message: 'libcobjはLGPL v3、それ以外はGPL v3の下で配布されています。',
-        },
         outline: { label: '目次' },
         docFooter: { prev: '前のページ', next: '次のページ' },
         darkModeSwitchLabel: '外観',

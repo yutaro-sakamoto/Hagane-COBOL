@@ -59,12 +59,6 @@ java HELLO
 
 詳しくは[使い方](./guide/usage)をご覧ください。
 
-## opensource COBOL 4Jからの名称変更
+---
 
-Hagane COBOLは、これまで[opensource COBOL 4J](https://github.com/opensourcecobol/opensourcecobol4j)のフォークとして開発されてきました。
-バージョン1.0.0はopensource COBOL 4J 2.1.0をもとにしており、Javaパッケージやインストール先は以前のままでした。
-2.0.0では、libcobjのJavaパッケージが`jp.osscons.opensourcecobol.libcobj`から`org.haganecobol.libcobj`に変わり、
-`libcobj.jar`のインストール先は`/usr/lib/hagane-cobol/libcobj.jar`(Windowsでは`C:\hagane-cobol`)になりました。
-コマンド名(`cobj`、`cobj-idx`、`cobj-api`)と`libcobj.jar`は変わりません。
-1.0.0から移行する場合は、プログラムの変換とコンパイルをやり直し、`CLASSPATH`を更新してください。
-詳しくは[CHANGELOG](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/CHANGELOG.md)をご覧ください。
+<small>Hagane COBOLは[opensource COBOL 4J](https://github.com/opensourcecobol/opensourcecobol4j)のフォークとして開発されました。</small>
