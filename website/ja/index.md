@@ -4,6 +4,9 @@ layout: home
 hero:
   name: Hagane COBOL
   text: COBOLからJavaへのコンパイラ
+  image:
+    src: /brand/icon.svg
+    alt: Hagane COBOL
   tagline: COBOLプログラムをJavaプログラムに変換し、JVMの上で動かします。
   actions:
     - theme: brand

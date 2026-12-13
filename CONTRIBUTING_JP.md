@@ -66,6 +66,9 @@ libcobjのJavadocはCIでのみサイトに追加されるため、ローカル�
 もう一方の言語のページは、パスの先頭の`/ja`を付け外しして求めます(`/x`と`/ja/x`)。そのため、すべてのページを両方の言語で、対応するパスに置く必要があります。
 `website/`のページを追加・移動・削除したときは、`website/ja/`でも同じようにしてください。
 
+ロゴとアイコン(favicon、ロゴ、SNS用の画像)は`website/public/brand/`にあります。リポジトリの他の部分とは異なりCC BY 4.0でライセンスされています。ファイルの一覧、配色、利用ガイドラインは`website/public/brand/README.md`を参照してください。
+`website/public/`以下のファイルはページとしてビルドされず、そのまま配信されます。VitePressのデフォルトテーマに追加したスタイルは`website/.vitepress/theme/custom.css`にあります。
+
 ## libcobjのJavadoc
 
 libcobjのソースのJavadocコメントは日本語で書きます。

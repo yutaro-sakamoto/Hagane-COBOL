@@ -4,6 +4,9 @@ layout: home
 hero:
   name: Hagane COBOL
   text: COBOL to Java compiler
+  image:
+    src: /brand/icon.svg
+    alt: Hagane COBOL
   tagline: Translate COBOL programs into Java programs and run them on the JVM.
   actions:
     - theme: brand
