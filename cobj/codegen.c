@@ -4467,10 +4467,12 @@ static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
 
     /* SET ADDRESS OF <var> TO ... (reference assignment) */
     if (CB_CAST_P(ap->var) && CB_CAST(ap->var)->type == CB_CAST_ADDRESS) {
-      /* Verify that the target is a 01/77 level item so that
+      /* The target must be a 01/77 level item so that
          joutput_data emits a simple assignable variable (e.g. b_L_G).
          Subfields would generate getSubDataStorage() which is not
-         a valid assignment target in Java. */
+         a valid assignment target in Java.  cb_emit_set_to () rejects
+         a target in the source that is not a 01/77 level item, so
+         reaching this is an internal error. */
       cb_tree target_val = CB_CAST(ap->var)->val;
       if (CB_REFERENCE_P(target_val)) {
         struct cb_field *target_f = cb_field(target_val);

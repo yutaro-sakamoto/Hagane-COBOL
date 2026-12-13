@@ -12,9 +12,10 @@ ARG configure_args=""
 
 SHELL ["/bin/bash", "-c"]
 
-# install build dependencies
+# install build dependencies (configure needs the EUC-JP converter of
+# glibc-gconv-extra to detect a working iconv)
 RUN microdnf update -y && \
-    microdnf install -y gcc make bison flex m4 automake autoconf diffutils gettext java-11-openjdk-devel tar gzip && \
+    microdnf install -y gcc make bison flex m4 automake autoconf diffutils gettext glibc-gconv-extra java-11-openjdk-devel tar gzip && \
     microdnf clean all
 
 # build and install Hagane COBOL (EXEC SQL support is included)
@@ -35,9 +36,10 @@ LABEL org.opencontainers.image.licenses="GPL-3.0-or-later AND LGPL-3.0-or-later"
 
 SHELL ["/bin/bash", "-c"]
 
-# install runtime dependencies only (javac is required by cobj)
+# install runtime dependencies only (javac is required by cobj; the CP932
+# converter of glibc-gconv-extra is used by cobj for the SARIF output)
 RUN microdnf update -y && \
-    microdnf install -y java-11-openjdk-devel && \
+    microdnf install -y java-11-openjdk-devel glibc-gconv-extra && \
     microdnf clean all && \
     rm -rf /var/cache/microdnf/*
 

@@ -472,6 +472,14 @@ char *cb_encode_program_id(const char *name) {
 const char *cb_build_program_id(cb_tree name, cb_tree alt_name) {
   const char *s;
 
+  /* the name as written, without the AS literal, for diagnostics */
+  if (CB_LITERAL_P(name)) {
+    current_program->written_program_id =
+        strdup((char *)CB_LITERAL(name)->data);
+  } else {
+    current_program->written_program_id = strdup(CB_NAME(name));
+  }
+
   /* This needs some more thought, should we generate an entry
           point per program source name ?
           if (alt_name) {
@@ -1559,9 +1567,18 @@ void cb_validate_program_body(struct cb_program *prog) {
   prog->exec_list = cb_list_reverse(prog->exec_list);
 
   if (cb_warn_compat) {
+    /* the walk sets the context of the diagnostics, which later ones,
+       such as those of a nested program, must not get */
+    struct cb_label *saved_section = current_section;
+    struct cb_label *saved_paragraph = current_paragraph;
+    struct cb_statement *saved_statement = current_statement;
+
     for (l = prog->exec_list; l; l = CB_CHAIN(l)) {
       check_section_escape(CB_VALUE(l));
     }
+    current_section = saved_section;
+    current_paragraph = saved_paragraph;
+    current_statement = saved_statement;
   }
 }
 
@@ -4467,6 +4484,21 @@ static void warning_destination(cb_tree x) {
   }
 }
 
+/* The ID for a VALUE clause of a warning about a MOVE: the warnings
+   about VALUE clauses are not controlled by the -W option of the MOVE */
+static enum cb_diag_id value_clause_diag(enum cb_diag_id id) {
+  switch (id) {
+  case CB_DIAG_MOVE_TYPE_MISMATCH:
+    return CB_DIAG_VALUE_TYPE_MISMATCH;
+  case CB_DIAG_MOVE_VALUE_MISMATCH:
+    return CB_DIAG_VALUE_MISMATCH;
+  case CB_DIAG_MOVE_TRUNCATION:
+    return CB_DIAG_VALUE_TRUNCATION;
+  default:
+    return id;
+  }
+}
+
 static int move_error(enum cb_diag_id id, cb_tree src, cb_tree dst,
                       const size_t value_flag, const int flag,
                       const int src_flag, const char *msg) {
@@ -4479,7 +4511,7 @@ static int move_error(enum cb_diag_id id, cb_tree src, cb_tree dst,
 
   if (value_flag) {
     /* VALUE clause */
-    cb_warning_x_id(id, loc, msg);
+    cb_warning_x_id(value_clause_diag(id), loc, msg);
   } else {
     /* MOVE statement */
     if (flag) {
@@ -4728,7 +4760,7 @@ int validate_move(cb_tree src, cb_tree dst, size_t is_value) {
           return -1;
         }
         if (cb_warn_constant) {
-          cb_warning_x_id(CB_DIAG_UNSIGNED_NEGATIVE_VALUE, loc,
+          cb_warning_x_id(CB_DIAG_NEGATIVE_SIGN_IGNORED, loc,
                           _("Ignoring negative sign"));
         }
       }
@@ -5172,14 +5204,14 @@ numlit_overflow:
     return -1;
   }
   if (cb_warn_constant) {
-    cb_warning_x_id(CB_DIAG_VALUE_EXCEEDS_SIZE, loc,
+    cb_warning_x_id(CB_DIAG_LITERAL_EXCEEDS_SIZE, loc,
                     _("Numeric literal exceeds data size"));
   }
   return 0;
 
 expect_numeric:
   if (cb_enable_expect_numeric_error) {
-    return move_error2(CB_DIAG_MOVE_TYPE_MISMATCH, src, dst, is_value, 1, 0,
+    return move_error2(CB_DIAG_NUMERIC_VALUE_EXPECTED, src, dst, is_value, 1, 0,
                        _("Numeric value is expected"));
   }
 
@@ -6352,6 +6384,14 @@ void cb_emit_set_to(cb_tree vars, cb_tree x) {
           CB_FIELD(cb_ref(p->val))->storage != CB_STORAGE_LINKAGE) {
         cb_error_x_id(CB_DIAG_INVALID_SET_STATEMENT, p->val,
                       _("The address of '%s' cannot be changed"),
+                      cb_name(p->val));
+        CB_VALUE(l) = cb_error_node;
+      } else if (p->type == CB_CAST_ADDRESS &&
+                 CB_FIELD(cb_ref(p->val))->parent != NULL) {
+        /* only a 01/77 level item has an address of its own */
+        cb_error_x_id(CB_DIAG_INVALID_SET_STATEMENT, p->val,
+                      _("The address of '%s' cannot be changed; it is not a "
+                        "01/77 level item"),
                       cb_name(p->val));
         CB_VALUE(l) = cb_error_node;
       }

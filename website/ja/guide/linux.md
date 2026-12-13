@@ -18,7 +18,7 @@ sudo apt-get install -y default-jdk build-essential bison flex gettext texinfo l
 
 ```bash [AlmaLinux]
 sudo dnf -y update
-sudo dnf install -y java-11-openjdk-devel gcc make bison flex automake autoconf diffutils gettext
+sudo dnf install -y java-11-openjdk-devel gcc make bison flex automake autoconf diffutils gettext glibc-gconv-extra
 ```
 
 :::

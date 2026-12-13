@@ -1478,6 +1478,7 @@ struct cb_program {
   const char *program_id;          /* Demangled PROGRAM-ID */
   char *source_name;               /* Source name */
   char *orig_source_name;
+  char *written_program_id; /* PROGRAM-ID as written in the source */
   FILE *local_storage_file;
   char *local_storage_name;
   cb_tree entry_list;

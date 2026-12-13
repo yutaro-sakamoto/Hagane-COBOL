@@ -25,7 +25,7 @@ cobj_SOURCES = cobj.c cobj.h config.c tree.c tree.h reserved.c error.c sarif.c \
 	config.def flag.def warning.def diagnostic.def exception.def system.def
 
 cobj_CFLAGS = -I$(top_srcdir)
-cobj_LDADD = $(COBJ_LIBS) $(top_builddir)/lib/libsupport.a
+cobj_LDADD = $(COBJ_LIBS) $(top_builddir)/lib/libsupport.a $(LIBICONV)
 
 BUILT_SOURCES = parser.c parser.h scanner.c ppparse.c ppparse.h pplex.c \
 	esql-parser.c esql-parser.h esql-scanner.c

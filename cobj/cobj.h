@@ -84,9 +84,11 @@ enum cb_diag_level {
 enum cb_diag_id {
   CB_DIAG_NONE = 0, /* diagnostic without an ID yet */
 #undef CB_DIAGDEF
+#define CB_DIAGRETIRED(code, tag, name)
 #define CB_DIAGDEF(code, tag, name, kind, level, wflag, desc) tag,
 #include "diagnostic.def"
 #undef CB_DIAGDEF
+#undef CB_DIAGRETIRED
   CB_DIAG_MAX
 };
 
