@@ -121,8 +121,19 @@ public final class BehaviorTraceDiff {
 
     private static int usage(PrintStream out) {
         out.println(
-                "Usage: BehaviorTraceDiff [--ignore=KIND,...] [--ignore-storage=PROG.NAME,...]"
+                "Usage: cobj-tracediff [--ignore=KIND,...] [--ignore-storage=PROG.NAME,...]"
                         + " [--strict-storage] EXPECTED_TRACE ACTUAL_TRACE");
+        out.println();
+        out.println("Options:");
+        out.println(
+                "  --ignore=KIND,...               Do not compare events of the given kinds"
+                        + " (enter, display, accept, file, storage, stop)");
+        out.println(
+                "  --ignore-storage=PROG.NAME,...  Do not compare the storage of the given data"
+                        + " items");
+        out.println(
+                "  --strict-storage                Report a data item recorded in only one trace"
+                        + " as a difference");
         return EXIT_ERROR;
     }
 

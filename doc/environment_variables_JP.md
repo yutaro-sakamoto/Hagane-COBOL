@@ -635,3 +635,26 @@ $ COB_NIBBLE_C_UNSIGNED=Y java cobnibble
 Signed:   NUMERIC
 Unsigned: NUMERIC
 ```
+
+### 振る舞いトレース
+
+実行の振る舞いを記録し、2つの実装を`cobj-tracediff`で比較するための振る舞いトレースを制御します。
+詳細は[振る舞いトレース](./behavior-trace_JP.md)を参照してください。
+
+#### COB_BEHAVIOR_TRACE
+
+実行で観測できる振る舞いのトレースを指定したファイルに書き出します。
+
+- **値**: トレースファイル(JSON Lines形式)のパス。既存のファイルは上書きされる
+- **例**: `COB_BEHAVIOR_TRACE=expected.jsonl`
+- **用途**: プログラムの開始、DISPLAYの出力、ACCEPTの結果、ファイル操作(FILE STATUSとレコードを含む)、STOP RUNを記録する。`cobj -fbehavior-trace`でコンパイルしたプログラムでは、プログラム終了時のWORKING-STORAGEのデータ項目も記録する。
+- **注意**: 未設定または空の場合は何も記録しない。
+
+#### COB_BEHAVIOR_REPLAY
+
+トレースに記録されたACCEPTの結果を再生します。
+
+- **値**: `COB_BEHAVIOR_TRACE`で書き出したトレースファイルのパス
+- **例**: `COB_BEHAVIOR_REPLAY=expected.jsonl`
+- **用途**: ACCEPT文(`FROM DATE`、`TIME`、`ENVIRONMENT`、`COMMAND-LINE`、`ARGUMENT-VALUE`などを含む)が実際の入力を読まず、記録された結果を順に返す。比較する2つの実行で、日付や時刻のように実行ごとに変わる入力を揃えるために使う。
+- **注意**: 次に再生する結果と入力元または受け取り側データ項目の長さが一致しない場合や、記録された結果を使い切った場合は、標準エラー出力に警告を出し、以降は実際の入力を読む。`COB_EC_IMP_ACCEPT`のようなACCEPTの例外に関する副作用は再生しない。

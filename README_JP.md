@@ -226,6 +226,7 @@ Hagane COBOLは、PostgreSQL向けのEmbedded SQL (`EXEC SQL`) をサポート�
 * [INDEXEDファイルのロックの仕様](./doc/specification-locking-indexed-file_JP.md)
 * [環境変数リファレンス](./doc/environment_variables_JP.md)
 * [マルチスレッドのJavaアプリケーションから変換後のプログラムを呼び出す](./doc/multithreading_JP.md)
+* [振る舞いトレース: 生成されたJavaと書き換えた実装の比較](./doc/behavior-trace_JP.md)
 
 ## SBOM
 
@@ -366,6 +367,22 @@ Options:
   -v, --version                         Prints the version of the cobj-api
 ```
 cobj-apiを用いたSpring Bootアプリケーションの作成方法については、[こちら](./doc/cobj-api_SpringBoot_JP.md)をご覧ください。
+
+## cobj-tracediff
+`cobj-tracediff`コマンドは、環境変数`COB_BEHAVIOR_TRACE`で記録した2つの振る舞いトレースを比較します。例えば、`cobj`が生成したJavaと、それを書き換えた実装を同じ入力で実行したときのトレースを突き合わせます。
+
+```
+Usage: cobj-tracediff [--ignore=KIND,...] [--ignore-storage=PROG.NAME,...] [--strict-storage] EXPECTED_TRACE ACTUAL_TRACE
+
+Options:
+  --ignore=KIND,...               Do not compare events of the given kinds (enter, display, accept, file, storage, stop)
+  --ignore-storage=PROG.NAME,...  Do not compare the storage of the given data items
+  --strict-storage                Report a data item recorded in only one trace as a difference
+```
+
+終了コードは、一致すれば0、不一致があれば1、エラーの場合は2です。
+`cobj -fbehavior-trace`でコンパイルするとプログラム終了時のWORKING-STORAGEも記録され、`COB_BEHAVIOR_REPLAY`を設定すると記録されたACCEPTの結果が再生されます。
+詳細と使用例は[振る舞いトレース](./doc/behavior-trace_JP.md)を参照してください。
 
 ## コントリビュート
 コントリビュータ向けのガイドラインは[CONTRIBUTING_JP.md](./CONTRIBUTING_JP.md)を参照してください。

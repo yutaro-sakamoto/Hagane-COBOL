@@ -636,3 +636,27 @@ $ COB_NIBBLE_C_UNSIGNED=Y java cobnibble
 Signed:   NUMERIC
 Unsigned: NUMERIC
 ```
+
+### Behavior Trace
+
+These variables control the behavior trace, which records the observable
+behavior of a run so that two implementations can be compared with
+`cobj-tracediff`. See [Behavior Trace](./behavior-trace.md).
+
+#### COB_BEHAVIOR_TRACE
+
+Writes a trace of the observable behavior of the run to the given file.
+
+- **Value**: Path of the trace file (JSON Lines). The file is overwritten.
+- **Example**: `COB_BEHAVIOR_TRACE=expected.jsonl`
+- **Purpose**: Records program entry, DISPLAY output, ACCEPT results, file operations (with the FILE STATUS and the record) and STOP RUN. For programs compiled with `cobj -fbehavior-trace`, the WORKING-STORAGE items are also recorded at program exit.
+- **Note**: Nothing is recorded when the variable is not set or is empty.
+
+#### COB_BEHAVIOR_REPLAY
+
+Replays the ACCEPT results recorded in a trace.
+
+- **Value**: Path of a trace file written with `COB_BEHAVIOR_TRACE`
+- **Example**: `COB_BEHAVIOR_REPLAY=expected.jsonl`
+- **Purpose**: Each ACCEPT statement (including `FROM DATE`, `TIME`, `ENVIRONMENT`, `COMMAND-LINE` and `ARGUMENT-VALUE`) returns the next recorded result instead of reading live input, so that dates, times and other run-dependent input are the same in the two runs being compared.
+- **Note**: If the input source or the length of the receiving item does not match the next recorded result, or the recorded results run out, a warning is printed to standard error and live input is read from then on. Exception side effects of ACCEPT, such as `COB_EC_IMP_ACCEPT`, are not replayed.
