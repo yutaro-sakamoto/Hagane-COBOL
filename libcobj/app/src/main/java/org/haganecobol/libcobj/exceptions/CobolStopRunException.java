@@ -153,6 +153,9 @@ public final class CobolStopRunException extends Exception {
      */
     public static void exitMain() {
         Integer stopRunCode = consumeStopRunCode();
+        if (stopRunCode == null) {
+            BehaviorTrace.end();
+        }
         stopRun();
         if (stopRunCode != null) {
             System.exit(stopRunCode);

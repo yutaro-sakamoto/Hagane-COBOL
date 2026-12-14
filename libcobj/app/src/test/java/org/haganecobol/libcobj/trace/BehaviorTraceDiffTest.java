@@ -114,6 +114,20 @@ class BehaviorTraceDiffTest {
     }
 
     @Test
+    void programWithoutAnyStorageIsADifference() throws IOException {
+        assertEquals(
+                BehaviorTraceDiff.EXIT_DIFFERENT,
+                diff(new String[] {ENTER, STORAGE_X1}, new String[] {ENTER}));
+        assertTrue(output.contains("No storage of program prog"), output);
+        assertEquals(
+                BehaviorTraceDiff.EXIT_DIFFERENT,
+                diff(new String[] {ENTER}, new String[] {ENTER, STORAGE_X1}));
+        assertEquals(
+                BehaviorTraceDiff.EXIT_SAME,
+                diff(new String[] {ENTER, STORAGE_X1}, new String[] {ENTER}, "--ignore=storage"));
+    }
+
+    @Test
     void ignoredStorageIsSkipped() throws IOException {
         assertEquals(
                 BehaviorTraceDiff.EXIT_SAME,

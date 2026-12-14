@@ -80,11 +80,15 @@ public class CobolTerminal {
                 // 実際に出力したバイト列を記録するため、一度バッファに書いてから出力する
                 ByteArrayOutputStream buffer = new ByteArrayOutputStream();
                 PrintStream capture = new PrintStream(buffer);
-                writeFields(capture, newline, fields);
-                capture.flush();
-                byte[] bytes = buffer.toByteArray();
-                stream.write(bytes, 0, bytes.length);
-                BehaviorTrace.display(stream == System.out, bytes);
+                try {
+                    writeFields(capture, newline, fields);
+                } finally {
+                    // 途中で例外が発生しても、それまでの出力を書き出して記録する
+                    capture.flush();
+                    byte[] bytes = buffer.toByteArray();
+                    stream.write(bytes, 0, bytes.length);
+                    BehaviorTrace.display(stream == System.out, bytes);
+                }
             } else {
                 writeFields(stream, newline, fields);
             }

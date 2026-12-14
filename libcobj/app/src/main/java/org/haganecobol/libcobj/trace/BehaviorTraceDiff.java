@@ -23,9 +23,10 @@ import org.json.JSONObject;
  * 参照トレース 検証対象トレース}
  *
  * <ul>
- *   <li>storage以外のイベント(enter、display、accept、file、stop)は、記録された順序のとおりに1件ずつ比較する。
+ *   <li>storage以外のイベント(enter、display、accept、file、stop、end)は、記録された順序のとおりに1件ずつ比較する。
  *   <li>storageイベントは、プログラム名とデータ項目名の組ごとに、記録された順序で比較する。
  *       片方のトレースにしか無いデータ項目は、検証対象が変数を削除・統合した場合に起こり得るため、既定では不一致とせず報告だけ行う。
+ *       ただし、あるプログラムの記憶域が片方のトレースに1件も無い場合は、記録の不備とみなして不一致とする。
  * </ul>
  *
  * <p>オプション:
@@ -264,12 +265,28 @@ public final class BehaviorTraceDiff {
         }
         Map<String, List<Entry>> e = storageByItem(expected);
         Map<String, List<Entry>> a = storageByItem(actual);
+        // 項目単位の欠落は変数の削除・統合で起こり得るが、プログラム単位で記憶域が丸ごと無いのは
+        // -fbehavior-traceを付け忘れたなど記録の不備なので、既定でも不一致とする
+        Set<String> eProgs = programsOf(e);
+        Set<String> aProgs = programsOf(a);
+        for (String prog : eProgs) {
+            if (!aProgs.contains(prog)) {
+                report("No storage of program " + prog + " was recorded in the actual trace");
+            }
+        }
+        for (String prog : aProgs) {
+            if (!eProgs.contains(prog)) {
+                report("No storage of program " + prog + " was recorded in the expected trace");
+            }
+        }
         for (Map.Entry<String, List<Entry>> item : e.entrySet()) {
             String key = item.getKey();
             List<Entry> eDumps = item.getValue();
             List<Entry> aDumps = a.get(key);
             if (aDumps == null) {
-                onlyInOneTrace(key, "expected");
+                if (aProgs.contains(programOf(eDumps.get(0)))) {
+                    onlyInOneTrace(key, "expected");
+                }
                 continue;
             }
             int n = Math.min(eDumps.size(), aDumps.size());
@@ -302,8 +319,9 @@ public final class BehaviorTraceDiff {
                                 + " time(s) in the actual trace");
             }
         }
-        for (String key : a.keySet()) {
-            if (!e.containsKey(key)) {
+        for (Map.Entry<String, List<Entry>> item : a.entrySet()) {
+            String key = item.getKey();
+            if (!e.containsKey(key) && eProgs.contains(programOf(item.getValue().get(0)))) {
                 onlyInOneTrace(key, "actual");
             }
         }
@@ -316,6 +334,18 @@ public final class BehaviorTraceDiff {
         } else {
             out.println("Note: " + message + " (not compared)");
         }
+    }
+
+    private static String programOf(Entry entry) {
+        return entry.event.optString("prog");
+    }
+
+    private static Set<String> programsOf(Map<String, List<Entry>> storage) {
+        Set<String> programs = new HashSet<>();
+        for (List<Entry> dumps : storage.values()) {
+            programs.add(programOf(dumps.get(0)));
+        }
+        return programs;
     }
 
     private Map<String, List<Entry>> storageByItem(List<Entry> entries) {

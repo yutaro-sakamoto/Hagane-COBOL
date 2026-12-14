@@ -10,9 +10,10 @@
     参照トレース 検証対象トレース}
 
     <ul>
-      <li>storage以外のイベント(enter、display、accept、file、stop)は、記録された順序のとおりに1件ずつ比較する。
+      <li>storage以外のイベント(enter、display、accept、file、stop、end)は、記録された順序のとおりに1件ずつ比較する。
       <li>storageイベントは、プログラム名とデータ項目名の組ごとに、記録された順序で比較する。
           片方のトレースにしか無いデータ項目は、検証対象が変数を削除・統合した場合に起こり得るため、既定では不一致とせず報告だけ行う。
+          ただし、あるプログラムの記憶域が片方のトレースに1件も無い場合は、記録の不備とみなして不一致とする。
     </ul>
 
     <p>オプション:
@@ -32,9 +33,10 @@
     reference-trace trace-under-test}
 
     <ul>
-      <li>Events other than storage (enter, display, accept, file, stop) are compared one by one, in the order they were recorded.
+      <li>Events other than storage (enter, display, accept, file, stop, end) are compared one by one, in the order they were recorded.
       <li>Storage events are compared for each pair of program name and data item name, in the order they were recorded.
           A data item that appears in only one trace can occur when the implementation under test removed or merged variables, so by default it is only reported and not counted as a difference.
+          However, if one trace has no storage at all for a program, it is treated as a recording mistake and counted as a difference.
     </ul>
 
     <p>Options:

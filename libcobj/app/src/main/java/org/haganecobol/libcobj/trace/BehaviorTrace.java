@@ -9,6 +9,9 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -17,6 +20,8 @@ import org.haganecobol.libcobj.common.CobolEncoding;
 import org.haganecobol.libcobj.common.CobolUtil;
 import org.haganecobol.libcobj.data.AbstractCobolField;
 import org.haganecobol.libcobj.data.CobolDataStorage;
+import org.haganecobol.libcobj.exceptions.CobolExceptionInfo;
+import org.haganecobol.libcobj.exceptions.CobolRuntimeException;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -35,10 +40,13 @@ import org.json.JSONObject;
  *   <li>{@code file}: ファイル操作の種類、ファイル名、FILE STATUS、レコードのバイト列
  *   <li>{@code storage}: プログラム終了時の記憶域のバイト列(cobjの{@code -fbehavior-trace}で生成したプログラムのみ)
  *   <li>{@code stop}: STOP RUNによる実行単位の終了と返り値
+ *   <li>{@code end}: STOP RUNを使わない実行単位の正常終了
  * </ul>
  *
  * <p>環境変数{@code COB_BEHAVIOR_REPLAY}にトレースファイルのパスを指定すると、ACCEPT文は実際の入力や現在日時を使わず、
  * そのトレースに記録された結果を先頭から順に再生する。日付や時刻のように実行ごとに変わる入力を、比較する2つの実行で揃えるために使う。
+ *
+ * <p>トレースは1つのファイル、再生キューは1つで、スレッドを区別しない。複数の実行単位を並行して動かすとイベントが混ざるため、 1つの実行単位を単独で動かすときに使う。
  */
 public final class BehaviorTrace {
 
@@ -60,18 +68,44 @@ public final class BehaviorTrace {
 
     static {
         String tracePath = System.getenv(ENV_TRACE);
-        if (tracePath != null && !tracePath.isEmpty()) {
-            try {
-                out = new BufferedOutputStream(new FileOutputStream(tracePath));
-            } catch (IOException e) {
-                System.err.println(
-                        "Failed to open the behavior trace file " + tracePath + ": " + e);
-            }
-        }
         String replayPath = System.getenv(ENV_REPLAY);
+        // 記録先のファイルを開くと中身が消えるため、再生するトレースを先に読み込む
         if (replayPath != null && !replayPath.isEmpty()) {
             replayQueue = loadAcceptEvents(replayPath);
         }
+        if (tracePath != null && !tracePath.isEmpty()) {
+            if (isSameFile(tracePath, replayPath)) {
+                System.err.println(
+                        "Error: "
+                                + ENV_TRACE
+                                + " and "
+                                + ENV_REPLAY
+                                + " name the same file; the behavior trace is not recorded.");
+            } else {
+                try {
+                    out = new BufferedOutputStream(new FileOutputStream(tracePath));
+                } catch (IOException e) {
+                    System.err.println(
+                            "Failed to open the behavior trace file " + tracePath + ": " + e);
+                }
+            }
+        }
+    }
+
+    private static boolean isSameFile(String tracePath, String replayPath) {
+        if (replayPath == null || replayPath.isEmpty()) {
+            return false;
+        }
+        Path trace = Paths.get(tracePath);
+        Path replay = Paths.get(replayPath);
+        try {
+            if (Files.exists(trace) && Files.exists(replay)) {
+                return Files.isSameFile(trace, replay);
+            }
+        } catch (IOException e) {
+            System.err.println("Failed to compare the behavior trace files: " + e);
+        }
+        return trace.toAbsolutePath().normalize().equals(replay.toAbsolutePath().normalize());
     }
 
     private BehaviorTrace() {}
@@ -124,12 +158,18 @@ public final class BehaviorTrace {
         if (out == null) {
             return;
         }
-        write(new Event("accept").str("src", source).hex("data", fieldBytes(field)));
+        write(
+                new Event("accept")
+                        .str("src", source)
+                        .hex("data", fieldBytes(field))
+                        .num("exc", CobolRuntimeException.getExceptionCode())
+                        .num("excInfo", CobolExceptionInfo.getExceptionCode()));
     }
 
     /**
      * 記録されたACCEPTの結果を再生する。<br>
      * 再生が有効で、次に再生するイベントの入力元とデータの長さが一致した場合は、記録された結果をCOBOL変数に格納してtrueを返す。
+     * ACCEPT後の例外コードも記録時の値に戻す。
      * 一致しない場合は警告を出力して再生を止め、falseを返す(呼び出し元は通常どおり入力を受け取る)。
      *
      * @param source 入力元(stdin、date、timeなど)
@@ -149,7 +189,15 @@ public final class BehaviorTrace {
                 replayQueue = null;
                 return false;
             }
-            byte[] data = fromHex(next.optString("data", ""));
+            byte[] data;
+            try {
+                data = fromHex(next.optString("data", ""));
+            } catch (NumberFormatException e) {
+                System.err.println(
+                        "Warning: behavior replay has a broken ACCEPT event; replay stopped.");
+                replayQueue = null;
+                return false;
+            }
             if (!source.equals(next.optString("src")) || data.length != field.getSize()) {
                 System.err.println(
                         "Warning: behavior replay expected ACCEPT from "
@@ -165,6 +213,9 @@ public final class BehaviorTrace {
                 return false;
             }
             field.getDataStorage().memcpy(data, data.length);
+            // ON EXCEPTIONの分岐が記録時と同じになるよう、ACCEPT後の例外コードも再現する
+            CobolRuntimeException.setExceptionCode(next.optInt("exc", 0));
+            CobolExceptionInfo.setExceptionCode(next.optInt("excInfo", 0));
         }
         accept(source, field);
         return true;
@@ -175,10 +226,18 @@ public final class BehaviorTrace {
      *
      * @param op 操作の種類(open、read、writeなど)
      * @param file ファイル名(SELECT句の名前)
+     * @param assign ASSIGN句で指定された外部ファイル名。指定がない場合はnull
+     * @param option 操作のオプション(OPENのモード、READのオプション、STARTの条件、WRITEの改行指定、CLOSEのオプション)
      * @param status 操作後のFILE STATUS(先頭の2バイトを記録する)
      * @param record 記録するレコード。記録しない場合はnull
      */
-    public static void file(String op, String file, byte[] status, AbstractCobolField record) {
+    public static void file(
+            String op,
+            String file,
+            AbstractCobolField assign,
+            int option,
+            byte[] status,
+            AbstractCobolField record) {
         if (out == null) {
             return;
         }
@@ -186,6 +245,8 @@ public final class BehaviorTrace {
                 new Event("file")
                         .str("op", op)
                         .str("file", file)
+                        .str("assign", assign == null ? "" : assign.fieldToString().trim())
+                        .num("opt", option)
                         .str(
                                 "status",
                                 new String(
@@ -228,6 +289,14 @@ public final class BehaviorTrace {
             return;
         }
         write(new Event("stop").num("code", returnCode));
+    }
+
+    /** STOP RUNを使わずに実行単位が正常に終了したことを記録する。 */
+    public static void end() {
+        if (out == null) {
+            return;
+        }
+        write(new Event("end"));
     }
 
     private static byte[] fieldBytes(AbstractCobolField field) {

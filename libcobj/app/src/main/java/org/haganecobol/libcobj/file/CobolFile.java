@@ -985,7 +985,7 @@ public class CobolFile {
      */
     public void open(int mode, int sharing, AbstractCobolField fnstatus) {
         openBody(mode, sharing, fnstatus);
-        BehaviorTrace.file("open", this.select_name, this.file_status, null);
+        BehaviorTrace.file("open", this.select_name, this.assign, mode, this.file_status, null);
     }
 
     private void openBody(int mode, int sharing, AbstractCobolField fnstatus) {
@@ -1344,7 +1344,7 @@ public class CobolFile {
      */
     public void close(int opt, AbstractCobolField fnstatus) {
         closeBody(opt, fnstatus);
-        BehaviorTrace.file("close", this.select_name, this.file_status, null);
+        BehaviorTrace.file("close", this.select_name, this.assign, opt, this.file_status, null);
     }
 
     private void closeBody(int opt, AbstractCobolField fnstatus) {
@@ -1432,7 +1432,8 @@ public class CobolFile {
      */
     public void start(int cond, AbstractCobolField key, AbstractCobolField fnstatus) {
         startBody(cond, key, fnstatus);
-        BehaviorTrace.file("start", this.select_name, this.file_status, this.record);
+        BehaviorTrace.file(
+                "start", this.select_name, this.assign, cond, this.file_status, this.record);
     }
 
     private void startBody(int cond, AbstractCobolField key, AbstractCobolField fnstatus) {
@@ -1500,7 +1501,13 @@ public class CobolFile {
      */
     public void read(AbstractCobolField key, AbstractCobolField fnstatus, int readOpts) {
         readBody(key, fnstatus, readOpts);
-        BehaviorTrace.file("read", this.select_name, this.file_status, successfulRecord());
+        BehaviorTrace.file(
+                "read",
+                this.select_name,
+                this.assign,
+                readOpts,
+                this.file_status,
+                successfulRecord());
     }
 
     /**
@@ -1666,7 +1673,13 @@ public class CobolFile {
     public void write(AbstractCobolField rec, int opt, AbstractCobolField fnstatus)
             throws CobolStopRunException {
         writeBody(rec, opt, fnstatus);
-        BehaviorTrace.file("write", this.select_name, this.file_status, this.record);
+        BehaviorTrace.file(
+                "write",
+                this.select_name,
+                this.assign,
+                opt,
+                this.file_status,
+                rec != null ? rec : this.record);
     }
 
     private void writeBody(AbstractCobolField rec, int opt, AbstractCobolField fnstatus)
@@ -1674,7 +1687,8 @@ public class CobolFile {
         if (this.access_mode == COB_ACCESS_SEQUENTIAL
                 && this.last_open_mode == COB_OPEN_I_O
                 && CobolUtil.cob_io_rewwrite_assumed()) {
-            this.rewrite(rec, opt, fnstatus);
+            // 公開メソッドのrewriteを呼ぶと振る舞いの記録が二重になるため、本体を直接呼ぶ
+            this.rewriteBody(rec, opt, fnstatus);
             return;
         }
 
@@ -1790,7 +1804,13 @@ public class CobolFile {
      */
     public void rewrite(AbstractCobolField rec, int opt, AbstractCobolField fnstatus) {
         rewriteBody(rec, opt, fnstatus);
-        BehaviorTrace.file("rewrite", this.select_name, this.file_status, this.record);
+        BehaviorTrace.file(
+                "rewrite",
+                this.select_name,
+                this.assign,
+                opt,
+                this.file_status,
+                rec != null ? rec : this.record);
     }
 
     private void rewriteBody(AbstractCobolField rec, int opt, AbstractCobolField fnstatus) {
@@ -1864,7 +1884,8 @@ public class CobolFile {
      */
     public void delete(AbstractCobolField fnstatus) {
         deleteBody(fnstatus);
-        BehaviorTrace.file("delete", this.select_name, this.file_status, this.record);
+        BehaviorTrace.file(
+                "delete", this.select_name, this.assign, 0, this.file_status, this.record);
     }
 
     private void deleteBody(AbstractCobolField fnstatus) {
