@@ -63,7 +63,7 @@ AT_DATA([prog.cbl], [       IDENTIFICATION              DIVISION.
                            DISPLAY "INNER NOT" END-DISPLAY
                    END-DISPLAY
            END-ACCEPT.
-           DISPLAY "Y" NOT ON EXCEPTION DISPLAY "NOT E 2"
+           DISPLAY "Y" NOT ON EXCEPTION DISPLAY "NOT E 2" END-DISPLAY
            END-DISPLAY.
            DISPLAY "X" ON EXCEPTION DISPLAY "E"
                NOT ON EXCEPTION DISPLAY "NOT E"
@@ -103,6 +103,26 @@ NOT E 2
 X
 NOT E
 ])
+AT_CHECK([unset ONEXC_TEST_VAR; ${RUN_MODULE} prog ABCD], [0],
+[NO VAR
+NO VAR 2
+BAD ARG NUMBER
+NO PROGRAM
+IN SUB
+SUB CALLED
+NO PROGRAM 2
+IN SUB
+BLANK NAME
+OVERFLOW 1
+OVERFLOW 2
+ARG=ABCD
+INNER
+INNER NOT
+Y
+NOT E 2
+X
+NOT E
+])
 AT_CHECK([ONEXC_TEST_VAR=ABCD ${RUN_MODULE} prog], [0],
 [VAR=ABCD
 VAR 2=ABCD
@@ -120,6 +140,42 @@ Y
 NOT E 2
 X
 NOT E
+])
+
+AT_CLEANUP
+
+AT_SETUP([NOT ON EXCEPTION moved to the enclosing statement warns])
+
+AT_DATA([prog.cbl], [       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       DATA                        DIVISION.
+       WORKING-STORAGE             SECTION.
+       01 WS-ENV    PIC X(4).
+       PROCEDURE                   DIVISION.
+           ACCEPT WS-ENV FROM ENVIRONMENT "ONEXC_TEST_VAR"
+               ON EXCEPTION
+                   DISPLAY "INNER"
+                       NOT ON EXCEPTION DISPLAY "INNER NOT"
+                   END-DISPLAY
+           END-ACCEPT.
+           STOP RUN.
+])
+
+# END-DISPLAY ends DISPLAY "INNER NOT", so the NOT ON EXCEPTION phrase
+# belongs to the ACCEPT statement.
+AT_CHECK([${COMPILE} prog.cbl], [0], [],
+[prog.cbl:9: Warning: NOT ON EXCEPTION is treated as a phrase of the enclosing statement, because END-DISPLAY ends the nearest DISPLAY
+    7 |            ACCEPT WS-ENV FROM ENVIRONMENT "ONEXC_TEST_VAR"
+    8 |                ON EXCEPTION
+    9 >                    DISPLAY "INNER"
+   10 |                        NOT ON EXCEPTION DISPLAY "INNER NOT"
+   11 |                    END-DISPLAY
+])
+AT_CHECK([unset ONEXC_TEST_VAR; ${RUN_MODULE} prog], [0],
+[INNER
+])
+AT_CHECK([ONEXC_TEST_VAR=ABCD ${RUN_MODULE} prog], [0],
+[INNER NOT
 ])
 
 AT_CLEANUP

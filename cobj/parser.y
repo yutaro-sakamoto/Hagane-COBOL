@@ -122,6 +122,8 @@ static int			dispattrs = 0;
  */
 static struct cb_statement	*last_device_display = NULL;
 static struct cb_statement	*device_display_not_only = NULL;
+/* 直前にEND-DISPLAYで閉じたDISPLAY文 */
+static struct cb_statement	*last_closed_display = NULL;
 static struct cb_file		*linage_file;
 static cb_tree			next_label_list = NULL;
 static char			*stack_progid[32];
@@ -246,9 +248,15 @@ emit_entry (const char *name, const int encode, cb_tree using_list)
  *       NOT ON EXCEPTION DISPLAY "YES"
  * と書いたとき、NOT ON EXCEPTIONは内側のDISPLAY文ではなく外側のACCEPT文の
  * ものとして扱う。構文解析は内側の文に結び付けるので、外側の文の解析後に付け替える。
+ * 付け替えるのは外側の文の直下の1段だけで、例外指定の並びの最後がIF文などの場合や、
+ * 例外指定を持つACCEPT文を入れ子にした場合は、従来どおり内側の文に結び付けたままにする。
+ * 取り外したNOT ON EXCEPTIONの最後の文がEND-DISPLAYで閉じたDISPLAY文であれば、
+ * そのEND-DISPLAYは外側の文を閉じるつもりで書かれた可能性があるため、warnが0以外なら
+ * 警告する。外側の文がDISPLAY文のときは、そのEND-DISPLAYは外側の文を閉じるものと
+ * 読めて付け替えの結果と一致するので、警告しない(warnに0を渡す)。
  */
 static cb_tree
-take_device_display_not (cb_tree handlers)
+take_device_display_not (cb_tree handlers, const int warn)
 {
 	cb_tree	l;
 	cb_tree	stolen;
@@ -263,6 +271,15 @@ take_device_display_not (cb_tree handlers)
 		return NULL;
 	}
 	stolen = device_display_not_only->handler2;
+	for (l = stolen; l && CB_CHAIN (l); l = CB_CHAIN (l)) {
+		;
+	}
+	if (warn && l && last_closed_display != NULL
+	    && CB_VALUE (l) == CB_TREE (last_closed_display)) {
+		cb_warning_x (CB_TREE (device_display_not_only),
+			      _("NOT ON EXCEPTION is treated as a phrase of the enclosing statement, "
+				"because END-DISPLAY ends the nearest DISPLAY"));
+	}
 	device_display_not_only->handler2 = NULL;
 	device_display_not_only = NULL;
 	return stolen;
@@ -4270,7 +4287,7 @@ call_statement:
   {
 	cb_tree not_on_exception = $7;
 	if (not_on_exception == NULL) {
-		not_on_exception = take_device_display_not ($6);
+		not_on_exception = take_device_display_not ($6, 1);
 	}
 	cb_emit_call ($3, $4, $5, $6, not_on_exception);
   }
@@ -4630,7 +4647,11 @@ end_display:
 		device_display_not_only = current_statement;
 	}
   }
-| END_DISPLAY			{ terminator_clear (TERM_DISPLAY); }
+| END_DISPLAY
+  {
+	terminator_clear (TERM_DISPLAY);
+	last_closed_display = current_statement;
+  }
 ;
 
 
@@ -6358,7 +6379,7 @@ on_accp_exception:
 	current_statement->handler_id = COB_EC_IMP_ACCEPT;
 	if (current_statement->handler2 == NULL) {
 		current_statement->handler2 =
-			take_device_display_not (current_statement->handler1);
+			take_device_display_not (current_statement->handler1, 1);
 	}
   }
 ;
@@ -6370,7 +6391,7 @@ on_disp_exception:
 	current_statement->handler_id = COB_EC_IMP_DISPLAY;
 	if (current_statement->handler2 == NULL) {
 		current_statement->handler2 =
-			take_device_display_not (current_statement->handler1);
+			take_device_display_not (current_statement->handler1, 0);
 	}
   }
 ;
