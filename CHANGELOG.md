@@ -15,6 +15,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   - The new command `cobj-tracediff` compares two traces and reports the first divergent event, the data items whose storage differs and the programs whose storage is missing from one trace.
   - RELEASE/RETURN of SORT/MERGE, embedded SQL, CALL arguments at the time of the call and screen I/O are not recorded yet. Intrinsic functions such as `FUNCTION CURRENT-DATE` are not replayed, and the trace does not distinguish threads.
 
+### Bug Fixes
+
+- ON EXCEPTION and NOT ON EXCEPTION now work for ACCEPT `FROM ENVIRONMENT`, `ENVIRONMENT-VALUE` and `ARGUMENT-VALUE`, and for DISPLAY `UPON ENVIRONMENT-NAME` and `ARGUMENT-NUMBER`. These statements set their exception code where the generated code did not look, so ON EXCEPTION was never executed.
+- A DISPLAY statement written inside ON EXCEPTION no longer takes the NOT ON EXCEPTION phrase of the enclosing statement (such as ACCEPT or CALL).
+- CALL with ON EXCEPTION executes the ON EXCEPTION phrase when the called program cannot be found, instead of ending the run unit with an error.
+
 ## [2.0.0] - 2026-11-21
 
 Hagane COBOL 2.0.0 drops the names inherited from opensource COBOL 4J: the Java package, the install paths and the package name used by `configure` now belong to Hagane COBOL. Programs translated by 1.0.0 must be translated and compiled again.

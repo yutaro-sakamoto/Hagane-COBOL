@@ -136,10 +136,11 @@ When `COB_BEHAVIOR_REPLAY` names a trace file, each ACCEPT statement takes the
 next `accept` event of that trace, in the recorded order, instead of reading
 standard input, the clock, environment variables or the command line. It
 stores the recorded data in the receiving item and, if the recorded ACCEPT
-raised an exception (`exc` is not 0), sets that exception code again. Exception
-codes left by earlier statements are not touched, so the run being checked keeps
-its own. This makes run-dependent input such as dates and times the same in
-both runs.
+raised an exception (`exc` is not 0), sets that exception code again, so the
+ON EXCEPTION or NOT ON EXCEPTION phrase of the ACCEPT statement takes the same
+branch as in the recorded run. Exception codes left by earlier statements are
+not touched, so the run being checked keeps its own. This makes run-dependent
+input such as dates and times the same in both runs.
 
 - If the input source or the length of the receiving item of the next recorded
   event does not match the ACCEPT being executed, a warning is printed to
