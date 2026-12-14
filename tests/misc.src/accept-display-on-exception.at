@@ -1,0 +1,85 @@
+AT_SETUP([ON EXCEPTION of ACCEPT, DISPLAY and CALL])
+
+AT_DATA([prog.cbl], [       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       DATA                        DIVISION.
+       WORKING-STORAGE             SECTION.
+       01 WS-ENV    PIC X(4).
+       01 WS-NUM    PIC 9(2).
+       01 WS-PROG   PIC X(20).
+       PROCEDURE                   DIVISION.
+           ACCEPT WS-ENV FROM ENVIRONMENT "ONEXC_TEST_VAR"
+               ON EXCEPTION DISPLAY "NO VAR"
+               NOT ON EXCEPTION DISPLAY "VAR=" WS-ENV
+           END-ACCEPT.
+           DISPLAY "ONEXC_TEST_VAR" UPON ENVIRONMENT-NAME.
+           ACCEPT WS-ENV FROM ENVIRONMENT-VALUE
+               ON EXCEPTION DISPLAY "NO VAR 2"
+               NOT ON EXCEPTION DISPLAY "VAR 2=" WS-ENV
+           END-ACCEPT.
+           MOVE 99 TO WS-NUM.
+           DISPLAY WS-NUM UPON ARGUMENT-NUMBER
+               ON EXCEPTION DISPLAY "BAD ARG NUMBER"
+               NOT ON EXCEPTION DISPLAY "ARG NUMBER OK"
+           END-DISPLAY.
+           CALL "NO-SUCH-PROGRAM"
+               ON EXCEPTION DISPLAY "NO PROGRAM"
+               NOT ON EXCEPTION DISPLAY "CALLED"
+           END-CALL.
+           CALL "sub"
+               ON EXCEPTION DISPLAY "NO SUB"
+               NOT ON EXCEPTION DISPLAY "SUB CALLED"
+           END-CALL.
+           MOVE "NO-SUCH-PROGRAM-2" TO WS-PROG.
+           CALL WS-PROG
+               ON EXCEPTION DISPLAY "NO PROGRAM 2"
+               NOT ON EXCEPTION DISPLAY "CALLED 2"
+           END-CALL.
+           MOVE "sub" TO WS-PROG.
+           CALL WS-PROG
+               ON EXCEPTION DISPLAY "NO SUB 2"
+           END-CALL.
+           DISPLAY "X" ON EXCEPTION DISPLAY "E"
+               NOT ON EXCEPTION DISPLAY "NOT E"
+           END-DISPLAY.
+           STOP RUN.
+])
+
+AT_DATA([sub.cbl], [       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 sub.
+       PROCEDURE                   DIVISION.
+           DISPLAY "IN SUB".
+           EXIT PROGRAM.
+])
+
+AT_CHECK([${COMPILE} prog.cbl])
+AT_CHECK([${COMPILE_MODULE} sub.cbl])
+
+# A DISPLAY in an ON EXCEPTION phrase does not take the NOT ON EXCEPTION
+# phrase that follows it; that phrase belongs to the ACCEPT or the CALL.
+AT_CHECK([unset ONEXC_TEST_VAR; ${RUN_MODULE} prog], [0],
+[NO VAR
+NO VAR 2
+BAD ARG NUMBER
+NO PROGRAM
+IN SUB
+SUB CALLED
+NO PROGRAM 2
+IN SUB
+X
+NOT E
+])
+AT_CHECK([ONEXC_TEST_VAR=ABCD ${RUN_MODULE} prog], [0],
+[VAR=ABCD
+VAR 2=ABCD
+BAD ARG NUMBER
+NO PROGRAM
+IN SUB
+SUB CALLED
+NO PROGRAM 2
+IN SUB
+X
+NOT E
+])
+
+AT_CLEANUP

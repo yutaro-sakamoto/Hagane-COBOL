@@ -408,15 +408,75 @@ public class CobolResolve {
      */
     public static CobolRunnable resolve(String packageName, String name)
             throws CobolRuntimeException {
-        String fullName;
-        CobolRunnable runnable = null;
+        CobolRunnable runnable = lookup(packageName, name);
+        if (runnable == null) {
+            String msg = "Program not found: " + encodeName(name);
+            throw new CobolRuntimeException(CobolExceptionId.COB_EC_PROGRAM_NOT_FOUND, msg);
+        }
+        return runnable;
+    }
 
-        /* encode program name */
+    /**
+     * ON EXCEPTION指定のあるCALL文のために、プログラムを動的に読み込む。 {@link #resolve(String, String,
+     * CobolRunnable)}と同じ方法で検索するが、プログラムが見つからないときは例外をスローせず、
+     * 例外コードEC-PROGRAM-NOT-FOUNDを設定してnullを返す。
+     *
+     * @param packageName 検索するクラスのパッケージ名
+     * @param name 読み込むクラスの名前
+     * @param runner 前回読み込んだCobolRunnable。nullでもよい。
+     * @return runnerがnullでない場合はrunnerを返し、そうでないときは検索して見つかったものを返す。見つからなければnullを返す。
+     */
+    public static CobolRunnable resolveOrNull(
+            String packageName, String name, CobolRunnable runner) {
+        if (runner != null) {
+            return runner;
+        }
+        CobolRunnable runnable = lookup(packageName, name);
+        if (runnable == null) {
+            CobolRuntimeException.setException(CobolExceptionId.COB_EC_PROGRAM_NOT_FOUND);
+        }
+        return runnable;
+    }
+
+    /**
+     * ON EXCEPTION指定のあるCALL文のために、データ項目の値をプログラム名としてプログラムを動的に読み込む。
+     * プログラムが見つからないときは例外をスローせず、例外コードEC-PROGRAM-NOT-FOUNDを設定してnullを返す。
+     *
+     * @param packageName 検索するクラスのパッケージ名
+     * @param cobolField 読み込むクラスの名前を格納したデータ項目
+     * @return 検索して見つかったCobolRunnable。見つからなければnullを返す。
+     */
+    public static CobolRunnable resolveOrNull(String packageName, AbstractCobolField cobolField) {
+        return resolveOrNull(packageName, cobolField.fieldToString(), null);
+    }
+
+    /**
+     * プログラム名をJavaのクラス名に変換する。
+     *
+     * @param name プログラム名
+     * @return 変換後のクラス名
+     */
+    private static String encodeName(String name) {
         char c1 = name.charAt(0);
         if (c1 >= '0' && c1 <= '9') {
             name = "_" + name;
         }
-        name = name.replaceAll("-", "__");
+        return name.replaceAll("-", "__");
+    }
+
+    /**
+     * プログラム名に対応するCobolRunnableを検索する。
+     *
+     * @param packageName 検索するクラスのパッケージ名
+     * @param name 読み込むクラスの名前
+     * @return 見つかったCobolRunnable。見つからなければnull
+     */
+    private static CobolRunnable lookup(String packageName, String name) {
+        String fullName;
+        CobolRunnable runnable = null;
+
+        /* encode program name */
+        name = encodeName(name);
 
         /* search the cache */
         Map<String, CobolRunnable> table = callTable.get();
@@ -453,9 +513,7 @@ public class CobolResolve {
             }
         }
 
-        // Not found
-        String msg = "Program not found: " + name;
-        throw new CobolRuntimeException(CobolExceptionId.COB_EC_PROGRAM_NOT_FOUND, msg);
+        return null;
     }
 
     private static final Logger RESOLVE_LOG = Logger.getLogger(CobolResolve.class.getName());

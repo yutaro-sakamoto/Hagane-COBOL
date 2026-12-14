@@ -98,12 +98,12 @@
     true if a newline was written at the end of the output
 - ja: |-
     ACCEPT文の実行前に呼び出し、ACCEPT文自身が例外を発生させたかを判別できるようにする。<br>
-    記録が有効な場合は、それまでの例外コード({@link CobolExceptionInfo})を退避して0にする。 退避した値は{@link
+    記録が有効な場合は、それまでの例外コード({@link CobolRuntimeException})を退避して0にする。 退避した値は{@link
     #accept(String, AbstractCobolField, int)}で、ACCEPT文が例外を発生させなかったときに元に戻す。
     記録が無効な場合は何もしない。
   en: |-
     Called before an ACCEPT statement so that whether the ACCEPT statement itself raised an exception can be told.<br>
-    If recording is enabled, saves the current exception code ({@link CobolExceptionInfo}) and sets it to 0. The saved value is
+    If recording is enabled, saves the current exception code ({@link CobolRuntimeException}) and sets it to 0. The saved value is
     restored by {@link #accept(String, AbstractCobolField, int)} when the ACCEPT statement raised no exception.
     Does nothing if recording is disabled.
 - ja: |-

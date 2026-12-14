@@ -33,14 +33,6 @@
   en: |-
     the error code
 - ja: |-
-    現在のスレッドのエラーコードを直接設定する。
-  en: |-
-    Directly sets the error code of the current thread.
-- ja: |-
-    設定するエラーコード
-  en: |-
-    the error code to set
-- ja: |-
     現在のスレッドに紐づくエラーコードを破棄する。実行単位の終了時に呼び出す。
   en: |-
     Discards the error code bound to the current thread. Called when the run unit terminates.

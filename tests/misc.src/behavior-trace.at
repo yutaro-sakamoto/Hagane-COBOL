@@ -127,7 +127,10 @@ AT_DATA([prog.cbl], [       IDENTIFICATION              DIVISION.
        01 WS-EOF    PIC X VALUE "N".
        01 WS-ENV    PIC X(4).
        PROCEDURE                   DIVISION.
-           ACCEPT WS-ENV FROM ENVIRONMENT "BT_TEST_VAR".
+           ACCEPT WS-ENV FROM ENVIRONMENT "BT_TEST_VAR"
+               ON EXCEPTION DISPLAY "NO VAR"
+               NOT ON EXCEPTION DISPLAY "VAR=" WS-ENV
+           END-ACCEPT.
            OPEN INPUT IN-FILE.
            PERFORM UNTIL WS-EOF = "Y"
                READ IN-FILE
@@ -156,12 +159,14 @@ AT_CHECK([${COMPILE} -fbehavior-trace prog.cbl sub.cbl])
 # The record is recorded only for a successful READ, and the storage of the
 # CALLed program comes before that of the caller when STOP RUN unwinds.
 AT_CHECK([unset BT_TEST_VAR; COB_BEHAVIOR_TRACE=a.jsonl ${RUN_MODULE} prog], [3],
-[AAA
+[NO VAR
+AAA
 BBB
 ])
 AT_CHECK([cat a.jsonl], [0],
 [{"ev":"enter","prog":"prog"}
 {"ev":"accept","src":"environment","data":"20202020","exc":1537}
+{"ev":"display","to":"stdout","data":"4e4f205641520a","text":"NO VAR\n"}
 {"ev":"file","op":"open","file":"IN-FILE","assign":"in.dat","opt":1,"status":"00"}
 {"ev":"file","op":"read","file":"IN-FILE","assign":"in.dat","opt":1,"status":"00","record":"414141"}
 {"ev":"display","to":"stdout","data":"4141410a","text":"AAA\n"}
@@ -178,20 +183,26 @@ AT_CHECK([cat a.jsonl], [0],
 {"ev":"stop","code":3}
 ])
 
-# The replayed ACCEPT restores the data and the exception it raised.
-AT_CHECK([BT_TEST_VAR=ABCD COB_BEHAVIOR_REPLAY=a.jsonl COB_BEHAVIOR_TRACE=b.jsonl ${RUN_MODULE} prog], [3], [ignore])
+# The replayed ACCEPT restores the data and the exception it raised, so
+# ON EXCEPTION takes the same branch although the variable is now set.
+AT_CHECK([BT_TEST_VAR=ABCD COB_BEHAVIOR_REPLAY=a.jsonl COB_BEHAVIOR_TRACE=b.jsonl ${RUN_MODULE} prog], [3],
+[NO VAR
+AAA
+BBB
+])
 AT_CHECK([${RUN_MODULE} org.haganecobol.libcobj.trace.BehaviorTraceDiff a.jsonl b.jsonl], [0],
 [Traces match.
 ])
 
 # Recording into the trace being replayed is refused so that it is not lost.
 AT_CHECK([COB_BEHAVIOR_REPLAY=a.jsonl COB_BEHAVIOR_TRACE=./a.jsonl ${RUN_MODULE} prog], [3],
-[AAA
+[NO VAR
+AAA
 BBB
 ],
 [Error: COB_BEHAVIOR_TRACE and COB_BEHAVIOR_REPLAY name the same file; the behavior trace is not recorded.
 ])
-AT_CHECK([grep -c '' a.jsonl], [0], [16
+AT_CHECK([grep -c '' a.jsonl], [0], [17
 ])
 
 # A trace without any storage of a program is a difference by default.

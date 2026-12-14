@@ -20,7 +20,7 @@ import org.haganecobol.libcobj.common.CobolEncoding;
 import org.haganecobol.libcobj.common.CobolUtil;
 import org.haganecobol.libcobj.data.AbstractCobolField;
 import org.haganecobol.libcobj.data.CobolDataStorage;
-import org.haganecobol.libcobj.exceptions.CobolExceptionInfo;
+import org.haganecobol.libcobj.exceptions.CobolRuntimeException;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -154,7 +154,7 @@ public final class BehaviorTrace {
 
     /**
      * ACCEPT文の実行前に呼び出し、ACCEPT文自身が例外を発生させたかを判別できるようにする。<br>
-     * 記録が有効な場合は、それまでの例外コード({@link CobolExceptionInfo})を退避して0にする。 退避した値は{@link
+     * 記録が有効な場合は、それまでの例外コード({@link CobolRuntimeException})を退避して0にする。 退避した値は{@link
      * #accept(String, AbstractCobolField, int)}で、ACCEPT文が例外を発生させなかったときに元に戻す。
      * 記録が無効な場合は何もしない。
      *
@@ -164,8 +164,8 @@ public final class BehaviorTrace {
         if (out == null) {
             return 0;
         }
-        int saved = CobolExceptionInfo.getExceptionCode();
-        CobolExceptionInfo.setExceptionCode(0);
+        int saved = CobolRuntimeException.getExceptionCode();
+        CobolRuntimeException.setExceptionCode(0);
         return saved;
     }
 
@@ -180,10 +180,10 @@ public final class BehaviorTrace {
         if (out == null) {
             return;
         }
-        int raised = CobolExceptionInfo.getExceptionCode();
+        int raised = CobolRuntimeException.getExceptionCode();
         if (raised == 0) {
             // ACCEPT文が例外を発生させなかった場合は、実行前の例外コードを残す
-            CobolExceptionInfo.setExceptionCode(saved);
+            CobolRuntimeException.setExceptionCode(saved);
         }
         writeAccept(source, field, raised);
     }
@@ -248,7 +248,7 @@ public final class BehaviorTrace {
             // それ以前の文が残した例外コードは、検証対象の実行のものをそのまま残す
             raised = next.optInt("exc", 0);
             if (raised != 0) {
-                CobolExceptionInfo.setExceptionCode(raised);
+                CobolRuntimeException.setExceptionCode(raised);
             }
         }
         if (out != null) {

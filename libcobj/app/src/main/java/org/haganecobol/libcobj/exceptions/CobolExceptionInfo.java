@@ -45,15 +45,6 @@ public class CobolExceptionInfo {
         return code.get()[0];
     }
 
-    /**
-     * 現在のスレッドのエラーコードを直接設定する。
-     *
-     * @param exceptionCode 設定するエラーコード
-     */
-    public static void setExceptionCode(int exceptionCode) {
-        code.get()[0] = exceptionCode;
-    }
-
     /** 現在のスレッドに紐づくエラーコードを破棄する。実行単位の終了時に呼び出す。 */
     public static void resetThreadState() {
         code.remove();

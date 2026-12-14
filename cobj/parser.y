@@ -19,7 +19,7 @@
  * Boston, MA 02110-1301 USA
  */
 
-%expect 148
+%expect 149
 
 %defines
 %verbose
@@ -4507,24 +4507,24 @@ display_body:
   {
 	cb_emit_command_line ($1);
   }
-| x_list opt_at_line_column with_clause on_disp_exception
+| x_list opt_at_line_column with_clause on_device_disp_exception
   {
 	cb_emit_display ($1, cb_int0, $3, $2, fgc, bgc, scroll, dispattrs);
   }
-| x_list opt_at_line_column UPON mnemonic_name with_clause on_disp_exception
+| x_list opt_at_line_column UPON mnemonic_name with_clause on_device_disp_exception
   {
 	cb_emit_display_mnemonic ($1, $4, $5, $2, fgc, bgc, scroll, dispattrs);
   }
-| x_list opt_at_line_column UPON WORD with_clause on_disp_exception
+| x_list opt_at_line_column UPON WORD with_clause on_device_disp_exception
   {
 	cb_tree word = cb_build_display_upon_direct ($4);
 	cb_emit_display ($1, word, $5, $2, fgc, bgc, scroll, dispattrs);
   }
-| x_list opt_at_line_column UPON PRINTER with_clause on_disp_exception
+| x_list opt_at_line_column UPON PRINTER with_clause on_device_disp_exception
   {
 	cb_emit_display ($1, cb_int0, $5, $2, fgc, bgc, scroll, dispattrs);
   }
-| x_list opt_at_line_column UPON CRT with_clause on_disp_exception
+| x_list opt_at_line_column UPON CRT with_clause on_device_disp_exception
   {
 	cb_emit_display ($1, cb_int0, $5, $2, fgc, bgc, scroll, dispattrs);
   }
@@ -6306,6 +6306,32 @@ on_accp_exception:
 
 on_disp_exception:
   opt_on_exception
+  opt_not_on_exception
+  {
+	current_statement->handler_id = COB_EC_IMP_DISPLAY;
+  }
+;
+
+/*
+ * DISPLAY文の出力先が装置(標準出力など)の場合の例外指定。
+ * 規格では装置へのDISPLAY文に例外指定は無く、無条件文として扱われる。そのため、
+ * 例外指定の中に書かれた「DISPLAY ...」の直後のNOT ON EXCEPTIONは、外側の文
+ * (ACCEPTやCALLなど)のものとみなす。互換性のためON EXCEPTIONは受け付け、
+ * その後に続くNOT ON EXCEPTIONだけをこのDISPLAY文のものとして扱う。
+ */
+on_device_disp_exception:
+  /* empty */
+  {
+	current_statement->handler_id = COB_EC_IMP_DISPLAY;
+  }
+| EXCEPTION
+  {
+	check_unreached = 0;
+  }
+  statement_list
+  {
+	current_statement->handler1 = $3;
+  }
   opt_not_on_exception
   {
 	current_statement->handler_id = COB_EC_IMP_DISPLAY;
