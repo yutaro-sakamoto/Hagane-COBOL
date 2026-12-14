@@ -93,9 +93,23 @@
   en: |-
     the bytes written
 - ja: |-
-    ACCEPT文の結果を記録する。
+    ACCEPT文の実行前に呼び出し、ACCEPT文自身が例外を発生させたかを判別できるようにする。<br>
+    記録が有効な場合は、それまでの例外コード({@link CobolExceptionInfo})を退避して0にする。 退避した値は{@link
+    #accept(String, AbstractCobolField, int)}で、ACCEPT文が例外を発生させなかったときに元に戻す。
+    記録が無効な場合は何もしない。
   en: |-
-    Records the result of an ACCEPT statement.
+    Called before an ACCEPT statement so that whether the ACCEPT statement itself raised an exception can be told.<br>
+    If recording is enabled, saves the current exception code ({@link CobolExceptionInfo}) and sets it to 0. The saved value is
+    restored by {@link #accept(String, AbstractCobolField, int)} when the ACCEPT statement raised no exception.
+    Does nothing if recording is disabled.
+- ja: |-
+    退避した例外コード
+  en: |-
+    the saved exception code
+- ja: |-
+    ACCEPT文の結果と、ACCEPT文自身が発生させた例外コードを記録する。
+  en: |-
+    Records the result of an ACCEPT statement and the exception code that the ACCEPT statement itself raised.
 - ja: |-
     入力元(stdin、date、timeなど)
   en: |-
@@ -105,14 +119,18 @@
   en: |-
     the COBOL variable that received the input
 - ja: |-
+    {@link #beginAccept()}が返した値
+  en: |-
+    the value returned by {@link #beginAccept()}
+- ja: |-
     記録されたACCEPTの結果を再生する。<br>
     再生が有効で、次に再生するイベントの入力元とデータの長さが一致した場合は、記録された結果をCOBOL変数に格納してtrueを返す。
-    ACCEPT後の例外コードも記録時の値に戻す。
+    記録時にACCEPT文自身が例外を発生させていた場合は、その例外コードも設定する。
     一致しない場合は警告を出力して再生を止め、falseを返す(呼び出し元は通常どおり入力を受け取る)。
   en: |-
     Replays a recorded ACCEPT result.<br>
     If replay is enabled and the input source and data length of the next event to replay match, stores the recorded result in the COBOL variable and returns true.
-    The exception codes after the ACCEPT are also restored to the recorded values.
+    If the recorded ACCEPT statement itself raised an exception, that exception code is also set.
     Otherwise, prints a warning, stops replaying and returns false (the caller then receives input as usual).
 - ja: |-
     入力を受け取るCOBOL変数

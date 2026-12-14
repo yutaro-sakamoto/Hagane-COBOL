@@ -21,7 +21,6 @@ import org.haganecobol.libcobj.common.CobolUtil;
 import org.haganecobol.libcobj.data.AbstractCobolField;
 import org.haganecobol.libcobj.data.CobolDataStorage;
 import org.haganecobol.libcobj.exceptions.CobolExceptionInfo;
-import org.haganecobol.libcobj.exceptions.CobolRuntimeException;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -149,27 +148,53 @@ public final class BehaviorTrace {
     }
 
     /**
-     * ACCEPT文の結果を記録する。
+     * ACCEPT文の実行前に呼び出し、ACCEPT文自身が例外を発生させたかを判別できるようにする。<br>
+     * 記録が有効な場合は、それまでの例外コード({@link CobolExceptionInfo})を退避して0にする。 退避した値は{@link
+     * #accept(String, AbstractCobolField, int)}で、ACCEPT文が例外を発生させなかったときに元に戻す。
+     * 記録が無効な場合は何もしない。
+     *
+     * @return 退避した例外コード
+     */
+    public static int beginAccept() {
+        if (out == null) {
+            return 0;
+        }
+        int saved = CobolExceptionInfo.getExceptionCode();
+        CobolExceptionInfo.setExceptionCode(0);
+        return saved;
+    }
+
+    /**
+     * ACCEPT文の結果と、ACCEPT文自身が発生させた例外コードを記録する。
      *
      * @param source 入力元(stdin、date、timeなど)
      * @param field 入力を受け取ったCOBOL変数
+     * @param saved {@link #beginAccept()}が返した値
      */
-    public static void accept(String source, AbstractCobolField field) {
+    public static void accept(String source, AbstractCobolField field, int saved) {
         if (out == null) {
             return;
         }
+        int raised = CobolExceptionInfo.getExceptionCode();
+        if (raised == 0) {
+            // ACCEPT文が例外を発生させなかった場合は、実行前の例外コードを残す
+            CobolExceptionInfo.setExceptionCode(saved);
+        }
+        writeAccept(source, field, raised);
+    }
+
+    private static void writeAccept(String source, AbstractCobolField field, int raised) {
         write(
                 new Event("accept")
                         .str("src", source)
                         .hex("data", fieldBytes(field))
-                        .num("exc", CobolRuntimeException.getExceptionCode())
-                        .num("excInfo", CobolExceptionInfo.getExceptionCode()));
+                        .num("exc", raised));
     }
 
     /**
      * 記録されたACCEPTの結果を再生する。<br>
      * 再生が有効で、次に再生するイベントの入力元とデータの長さが一致した場合は、記録された結果をCOBOL変数に格納してtrueを返す。
-     * ACCEPT後の例外コードも記録時の値に戻す。
+     * 記録時にACCEPT文自身が例外を発生させていた場合は、その例外コードも設定する。
      * 一致しない場合は警告を出力して再生を止め、falseを返す(呼び出し元は通常どおり入力を受け取る)。
      *
      * @param source 入力元(stdin、date、timeなど)
@@ -178,6 +203,7 @@ public final class BehaviorTrace {
      */
     public static boolean replayAccept(String source, AbstractCobolField field) {
         JSONObject next;
+        int raised;
         synchronized (LOCK) {
             if (replayQueue == null) {
                 return false;
@@ -213,11 +239,16 @@ public final class BehaviorTrace {
                 return false;
             }
             field.getDataStorage().memcpy(data, data.length);
-            // ON EXCEPTIONの分岐が記録時と同じになるよう、ACCEPT後の例外コードも再現する
-            CobolRuntimeException.setExceptionCode(next.optInt("exc", 0));
-            CobolExceptionInfo.setExceptionCode(next.optInt("excInfo", 0));
+            // ACCEPT文自身が例外を発生させていた場合だけ、その例外コードを再現する。
+            // それ以前の文が残した例外コードは、検証対象の実行のものをそのまま残す
+            raised = next.optInt("exc", 0);
+            if (raised != 0) {
+                CobolExceptionInfo.setExceptionCode(raised);
+            }
         }
-        accept(source, field);
+        if (out != null) {
+            writeAccept(source, field, raised);
+        }
         return true;
     }
 

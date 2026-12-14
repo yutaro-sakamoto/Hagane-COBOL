@@ -101,6 +101,10 @@
   en: |-
     Compares the storage events for each pair of program name and data item name.
 - ja: |-
+    記憶域が記録されたプログラムの名前を、記録された順に返す。--ignore-storageの指定には影響されない。
+  en: |-
+    Returns the names of the programs whose storage was recorded, in the recorded order. Not affected by --ignore-storage.
+- ja: |-
     16進文字列で表した2つの記憶域が最初に食い違うバイト位置と、その前後の内容を説明する。
   en: |-
     Describes the first byte offset where two storages, given as hexadecimal strings, differ, and the bytes around it.

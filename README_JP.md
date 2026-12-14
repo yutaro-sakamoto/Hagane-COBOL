@@ -375,7 +375,7 @@ cobj-apiを用いたSpring Bootアプリケーションの作成方法につい�
 Usage: cobj-tracediff [--ignore=KIND,...] [--ignore-storage=PROG.NAME,...] [--strict-storage] EXPECTED_TRACE ACTUAL_TRACE
 
 Options:
-  --ignore=KIND,...               Do not compare events of the given kinds (enter, display, accept, file, storage, stop)
+  --ignore=KIND,...               Do not compare events of the given kinds (enter, display, accept, file, storage, stop, end)
   --ignore-storage=PROG.NAME,...  Do not compare the storage of the given data items
   --strict-storage                Report a data item recorded in only one trace as a difference
 ```

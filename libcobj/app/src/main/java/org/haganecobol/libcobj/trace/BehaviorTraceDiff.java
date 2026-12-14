@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -128,7 +129,7 @@ public final class BehaviorTraceDiff {
         out.println("Options:");
         out.println(
                 "  --ignore=KIND,...               Do not compare events of the given kinds"
-                        + " (enter, display, accept, file, storage, stop)");
+                        + " (enter, display, accept, file, storage, stop, end)");
         out.println(
                 "  --ignore-storage=PROG.NAME,...  Do not compare the storage of the given data"
                         + " items");
@@ -267,8 +268,8 @@ public final class BehaviorTraceDiff {
         Map<String, List<Entry>> a = storageByItem(actual);
         // 項目単位の欠落は変数の削除・統合で起こり得るが、プログラム単位で記憶域が丸ごと無いのは
         // -fbehavior-traceを付け忘れたなど記録の不備なので、既定でも不一致とする
-        Set<String> eProgs = programsOf(e);
-        Set<String> aProgs = programsOf(a);
+        Set<String> eProgs = programsWithStorage(expected);
+        Set<String> aProgs = programsWithStorage(actual);
         for (String prog : eProgs) {
             if (!aProgs.contains(prog)) {
                 report("No storage of program " + prog + " was recorded in the actual trace");
@@ -340,10 +341,13 @@ public final class BehaviorTraceDiff {
         return entry.event.optString("prog");
     }
 
-    private static Set<String> programsOf(Map<String, List<Entry>> storage) {
-        Set<String> programs = new HashSet<>();
-        for (List<Entry> dumps : storage.values()) {
-            programs.add(programOf(dumps.get(0)));
+    /** 記憶域が記録されたプログラムの名前を、記録された順に返す。--ignore-storageの指定には影響されない。 */
+    private static Set<String> programsWithStorage(List<Entry> entries) {
+        Set<String> programs = new LinkedHashSet<>();
+        for (Entry entry : entries) {
+            if (STORAGE.equals(entry.kind())) {
+                programs.add(programOf(entry));
+            }
         }
         return programs;
     }

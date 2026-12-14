@@ -59,7 +59,7 @@ AT_CHECK([COB_DATE=2026/12/14 COB_BEHAVIOR_TRACE=a.jsonl ${RUN_MODULE} prog], [0
 ])
 AT_CHECK([cat a.jsonl], [0],
 [{"ev":"enter","prog":"prog"}
-{"ev":"accept","src":"date-yyyymmdd","data":"3230323631323134","exc":0,"excInfo":0}
+{"ev":"accept","src":"date-yyyymmdd","data":"3230323631323134","exc":0}
 {"ev":"file","op":"open","file":"OUT-FILE","assign":"out.dat","opt":2,"status":"00"}
 {"ev":"file","op":"write","file":"OUT-FILE","assign":"out.dat","opt":2162689,"status":"00","record":"30303035352020202020"}
 {"ev":"file","op":"close","file":"OUT-FILE","assign":"out.dat","opt":0,"status":"00"}
@@ -161,7 +161,7 @@ BBB
 ])
 AT_CHECK([cat a.jsonl], [0],
 [{"ev":"enter","prog":"prog"}
-{"ev":"accept","src":"environment","data":"20202020","exc":0,"excInfo":1537}
+{"ev":"accept","src":"environment","data":"20202020","exc":1537}
 {"ev":"file","op":"open","file":"IN-FILE","assign":"in.dat","opt":1,"status":"00"}
 {"ev":"file","op":"read","file":"IN-FILE","assign":"in.dat","opt":1,"status":"00","record":"414141"}
 {"ev":"display","to":"stdout","data":"4141410a","text":"AAA\n"}
@@ -178,7 +178,7 @@ AT_CHECK([cat a.jsonl], [0],
 {"ev":"stop","code":3}
 ])
 
-# The replayed ACCEPT restores the data and the exception codes.
+# The replayed ACCEPT restores the data and the exception it raised.
 AT_CHECK([BT_TEST_VAR=ABCD COB_BEHAVIOR_REPLAY=a.jsonl COB_BEHAVIOR_TRACE=b.jsonl ${RUN_MODULE} prog], [3], [ignore])
 AT_CHECK([${RUN_MODULE} org.haganecobol.libcobj.trace.BehaviorTraceDiff a.jsonl b.jsonl], [0],
 [Traces match.
@@ -200,5 +200,37 @@ AT_CHECK([${RUN_MODULE} org.haganecobol.libcobj.trace.BehaviorTraceDiff a.jsonl 
 [No storage of program sub was recorded in the actual trace
 1 difference(s) found.
 ])
+
+AT_CLEANUP
+
+AT_SETUP([behavior trace: normal end without STOP RUN])
+
+AT_DATA([prog.cbl], [       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       PROCEDURE                   DIVISION.
+           DISPLAY "HELLO".
+           MOVE 4 TO RETURN-CODE.
+           GOBACK.
+])
+
+AT_CHECK([${COMPILE} -fbehavior-trace prog.cbl])
+AT_CHECK([COB_BEHAVIOR_TRACE=a.jsonl ${RUN_MODULE} prog], [0],
+[HELLO
+])
+AT_CHECK([cat a.jsonl], [0],
+[{"ev":"enter","prog":"prog"}
+{"ev":"display","to":"stdout","data":"48454c4c4f0a","text":"HELLO\n"}
+{"ev":"storage","prog":"prog","name":"RETURN-CODE","data":"00000004"}
+{"ev":"end"}
+])
+
+# With the program status register the process exits with RETURN-CODE after
+# the end event is recorded.
+AT_CHECK([mkdir psr && cp prog.cbl psr/])
+AT_CHECK([cd psr && ${COMPILE_JP_COMPAT} -fbehavior-trace prog.cbl])
+AT_CHECK([cd psr && COB_BEHAVIOR_TRACE=a.jsonl ${RUN_MODULE} prog], [4],
+[HELLO
+])
+AT_CHECK([diff a.jsonl psr/a.jsonl])
 
 AT_CLEANUP

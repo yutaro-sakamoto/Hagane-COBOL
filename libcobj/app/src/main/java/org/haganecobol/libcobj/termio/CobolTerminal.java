@@ -172,8 +172,9 @@ public class CobolTerminal {
         if (BehaviorTrace.replayAccept("stdin", f)) {
             return;
         }
+        int saved = BehaviorTrace.beginAccept();
         acceptLive(f);
-        BehaviorTrace.accept("stdin", f);
+        BehaviorTrace.accept("stdin", f, saved);
     }
 
     private static void acceptLive(AbstractCobolField f) {
@@ -220,8 +221,9 @@ public class CobolTerminal {
         if (BehaviorTrace.replayAccept("date", f)) {
             return;
         }
+        int saved = BehaviorTrace.beginAccept();
         acceptDateLive(f);
-        BehaviorTrace.accept("date", f);
+        BehaviorTrace.accept("date", f, saved);
     }
 
     private static void acceptDateLive(AbstractCobolField f) {
@@ -239,8 +241,9 @@ public class CobolTerminal {
         if (BehaviorTrace.replayAccept("date-yyyymmdd", f)) {
             return;
         }
+        int saved = BehaviorTrace.beginAccept();
         acceptDate_yyyymmddLive(f);
-        BehaviorTrace.accept("date-yyyymmdd", f);
+        BehaviorTrace.accept("date-yyyymmdd", f, saved);
     }
 
     private static void acceptDate_yyyymmddLive(AbstractCobolField f) {
@@ -258,8 +261,9 @@ public class CobolTerminal {
         if (BehaviorTrace.replayAccept("day", f)) {
             return;
         }
+        int saved = BehaviorTrace.beginAccept();
         acceptDayLive(f);
-        BehaviorTrace.accept("day", f);
+        BehaviorTrace.accept("day", f, saved);
     }
 
     private static void acceptDayLive(AbstractCobolField f) {
@@ -277,8 +281,9 @@ public class CobolTerminal {
         if (BehaviorTrace.replayAccept("day-yyyyddd", f)) {
             return;
         }
+        int saved = BehaviorTrace.beginAccept();
         acceptDay_yyyydddLive(f);
-        BehaviorTrace.accept("day-yyyyddd", f);
+        BehaviorTrace.accept("day-yyyyddd", f, saved);
     }
 
     private static void acceptDay_yyyydddLive(AbstractCobolField f) {
@@ -296,8 +301,9 @@ public class CobolTerminal {
         if (BehaviorTrace.replayAccept("day-of-week", f)) {
             return;
         }
+        int saved = BehaviorTrace.beginAccept();
         acceptDayOfWeekLive(f);
-        BehaviorTrace.accept("day-of-week", f);
+        BehaviorTrace.accept("day-of-week", f, saved);
     }
 
     private static void acceptDayOfWeekLive(AbstractCobolField f) {
@@ -317,8 +323,9 @@ public class CobolTerminal {
         if (BehaviorTrace.replayAccept("time", f)) {
             return;
         }
+        int saved = BehaviorTrace.beginAccept();
         acceptTimeLive(f);
-        BehaviorTrace.accept("time", f);
+        BehaviorTrace.accept("time", f, saved);
     }
 
     private static void acceptTimeLive(AbstractCobolField f) {
@@ -366,8 +373,9 @@ public class CobolTerminal {
         if (BehaviorTrace.replayAccept("environment", f)) {
             return;
         }
+        int saved = BehaviorTrace.beginAccept();
         acceptEnvironmentLive(f);
-        BehaviorTrace.accept("environment", f);
+        BehaviorTrace.accept("environment", f, saved);
     }
 
     private static void acceptEnvironmentLive(AbstractCobolField f) {
@@ -413,8 +421,9 @@ public class CobolTerminal {
         if (BehaviorTrace.replayAccept("command-line", f)) {
             return;
         }
+        int saved = BehaviorTrace.beginAccept();
         acceptCommandLineLive(f);
-        BehaviorTrace.accept("command-line", f);
+        BehaviorTrace.accept("command-line", f, saved);
     }
 
     private static void acceptCommandLineLive(AbstractCobolField f) {
@@ -458,8 +467,9 @@ public class CobolTerminal {
         if (BehaviorTrace.replayAccept("argument-number", f)) {
             return;
         }
+        int saved = BehaviorTrace.beginAccept();
         acceptArgNumberLive(f);
-        BehaviorTrace.accept("argument-number", f);
+        BehaviorTrace.accept("argument-number", f, saved);
     }
 
     private static void acceptArgNumberLive(AbstractCobolField f) {
@@ -483,8 +493,9 @@ public class CobolTerminal {
         if (BehaviorTrace.replayAccept("argument-value", f)) {
             return;
         }
+        int saved = BehaviorTrace.beginAccept();
         acceptArgValueLive(f);
-        BehaviorTrace.accept("argument-value", f);
+        BehaviorTrace.accept("argument-value", f, saved);
     }
 
     private static void acceptArgValueLive(AbstractCobolField f) {

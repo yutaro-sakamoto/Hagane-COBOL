@@ -674,13 +674,14 @@ public class CobolUtil {
         if (BehaviorTrace.replayAccept("environment", envval)) {
             return;
         }
+        int saved = BehaviorTrace.beginAccept();
         String p = CobolUtil.getEnv(envname.fieldToString());
         if (p == null) {
             CobolExceptionInfo.setException(CobolExceptionId.COB_EC_IMP_ACCEPT);
             p = " ";
         }
         envval.memcpy(p);
-        BehaviorTrace.accept("environment", envval);
+        BehaviorTrace.accept("environment", envval, saved);
     }
 
     // libcob/common.cのCOB_CHK_PARMSの実装
