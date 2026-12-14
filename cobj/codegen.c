@@ -5586,9 +5586,15 @@ static void joutput_internal_function(struct cb_program *prog,
 
   joutput_indent_level -= 2;
   joutput_line("} catch(CobolStopRunException e) {");
+  if (cb_flag_behavior_trace) {
+    joutput_line("  traceStorage_();");
+  }
   joutput_line(
       "  return CobolStopRunException.handleAtFrame(e.getReturnCode());");
   joutput_line("} catch(CobolStopRunSignal e) {");
+  if (cb_flag_behavior_trace) {
+    joutput_line("  traceStorage_();");
+  }
   joutput_line(
       "  return CobolStopRunException.handleAtFrame(e.getReturnCode());");
   joutput_line("}");
@@ -5613,6 +5619,9 @@ static void joutput_internal_function(struct cb_program *prog,
   //	}
   //	output_newline ();
   // }
+  if (cb_flag_behavior_trace) {
+    joutput_line("traceStorage_();");
+  }
   joutput_line("/* Pop module stack */");
   joutput_line("CobolResolve.popCallStackList();");
   joutput_line("CobolModule.pop();");
@@ -6913,6 +6922,38 @@ static void joutput_execution_entry_func() {
   joutput_line("}");
 }
 
+/*
+ * -fbehavior-trace:
+ * WORKING-STORAGEの記憶域をトレースに記録するメソッドを出力する。
+ * プログラムの終了時(GOBACK、EXIT PROGRAM、STOP RUN)に呼び出され、
+ * 環境変数COB_BEHAVIOR_TRACEが設定されているときだけ記録する。
+ * base_cacheはjoutput_init_methodで整列済みであること。
+ */
+static void joutput_trace_storage_method(struct cb_program *prog) {
+  struct base_list *blp;
+  const char *trace_class = "org.haganecobol.libcobj.trace.BehaviorTrace";
+
+  joutput_line("private void traceStorage_() {");
+  joutput_indent_level += 2;
+  joutput_line("if (!%s.isEnabled()) {", trace_class);
+  joutput_line("  return;");
+  joutput_line("}");
+  for (blp = base_cache; blp; blp = blp->next) {
+    if (blp->f->flag_external || blp->f->storage != CB_STORAGE_WORKING ||
+        strcmp(blp->curr_prog, prog->orig_source_name) != 0) {
+      continue;
+    }
+    char *base_name = get_java_identifier_base(blp->f);
+    joutput_line("%s.storage(\"%s\", \"%s\", %s, %d);", trace_class,
+                 prog->program_id, blp->f->name, base_name,
+                 blp->f->memory_size);
+    free(base_name);
+  }
+  joutput_indent_level -= 2;
+  joutput_line("}");
+  joutput_newline();
+}
+
 void codegen(struct cb_program *prog, const int nested, char **program_id_list,
              char *java_source_dir, char *source_file) {
 
@@ -7185,6 +7226,9 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
   create_sorted_data_storage_cache();
   joutput_init_method(prog);
   joutput_newline();
+  if (cb_flag_behavior_trace) {
+    joutput_trace_storage_method(prog);
+  }
 
   // メンバ変数の出力
   joutput_declare_member_variables(prog, prog->parameter_list);

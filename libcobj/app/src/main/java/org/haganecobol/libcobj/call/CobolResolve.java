@@ -36,6 +36,7 @@ import org.haganecobol.libcobj.data.AbstractCobolField;
 import org.haganecobol.libcobj.exceptions.CobolExceptionId;
 import org.haganecobol.libcobj.exceptions.CobolRuntimeException;
 import org.haganecobol.libcobj.exceptions.CobolStopRunException;
+import org.haganecobol.libcobj.trace.BehaviorTrace;
 
 /** 動的にクラスファイルを読み込んでCALL文のような機能を実装するためのクラス */
 public class CobolResolve {
@@ -636,6 +637,7 @@ public class CobolResolve {
      * @param name プログラム名
      */
     public static void pushCallStackList(String name) {
+        BehaviorTrace.enter(name);
         CallStackState st = callStack.get();
         if (st.currentCallStackList == null) {
             initCallStackList();

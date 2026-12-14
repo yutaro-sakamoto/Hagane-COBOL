@@ -18,6 +18,7 @@
  */
 package org.haganecobol.libcobj.termio;
 
+import java.io.ByteArrayOutputStream;
 import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.nio.ByteBuffer;
@@ -36,6 +37,7 @@ import org.haganecobol.libcobj.data.CobolFieldAttribute;
 import org.haganecobol.libcobj.data.CobolFieldFactory;
 import org.haganecobol.libcobj.exceptions.CobolExceptionId;
 import org.haganecobol.libcobj.exceptions.CobolExceptionInfo;
+import org.haganecobol.libcobj.trace.BehaviorTrace;
 
 /** DISPLAY文やACCEPT文に関するメソッドを実装するクラス */
 public class CobolTerminal {
@@ -74,20 +76,36 @@ public class CobolTerminal {
     private static void displayFields(
             PrintStream stream, boolean newline, AbstractCobolField... fields) {
         synchronized (stream) {
-            for (AbstractCobolField field : fields) {
-                CobolFieldAttribute attr = field.getAttribute();
-                if (attr.isTypeNumericBinary()
-                        && CobolModule.getCurrentModule().flag_pretty_display == 0) {
-                    stream.print(field);
-                } else if (attr.isTypeNumeric()) {
-                    stream.print(field);
-                } else {
-                    displayAlnum(field, stream);
-                }
+            if (BehaviorTrace.isEnabled()) {
+                // 実際に出力したバイト列を記録するため、一度バッファに書いてから出力する
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                PrintStream capture = new PrintStream(buffer);
+                writeFields(capture, newline, fields);
+                capture.flush();
+                byte[] bytes = buffer.toByteArray();
+                stream.write(bytes, 0, bytes.length);
+                BehaviorTrace.display(stream == System.out, bytes);
+            } else {
+                writeFields(stream, newline, fields);
             }
-            if (newline) {
-                stream.println("");
+        }
+    }
+
+    private static void writeFields(
+            PrintStream stream, boolean newline, AbstractCobolField... fields) {
+        for (AbstractCobolField field : fields) {
+            CobolFieldAttribute attr = field.getAttribute();
+            if (attr.isTypeNumericBinary()
+                    && CobolModule.getCurrentModule().flag_pretty_display == 0) {
+                stream.print(field);
+            } else if (attr.isTypeNumeric()) {
+                stream.print(field);
+            } else {
+                displayAlnum(field, stream);
             }
+        }
+        if (newline) {
+            stream.println("");
         }
     }
 
@@ -147,6 +165,14 @@ public class CobolTerminal {
      * @param f 入力データを格納するCOBOL変数
      */
     public static void accept(AbstractCobolField f) {
+        if (BehaviorTrace.replayAccept("stdin", f)) {
+            return;
+        }
+        acceptLive(f);
+        BehaviorTrace.accept("stdin", f);
+    }
+
+    private static void acceptLive(AbstractCobolField f) {
         try {
             String input = getStdinScanner().nextLine();
 
@@ -187,6 +213,14 @@ public class CobolTerminal {
      * @param f 日付データを格納するCOBOL変数
      */
     public static void acceptDate(AbstractCobolField f) {
+        if (BehaviorTrace.replayAccept("date", f)) {
+            return;
+        }
+        acceptDateLive(f);
+        BehaviorTrace.accept("date", f);
+    }
+
+    private static void acceptDateLive(AbstractCobolField f) {
         LocalDateTime date = jobOrCurrentLocalTime();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyMMdd");
         f.memcpy(date.format(formatter));
@@ -198,6 +232,14 @@ public class CobolTerminal {
      * @param f 日付データを格納するCOBOL変数
      */
     public static void acceptDate_yyyymmdd(AbstractCobolField f) {
+        if (BehaviorTrace.replayAccept("date-yyyymmdd", f)) {
+            return;
+        }
+        acceptDate_yyyymmddLive(f);
+        BehaviorTrace.accept("date-yyyymmdd", f);
+    }
+
+    private static void acceptDate_yyyymmddLive(AbstractCobolField f) {
         LocalDateTime date = jobOrCurrentLocalTime();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
         f.memcpy(date.format(formatter));
@@ -209,6 +251,14 @@ public class CobolTerminal {
      * @param f 日付データを格納するCOBOL変数
      */
     public static void acceptDay(AbstractCobolField f) {
+        if (BehaviorTrace.replayAccept("day", f)) {
+            return;
+        }
+        acceptDayLive(f);
+        BehaviorTrace.accept("day", f);
+    }
+
+    private static void acceptDayLive(AbstractCobolField f) {
         LocalDateTime date = jobOrCurrentLocalTime();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyDDD");
         f.memcpy(date.format(formatter));
@@ -220,6 +270,14 @@ public class CobolTerminal {
      * @param f 日付データを格納するCOBOL変数
      */
     public static void acceptDay_yyyyddd(AbstractCobolField f) {
+        if (BehaviorTrace.replayAccept("day-yyyyddd", f)) {
+            return;
+        }
+        acceptDay_yyyydddLive(f);
+        BehaviorTrace.accept("day-yyyyddd", f);
+    }
+
+    private static void acceptDay_yyyydddLive(AbstractCobolField f) {
         LocalDateTime date = jobOrCurrentLocalTime();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyDDD");
         f.memcpy(date.format(formatter));
@@ -231,6 +289,14 @@ public class CobolTerminal {
      * @param f 曜日データを格納するCOBOL変数
      */
     public static void acceptDayOfWeek(AbstractCobolField f) {
+        if (BehaviorTrace.replayAccept("day-of-week", f)) {
+            return;
+        }
+        acceptDayOfWeekLive(f);
+        BehaviorTrace.accept("day-of-week", f);
+    }
+
+    private static void acceptDayOfWeekLive(AbstractCobolField f) {
         LocalDateTime date = jobOrCurrentLocalTime();
         f.memcpy(String.format("%d", date.getDayOfWeek().getValue()));
     }
@@ -244,6 +310,14 @@ public class CobolTerminal {
      * @param f 時刻データを格納するCOBOL変数
      */
     public static void acceptTime(AbstractCobolField f) {
+        if (BehaviorTrace.replayAccept("time", f)) {
+            return;
+        }
+        acceptTimeLive(f);
+        BehaviorTrace.accept("time", f);
+    }
+
+    private static void acceptTimeLive(AbstractCobolField f) {
         LocalDateTime date = LocalDateTime.now();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HHmmssSS");
         f.memcpy(date.format(formatter));
@@ -285,6 +359,14 @@ public class CobolTerminal {
      * @param f 環境変数の値を格納するCOBOL変数
      */
     public static void acceptEnvironment(AbstractCobolField f) {
+        if (BehaviorTrace.replayAccept("environment", f)) {
+            return;
+        }
+        acceptEnvironmentLive(f);
+        BehaviorTrace.accept("environment", f);
+    }
+
+    private static void acceptEnvironmentLive(AbstractCobolField f) {
         String p = null;
         String localEnv = CobolUtil.getLocalEnvName();
         if (localEnv != null) {
@@ -324,6 +406,14 @@ public class CobolTerminal {
      * @param f コマンドラインデータを格納するCOBOL変数
      */
     public static void acceptCommandLine(AbstractCobolField f) {
+        if (BehaviorTrace.replayAccept("command-line", f)) {
+            return;
+        }
+        acceptCommandLineLive(f);
+        BehaviorTrace.accept("command-line", f);
+    }
+
+    private static void acceptCommandLineLive(AbstractCobolField f) {
         byte[] data = commandLineData.get();
         if (data != null && data.length != 0) {
             f.memcpy(data, data.length);
@@ -361,6 +451,14 @@ public class CobolTerminal {
      * @param f 引数の総数を格納するCOBOL変数
      */
     public static void acceptArgNumber(AbstractCobolField f) {
+        if (BehaviorTrace.replayAccept("argument-number", f)) {
+            return;
+        }
+        acceptArgNumberLive(f);
+        BehaviorTrace.accept("argument-number", f);
+    }
+
+    private static void acceptArgNumberLive(AbstractCobolField f) {
         CobolFieldAttribute attr =
                 new CobolFieldAttribute(CobolFieldAttribute.COB_TYPE_NUMERIC_BINARY, 9, 0, 0, null);
         byte[] data = new byte[4];
@@ -378,6 +476,14 @@ public class CobolTerminal {
      * @param f 引数の値を格納するCOBOL変数
      */
     public static void acceptArgValue(AbstractCobolField f) {
+        if (BehaviorTrace.replayAccept("argument-value", f)) {
+            return;
+        }
+        acceptArgValueLive(f);
+        BehaviorTrace.accept("argument-value", f);
+    }
+
+    private static void acceptArgValueLive(AbstractCobolField f) {
         int argIndex = CobolUtil.getCurrentArgIndex();
         if (argIndex > CobolUtil.commandLineArgs.length) {
             CobolExceptionInfo.setException(CobolExceptionId.COB_EC_IMP_ACCEPT);
