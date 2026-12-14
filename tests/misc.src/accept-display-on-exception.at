@@ -7,6 +7,7 @@ AT_DATA([prog.cbl], [       IDENTIFICATION              DIVISION.
        01 WS-ENV    PIC X(4).
        01 WS-NUM    PIC 9(2).
        01 WS-PROG   PIC X(20).
+       01 WS-I      PIC 9.
        PROCEDURE                   DIVISION.
            ACCEPT WS-ENV FROM ENVIRONMENT "ONEXC_TEST_VAR"
                ON EXCEPTION DISPLAY "NO VAR"
@@ -39,6 +40,31 @@ AT_DATA([prog.cbl], [       IDENTIFICATION              DIVISION.
            CALL WS-PROG
                ON EXCEPTION DISPLAY "NO SUB 2"
            END-CALL.
+           MOVE SPACES TO WS-PROG.
+           CALL WS-PROG
+               ON EXCEPTION DISPLAY "BLANK NAME"
+           END-CALL.
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 2
+               CALL "NO-SUCH-PROGRAM"
+                   ON OVERFLOW DISPLAY "OVERFLOW " WS-I
+                   NOT ON OVERFLOW DISPLAY "NOT OVERFLOW"
+               END-CALL
+           END-PERFORM.
+           ACCEPT WS-ENV FROM ARGUMENT-VALUE
+               ON EXCEPTION DISPLAY "NO ARG"
+               NOT ON EXCEPTION DISPLAY "ARG=" WS-ENV
+           END-ACCEPT.
+      * A NOT ON EXCEPTION phrase of a DISPLAY ended by END-DISPLAY
+      * stays with that DISPLAY.
+           ACCEPT WS-ENV FROM ENVIRONMENT "ONEXC_TEST_VAR"
+               ON EXCEPTION
+                   DISPLAY "INNER"
+                       NOT ON EXCEPTION
+                           DISPLAY "INNER NOT" END-DISPLAY
+                   END-DISPLAY
+           END-ACCEPT.
+           DISPLAY "Y" NOT ON EXCEPTION DISPLAY "NOT E 2"
+           END-DISPLAY.
            DISPLAY "X" ON EXCEPTION DISPLAY "E"
                NOT ON EXCEPTION DISPLAY "NOT E"
            END-DISPLAY.
@@ -66,6 +92,14 @@ IN SUB
 SUB CALLED
 NO PROGRAM 2
 IN SUB
+BLANK NAME
+OVERFLOW 1
+OVERFLOW 2
+NO ARG
+INNER
+INNER NOT
+Y
+NOT E 2
 X
 NOT E
 ])
@@ -78,6 +112,12 @@ IN SUB
 SUB CALLED
 NO PROGRAM 2
 IN SUB
+BLANK NAME
+OVERFLOW 1
+OVERFLOW 2
+NO ARG
+Y
+NOT E 2
 X
 NOT E
 ])

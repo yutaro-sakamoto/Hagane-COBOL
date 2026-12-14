@@ -19,7 +19,7 @@
  * Boston, MA 02110-1301 USA
  */
 
-%expect 149
+%expect 148
 
 %defines
 %verbose
@@ -116,6 +116,12 @@ static int			eval_inc = 0;
 static int			eval_inc2 = 0;
 static int			depth = 0;
 static int			dispattrs = 0;
+/*
+ * 装置へのDISPLAY文で、ON EXCEPTIONが無くNOT ON EXCEPTIONだけを持ち、
+ * END-DISPLAYで閉じていないもの。take_device_display_notを参照。
+ */
+static struct cb_statement	*last_device_display = NULL;
+static struct cb_statement	*device_display_not_only = NULL;
 static struct cb_file		*linage_file;
 static cb_tree			next_label_list = NULL;
 static char			*stack_progid[32];
@@ -228,6 +234,38 @@ emit_entry (const char *name, const int encode, cb_tree using_list)
 
 	current_program->entry_list = cb_list_append (current_program->entry_list,
 							cb_build_pair (label, using_list));
+}
+
+/*
+ * 例外指定の文の並び(handlers)の最後の文が、ON EXCEPTIONを持たずNOT ON EXCEPTION
+ * だけを持ち、END-DISPLAYで閉じていない装置へのDISPLAY文であれば、そのNOT ON
+ * EXCEPTIONを取り外して返す。それ以外はNULLを返す。
+ * 装置へのDISPLAY文は実質的に例外を起こさないため、
+ *   ACCEPT X FROM ENVIRONMENT "V"
+ *       ON EXCEPTION DISPLAY "NO"
+ *       NOT ON EXCEPTION DISPLAY "YES"
+ * と書いたとき、NOT ON EXCEPTIONは内側のDISPLAY文ではなく外側のACCEPT文の
+ * ものとして扱う。構文解析は内側の文に結び付けるので、外側の文の解析後に付け替える。
+ */
+static cb_tree
+take_device_display_not (cb_tree handlers)
+{
+	cb_tree	l;
+	cb_tree	stolen;
+
+	if (handlers == NULL || device_display_not_only == NULL) {
+		return NULL;
+	}
+	for (l = handlers; CB_CHAIN (l); l = CB_CHAIN (l)) {
+		;
+	}
+	if (CB_VALUE (l) != CB_TREE (device_display_not_only)) {
+		return NULL;
+	}
+	stolen = device_display_not_only->handler2;
+	device_display_not_only->handler2 = NULL;
+	device_display_not_only = NULL;
+	return stolen;
 }
 
 static void
@@ -4230,7 +4268,11 @@ call_statement:
   call_on_exception call_not_on_exception
   end_call
   {
-	cb_emit_call ($3, $4, $5, $6, $7);
+	cb_tree not_on_exception = $7;
+	if (not_on_exception == NULL) {
+		not_on_exception = take_device_display_not ($6);
+	}
+	cb_emit_call ($3, $4, $5, $6, not_on_exception);
   }
 ;
 
@@ -4507,25 +4549,30 @@ display_body:
   {
 	cb_emit_command_line ($1);
   }
-| x_list opt_at_line_column with_clause on_device_disp_exception
+| x_list opt_at_line_column with_clause on_disp_exception
   {
+	last_device_display = current_statement;
 	cb_emit_display ($1, cb_int0, $3, $2, fgc, bgc, scroll, dispattrs);
   }
-| x_list opt_at_line_column UPON mnemonic_name with_clause on_device_disp_exception
+| x_list opt_at_line_column UPON mnemonic_name with_clause on_disp_exception
   {
+	last_device_display = current_statement;
 	cb_emit_display_mnemonic ($1, $4, $5, $2, fgc, bgc, scroll, dispattrs);
   }
-| x_list opt_at_line_column UPON WORD with_clause on_device_disp_exception
+| x_list opt_at_line_column UPON WORD with_clause on_disp_exception
   {
+	last_device_display = current_statement;
 	cb_tree word = cb_build_display_upon_direct ($4);
 	cb_emit_display ($1, word, $5, $2, fgc, bgc, scroll, dispattrs);
   }
-| x_list opt_at_line_column UPON PRINTER with_clause on_device_disp_exception
+| x_list opt_at_line_column UPON PRINTER with_clause on_disp_exception
   {
+	last_device_display = current_statement;
 	cb_emit_display ($1, cb_int0, $5, $2, fgc, bgc, scroll, dispattrs);
   }
-| x_list opt_at_line_column UPON CRT with_clause on_device_disp_exception
+| x_list opt_at_line_column UPON CRT with_clause on_disp_exception
   {
+	last_device_display = current_statement;
 	cb_emit_display ($1, cb_int0, $5, $2, fgc, bgc, scroll, dispattrs);
   }
 ;
@@ -4574,7 +4621,15 @@ disp_attr:
 ;
 
 end_display:
-  /* empty */			{ terminator_warning (TERM_DISPLAY); }
+  /* empty */
+  {
+	terminator_warning (TERM_DISPLAY);
+	if (last_device_display == current_statement
+	    && current_statement->handler1 == NULL
+	    && current_statement->handler2 != NULL) {
+		device_display_not_only = current_statement;
+	}
+  }
 | END_DISPLAY			{ terminator_clear (TERM_DISPLAY); }
 ;
 
@@ -6301,6 +6356,10 @@ on_accp_exception:
   opt_not_on_exception
   {
 	current_statement->handler_id = COB_EC_IMP_ACCEPT;
+	if (current_statement->handler2 == NULL) {
+		current_statement->handler2 =
+			take_device_display_not (current_statement->handler1);
+	}
   }
 ;
 
@@ -6309,32 +6368,10 @@ on_disp_exception:
   opt_not_on_exception
   {
 	current_statement->handler_id = COB_EC_IMP_DISPLAY;
-  }
-;
-
-/*
- * DISPLAY文の出力先が装置(標準出力など)の場合の例外指定。
- * 規格では装置へのDISPLAY文に例外指定は無く、無条件文として扱われる。そのため、
- * 例外指定の中に書かれた「DISPLAY ...」の直後のNOT ON EXCEPTIONは、外側の文
- * (ACCEPTやCALLなど)のものとみなす。互換性のためON EXCEPTIONは受け付け、
- * その後に続くNOT ON EXCEPTIONだけをこのDISPLAY文のものとして扱う。
- */
-on_device_disp_exception:
-  /* empty */
-  {
-	current_statement->handler_id = COB_EC_IMP_DISPLAY;
-  }
-| EXCEPTION
-  {
-	check_unreached = 0;
-  }
-  statement_list
-  {
-	current_statement->handler1 = $3;
-  }
-  opt_not_on_exception
-  {
-	current_statement->handler_id = COB_EC_IMP_DISPLAY;
+	if (current_statement->handler2 == NULL) {
+		current_statement->handler2 =
+			take_device_display_not (current_statement->handler1);
+	}
   }
 ;
 

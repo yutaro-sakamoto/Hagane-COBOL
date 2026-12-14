@@ -410,7 +410,7 @@ public class CobolResolve {
             throws CobolRuntimeException {
         CobolRunnable runnable = lookup(packageName, name);
         if (runnable == null) {
-            String msg = "Program not found: " + encodeName(name);
+            String msg = "Program not found: " + convertCase(encodeName(name));
             throw new CobolRuntimeException(CobolExceptionId.COB_EC_PROGRAM_NOT_FOUND, msg);
         }
         return runnable;
@@ -457,11 +457,29 @@ public class CobolResolve {
      * @return 変換後のクラス名
      */
     private static String encodeName(String name) {
+        if (name.isEmpty()) {
+            return name;
+        }
         char c1 = name.charAt(0);
         if (c1 >= '0' && c1 <= '9') {
             name = "_" + name;
         }
         return name.replaceAll("-", "__");
+    }
+
+    /**
+     * 環境変数COB_LOAD_CASEの指定に従って、クラス名を大文字または小文字に変換する。
+     *
+     * @param name クラス名
+     * @return 変換後のクラス名
+     */
+    private static String convertCase(String name) {
+        if (name_convert == 1) {
+            return name.toLowerCase();
+        } else if (name_convert == 2) {
+            return name.toUpperCase();
+        }
+        return name;
     }
 
     /**
@@ -477,6 +495,9 @@ public class CobolResolve {
 
         /* encode program name */
         name = encodeName(name);
+        if (name.isEmpty()) {
+            return null;
+        }
 
         /* search the cache */
         Map<String, CobolRunnable> table = callTable.get();
@@ -484,11 +505,7 @@ public class CobolResolve {
             return table.get(name);
         }
 
-        if (name_convert == 1) {
-            name = name.toLowerCase();
-        } else if (name_convert == 2) {
-            name = name.toUpperCase();
-        }
+        name = convertCase(name);
 
         if (packageName != null) {
             fullName = packageName + "." + name;

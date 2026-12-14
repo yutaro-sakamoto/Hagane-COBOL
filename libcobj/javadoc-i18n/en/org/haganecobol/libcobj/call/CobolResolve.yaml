@@ -201,6 +201,14 @@
   en: |-
     the converted class name
 - ja: |-
+    環境変数COB_LOAD_CASEの指定に従って、クラス名を大文字または小文字に変換する。
+  en: |-
+    Converts a class name to upper or lower case as the environment variable COB_LOAD_CASE specifies.
+- ja: |-
+    クラス名
+  en: |-
+    the class name
+- ja: |-
     プログラム名に対応するCobolRunnableを検索する。
   en: |-
     Searches for the CobolRunnable that corresponds to a program name.
