@@ -87,7 +87,7 @@ public class CobolTerminal {
                     capture.flush();
                     byte[] bytes = buffer.toByteArray();
                     stream.write(bytes, 0, bytes.length);
-                    BehaviorTrace.display(stream == System.out, bytes);
+                    BehaviorTrace.display(stream == System.out, bytes, newline);
                 }
             } else {
                 writeFields(stream, newline, fields);

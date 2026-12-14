@@ -66,7 +66,7 @@ Event #4 differs (expected line 4, actual line 4):
 | `ev` | 記録されるとき | メンバ |
 | -- | -- | -- |
 | `enter` | プログラムの開始(CALLで呼び出されたプログラムを含む) | `prog`: プログラム名 |
-| `display` | DISPLAY文が出力したとき | `to`: `stdout`または`stderr`、`data`: 出力したバイト列、`text`: 同じ出力を読みやすいよう文字列にしたもの(比較しない) |
+| `display` | DISPLAY文が出力したとき | `to`: `stdout`または`stderr`、`data`: 出力したバイト列(末尾の改行は、異なるOSで記録したトレースを比較できるよう、CRLFを出力するWindowsでも`0a`として記録する)、`text`: 同じ出力を読みやすいよう文字列にしたもの(比較しない) |
 | `accept` | すべての形式のACCEPT文の実行後(`FROM DATE`、`TIME`、`DAY`、`DAY-OF-WEEK`、`ENVIRONMENT`、`COMMAND-LINE`、`ARGUMENT-NUMBER`/`ARGUMENT-VALUE`を含む) | `src`: 入力元(`stdin`、`date`、`date-yyyymmdd`、`day`、`day-yyyyddd`、`day-of-week`、`time`、`environment`、`command-line`、`argument-number`、`argument-value`)、`data`: ACCEPT後の受け取り側データ項目のバイト列、`exc`: そのACCEPT文自身が発生させた例外コード(整数。例えば環境変数が存在しないとき。発生させなかった場合は0) |
 | `file` | OPEN、CLOSE、START、READ、WRITE、REWRITE、DELETE | `op`: 操作の種類、`file`: SELECT句の名前、`assign`: ASSIGN句で指定したファイル名(前後の空白を除く)、`opt`: 操作のオプションを表す整数(後述)、`status`: 2バイトのFILE STATUS、`record`: レコードのバイト列(OPENとCLOSEには無い。READは成功したときのみ。WRITEとREWRITEは文に指定したレコード) |
 | `storage` | プログラムの終了時(GOBACK、EXIT PROGRAM、STOP RUN)。`-fbehavior-trace`でコンパイルしたプログラムのみ | `prog`: プログラム名、`name`: データ項目名、`data`: データ項目のバイト列 |

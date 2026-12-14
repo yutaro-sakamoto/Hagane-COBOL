@@ -89,9 +89,13 @@
   en: |-
     true for output to standard output, false for standard error
 - ja: |-
-    出力したバイト列
+    出力したバイト列。末尾の改行コードは"\n"に揃えて記録する
   en: |-
-    the bytes written
+    the bytes written. A line separator at the end is recorded as "\n"
+- ja: |-
+    出力の末尾に改行を出力した場合はtrue
+  en: |-
+    true if a newline was written at the end of the output
 - ja: |-
     ACCEPT文の実行前に呼び出し、ACCEPT文自身が例外を発生させたかを判別できるようにする。<br>
     記録が有効な場合は、それまでの例外コード({@link CobolExceptionInfo})を退避して0にする。 退避した値は{@link
@@ -196,6 +200,30 @@
     STOP RUNを使わずに実行単位が正常に終了したことを記録する。
   en: |-
     Records that the run unit ended normally without STOP RUN.
+- ja: |-
+    末尾の改行コード({@code System.lineSeparator()})を"\n"に置き換える。
+  en: |-
+    Replaces the line separator ({@code System.lineSeparator()}) at the end with "\n".
+- ja: |-
+    末尾に改行コードを含むバイト列
+  en: |-
+    bytes that end with a line separator
+- ja: |-
+    末尾の改行コードを"\n"に置き換えたバイト列
+  en: |-
+    the bytes with the line separator at the end replaced with "\n"
+- ja: |-
+    末尾の改行コードを"\n"に置き換える。
+  en: |-
+    Replaces the line separator at the end with "\n".
+- ja: |-
+    改行コード
+  en: |-
+    the line separator
+- ja: |-
+    末尾の改行コードを"\n"に置き換えたバイト列。末尾が改行コードでなければbytesをそのまま返す
+  en: |-
+    the bytes with the line separator at the end replaced with "\n", or bytes as it is if it does not end with the line separator
 - ja: |-
     バイト列を16進文字列に変換する。
   en: |-

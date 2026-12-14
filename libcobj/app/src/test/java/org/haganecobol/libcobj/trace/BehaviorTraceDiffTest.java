@@ -160,6 +160,18 @@ class BehaviorTraceDiffTest {
     }
 
     @Test
+    void lineSeparatorIsNormalized() {
+        byte[] crlf = {'A', '\r', '\n'};
+        assertArrayEquals(
+                new byte[] {'A', '\n'}, BehaviorTrace.normalizeLineSeparator(crlf, "\r\n"));
+        byte[] lf = {'A', '\n'};
+        assertArrayEquals(lf, BehaviorTrace.normalizeLineSeparator(lf, "\n"));
+        assertArrayEquals(lf, BehaviorTrace.normalizeLineSeparator(lf, "\r\n"));
+        byte[] empty = {};
+        assertArrayEquals(empty, BehaviorTrace.normalizeLineSeparator(empty, "\r\n"));
+    }
+
+    @Test
     void hexRoundTrip() {
         byte[] bytes = {0, 1, 0x7f, (byte) 0x80, (byte) 0xff};
         assertEquals("00017f80ff", BehaviorTrace.toHex(bytes));

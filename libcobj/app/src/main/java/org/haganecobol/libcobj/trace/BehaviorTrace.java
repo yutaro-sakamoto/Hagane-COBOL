@@ -134,11 +134,16 @@ public final class BehaviorTrace {
      * DISPLAY文の出力を記録する。
      *
      * @param toStdout 標準出力への出力ならtrue、標準エラー出力ならfalse
-     * @param bytes 出力したバイト列
+     * @param bytes 出力したバイト列。末尾の改行コードは"\n"に揃えて記録する
+     * @param newline 出力の末尾に改行を出力した場合はtrue
      */
-    public static void display(boolean toStdout, byte[] bytes) {
+    public static void display(boolean toStdout, byte[] bytes, boolean newline) {
         if (out == null) {
             return;
+        }
+        if (newline) {
+            // OSによって異なる改行コードを"\n"に揃え、異なるOSで記録したトレースどうしを比較できるようにする
+            bytes = normalizeLineSeparator(bytes);
         }
         write(
                 new Event("display")
@@ -328,6 +333,40 @@ public final class BehaviorTrace {
             return;
         }
         write(new Event("end"));
+    }
+
+    /**
+     * 末尾の改行コード({@code System.lineSeparator()})を"\n"に置き換える。
+     *
+     * @param bytes 末尾に改行コードを含むバイト列
+     * @return 末尾の改行コードを"\n"に置き換えたバイト列
+     */
+    static byte[] normalizeLineSeparator(byte[] bytes) {
+        return normalizeLineSeparator(bytes, System.lineSeparator());
+    }
+
+    /**
+     * 末尾の改行コードを"\n"に置き換える。
+     *
+     * @param bytes 末尾に改行コードを含むバイト列
+     * @param separator 改行コード
+     * @return 末尾の改行コードを"\n"に置き換えたバイト列。末尾が改行コードでなければbytesをそのまま返す
+     */
+    static byte[] normalizeLineSeparator(byte[] bytes, String separator) {
+        byte[] sep = separator.getBytes(StandardCharsets.ISO_8859_1);
+        int start = bytes.length - sep.length;
+        if ("\n".equals(separator) || start < 0) {
+            return bytes;
+        }
+        for (int i = 0; i < sep.length; i++) {
+            if (bytes[start + i] != sep[i]) {
+                return bytes;
+            }
+        }
+        byte[] result = new byte[start + 1];
+        System.arraycopy(bytes, 0, result, 0, start);
+        result[start] = '\n';
+        return result;
     }
 
     private static byte[] fieldBytes(AbstractCobolField field) {
