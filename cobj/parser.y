@@ -276,9 +276,10 @@ take_device_display_not (cb_tree handlers, const int warn)
 	}
 	if (warn && l && last_closed_display != NULL
 	    && CB_VALUE (l) == CB_TREE (last_closed_display)) {
-		cb_warning_x (CB_TREE (device_display_not_only),
-			      _("NOT ON EXCEPTION is treated as a phrase of the enclosing statement, "
-				"because END-DISPLAY ends the nearest DISPLAY"));
+		cb_warning_x_id (CB_DIAG_NOT_ON_EXCEPTION_MOVED,
+				 CB_TREE (device_display_not_only),
+				 _("NOT ON EXCEPTION is treated as a phrase of the enclosing statement, "
+				   "because END-DISPLAY ends the nearest DISPLAY"));
 	}
 	device_display_not_only->handler2 = NULL;
 	device_display_not_only = NULL;

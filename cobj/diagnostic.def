@@ -294,6 +294,10 @@ CB_DIAGDEF (3018, CB_DIAG_IMPLICIT_SCOPE_TERMINATION, "implicit-scope-terminatio
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, "terminator",
 	    N_("A statement is terminated without its explicit scope terminator"))
 
+CB_DIAGDEF (3019, CB_DIAG_NOT_ON_EXCEPTION_MOVED, "not-on-exception-moved",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("A NOT ON EXCEPTION phrase is treated as a phrase of the enclosing statement, although an END-DISPLAY follows it"))
+
 /* 4xxx semantic checks */
 
 CB_DIAGDEF (4001, CB_DIAG_UNDEFINED_NAME, "undefined-name",
