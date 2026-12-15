@@ -194,6 +194,14 @@
   en: |-
     normally 0
 - ja: |-
+    保持する数値データに指定された値を10進数演算で加算する.
+
+    <p>スケールはCobolDecimalの加算で揃えるので,負のスケール(PICTUREのP)を持つ項目にも使える.
+  en: |-
+    Adds the given value to the numeric data held by this field using decimal arithmetic.
+
+    <p>The scales are aligned by the CobolDecimal addition, so this also works for items with a negative scale (P in the PICTURE).
+- ja: |-
     thisの保持するパック10進数(COMP-3)形式の数値データに指定された整数値を加算する
   en: |-
     Adds the specified integer value to the packed decimal (COMP-3) numeric data held by this.

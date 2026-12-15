@@ -89,6 +89,26 @@
   en: |-
     COB_STORE_KEEP_ON_OVERFLOW if binary truncation is enabled, 0 otherwise
 - ja: |-
+    保持する数値データに整数を加算する.
+
+    <p>subIntがInteger.MIN_VALUEの符号を反転してもあふれないよう,longで受け取る.
+  en: |-
+    Adds an integer to the numeric data held by this field.
+
+    <p>Takes a long so that subInt can negate Integer.MIN_VALUE without overflow.
+- ja: |-
+    加算する値
+  en: |-
+    the value to add
+- ja: |-
+    桁あふれ時の動作を指定する格納オプション
+  en: |-
+    the store option that specifies the behavior on overflow
+- ja: |-
+    桁あふれ時に加算前の値に戻した場合は例外コード,それ以外は0
+  en: |-
+    the exception code if the original value was restored on overflow, 0 otherwise
+- ja: |-
     このフィールドが正のゼロまたは負のゼロであるかどうかを判定する
   en: |-
     Determines whether this field is positive zero or negative zero.
@@ -104,10 +124,6 @@
     数字の桁数
   en: |-
     the number of digits
-- ja: |-
-    加算する値
-  en: |-
-    the value to add
 - ja: |-
     オーバーフローが発生した場合は1, それ以外は0
   en: |-
