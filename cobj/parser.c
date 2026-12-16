@@ -7761,13 +7761,13 @@ yyreduce:
 
   case 450: /* ascending_or_descending: ASCENDING  */
 #line 3143 "parser.y"
-                                { yyval = cb_int (COB_ASCENDING); }
+                                { yyval = cb_int_flag (COB_ASCENDING, CB_INT_FLAG_SORT_DIR); }
 #line 7766 "parser.c"
     break;
 
   case 451: /* ascending_or_descending: DESCENDING  */
 #line 3144 "parser.y"
-                                { yyval = cb_int (COB_DESCENDING); }
+                                { yyval = cb_int_flag (COB_DESCENDING, CB_INT_FLAG_SORT_DIR); }
 #line 7772 "parser.c"
     break;
 
@@ -11280,7 +11280,7 @@ yyreduce:
 
   case 1089: /* @84: %empty  */
 #line 5921 "parser.y"
-                                { yyval = cb_int (COB_EQ); }
+                                { yyval = cb_int_flag (COB_EQ, CB_INT_FLAG_START); }
 #line 11285 "parser.c"
     break;
 
@@ -11320,31 +11320,31 @@ yyreduce:
 
   case 1093: /* start_op: flag_not eq  */
 #line 5950 "parser.y"
-                        { yyval = cb_int ((yyvsp[-1] == cb_int1) ? COB_NE : COB_EQ); }
+                        { yyval = cb_int_flag ((yyvsp[-1] == cb_int1) ? COB_NE : COB_EQ, CB_INT_FLAG_START); }
 #line 11325 "parser.c"
     break;
 
   case 1094: /* start_op: flag_not gt  */
 #line 5951 "parser.y"
-                        { yyval = cb_int ((yyvsp[-1] == cb_int1) ? COB_LE : COB_GT); }
+                        { yyval = cb_int_flag ((yyvsp[-1] == cb_int1) ? COB_LE : COB_GT, CB_INT_FLAG_START); }
 #line 11331 "parser.c"
     break;
 
   case 1095: /* start_op: flag_not lt  */
 #line 5952 "parser.y"
-                        { yyval = cb_int ((yyvsp[-1] == cb_int1) ? COB_GE : COB_LT); }
+                        { yyval = cb_int_flag ((yyvsp[-1] == cb_int1) ? COB_GE : COB_LT, CB_INT_FLAG_START); }
 #line 11337 "parser.c"
     break;
 
   case 1096: /* start_op: flag_not ge  */
 #line 5953 "parser.y"
-                        { yyval = cb_int ((yyvsp[-1] == cb_int1) ? COB_LT : COB_GE); }
+                        { yyval = cb_int_flag ((yyvsp[-1] == cb_int1) ? COB_LT : COB_GE, CB_INT_FLAG_START); }
 #line 11343 "parser.c"
     break;
 
   case 1097: /* start_op: flag_not le  */
 #line 5954 "parser.y"
-                        { yyval = cb_int ((yyvsp[-1] == cb_int1) ? COB_GT : COB_LE); }
+                        { yyval = cb_int_flag ((yyvsp[-1] == cb_int1) ? COB_GT : COB_LE, CB_INT_FLAG_START); }
 #line 11349 "parser.c"
     break;
 
