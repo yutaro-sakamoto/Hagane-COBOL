@@ -76,6 +76,20 @@ w_usage_without_items() {
   assert_contains "$OUT" "Usage: win/run-tests.sh"
 }
 
+w_duplicate_items() {
+  make_tree
+  mk_suite x 0 0
+  mk_suite y 0 0
+  local args
+  for args in "x x" "x y+x" "nist:NC nist_NC"; do
+    # shellcheck disable=SC2086
+    run -- $args
+    assert_eq "$RC" 2 "exit status for $args"
+    assert_contains "$OUT" "given twice"
+  done
+  assert_eq "$(cat "$T_MARK/events")" "" "nothing runs"
+}
+
 w_unknown_option() {
   make_tree
   run -- -x a
@@ -294,7 +308,8 @@ w_suites_and_nist_mixed() {
   make_tree
   mk_suite a 0 0
   mk_nist NC "(100.00%)"
-  run -- nist:NC a+nist:NC
+  mk_nist SQ "(100.00%)"
+  run -- nist:NC a+nist:SQ
   assert_eq "$RC" 0 "exit status"
   assert_contains "$OUT" "pass: 2  fail: 0"
 }

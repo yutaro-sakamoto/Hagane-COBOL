@@ -175,6 +175,44 @@ l_no_matching_task() {
   assert_contains "$OUT" "no task is selected"
 }
 
+l_pattern_excluded_entirely() {
+  make_repo
+  defs << 'EOF'
+add_task a:1 "" fake a1 0 0
+add_task a:2 "" fake a2 0 0
+add_task b "" fake b 0 0
+EOF
+  run -- 'a:*' b -x 'a:*'
+  assert_eq "$RC" 2 "exit status"
+  assert_contains "$OUT" "every task matching 'a:*' is excluded by -x"
+  run -- -l 'a:*' -x a:1
+  assert_eq "$RC" 0 "exit status when some are left"
+}
+
+l_bad_test_java_home() {
+  make_repo
+  defs <<< 'add_task t "" use_test_java'
+  run "TEST_ALL_TEST_JAVA_HOME=$T_TMP/nonexistent" --
+  assert_eq "$RC" 1 "exit status"
+  assert_contains "$(cat "$WORK/logs/t.log")" "no bin/java in TEST_ALL_TEST_JAVA_HOME"
+}
+
+# The patterns of the CI jobs (.github/workflows/test-all.yml) together must
+# select every task, so that a new kind of task cannot be left out of CI
+l_ci_patterns_cover_all_tasks() {
+  local all ci
+  all=$(real_list | grep -v '^build:\|^pg:' | sort)
+  ci=$( (real_list 'test:sjis:*' 'nist:sjis:*' 'esql:sjis:*' unit:libcobj esql:examples smoke:spring-boot
+    real_list 'test:utf8:*' 'nist:utf8:*' 'esql:utf8:*') | grep -v '^build:\|^pg:' | sort -u)
+  assert_eq "$ci" "$all" "tasks run by the CI jobs"
+  assert_contains "$(cat "$REPO_ROOT/.github/workflows/test-all.yml")" \
+    "tasks=('test:sjis:*' 'nist:sjis:*' 'esql:sjis:*' 'unit:libcobj')" "the patterns in the workflow"
+  assert_contains "$(cat "$REPO_ROOT/.github/workflows/test-all.yml")" \
+    "tasks=('test:utf8:*' 'nist:utf8:*' 'esql:utf8:*')" "the patterns in the workflow"
+  assert_contains "$(cat "$REPO_ROOT/.github/workflows/test-all.yml")" \
+    "tasks+=('esql:examples' 'smoke:spring-boot')" "the patterns in the workflow"
+}
+
 l_unknown_dependency() {
   make_repo
   defs <<< 'add_task a "nonexistent" fake a 0 0'

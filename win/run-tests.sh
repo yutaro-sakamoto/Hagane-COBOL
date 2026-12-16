@@ -17,7 +17,8 @@
 #     A+B+...         several items run one after another in the same slot.
 #                     Use it for the ESQL suites, which share one database.
 #
-#   Items start in the order given, so put the long ones first.
+#   Items start in the order given, so put the long ones first. An item given
+#   twice is an error.
 #
 # Before running it, install Hagane COBOL (win/make-install.ps1), put the
 # generated test scripts, atconfig and atlocal in tests/ and set CLASSPATH,
@@ -76,7 +77,27 @@ if [ $# -eq 0 ]; then
   exit 2
 fi
 
+stamp() { date +%H:%M:%S; }
+log_of() { echo "$LOGDIR/$(echo "$1" | tr ':+' '_-').log"; }
+
+# Each slot writes its result to the file named after it, so two slots with
+# the same log name would overwrite each other's result: a failure could be
+# reported as a pass. Reject them, and items given twice.
 LOGDIR=$TOP/tests/win-logs
+seen=" "
+for slot in "$@"; do
+  IFS=+ read -r -a parts <<< "$slot"
+  for key in "log:$(echo "$slot" | tr ':+' '_-')" "${parts[@]}"; do
+    case $seen in
+    *" $key "*)
+      echo "given twice: ${key#log:}" >&2
+      exit 2
+      ;;
+    esac
+    seen="$seen$key "
+  done
+done
+
 rm -rf "$LOGDIR"
 mkdir -p "$LOGDIR"
 
@@ -93,9 +114,6 @@ if [ -d "$INSTALL_DIR/bin" ]; then
   [ -d "$INSTALL_DIR/config" ] && PATH="$(cd "$INSTALL_DIR/config" && pwd):$PATH"
 fi
 export PATH="$LOGDIR/diff-wrapper:$PATH"
-
-stamp() { date +%H:%M:%S; }
-log_of() { echo "$LOGDIR/$(echo "$1" | tr ':+' '_-').log"; }
 
 # Runs the items of one slot one after another. Writes the exit code of the
 # slot to <log>.rc.

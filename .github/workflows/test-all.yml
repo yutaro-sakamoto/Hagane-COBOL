@@ -114,7 +114,6 @@ jobs:
               tasks+=('esql:examples' 'smoke:spring-boot')
             fi
           fi
-          ./test-all --shard "$SHARD" -l "${tasks[@]}"
           ./test-all --shard "$SHARD" "${tasks[@]}"
 
       - name: Get the artifact name

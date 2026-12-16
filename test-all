@@ -34,8 +34,6 @@
 #   TEST_ALL_TIMEOUT    1タスクあたりの制限時間(秒) (既定: 3600)
 #   TEST_ALL_STRICT     1にすると、SKIPになったタスクも失敗として数える
 #   TEST_ALL_PG_BIN     initdb/pg_ctlのあるディレクトリ (既定: PATHか/usr/lib/postgresql/*/bin)
-#   TEST_ALL_PG_PORT    ESQLテスト用PostgreSQLのポート (既定: 55432から空きを探す)
-#   TEST_ALL_PG_USER    rootで実行したときにPostgreSQLを動かすユーザ (既定: postgres)
 #   TEST_ALL_TEST_JAVA_HOME  テスト(test/nist/esql/unit)だけを別のJDKで動かす。
 #                       CIはテストをJava 11で動かしている
 #   TEST_ALL_TASK_DEFS  タスク定義を差し替えるファイル。define_tasksの代わりにこれを読み込む
@@ -143,6 +141,10 @@ use_tree() {
 # "Picked up ..."を出す原因になる変数を外す
 use_test_java() {
   if [ -n "$TEST_JAVA_HOME" ]; then
+    [ -x "$TEST_JAVA_HOME/bin/java" ] || {
+      echo "no bin/java in TEST_ALL_TEST_JAVA_HOME=$TEST_JAVA_HOME"
+      return 1
+    }
     export JAVA_HOME=$TEST_JAVA_HOME
     export PATH="$TEST_JAVA_HOME/bin:$PATH"
   fi
@@ -172,7 +174,7 @@ do_unit_test() {
     echo "Docker not found (the Testcontainers tests need it)"
     return $SKIP
   fi
-  use_test_java
+  use_test_java || return 1
   cd "$(tree_dir unit)/libcobj" && ./gradlew test
 }
 
@@ -184,7 +186,7 @@ do_autotest() {
     return $SKIP
   fi
   use_tree "$kind"
-  use_test_java
+  use_test_java || return 1
   cd "$(tree_dir "$kind")/tests" || return 1
   echo "log directory: $PWD/$name.dir"
   "./$name" -j"$AT_JOBS"
@@ -193,7 +195,7 @@ do_autotest() {
 do_nist() {
   local kind=$1 module=$2 check=$3 result
   use_tree "$kind"
-  use_test_java
+  use_test_java || return 1
   cd "$(tree_dir "$kind")/tests/cobol85/$module" || return 1
   make test || return 1
   [ "$check" = check ] || return 0
@@ -204,7 +206,7 @@ do_nist() {
 
 pg_run() {
   if [ "$(id -u)" -eq 0 ]; then
-    runuser -u "${TEST_ALL_PG_USER:-postgres}" -- "$@"
+    runuser -u postgres -- "$@"
   else
     "$@"
   fi
@@ -220,7 +222,7 @@ do_pg_start() {
   rm -rf "$pgdir"
   mkdir -p "$pgdir" "$PG_SOCK"
   if [ "$(id -u)" -eq 0 ]; then
-    chown "${TEST_ALL_PG_USER:-postgres}" "$pgdir" "$PG_SOCK" || return 1
+    chown postgres "$pgdir" "$PG_SOCK" || return 1
   fi
   # postgres:15のイメージに近いロケールを選ぶ
   locale=C
@@ -254,7 +256,7 @@ do_esql() {
   db=$(esql_db_name "$name")
   create_db "$db" || return 1
   use_tree "$kind"
-  use_test_java
+  use_test_java || return 1
   cd "$(tree_dir "$kind")/tests" || return 1
   echo "log directory: $PWD/$name.dir"
   TEST_ALL_DB_NAME=$db "./$name" -j"$AT_JOBS"
@@ -263,7 +265,7 @@ do_esql() {
 do_esql_examples() {
   create_db t_example || return 1
   use_tree sjis
-  use_test_java
+  use_test_java || return 1
   cd "$(tree_dir sjis)/example/esql" || return 1
   printf '%s\n' DB_NAME=t_example DB_HOST=localhost "DB_PORT=$PG_PORT" \
     DB_USER=main_user DB_PASSWORD=password > db-config.sh
@@ -710,6 +712,15 @@ for name in "${TASKS[@]}"; do
     fi
   fi
 done
+# -xで全部除外されたパターンも、指定したテストが走らないのでエラーにする
+for p in ${INCLUDE[@]+"${INCLUDE[@]}"}; do
+  matches_any=0
+  for name in ${CANDIDATES[@]+"${CANDIDATES[@]}"}; do
+    # shellcheck disable=SC2053
+    [[ $name == $p ]] && matches_any=1
+  done
+  [ $matches_any -eq 1 ] || die "every task matching '$p' is excluded by -x"
+done
 [ ${#CANDIDATES[@]} -gt 0 ] || die "no task is selected"
 
 # --shard: ビルドとDB起動以外を、見積もりの長い順に一番空いている組へ
@@ -765,9 +776,6 @@ flock -n 9 || {
 PG_BIN=$(find_pg_bin)
 stop_leftover_pg
 
-for cmd in git tar gcc make autoconf m4 bison flex java javac timeout flock unzip curl python3; do
-  command -v $cmd > /dev/null || echo "warning: $cmd not found" >&2
-done
 if [ -n "${STATE[pg:start]:-}" ] && [ -z "$PG_BIN" ]; then
   echo "warning: PostgreSQL (initdb/pg_ctl) not found; the esql:* tasks will be skipped." \
     "Install the PostgreSQL server, set TEST_ALL_PG_BIN, or leave them out with -x 'esql:*'." >&2
@@ -782,7 +790,7 @@ fi
 rm -rf "$LOGDIR"
 mkdir -p "$LOGDIR"
 
-PG_PORT=${TEST_ALL_PG_PORT:-$(find_free_port 55432)}
+PG_PORT=$(find_free_port 55432)
 # Unix socketのパスは107バイトまでなので短い場所に置く
 PG_SOCK=$(mktemp -d /tmp/test-all-pg.XXXXXX)
 SPRING_PORT=$(find_free_port 18080)
