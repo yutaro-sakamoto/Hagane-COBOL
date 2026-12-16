@@ -1,6 +1,6 @@
 name: Tests of the test runners
 
-# Tests local-ci and win/run-tests.sh themselves (ci-tests/). A bug in a test
+# Tests test-all and win/run-tests.sh themselves (ci-tests/). A bug in a test
 # runner can hide failing tests, so the runners are tested on their own:
 # with fake tasks and suites, in seconds, without building anything.
 # win/run-tests.sh is tested on Linux and in Git Bash on Windows, where the
@@ -21,10 +21,10 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Run shellcheck
-        run: shellcheck --severity=error local-ci win/run-tests.sh ci-tests/*.sh
+        run: shellcheck --severity=error test-all win/run-tests.sh ci-tests/*.sh
 
-      - name: Test local-ci
-        run: ci-tests/local-ci.test.sh
+      - name: Test test-all
+        run: ci-tests/test-all.test.sh
 
       - name: Test win/run-tests.sh
         run: ci-tests/run-tests.test.sh

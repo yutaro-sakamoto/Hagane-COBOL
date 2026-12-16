@@ -25,32 +25,31 @@ multithreadは,1つのJVM内の複数のスレッドから変換後のプログ�
 このテストが検証している実行単位のモデルについては,
 [マルチスレッドのJavaアプリケーションから変換後のプログラムを呼び出す](../doc/multithreading_JP.md)を参照.
 
-## local-ciでCIのテスト一式を実行する
+## test-allでCIのテスト一式を実行する
 
-トップディレクトリの`../local-ci`は,LinuxのCIジョブが実行しているスクリプトである.
-作業ツリーを`.local-ci/`以下に複製し,そこでShift_JIS版とUTF-8版のコンパイラをビルドしたうえで,
+トップディレクトリの`../test-all`は,LinuxのCIジョブが実行しているスクリプトである.
+作業ツリーを`.test-all/`以下に複製し,そこでShift_JIS版とUTF-8版のコンパイラをビルドしたうえで,
 このディレクトリのテストスイート,NIST COBOL85,ESQLのテスト(`initdb`/`pg_ctl`で専用のPostgreSQLサーバを起動する),
-libcobjの単体テスト,Spring Bootのsmoke test,linterを並列に実行する.
+libcobjの単体テスト,Spring Bootのsmoke testを並列に実行する.
 自分の作業ツリーのビルド結果には影響しない.
 
 ```
 cd ..
-./local-ci -l                          # タスクの一覧を表示する
-./local-ci 'test:sjis:*'               # Shift_JIS版のコンパイラで全スイートを実行する
-./local-ci test:utf8:misc 'esql:*'     # タスク名かglobパターンで選んで実行する
-./local-ci --no-esql                   # ESQL以外の全タスクを実行する
+./test-all -l                          # タスクの一覧を表示する
+./test-all 'test:sjis:*'               # Shift_JIS版のコンパイラで全スイートを実行する
+./test-all test:utf8:misc 'esql:*'     # タスク名かglobパターンで選んで実行する
+./test-all -x 'esql:*' -x 'pg:*'       # ESQL以外の全タスクを実行する
 ```
 
-PostgreSQLのサーバのバイナリ(`initdb`/`pg_ctl`)が無い場合,`local-ci`は起動時に警告を出し,
-`esql:*`タスクを`SKIP`として扱う.`LOCAL_CI_STRICT=1`(CIでは設定している)のとき以外は,これで全体が失敗になることはない.
-`--no-esql`を指定するとESQLのタスクとPostgreSQLの起動を明示的に省き,
-`LOCAL_CI_PG_BIN=none`を指定するとPostgreSQLが無いものとして扱う.
+PostgreSQLのサーバのバイナリ(`initdb`/`pg_ctl`)が無い場合,`test-all`は起動時に警告を出し,
+`esql:*`タスクを`SKIP`として扱う.`TEST_ALL_STRICT=1`(CIでは設定している)のとき以外は,これで全体が失敗になることはない.
+`-x 'esql:*' -x 'pg:*'`を指定するとESQLのタスクとPostgreSQLの起動を明示的に省く.
 
 このディレクトリのスイートのタスク名は`test:sjis:<スイート名>`と`test:utf8:<スイート名>`,
 ESQLのスイートは`esql:sjis:<スイート名>`と`esql:utf8:esql-utf8`である.
-各タスクのログは`.local-ci/logs/<タスク名の':'を'_'に置き換えた名前>.log`に出力され,
-失敗したテストグループの詳細は`.local-ci/tree-{sjis,utf8}/tests/<スイート名>.dir/`に残る.
-すべてのオプションは`./local-ci -h`で確認できる.
+各タスクのログは`.test-all/logs/<タスク名の':'を'_'に置き換えた名前>.log`に出力され,
+失敗したテストグループの詳細は`.test-all/tree-{sjis,utf8}/tests/<スイート名>.dir/`に残る.
+すべてのオプションは`./test-all -h`で確認できる.
 [CONTRIBUTING_JP.md](../CONTRIBUTING_JP.md)の「テストの実行」も参照.
 
 ## Windowsでテストを実行する

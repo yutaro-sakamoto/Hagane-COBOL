@@ -24,7 +24,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     env:
-      CLASSPATH: ".;C:/opensourcecobol4j/lib/libcobj.jar"
+      CLASSPATH: ".;C:/hagane-cobol/lib/libcobj.jar"
       PG_LOG: "postgresql.log"
     steps:
     - uses: actions/checkout@v7
@@ -57,6 +57,17 @@ jobs:
       run: |
         cd win
         ./make-install.ps1
+
+    # m.at extracts the generated jar with unzip, which the Windows runner
+    # images no longer provide.
+    - name: Install unzip
+      shell: bash
+      run: |
+        if ! command -v unzip > /dev/null; then
+          choco install unzip -y --no-progress
+        fi
+        command -v unzip
+        unzip -v > /dev/null
 
     - name: Start PostgreSQL
       if: contains(inputs.tests, 'esql')

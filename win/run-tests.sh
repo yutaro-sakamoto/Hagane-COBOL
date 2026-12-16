@@ -22,7 +22,7 @@
 # Before running it, install Hagane COBOL (win/make-install.ps1), put the
 # generated test scripts, atconfig and atlocal in tests/ and set CLASSPATH,
 # as .github/workflows/windows-test.yml does. The script puts the installed
-# bin directory (COB4J_INSTALL_DIR, default C:/opensourcecobol4j) at the front
+# bin directory (COB4J_INSTALL_DIR, default C:/hagane-cobol) at the front
 # of PATH, because the NIST tests run cobj from PATH.
 #
 # A slot that runs several items reports each failed item on its own line.
@@ -87,7 +87,7 @@ printf '%s\n' '#!/bin/bash' 'exec /usr/bin/diff --strip-trailing-cr "$@"' \
 chmod +x "$LOGDIR/diff-wrapper/diff"
 # tests/cobol85/report.sh runs cobj from PATH (autotest uses COBJ in atlocal).
 # Put the installed one first, so that no other cobj on PATH is tested instead.
-INSTALL_DIR=${COB4J_INSTALL_DIR:-C:/opensourcecobol4j}
+INSTALL_DIR=${COB4J_INSTALL_DIR:-C:/hagane-cobol}
 if [ -d "$INSTALL_DIR/bin" ]; then
   PATH="$(cd "$INSTALL_DIR/bin" && pwd):$PATH"
   [ -d "$INSTALL_DIR/config" ] && PATH="$(cd "$INSTALL_DIR/config" && pwd):$PATH"

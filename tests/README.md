@@ -33,7 +33,7 @@ The ESQL suites -- `esql-basic`, `esql-cobol-data`, `esql-misc`, `esql-sql-data`
 find it. The copy checked in here points at `localhost:5432`, which is right for
 a PostgreSQL running on the same machine; edit it if yours is somewhere else.
 
-On Linux, CI runs these suites with `../local-ci` (see below), which starts its
+On Linux, CI runs these suites with `../test-all` (see below), which starts its
 own PostgreSQL server and rewrites `embed_db_info.sh` in its copy of the work
 tree, so the file checked in here is left as it is.
 `.github/workflows/db-settings/embed_db_info_windows.sh` is the copy the Windows
@@ -96,33 +96,32 @@ environment as the "Set up test environment" step of
 the paths in `atconfig`, `CLASSPATH`, and `embed_db_info.sh` for the ESQL
 suites). For the ESQL suites, start PostgreSQL first as described above.
 
-## Running the CI test set with local-ci
+## Running the CI test set with test-all
 
-`../local-ci` (in the top directory) is the script the Linux CI jobs run. It
-copies the work tree to `.local-ci/`, builds the Shift_JIS and UTF-8 compilers
+`../test-all` (in the top directory) is the script the Linux CI jobs run. It
+copies the work tree to `.test-all/`, builds the Shift_JIS and UTF-8 compilers
 there and runs the test suites of this directory, NIST COBOL85, the ESQL tests
 (with a private PostgreSQL server started by `initdb`/`pg_ctl`), the libcobj
-unit tests, the Spring Boot smoke test and the linters in parallel. The build
+unit tests and the Spring Boot smoke test in parallel. The build
 in your own work tree is not touched.
 
 ```
 cd ..
-./local-ci -l                          # list the tasks
-./local-ci 'test:sjis:*'               # all suites with the Shift_JIS compiler
-./local-ci test:utf8:misc 'esql:*'     # select tasks by name or glob pattern
-./local-ci --no-esql                   # all tasks except the ESQL ones
+./test-all -l                          # list the tasks
+./test-all 'test:sjis:*'               # all suites with the Shift_JIS compiler
+./test-all test:utf8:misc 'esql:*'     # select tasks by name or glob pattern
+./test-all -x 'esql:*' -x 'pg:*'       # all tasks except the ESQL ones
 ```
 
-Without the PostgreSQL server binaries (`initdb`/`pg_ctl`), `local-ci` warns
+Without the PostgreSQL server binaries (`initdb`/`pg_ctl`), `test-all` warns
 at startup and reports the `esql:*` tasks as `SKIP`, which does not fail the
-run unless `LOCAL_CI_STRICT=1` (CI sets it). `--no-esql` leaves out the ESQL
-tasks and the PostgreSQL startup on purpose, and `LOCAL_CI_PG_BIN=none` makes
-`local-ci` treat PostgreSQL as missing.
+run unless `TEST_ALL_STRICT=1` (CI sets it). `-x 'esql:*' -x 'pg:*'` leaves out
+the ESQL tasks and the PostgreSQL startup on purpose.
 
 The task names of the suites in this directory are `test:sjis:<suite>` and
 `test:utf8:<suite>`, and the ESQL suites are `esql:sjis:<suite>` and
 `esql:utf8:esql-utf8`. The log of each task is
-`.local-ci/logs/<task name with ':' replaced by '_'>.log`, and the details of
-failed test groups stay in `.local-ci/tree-{sjis,utf8}/tests/<suite>.dir/`.
-Run `./local-ci -h` for all options. See also the "Run tests" section of
+`.test-all/logs/<task name with ':' replaced by '_'>.log`, and the details of
+failed test groups stay in `.test-all/tree-{sjis,utf8}/tests/<suite>.dir/`.
+Run `./test-all -h` for all options. See also the "Run tests" section of
 [CONTRIBUTING.md](../CONTRIBUTING.md).

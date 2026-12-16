@@ -25,7 +25,7 @@ jobs:
     needs: check-workflows
     uses: ./.github/workflows/unit-test.yml
 
-  # Tests of local-ci and win/run-tests.sh, which run the tests below
+  # Tests of test-all and win/run-tests.sh, which run the tests below
   test-runners:
     needs: check-workflows
     uses: ./.github/workflows/test-runners.yml
@@ -57,9 +57,9 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
 
-  # Builds and runs the Linux tests with ./local-ci. Each job builds one
+  # Builds and runs the Linux tests with ./test-all. Each job builds one
   # compiler (Shift_JIS or UTF-8) and runs half of its tests.
-  local-ci:
+  test-all:
     needs: check-workflows
     strategy:
       fail-fast: false
@@ -67,7 +67,7 @@ jobs:
         os: ["ubuntu:26.04"]
         charset: ["sjis", "utf8"]
         shard: ["1/2", "2/2"]
-    uses: ./.github/workflows/local-ci.yml
+    uses: ./.github/workflows/test-all.yml
     with:
       os: ${{ matrix.os }}
       charset: ${{ matrix.charset }}
