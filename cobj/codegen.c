@@ -3082,6 +3082,7 @@ static void joutput_call(struct cb_call *p) {
   size_t retptr;
   int dynamic_link = 1;
   int sizes;
+  int call_exception_block_opened = 0;
 
   retptr = 0;
   if (p->returning && CB_TREE_CLASS(p->returning) == CB_CLASS_POINTER) {
@@ -3282,6 +3283,14 @@ static void joutput_call(struct cb_call *p) {
   } else {
     char *callp;
     /* Dynamic link */
+    if (p->stmt1) {
+      /*
+       * ON EXCEPTION指定時は、呼び出すプログラムを解決できなかったときに
+       * 実行時エラーで停止せず、ON EXCEPTIONの文を実行する。
+       */
+      joutput_line("try {");
+      joutput_indent_level += 2;
+    }
     if (CB_LITERAL_P(p->name)) {
       callp = cb_encode_program_id((char *)(CB_LITERAL(p->name)->data));
       lookup_call(callp);
@@ -3305,6 +3314,21 @@ static void joutput_call(struct cb_call *p) {
       }
       joutput_param(p->name, -1);
       joutput(");\n");
+    }
+    if (p->stmt1) {
+      const char *runner = callp ? callp : "cob_unifunc";
+      const char *runner_prefix = callp ? "call_" : "";
+      joutput_indent_level -= 2;
+      joutput_line("} catch (CobolRuntimeException callException) {");
+      joutput_line("  %s%s = null;", runner_prefix, runner);
+      joutput_line("}");
+      joutput_line("if (%s%s == null) {", runner_prefix, runner);
+      joutput_indent_level += 2;
+      joutput_stmt(p->stmt1, JOUTPUT_STMT_DEFAULT);
+      joutput_indent_level -= 2;
+      joutput_line("} else {");
+      joutput_indent_level += 2;
+      call_exception_block_opened = 1;
     }
     joutput_prefix();
     if (retptr) {
@@ -3510,6 +3534,10 @@ static void joutput_call(struct cb_call *p) {
   }
   if (p->stmt2) {
     joutput_stmt(p->stmt2, JOUTPUT_STMT_DEFAULT);
+  }
+  if (call_exception_block_opened) {
+    joutput_indent_level -= 2;
+    joutput_line("}");
   }
 }
 
@@ -6992,6 +7020,26 @@ static void joutput_execution_entry_func() {
   joutput_line("}");
 }
 
+/**
+ * base_cacheとfield_cacheを空にする。
+ * 登録済みの項目のflag_baseとflag_fieldも戻し、
+ * 次に出力するクラスで参照されたときに改めて登録されるようにする。
+ */
+static void clear_base_and_field_cache(void) {
+  while (base_cache) {
+    struct base_list *next = base_cache->next;
+    base_cache->f->flag_base = 0;
+    free(base_cache);
+    base_cache = next;
+  }
+  while (field_cache) {
+    struct field_list *next = field_cache->next;
+    field_cache->f->flag_field = 0;
+    free(field_cache);
+    field_cache = next;
+  }
+}
+
 void codegen(struct cb_program *prog, const int nested, char **program_id_list,
              char *java_source_dir, char *source_file) {
 
@@ -7045,9 +7093,8 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
     gen_full_ebcdic = 0;
     gen_native = 0;
     attr_cache = NULL;
-    base_cache = NULL;
+    clear_base_and_field_cache();
     literal_cache = NULL;
-    field_cache = NULL;
 
     loctime = time(NULL);
     char locbuff[48];
@@ -7087,6 +7134,15 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
       // output (");\n");
     }
     // output ("\n");
+  } else {
+    /*
+     * 各プログラムは別々のJavaクラスとして出力されるため、
+     * 前のプログラムの出力中に登録したデータ領域とフィールドを
+     * このクラスに持ち越さない。持ち越すと、同じソースファイル内の
+     * 複数のプログラムが同名の項目(RETURN-CODEなど)を持つときに、
+     * 1つのクラスに同じ名前のメンバ変数が重複して宣言される。
+     */
+    clear_base_and_field_cache();
   }
 
   write_json_info(prog);

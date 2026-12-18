@@ -86,3 +86,46 @@ AT_CHECK([java -cp "$CLASSPATH${PATHSEP}tmp/*" com.abc.prog], [0],
 ])
 
 AT_CLEANUP
+
+AT_SETUP([-jar with several source files that contain several programs])
+
+AT_DATA([prog1.cbl], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog1.
+       PROCEDURE        DIVISION.
+           CALL "prog1sub".
+           STOP RUN.
+       END PROGRAM prog1.
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog1sub.
+       PROCEDURE        DIVISION.
+           DISPLAY "PROG1SUB".
+           EXIT PROGRAM.
+       END PROGRAM prog1sub.
+])
+
+AT_DATA([prog2.cbl], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog2.
+       PROCEDURE        DIVISION.
+           CALL "prog2sub".
+           STOP RUN.
+       END PROGRAM prog2.
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog2sub.
+       PROCEDURE        DIVISION.
+           DISPLAY "PROG2SUB".
+           EXIT PROGRAM.
+       END PROGRAM prog2sub.
+])
+
+AT_CHECK([${COMPILE} -jar prog1.cbl prog2.cbl])
+AT_CHECK([ls prog1.jar prog1sub.jar prog2.jar prog2sub.jar], [0], [ignore])
+AT_CHECK([java -cp "$CLASSPATH${PATHSEP}./*" prog1], [0],
+[PROG1SUB
+])
+AT_CHECK([java -cp "$CLASSPATH${PATHSEP}./*" prog2], [0],
+[PROG2SUB
+])
+
+AT_CLEANUP

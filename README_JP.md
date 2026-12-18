@@ -263,10 +263,10 @@ Hagane COBOLは[NIST COBOL85 test suite](https://www.itl.nist.gov/div897/ctg/cob
 ------ Directory Information -------   --- Total Tests Information ---
 Module Programs Executed Error Crash   Pass Fail Deleted Inspect Total
 ------ -------- -------- ----- -----  ----- ---- ------- ------- -----
-NC           90       90     0     0   4352    0       6      11  4369   COBOLの中核機能のテスト
+NC           92       92     0     0   4363    0       6      11  4380   COBOLの中核機能のテスト
 SM           15       15     0     0    290    0       3       1   294   COPY句のテスト
-IC           13       13     0     0     97    0       0       0    97   CALL文のテスト
-SQ           81       81     0     0    512    0       6      81   599   Sequentialファイルの入出力テスト
+IC           21       21     0     0    240    0       4       0   244   CALL文のテスト
+SQ           82       82     0     0    512    0       6      89   607   Sequentialファイルの入出力テスト
 IX           39       39     0     0    507    0       1       0   508   Indexedファイルの入出力テスト
 ST           39       39     0     0    278    0       0       0   278   SORT文のテスト
 SG            5        5     0     0    193    0       0       0   193   セグメントのテスト
@@ -274,8 +274,10 @@ OB            5        5     0     0     16    0       0       0    16   廃止�
 IF           42       42     0     0    732    0       0       0   732   組み込み関数のテスト
 RL           32       32     0     0   1827    0       5       0  1832   Relativeファイルの入出力テスト
 ------ -------- -------- ----- -----  ----- ---- ------- ------- -----
-Total       361      361     0     0   8804    0      21      93  8918
+Total       372      372     0     0   8958    0      25     101  9084
 ```
+
+テストドライバがスキップしているプログラムとその理由は、[tests/cobol85/README.md](tests/cobol85/README.md#skipped-programs)に記載しています。
 
 追加テストの結果：
 

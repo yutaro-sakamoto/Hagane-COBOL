@@ -5,5 +5,6 @@ paths:
 
 # COBOL85 テストを扱うときの注意
 
-- **`tests/cobol85/summary.txt`は陳腐化している**: 期待値（IC 24プログラム、NC 92等）は`report.pl`にIC222A〜IC237AやNC127A/NC219A等のskipが追加される前のもので、現在の実行結果（IC 13、NC 90）と一致しない。`make diff`は事実上使えない。
-- **結果の検証方法**: summary.txtとの比較ではなく、report.txt同士の直接diffか`Successfully executed: (100.00%)`で判断する。CIも`Successfully executed: (100.00%)`のチェックとsummary.logの最終行のawk検査だけを使っている。
+- **`tests/cobol85/summary.txt`は実際の実行結果と一致させておく**: 標準モジュール(NC SM IC SQ RL IX ST SG OB IF)を`make test`で回した`summary.log`と同じ内容(現在は372プログラム、9084テスト)。`make test`の後で`diff summary.txt summary.log`(`make diff`の最終行と同じ)をすれば結果の変化を確認できる。
+- **skipを変えたら関連ファイルをまとめて更新する**: `report.sh`の`is_skipped`を変更してプログラム数・テスト数が変わったら、`summary.txt`(`make save`で`summary.log`からコピーできる)、README.md/README_JP.mdのNIST結果の表、`tests/cobol85/README.md`の「Skipped Programs」節を揃えて更新する。
+- **CIの判定方法**: CIは`summary.txt`との比較ではなく、各モジュールの`report.txt`の`Successfully executed: (100.00%)`のチェックとsummary.logの最終行のawk検査だけを使っている。
