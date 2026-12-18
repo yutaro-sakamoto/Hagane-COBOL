@@ -7,7 +7,7 @@ import org.cyclonedx.model.Component
 plugins {
     application
     id("com.github.johnrengelman.shadow") version "8.1.1"
-    id("com.diffplug.spotless") version "7.2.1"
+    id("com.diffplug.spotless") version "8.12.0"
     id("java")
     // 0.36.0 and later require Gradle to run on Java 17, but libcobj is also
     // built with Java 11 (AlmaLinux 9). Dependabot does not raise it past 0.35.x.
