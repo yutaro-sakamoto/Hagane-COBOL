@@ -28,10 +28,10 @@ import java.util.regex.Pattern;
 import org.haganecobol.libcobj.data.AbstractCobolField;
 import org.haganecobol.libcobj.data.CobolDataStorage;
 import org.haganecobol.libcobj.exceptions.CobolExceptionId;
-import org.haganecobol.libcobj.exceptions.CobolExceptionInfo;
 import org.haganecobol.libcobj.exceptions.CobolRuntimeException;
 import org.haganecobol.libcobj.exceptions.CobolStopRunException;
 import org.haganecobol.libcobj.file.CobolFile;
+import org.haganecobol.libcobj.trace.BehaviorTrace;
 
 /**
  * COBOLランタイムの各種ユーティリティ機能を提供するクラス。<br>
@@ -670,12 +670,17 @@ public class CobolUtil {
      * @param envval 取得した値を格納するフィールド
      */
     public static void getEnvironment(AbstractCobolField envname, AbstractCobolField envval) {
+        if (BehaviorTrace.replayAccept("environment", envval)) {
+            return;
+        }
+        int saved = BehaviorTrace.beginAccept();
         String p = CobolUtil.getEnv(envname.fieldToString());
         if (p == null) {
-            CobolExceptionInfo.setException(CobolExceptionId.COB_EC_IMP_ACCEPT);
+            CobolRuntimeException.setException(CobolExceptionId.COB_EC_IMP_ACCEPT);
             p = " ";
         }
         envval.memcpy(p);
+        BehaviorTrace.accept("environment", envval, saved);
     }
 
     // libcob/common.cのCOB_CHK_PARMSの実装

@@ -187,6 +187,14 @@
   en: |-
     the size of the buffer in bytes, or 0 if no buffer is used
 - ja: |-
+    直前の操作が成功していればレコード領域を返す。振る舞いの記録で、READに失敗したときのレコード領域を記録しないために使う。
+  en: |-
+    Returns the record area if the last operation succeeded. Used so that behavior recording does not record the record area after a failed READ.
+- ja: |-
+    直前の操作が成功していればレコード領域、失敗していればnull
+  en: |-
+    the record area if the last operation succeeded, or null if it failed
+- ja: |-
     COBOLの{@code COMMIT}文によるファイルごとの処理。デフォルトでは{@link #unlock_}と同じ。
     書き込みを遅延しているファイル実装（INDEXEDファイルのOUTPUTモード等）は、
     このメソッドをオーバーライドして遅延分を永続化する。

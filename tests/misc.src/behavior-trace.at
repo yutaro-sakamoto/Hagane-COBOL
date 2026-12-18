@@ -1,0 +1,247 @@
+AT_SETUP([-fbehavior-trace and COB_BEHAVIOR_TRACE])
+
+AT_DATA([prog.cbl], [       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       ENVIRONMENT                 DIVISION.
+       INPUT-OUTPUT                SECTION.
+       FILE-CONTROL.
+           SELECT OUT-FILE ASSIGN TO "out.dat"
+               ORGANIZATION IS LINE SEQUENTIAL
+               FILE STATUS IS WS-FS.
+       DATA                        DIVISION.
+       FILE                        SECTION.
+       FD OUT-FILE.
+       01 OUT-REC PIC X(10).
+       WORKING-STORAGE             SECTION.
+       01 WS-FS     PIC XX.
+       01 WS-CNT    PIC 9(3) VALUE 0.
+       01 WS-TOTAL  PIC 9(5) VALUE 0.
+       01 WS-DATE   PIC 9(8).
+       PROCEDURE                   DIVISION.
+       MAIN-SHORI.
+           ACCEPT WS-DATE FROM DATE YYYYMMDD.
+           PERFORM KASAN VARYING WS-CNT FROM 1 BY 1
+                   UNTIL WS-CNT > 10.
+           OPEN OUTPUT OUT-FILE.
+           MOVE WS-TOTAL TO OUT-REC.
+           WRITE OUT-REC.
+           CLOSE OUT-FILE.
+           CALL "sub" USING WS-TOTAL.
+           DISPLAY "TOTAL=" WS-TOTAL.
+           STOP RUN.
+       KASAN.
+           ADD WS-CNT TO WS-TOTAL.
+])
+
+AT_DATA([sub.cbl], [       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 sub.
+       DATA                        DIVISION.
+       WORKING-STORAGE             SECTION.
+       01 WS-CALLS  PIC 9(3) VALUE 0.
+       LINKAGE                     SECTION.
+       01 LK-TOTAL  PIC 9(5).
+       PROCEDURE                   DIVISION USING LK-TOTAL.
+           ADD 1 TO WS-CALLS.
+           ADD 1 TO LK-TOTAL.
+           GOBACK.
+])
+
+AT_CHECK([${COMPILE} -fbehavior-trace prog.cbl sub.cbl])
+
+# Without COB_BEHAVIOR_TRACE nothing is recorded.
+AT_CHECK([${RUN_MODULE} prog], [0],
+[TOTAL=00056
+])
+AT_CHECK([test -e a.jsonl], [1])
+
+AT_CHECK([COB_DATE=2026/12/14 COB_BEHAVIOR_TRACE=a.jsonl ${RUN_MODULE} prog], [0],
+[TOTAL=00056
+])
+AT_CHECK([cat a.jsonl], [0],
+[{"ev":"enter","prog":"prog"}
+{"ev":"accept","src":"date-yyyymmdd","data":"3230323631323134","exc":0}
+{"ev":"file","op":"open","file":"OUT-FILE","assign":"out.dat","opt":2,"status":"00"}
+{"ev":"file","op":"write","file":"OUT-FILE","assign":"out.dat","opt":2162689,"status":"00","record":"30303035352020202020"}
+{"ev":"file","op":"close","file":"OUT-FILE","assign":"out.dat","opt":0,"status":"00"}
+{"ev":"enter","prog":"sub"}
+{"ev":"storage","prog":"sub","name":"RETURN-CODE","data":"00000000"}
+{"ev":"storage","prog":"sub","name":"WS-CALLS","data":"303031"}
+{"ev":"display","to":"stdout","data":"544f54414c3d30303035360a","text":"TOTAL=00056\n"}
+{"ev":"storage","prog":"prog","name":"RETURN-CODE","data":"00000000"}
+{"ev":"storage","prog":"prog","name":"OUT-FILE_record","data":"30303035352020202020"}
+{"ev":"storage","prog":"prog","name":"WS-FS","data":"3030"}
+{"ev":"storage","prog":"prog","name":"WS-CNT","data":"303131"}
+{"ev":"storage","prog":"prog","name":"WS-TOTAL","data":"3030303536"}
+{"ev":"storage","prog":"prog","name":"WS-DATE","data":"3230323631323134"}
+{"ev":"stop","code":0}
+])
+
+# A different date is reported as a difference ...
+AT_CHECK([COB_DATE=2001/02/03 COB_BEHAVIOR_TRACE=b.jsonl ${RUN_MODULE} prog], [0], [ignore])
+AT_CHECK([${RUN_MODULE} org.haganecobol.libcobj.trace.BehaviorTraceDiff a.jsonl b.jsonl], [1], [ignore])
+
+# ... unless the ACCEPT results are replayed from the reference trace.
+AT_CHECK([COB_DATE=2001/02/03 COB_BEHAVIOR_REPLAY=a.jsonl COB_BEHAVIOR_TRACE=c.jsonl ${RUN_MODULE} prog], [0],
+[TOTAL=00056
+])
+AT_CHECK([${RUN_MODULE} org.haganecobol.libcobj.trace.BehaviorTraceDiff a.jsonl c.jsonl], [0],
+[Traces match.
+])
+
+# A program that behaves differently is detected at the first divergent event.
+AT_CHECK([mkdir bug && sed 's/WS-CNT > 10/WS-CNT > 9/' prog.cbl > bug/prog.cbl && cp sub.cbl bug/])
+AT_CHECK([cd bug && ${COMPILE} -fbehavior-trace prog.cbl sub.cbl])
+AT_CHECK([cd bug && COB_BEHAVIOR_REPLAY=../a.jsonl COB_BEHAVIOR_TRACE=../d.jsonl ${RUN_MODULE} prog], [0],
+[TOTAL=00046
+])
+AT_CHECK([${RUN_MODULE} org.haganecobol.libcobj.trace.BehaviorTraceDiff --ignore-storage=prog.WS-CNT,prog.WS-TOTAL,prog.OUT-FILE_record a.jsonl d.jsonl], [1],
+[Event #4 differs (expected line 4, actual line 4):
+  expected: {"ev":"file","op":"write","file":"OUT-FILE","assign":"out.dat","opt":2162689,"status":"00","record":"30303035352020202020"}
+  actual:   {"ev":"file","op":"write","file":"OUT-FILE","assign":"out.dat","opt":2162689,"status":"00","record":"30303034352020202020"}
+1 difference(s) found.
+])
+
+# Without -fbehavior-trace the storage is not recorded.
+AT_CHECK([mkdir plain && cp prog.cbl sub.cbl plain/])
+AT_CHECK([cd plain && ${COMPILE} prog.cbl sub.cbl])
+AT_CHECK([cd plain && COB_BEHAVIOR_TRACE=e.jsonl ${RUN_MODULE} prog], [0], [ignore])
+AT_CHECK([grep -c '"storage"' plain/e.jsonl], [1], [0
+])
+
+AT_CLEANUP
+
+AT_SETUP([behavior trace: READ, STOP RUN in a CALLed program, replay])
+
+AT_DATA([prog.cbl], [       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       ENVIRONMENT                 DIVISION.
+       INPUT-OUTPUT                SECTION.
+       FILE-CONTROL.
+           SELECT IN-FILE ASSIGN TO "in.dat"
+               ORGANIZATION IS LINE SEQUENTIAL.
+       DATA                        DIVISION.
+       FILE                        SECTION.
+       FD IN-FILE.
+       01 IN-REC PIC X(3).
+       WORKING-STORAGE             SECTION.
+       01 WS-EOF    PIC X VALUE "N".
+       01 WS-ENV    PIC X(4).
+       PROCEDURE                   DIVISION.
+           ACCEPT WS-ENV FROM ENVIRONMENT "BT_TEST_VAR"
+               ON EXCEPTION DISPLAY "NO VAR"
+               NOT ON EXCEPTION DISPLAY "VAR=" WS-ENV
+           END-ACCEPT.
+           OPEN INPUT IN-FILE.
+           PERFORM UNTIL WS-EOF = "Y"
+               READ IN-FILE
+                   AT END MOVE "Y" TO WS-EOF
+                   NOT AT END DISPLAY IN-REC
+               END-READ
+           END-PERFORM.
+           CLOSE IN-FILE.
+           CALL "sub".
+           DISPLAY "NOT REACHED".
+])
+
+AT_DATA([sub.cbl], [       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 sub.
+       PROCEDURE                   DIVISION.
+           MOVE 3 TO RETURN-CODE.
+           STOP RUN.
+])
+
+AT_DATA([in.dat], [AAA
+BBB
+])
+
+AT_CHECK([${COMPILE} -fbehavior-trace prog.cbl sub.cbl])
+
+# The record is recorded only for a successful READ, and the storage of the
+# CALLed program comes before that of the caller when STOP RUN unwinds.
+AT_CHECK([unset BT_TEST_VAR; COB_BEHAVIOR_TRACE=a.jsonl ${RUN_MODULE} prog], [3],
+[NO VAR
+AAA
+BBB
+])
+AT_CHECK([cat a.jsonl], [0],
+[{"ev":"enter","prog":"prog"}
+{"ev":"accept","src":"environment","data":"20202020","exc":1537}
+{"ev":"display","to":"stdout","data":"4e4f205641520a","text":"NO VAR\n"}
+{"ev":"file","op":"open","file":"IN-FILE","assign":"in.dat","opt":1,"status":"00"}
+{"ev":"file","op":"read","file":"IN-FILE","assign":"in.dat","opt":1,"status":"00","record":"414141"}
+{"ev":"display","to":"stdout","data":"4141410a","text":"AAA\n"}
+{"ev":"file","op":"read","file":"IN-FILE","assign":"in.dat","opt":1,"status":"00","record":"424242"}
+{"ev":"display","to":"stdout","data":"4242420a","text":"BBB\n"}
+{"ev":"file","op":"read","file":"IN-FILE","assign":"in.dat","opt":1,"status":"10"}
+{"ev":"file","op":"close","file":"IN-FILE","assign":"in.dat","opt":0,"status":"00"}
+{"ev":"enter","prog":"sub"}
+{"ev":"storage","prog":"sub","name":"RETURN-CODE","data":"00000003"}
+{"ev":"storage","prog":"prog","name":"RETURN-CODE","data":"00000000"}
+{"ev":"storage","prog":"prog","name":"IN-FILE_record","data":"424242"}
+{"ev":"storage","prog":"prog","name":"WS-EOF","data":"59"}
+{"ev":"storage","prog":"prog","name":"WS-ENV","data":"20202020"}
+{"ev":"stop","code":3}
+])
+
+# The replayed ACCEPT restores the data and the exception it raised, so
+# ON EXCEPTION takes the same branch although the variable is now set.
+AT_CHECK([BT_TEST_VAR=ABCD COB_BEHAVIOR_REPLAY=a.jsonl COB_BEHAVIOR_TRACE=b.jsonl ${RUN_MODULE} prog], [3],
+[NO VAR
+AAA
+BBB
+])
+AT_CHECK([${RUN_MODULE} org.haganecobol.libcobj.trace.BehaviorTraceDiff a.jsonl b.jsonl], [0],
+[Traces match.
+])
+
+# Recording into the trace being replayed is refused so that it is not lost.
+AT_CHECK([COB_BEHAVIOR_REPLAY=a.jsonl COB_BEHAVIOR_TRACE=./a.jsonl ${RUN_MODULE} prog], [3],
+[NO VAR
+AAA
+BBB
+],
+[Error: COB_BEHAVIOR_TRACE and COB_BEHAVIOR_REPLAY name the same file; the behavior trace is not recorded.
+])
+AT_CHECK([grep -c '' a.jsonl], [0], [17
+])
+
+# A trace without any storage of a program is a difference by default.
+AT_CHECK([grep -v '"storage","prog":"sub"' a.jsonl > c.jsonl])
+AT_CHECK([${RUN_MODULE} org.haganecobol.libcobj.trace.BehaviorTraceDiff a.jsonl c.jsonl], [1],
+[No storage of program sub was recorded in the actual trace
+1 difference(s) found.
+])
+
+AT_CLEANUP
+
+AT_SETUP([behavior trace: normal end without STOP RUN])
+
+AT_DATA([prog.cbl], [       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       PROCEDURE                   DIVISION.
+           DISPLAY "HELLO".
+           MOVE 4 TO RETURN-CODE.
+           GOBACK.
+])
+
+AT_CHECK([${COMPILE} -fbehavior-trace prog.cbl])
+AT_CHECK([COB_BEHAVIOR_TRACE=a.jsonl ${RUN_MODULE} prog], [0],
+[HELLO
+])
+AT_CHECK([cat a.jsonl], [0],
+[{"ev":"enter","prog":"prog"}
+{"ev":"display","to":"stdout","data":"48454c4c4f0a","text":"HELLO\n"}
+{"ev":"storage","prog":"prog","name":"RETURN-CODE","data":"00000004"}
+{"ev":"end"}
+])
+
+# With the program status register the process exits with RETURN-CODE after
+# the end event is recorded.
+AT_CHECK([mkdir psr && cp prog.cbl psr/])
+AT_CHECK([cd psr && ${COMPILE_JP_COMPAT} -fbehavior-trace prog.cbl])
+AT_CHECK([cd psr && COB_BEHAVIOR_TRACE=a.jsonl ${RUN_MODULE} prog], [4],
+[HELLO
+])
+AT_CHECK([diff a.jsonl psr/a.jsonl])
+
+AT_CLEANUP

@@ -22,6 +22,7 @@ import org.haganecobol.libcobj.call.CobolResolve;
 import org.haganecobol.libcobj.common.CobolModule;
 import org.haganecobol.libcobj.common.CobolRunUnit;
 import org.haganecobol.libcobj.data.CobolDataStorage;
+import org.haganecobol.libcobj.trace.BehaviorTrace;
 
 /** STOP RUNの呼び出し時にスローされる例外。返り値を保持する。 */
 public final class CobolStopRunException extends Exception {
@@ -123,6 +124,7 @@ public final class CobolStopRunException extends Exception {
         if (CobolModule.getStackDepth() > 0) {
             throw new CobolStopRunSignal(returnCode);
         }
+        BehaviorTrace.stop(returnCode);
         stopRun();
         lastStopRunCode.set(returnCode);
         return returnCode;
@@ -151,6 +153,9 @@ public final class CobolStopRunException extends Exception {
      */
     public static void exitMain() {
         Integer stopRunCode = consumeStopRunCode();
+        if (stopRunCode == null) {
+            BehaviorTrace.end();
+        }
         stopRun();
         if (stopRunCode != null) {
             System.exit(stopRunCode);

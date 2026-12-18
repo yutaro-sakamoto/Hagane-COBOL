@@ -636,3 +636,27 @@ $ COB_NIBBLE_C_UNSIGNED=Y java cobnibble
 Signed:   NUMERIC
 Unsigned: NUMERIC
 ```
+
+### Behavior Trace
+
+These variables control the behavior trace, which records the observable
+behavior of a run so that two implementations can be compared with
+`cobj-tracediff`. See [Behavior Trace](./behavior-trace.md).
+
+#### COB_BEHAVIOR_TRACE
+
+Writes a trace of the observable behavior of the run to the given file.
+
+- **Value**: Path of the trace file (JSON Lines). The file is overwritten.
+- **Example**: `COB_BEHAVIOR_TRACE=expected.jsonl`
+- **Purpose**: Records program entry, DISPLAY output, ACCEPT results (with the exception code raised by the ACCEPT), file operations (with the ASSIGN file name, the option, the FILE STATUS and the record), STOP RUN and the normal end of the run unit without STOP RUN. For programs compiled with `cobj -fbehavior-trace`, the WORKING-STORAGE items are also recorded at program exit.
+- **Note**: Nothing is recorded when the variable is not set or is empty. If it names the same file as `COB_BEHAVIOR_REPLAY`, nothing is recorded and an error is printed to standard error, so that the trace being replayed is not overwritten. The trace does not distinguish threads; run one run unit at a time.
+
+#### COB_BEHAVIOR_REPLAY
+
+Replays the ACCEPT results recorded in a trace.
+
+- **Value**: Path of a trace file written with `COB_BEHAVIOR_TRACE`
+- **Example**: `COB_BEHAVIOR_REPLAY=expected.jsonl`
+- **Purpose**: Each ACCEPT statement (including `FROM DATE`, `TIME`, `ENVIRONMENT`, `COMMAND-LINE` and `ARGUMENT-VALUE`) returns the next recorded result instead of reading live input, so that dates, times and other run-dependent input are the same in the two runs being compared. The received data is restored, and so is the exception code if the recorded ACCEPT raised one.
+- **Note**: If the input source or the length of the receiving item does not match the next recorded result, or the recorded results run out, a warning is printed to standard error and live input is read from then on. Intrinsic functions such as `FUNCTION CURRENT-DATE` and `FUNCTION RANDOM` are not replayed.

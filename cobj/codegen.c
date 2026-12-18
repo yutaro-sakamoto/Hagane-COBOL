@@ -3082,6 +3082,8 @@ static void joutput_call(struct cb_call *p) {
   size_t retptr;
   int dynamic_link = 1;
   int sizes;
+  int close_on_exception = 0;
+  const char *resolve_func = p->stmt1 ? "resolveOrNull" : "resolve";
 
   retptr = 0;
   if (p->returning && CB_TREE_CLASS(p->returning) == CB_CLASS_POINTER) {
@@ -3286,18 +3288,18 @@ static void joutput_call(struct cb_call *p) {
       callp = cb_encode_program_id((char *)(CB_LITERAL(p->name)->data));
       lookup_call(callp);
       if (cb_java_package_name) {
-        joutput_line("call_%s = CobolResolve.resolve(\"%s\", \"%s\", call_%s);",
-                     callp, cb_java_package_name,
+        joutput_line("call_%s = CobolResolve.%s(\"%s\", \"%s\", call_%s);",
+                     callp, resolve_func, cb_java_package_name,
                      (char *)(CB_LITERAL(p->name)->data), callp);
       } else {
-        joutput_line("call_%s = CobolResolve.resolve(null, \"%s\", call_%s);",
-                     callp, (char *)(CB_LITERAL(p->name)->data), callp);
+        joutput_line("call_%s = CobolResolve.%s(null, \"%s\", call_%s);", callp,
+                     resolve_func, (char *)(CB_LITERAL(p->name)->data), callp);
       }
     } else {
       callp = NULL;
       joutput_prefix();
       joutput("  cob_unifunc = ");
-      joutput("CobolResolve.resolve(");
+      joutput("CobolResolve.%s(", resolve_func);
       if (cb_java_package_name) {
         joutput("\"%s\", ", cb_java_package_name);
       } else {
@@ -3305,6 +3307,17 @@ static void joutput_call(struct cb_call *p) {
       }
       joutput_param(p->name, -1);
       joutput(");\n");
+    }
+    if (p->stmt1) {
+      /* ON EXCEPTION: the program could not be found */
+      joutput_line("if (%s%s == null) {", callp ? "call_" : "cob_unifunc",
+                   callp ? callp : "");
+      joutput_indent_level += 2;
+      joutput_stmt(p->stmt1, JOUTPUT_STMT_DEFAULT);
+      joutput_indent_level -= 2;
+      joutput_line("} else {");
+      joutput_indent_level += 2;
+      close_on_exception = 1;
     }
     joutput_prefix();
     if (retptr) {
@@ -3510,6 +3523,10 @@ static void joutput_call(struct cb_call *p) {
   }
   if (p->stmt2) {
     joutput_stmt(p->stmt2, JOUTPUT_STMT_DEFAULT);
+  }
+  if (close_on_exception) {
+    joutput_indent_level -= 2;
+    joutput_line("}");
   }
 }
 
@@ -5665,9 +5682,15 @@ static void joutput_internal_function(struct cb_program *prog,
 
   joutput_indent_level -= 2;
   joutput_line("} catch(CobolStopRunException e) {");
+  if (cb_flag_behavior_trace) {
+    joutput_line("  traceStorage_();");
+  }
   joutput_line(
       "  return CobolStopRunException.handleAtFrame(e.getReturnCode());");
   joutput_line("} catch(CobolStopRunSignal e) {");
+  if (cb_flag_behavior_trace) {
+    joutput_line("  traceStorage_();");
+  }
   joutput_line(
       "  return CobolStopRunException.handleAtFrame(e.getReturnCode());");
   joutput_line("}");
@@ -5692,6 +5715,9 @@ static void joutput_internal_function(struct cb_program *prog,
   //	}
   //	output_newline ();
   // }
+  if (cb_flag_behavior_trace) {
+    joutput_line("traceStorage_();");
+  }
   joutput_line("/* Pop module stack */");
   joutput_line("CobolResolve.popCallStackList();");
   joutput_line("CobolModule.pop();");
@@ -6992,6 +7018,38 @@ static void joutput_execution_entry_func() {
   joutput_line("}");
 }
 
+/*
+ * -fbehavior-trace:
+ * WORKING-STORAGEの記憶域をトレースに記録するメソッドを出力する。
+ * プログラムの終了時(GOBACK、EXIT PROGRAM、STOP RUN)に呼び出され、
+ * 環境変数COB_BEHAVIOR_TRACEが設定されているときだけ記録する。
+ * base_cacheはjoutput_init_methodで整列済みであること。
+ */
+static void joutput_trace_storage_method(struct cb_program *prog) {
+  struct base_list *blp;
+  const char *trace_class = "org.haganecobol.libcobj.trace.BehaviorTrace";
+
+  joutput_line("private void traceStorage_() {");
+  joutput_indent_level += 2;
+  joutput_line("if (!%s.isEnabled()) {", trace_class);
+  joutput_line("  return;");
+  joutput_line("}");
+  for (blp = base_cache; blp; blp = blp->next) {
+    if (blp->f->flag_external || blp->f->storage != CB_STORAGE_WORKING ||
+        strcmp(blp->curr_prog, prog->orig_source_name) != 0) {
+      continue;
+    }
+    char *base_name = get_java_identifier_base(blp->f);
+    joutput_line("%s.storage(\"%s\", \"%s\", %s, %d);", trace_class,
+                 prog->program_id, blp->f->name, base_name,
+                 blp->f->memory_size);
+    free(base_name);
+  }
+  joutput_indent_level -= 2;
+  joutput_line("}");
+  joutput_newline();
+}
+
 void codegen(struct cb_program *prog, const int nested, char **program_id_list,
              char *java_source_dir, char *source_file) {
 
@@ -7264,6 +7322,9 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
   create_sorted_data_storage_cache();
   joutput_init_method(prog);
   joutput_newline();
+  if (cb_flag_behavior_trace) {
+    joutput_trace_storage_method(prog);
+  }
 
   // メンバ変数の出力
   joutput_declare_member_variables(prog, prog->parameter_list);

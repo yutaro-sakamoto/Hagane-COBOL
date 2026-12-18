@@ -367,6 +367,8 @@ misc_DEPENDENCIES = \
 	misc.src/seq-read-buffer.at \
 	misc.src/indexed-output-commit-interval.at \
 	misc.src/indexed-rewrite-delete-not-exists.at \
+	misc.src/behavior-trace.at \
+	misc.src/accept-display-on-exception.at \
 	misc.src/add-subtract-truncate.at \
 	misc.src/exit-perform.at \
 	misc.src/comp-overflow.at \

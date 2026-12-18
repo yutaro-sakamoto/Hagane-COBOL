@@ -1,6 +1,7 @@
 TARGET_JAR = app/build/libs/libcobj.jar
 COBJ_IDX = bin/cobj-idx
 COBJ_API = bin/cobj-api
+COBJ_TRACEDIFF = bin/cobj-tracediff
 
 SRC_FILES = \
 	settings.gradle.kts \
@@ -90,7 +91,9 @@ SRC_FILES = \
 	./app/src/main/java/org/haganecobol/libcobj/sql/CobolEsqlBackendFactory.java \
 	./app/src/main/java/org/haganecobol/libcobj/sql/CobolDataConverter.java \
 	./app/src/main/java/org/haganecobol/libcobj/sql/SqlCA.java \
-	./app/src/main/java/org/haganecobol/libcobj/sql/BulkFetchConfig.java
+	./app/src/main/java/org/haganecobol/libcobj/sql/BulkFetchConfig.java \
+	./app/src/main/java/org/haganecobol/libcobj/trace/BehaviorTrace.java \
+	./app/src/main/java/org/haganecobol/libcobj/trace/BehaviorTraceDiff.java
 
 TEST_FILE = \
 	./app/src/test/java/org/haganecobol/libcobj/user_util/cobj_api/ApiFilesTest.java
@@ -103,11 +106,12 @@ $(TARGET_JAR): $(SRC_FILES)
 clean:
 	rm -rf $(TARGET_JAR)
 
-install: $(TARGET_JAR) $(COBJ_IDX) $(COBJ_API)
+install: $(TARGET_JAR) $(COBJ_IDX) $(COBJ_API) $(COBJ_TRACEDIFF)
 	mkdir -p $(DESTDIR)$(prefix)/lib/hagane-cobol/
 	install $(TARGET_JAR) $(DESTDIR)$(prefix)/lib/hagane-cobol/
 	install $(COBJ_IDX) $(DESTDIR)$(prefix)/bin/
 	install $(COBJ_API) $(DESTDIR)$(prefix)/bin/
+	install $(COBJ_TRACEDIFF) $(DESTDIR)$(prefix)/bin/
 
 test:
 	./gradlew test
