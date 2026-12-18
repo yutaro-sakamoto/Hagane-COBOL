@@ -71,18 +71,27 @@ is_skipped() {
 # after the PROGRAM-ID, which may differ in case from the file name
 # (NC127A.CBL has "PROGRAM-ID. nc127A.").
 main_class() {
-    if [ -f "$1.jar" ]; then
-        echo "$1"
-        return
-    fi
+    # Compare with the real file names returned by the glob, because a
+    # test such as [ -f NC127A.jar ] also matches nc127A.jar on a
+    # case-insensitive file system (Windows).
+    upper=$(echo "$1" | tr '[:lower:]' '[:upper:]')
+    found="$1"
     for jar in ./*.jar; do
-        name=$(basename "$jar" .jar)
-        if [ "$(echo "$name" | tr '[:lower:]' '[:upper:]')" = "$1" ]; then
+        name=${jar#./}
+        name=${name%.jar}
+        if [ "$name" = "$1" ]; then
             echo "$name"
             return
         fi
+        case "$name" in
+        *[a-z]*)
+            if [ "$(echo "$name" | tr '[:lower:]' '[:upper:]')" = "$upper" ]; then
+                found="$name"
+            fi
+            ;;
+        esac
     done
-    echo "$1"
+    echo "$found"
 }
 
 num_progs=0

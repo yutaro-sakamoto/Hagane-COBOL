@@ -572,19 +572,11 @@ static void joutput_string_literal_definition(const unsigned char *s, int size,
                                               size_t tmp_sgmt_count) {
   int i;
 
-#ifdef I18N_UTF8
-  int multi_byte = 0;
-  if (utf8_ext_pick(s)) {
-    multi_byte = 1;
-  }
-#endif /* I18N_UTF8 */
-
+  /* A literal that is not valid text in the source encoding (for example a
+     single 0xFE byte for HIGH-VALUE in an ALPHABET clause) is written byte by
+     byte, because javac rejects it inside a string literal. */
   if (category == CB_STRING_CATEGORY_ALL_ASCII ||
-      category == CB_STRING_CATEGORY_CONTAINS_NON_ASCII
-#ifdef I18N_UTF8
-      || multi_byte
-#endif /* I18N_UTF8 */
-  ) {
+      category == CB_STRING_CATEGORY_CONTAINS_NON_ASCII) {
     if (param_wrap_string_flag) {
       joutput("new CobolDataStorage(");
     } else {
