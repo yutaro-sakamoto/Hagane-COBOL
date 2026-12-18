@@ -10,6 +10,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - libcobj is published to [Maven Central](https://central.sonatype.com/artifact/org.haganecobol/libcobj) as `org.haganecobol:libcobj` on every release, so Maven and Gradle projects can depend on it without installing Hagane COBOL. Unlike the `libcobj.jar` installed by `make install` or attached to the GitHub releases, the artifact on Maven Central does not bundle its dependencies; Maven and Gradle resolve them from its POM. See "Use libcobj.jar from Maven Central" in README.md.
 
+### Bug Fixes
+
+- ON EXCEPTION and NOT ON EXCEPTION now work for ACCEPT `FROM ENVIRONMENT`, `ENVIRONMENT-VALUE` and `ARGUMENT-VALUE`, and for DISPLAY `UPON ENVIRONMENT-NAME` and `ARGUMENT-NUMBER`. These statements set their exception code where the generated code did not look, so ON EXCEPTION was never executed.
+- A NOT ON EXCEPTION phrase that follows a DISPLAY statement written at the end of the ON EXCEPTION phrase of an ACCEPT, CALL or DISPLAY statement now belongs to that enclosing statement, as long as the enclosing statement has no NOT ON EXCEPTION phrase of its own and the inner DISPLAY writes to a device (not `UPON ENVIRONMENT-NAME`, `ENVIRONMENT-VALUE`, `ARGUMENT-NUMBER` or `COMMAND-LINE`), has no ON EXCEPTION phrase and is not ended by END-DISPLAY. Previously the inner DISPLAY took the phrase, so it was never executed. End the inner DISPLAY with END-DISPLAY to keep the phrase with it. Note that an END-DISPLAY written after the NOT ON EXCEPTION phrase ends the DISPLAY inside that phrase, not the inner DISPLAY; when the phrase then moves to an ACCEPT or CALL statement, cobj warns.
+- CALL with ON EXCEPTION executes the ON EXCEPTION phrase when the called program cannot be found, instead of ending the run unit with an error.
+- CALL with a program name that is blank or empty raises EC-PROGRAM-NOT-FOUND, so the ON EXCEPTION phrase is executed, instead of failing with a Java exception.
+
 ## [2.0.0] - 2026-11-21
 
 Hagane COBOL 2.0.0 drops the names inherited from opensource COBOL 4J: the Java package, the install paths and the package name used by `configure` now belong to Hagane COBOL. Programs translated by 1.0.0 must be translated and compiled again.

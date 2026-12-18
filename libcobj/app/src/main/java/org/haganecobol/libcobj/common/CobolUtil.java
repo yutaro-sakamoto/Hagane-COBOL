@@ -28,7 +28,6 @@ import java.util.regex.Pattern;
 import org.haganecobol.libcobj.data.AbstractCobolField;
 import org.haganecobol.libcobj.data.CobolDataStorage;
 import org.haganecobol.libcobj.exceptions.CobolExceptionId;
-import org.haganecobol.libcobj.exceptions.CobolExceptionInfo;
 import org.haganecobol.libcobj.exceptions.CobolRuntimeException;
 import org.haganecobol.libcobj.exceptions.CobolStopRunException;
 import org.haganecobol.libcobj.file.CobolFile;
@@ -672,7 +671,7 @@ public class CobolUtil {
     public static void getEnvironment(AbstractCobolField envname, AbstractCobolField envval) {
         String p = CobolUtil.getEnv(envname.fieldToString());
         if (p == null) {
-            CobolExceptionInfo.setException(CobolExceptionId.COB_EC_IMP_ACCEPT);
+            CobolRuntimeException.setException(CobolExceptionId.COB_EC_IMP_ACCEPT);
             p = " ";
         }
         envval.memcpy(p);
