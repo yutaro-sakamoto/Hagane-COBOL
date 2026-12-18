@@ -13,7 +13,7 @@ plugins {
     // built with Java 11 (AlmaLinux 9). Dependabot does not raise it past 0.35.x.
     id("com.vanniktech.maven.publish") version "0.35.0"
     pmd
-    id("com.github.spotbugs") version "6.5.13"
+    id("com.github.spotbugs") version "6.5.15"
     jacoco
     id("org.cyclonedx.bom") version "3.6.1"
 }
