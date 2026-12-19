@@ -39,6 +39,7 @@ cd ..
 ./test-all 'test:sjis:*'               # Shift_JIS版のコンパイラで全スイートを実行する
 ./test-all test:utf8:misc 'esql:*'     # タスク名かglobパターンで選んで実行する
 ./test-all -x 'esql:*' -x 'pg:*'       # ESQL以外の全タスクを実行する
+./test-all -f 'test:sjis:*'            # 最初にタスクが失敗した時点で全体を止める
 ```
 
 PostgreSQLのサーバのバイナリ(`initdb`/`pg_ctl`)が無い場合,`test-all`は起動時に警告を出し,
@@ -53,6 +54,8 @@ K番目は,このディレクトリのファイルへのシンボリックリン
 各タスクのログは`.test-all/logs/<タスク名の':'を'_'に置き換えた名前>.log`に出力され,
 失敗したテストグループの詳細は`.test-all/tree-{sjis,utf8}/tests/<スイート名>.dir/`
 (分割したスイートでは`.test-all/tree-{sjis,utf8}/tests/<スイート名>.pK/<スイート名>.dir/`)に残る.
+`-f`/`--fail-fast`(CIで使っている)を指定すると,最初に失敗したタスクの時点で全体を止める.
+止めたタスクと始めなかったタスクは,summaryで失敗として表示される(`stopped (--fail-fast)`,`did not run (pending)`).
 すべてのオプションは`./test-all -h`で確認できる.
 [CONTRIBUTING_JP.md](../CONTRIBUTING_JP.md)の「テストの実行」も参照.
 

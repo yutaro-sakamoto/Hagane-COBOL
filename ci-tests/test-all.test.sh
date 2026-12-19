@@ -437,6 +437,57 @@ l_interrupt_stops_tasks() {
   process_running "sleep 33.72" && fail "the task is still running"
 }
 
+l_fail_fast_stops_running_tasks() {
+  make_repo
+  defs << 'EOF2'
+add_task slow "" fake slow 0 33.73
+add_task bad "" fake bad 1 1
+add_task later "slow" fake later 0 0
+EOF2
+  local t0=$SECONDS
+  run -- -f -j 2
+  assert_eq "$RC" 1 "exit status"
+  [ $((SECONDS - t0)) -lt 20 ] || fail "did not stop early ($((SECONDS - t0))s)"
+  assert_contains "$OUT" "STOP  bad failed"
+  assert_contains "$(cat "$WORK/logs/slow.log")" "=== stopped by --fail-fast (bad failed)" "mark in the log"
+  assert_contains "$OUT" "FAIL  slow" "the stopped task is a failure"
+  assert_contains "$OUT" "stopped (--fail-fast)"
+  assert_contains "$OUT" "did not run (pending)" "the task not started is a failure"
+  assert_contains "$OUT" "pass: 0  fail: 3  skip: 0"
+  assert_not_contains "$(cat "$T_MARK/events")" "start later" "later must not run"
+  sleep 1
+  process_running "sleep 33.73" && fail "the task is still running"
+}
+
+# A task that ends in the same round as the failed one keeps its result
+l_fail_fast_keeps_tasks_that_ended() {
+  make_repo
+  defs << 'EOF2'
+add_task bad "" fake bad 1 1
+add_task good "" fake good 0 1
+EOF2
+  run -- -f -j 2
+  assert_eq "$RC" 1 "exit status"
+  assert_contains "$OUT" "PASS  good"
+  assert_contains "$OUT" "pass: 1  fail: 1  skip: 0"
+}
+
+l_fail_fast_passes_when_all_pass() {
+  make_repo
+  defs << 'EOF2'
+add_task a "" fake a 0 0
+add_task b "a" fake b 0 0
+add_task sk "" bash -c 'exit 77'
+add_task dep "sk" fake dep 0 0
+EOF2
+  run -- --fail-fast
+  assert_eq "$RC" 0 "exit status (a SKIP does not stop the run)"
+  assert_contains "$OUT" "pass: 2  fail: 0  skip: 2"
+  run TEST_ALL_STRICT=1 -- --fail-fast -j 1
+  assert_eq "$RC" 1 "exit status with TEST_ALL_STRICT=1"
+  assert_contains "$OUT" "STOP  sk was skipped (TEST_ALL_STRICT=1)"
+}
+
 l_longest_tasks_start_first() {
   make_repo
   defs << 'EOF'

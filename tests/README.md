@@ -131,6 +131,7 @@ cd ..
 ./test-all 'test:sjis:*'               # all suites with the Shift_JIS compiler
 ./test-all test:utf8:misc 'esql:*'     # select tasks by name or glob pattern
 ./test-all -x 'esql:*' -x 'pg:*'       # all tasks except the ESQL ones
+./test-all -f 'test:sjis:*'            # stop everything at the first failed task
 ```
 
 Without the PostgreSQL server binaries (`initdb`/`pg_ctl`), `test-all` warns
@@ -148,5 +149,8 @@ symbolic links to the files of this directory. The log of each task is
 `.test-all/logs/<task name with ':' replaced by '_'>.log`, and the details of
 failed test groups stay in `.test-all/tree-{sjis,utf8}/tests/<suite>.dir/`
 (`.test-all/tree-{sjis,utf8}/tests/<suite>.pK/<suite>.dir/` for a split suite).
+With `-f`/`--fail-fast` (used by CI), the first failed task stops
+the run; the stopped tasks and the tasks not started are listed as failures
+(`stopped (--fail-fast)`, `did not run (pending)`) in the summary.
 Run `./test-all -h` for all options. See also the "Run tests" section of
 [CONTRIBUTING.md](../CONTRIBUTING.md).

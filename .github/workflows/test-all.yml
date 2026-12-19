@@ -117,7 +117,10 @@ jobs:
               tasks+=('esql:examples' 'smoke:spring-boot')
             fi
           fi
-          ./test-all --shard "$SHARD" "${tasks[@]}"
+          # --fail-fast: stop at the first failed task, so that a broken change
+          # frees the runner early. The other jobs of the matrix keep running
+          # (fail-fast: false), and the stopped tasks are listed as failures.
+          ./test-all --fail-fast --shard "$SHARD" "${tasks[@]}"
 
       - name: Get the artifact name
         if: failure()

@@ -13,6 +13,10 @@
 #               選択したタスクを所要時間の見積もりでN個に分け、K番目(1始まり)だけを
 #               実行する。ビルドとDB起動は分割せず、必要な組すべてで実行する。
 #               CIで複数のジョブに分けて流すためのもの
+#   -f, --fail-fast
+#               どれか1つのタスクが失敗した時点で、走っているタスクを止めて終了する
+#               (TEST_ALL_STRICT=1ではSKIPも失敗に数える)。止めたタスクと始めなかった
+#               タスクはsummaryで失敗に数える
 #   -l, --list  実行するタスクの一覧を表示して終了する
 #   -h, --help  このヘルプを表示する
 #
@@ -585,8 +589,26 @@ start_ready_tasks() {
   done
 }
 
+# --fail-fast: 走っているタスクを止め、始めていないタスクはそのまま残す
+# (print_summaryで「did not run」として失敗に数える)
+stop_running_tasks() {
+  local name
+  local why="$1 ${STATE[$1]}ed"
+  [ "${STATE[$1]}" = skip ] && why="$1 was skipped (TEST_ALL_STRICT=1)"
+  echo "[$(stamp)] STOP  $why; stopping the running tasks (--fail-fast)"
+  for name in "${!STATE[@]}"; do
+    if [ "${STATE[$name]}" = running ]; then
+      # 途中で止めたログ(と autotest の .dir/)を本当の失敗と見分けられるように
+      echo "=== stopped by --fail-fast ($why)" >> "$(log_of "$name")"
+      kill -TERM -- "-${PID[$name]}" 2> /dev/null || kill -TERM "${PID[$name]}" 2> /dev/null
+      STATE[$name]=stopped
+    fi
+  done
+  wait
+}
+
 run_scheduler() {
-  local name alive
+  local name alive failed=
   RUNNING=0
   while :; do
     start_ready_tasks
@@ -602,9 +624,18 @@ run_scheduler() {
       *)
         wait "${PID[$name]}"
         finish_task "$name" $?
+        if [ "$FAIL_FAST" = 1 ] && [ -z "$failed" ] && { [ "${STATE[$name]}" = fail ] ||
+          { [ "${STATE[$name]}" = skip ] && [ "${TEST_ALL_STRICT:-0}" = 1 ]; }; }; then
+          failed=$name
+        fi
         ;;
       esac
     done
+    # 同じ回に終わったタスクの結果を受け取ってから止める
+    if [ -n "$failed" ]; then
+      stop_running_tasks "$failed"
+      return
+    fi
   done
 }
 
@@ -637,6 +668,10 @@ print_summary() {
     fail)
       fail=$((fail + 1))
       printf '  FAIL  %-32s %s\n' "$name" "$(log_of "$name")"
+      ;;
+    stopped)
+      fail=$((fail + 1))
+      printf '  FAIL  %-32s %s\n' "$name" "stopped (--fail-fast)"
       ;;
     *)
       # 走らずに残ったタスクは成功ではない
@@ -698,6 +733,7 @@ INCLUDE=()
 EXCLUDE=()
 LIST=0
 SHARD=
+FAIL_FAST=0
 while [ $# -gt 0 ]; do
   case $1 in
   -j | -t | -x | -s | --shard)
@@ -719,6 +755,7 @@ while [ $# -gt 0 ]; do
     SHARD=$2
     shift
     ;;
+  -f | --fail-fast) FAIL_FAST=1 ;;
   -l | --list) LIST=1 ;;
   -h | --help)
     usage
