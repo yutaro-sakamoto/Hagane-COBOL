@@ -58,7 +58,7 @@ K番目は,このディレクトリのファイルへのシンボリックリン
 
 ## Windowsでテストを実行する
 
-WindowsのCIは,`windows-test (1)`,`windows-test (2)`,`windows-test (3)`の3つのジョブでテストを実行する.
+WindowsのCIは,`windows-test (1)`〜`windows-test (4)`の4つのジョブでテストを実行する.
 グループ分けは`.github/workflows/pull-request.yml`と`push.yml`のmatrixで定義し,ジョブの中身は`.github/workflows/windows-test.yml`である.
 各ジョブは`../win/run-tests.sh`に項目の一覧を渡し,いくつかずつ並列に実行する.項目には次のものを指定できる.
 

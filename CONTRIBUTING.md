@@ -57,7 +57,7 @@ Notes:
 
 The Linux CI jobs run in container images that have the packages the build and the tests need already installed. They are built from [`ci/images/`](ci/images), whose `install-deps.sh` lists the packages; to add a package, change that script, and the next CI run builds a new image. See [ci/images/README.md](ci/images/README.md).
 
-The Windows CI runs the tests in three jobs (`windows-test (1)`, `windows-test (2)` and `windows-test (3)`), each with [`win/run-tests.sh`](win/run-tests.sh). The same script runs the tests on your own Windows machine in Git Bash; see [tests/README.md](tests/README.md#running-tests-on-windows).
+The Windows CI runs the tests in four jobs (`windows-test (1)` to `windows-test (4)`), each with [`win/run-tests.sh`](win/run-tests.sh). The same script runs the tests on your own Windows machine in Git Bash; see [tests/README.md](tests/README.md#running-tests-on-windows).
 
 If you change `test-all` or `win/run-tests.sh`, run their tests in [`ci-tests/`](ci-tests) and add tests for the behavior you changed: `bash ci-tests/test-all.test.sh` (Linux only) and `bash ci-tests/run-tests.test.sh` (Linux or Git Bash on Windows). They run the real scripts with fake tasks and suites, need no build and take about two and a half minutes; `T_FILTER='<pattern>'` runs only the test functions whose names match. CI runs them, together with `shellcheck --severity=error` on the scripts, in the `test-runners` jobs (`.github/workflows/test-runners.yml`).
 

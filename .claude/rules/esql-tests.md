@@ -14,7 +14,7 @@ ESQLのautotestスイート（esql-basic等）はPostgreSQLが要るため通常
 チェックイン済みの`embed_db_info.sh`は変更しない。`initdb`がPATHにも`/usr/lib/postgresql/*/bin`にも無ければ`TEST_ALL_PG_BIN`で指定する。
 個別のスイートだけなら`./test-all esql:sjis:esql-basic`、UTF-8版は`esql:utf8:esql-utf8`。
 PostgreSQLが見つからなければ起動時に警告が出て`esql:*`はSKIPになる(`TEST_ALL_STRICT=1`でなければ失敗扱いにはならない)。ESQL以外だけを回したいときは`./test-all -x 'esql:*' -x 'pg:*'`。
-Windowsでは`win/start-test-postgresql.ps1`でクラスタを起動し、`win/run-tests.sh`に6スイートを別々の項目として渡す(例: `esql-basic esql-sqlca`)。スクリプトがスイートごとに`test-all`と同じ名前の専用DB(`esql-basic`→`t_basic`)を`createdb`で作り、`ESQL_TEST_DB_NAME`を渡して実行するので並列に走る(CIの`windows-test (1)`〜`(3)`ジョブと同じ。`./esql-basic`を手で直接実行した場合は既定の`testdb`を使う。手順は`tests/README.md`の「Running tests on Windows」)。
+Windowsでは`win/start-test-postgresql.ps1`でクラスタを起動し、`win/run-tests.sh`に6スイートを別々の項目として渡す(例: `esql-basic esql-sqlca`)。スクリプトがスイートごとに`test-all`と同じ名前の専用DB(`esql-basic`→`t_basic`)を`createdb`で作り、`ESQL_TEST_DB_NAME`を渡して実行するので並列に走る(CIの`windows-test (1)`〜`(4)`ジョブと同じ。`./esql-basic`を手で直接実行した場合は既定の`testdb`を使う。手順は`tests/README.md`の「Running tests on Windows」)。
 
 in-treeのビルドで直接回したい場合は、sudoなしで私設クラスタを起動してローカル実行できる。バージョンやバイナリのパス、DBユーザ名は環境に合わせて読み替えること。
 

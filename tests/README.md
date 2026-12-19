@@ -61,8 +61,8 @@ against the Shift_JIS Windows build.
 
 ## Running tests on Windows
 
-The Windows CI runs the tests in three jobs, `windows-test (1)`,
-`windows-test (2)` and `windows-test (3)`, defined by the matrix
+The Windows CI runs the tests in four jobs, `windows-test (1)` to
+`windows-test (4)`, defined by the matrix
 in `.github/workflows/pull-request.yml` and `push.yml` and run by
 `.github/workflows/windows-test.yml`. Each job calls `../win/run-tests.sh`,
 which takes a list of items and runs a few of them at a time:

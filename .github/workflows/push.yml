@@ -78,7 +78,7 @@ jobs:
       matrix:
         os: ["ubuntu:26.04"]
         charset: ["sjis", "utf8"]
-        shard: ["1/2", "2/2"]
+        shard: ["1/3", "2/3", "3/3"]
     uses: ./.github/workflows/test-all.yml
     permissions:
       contents: read
@@ -119,7 +119,7 @@ jobs:
       image: ${{ needs.ci-image.outputs.ubuntu }}
 
   # Each group runs in one job with win/run-tests.sh, two items at a time.
-  # The groups take about the same time (about 8 minutes, from the averages
+  # The groups take about the same time (about 6 minutes, expected from the averages
   # of 4 runs on the Windows runners); within a group the long items come
   # first. Each ESQL suite uses a database of its own, so they are spread over
   # the groups to fill them up. esql-utf8 is missing on purpose: it needs a
@@ -131,13 +131,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # run is in two parts (run@K/N): its tests split by number
           - group: "1"
-            tests: "file-lock5 file-lock4 file-lock2 misc nist:ST esql-misc nist:IC"
+            tests: "file-lock5 run@2/2 file-lock2 syntax nist:SM esql-sqlca"
           - group: "2"
-            tests: "file-lock3 nist:NC nist:SQ command-line-options nist:IF nist:IX syntax multithread esql-cobol-data esql-sqlca esql-multithread esql-sql-data"
-          # run in two parts (run@K/N): its tests split by number
+            tests: "file-lock3 misc command-line-options nist:ST data-rep nist:RL multithread esql-cobol-data esql-multithread esql-sql-data"
           - group: "3"
-            tests: "file-lock run@1/2 run@2/2 jp-compat data-rep nist:RL nist:SM esql-basic nist:OB nist:SG"
+            tests: "file-lock nist:NC jp-compat nist:IF nist:IC nist:OB"
+          - group: "4"
+            tests: "file-lock4 run@1/2 nist:SQ nist:IX esql-misc esql-basic nist:SG"
     name: windows-test (${{ matrix.group }})
     uses: ./.github/workflows/windows-test.yml
     with:
