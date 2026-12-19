@@ -460,7 +460,8 @@ fmt_duration() {
 }
 
 # 所要時間の固定の見積もり(秒)。GitHub Actionsの4コアのrunnerで、4タスクを同時に
-# 流したときの実測(8ジョブの平均)を丸めたもの。長いものから先に始めるのと、
+# 流したときの実測(3分割のCIの2回分24ジョブで、OSと文字コードを通した平均)を
+# 丸めたもの。長いものから先に始めるのと、
 # --shardの分割に使う。どの環境でも同じ値になるので、どのジョブでも--shardの
 # 分け方が一致する
 static_duration() {
@@ -475,34 +476,33 @@ static_duration() {
     return
   fi
   case $name in
-  test:*:run) echo 550 ;;
-  test:*:file-lock) echo 430 ;;
-  test:*:file-lock5) echo 415 ;;
+  test:*:run) echo 615 ;;
+  test:*:file-lock5) echo 340 ;;
+  test:*:file-lock) echo 330 ;;
   test:*:cobj-idx) echo 315 ;;
-  test:*:file-lock2) echo 260 ;;
-  test:*:file-lock3) echo 250 ;;
-  test:*:cobol_utf8) echo 230 ;;
-  test:*:jp-compat) echo 225 ;;
-  test:*:file-lock4) echo 220 ;;
-  test:*:misc) echo 215 ;;
-  test:*:i18n_sjis) echo 180 ;;
-  test:*:command-line-options) echo 160 ;;
-  test:*:data-rep) echo 50 ;;
-  test:*:multithread) echo 45 ;;
+  test:*:file-lock3 | test:*:misc) echo 255 ;;
+  test:*:i18n_sjis) echo 225 ;;
+  test:*:file-lock2 | test:*:file-lock4) echo 215 ;;
+  test:*:cobol_utf8 | test:*:jp-compat) echo 210 ;;
+  test:*:command-line-options) echo 120 ;;
+  test:*:data-rep) echo 40 ;;
+  test:*:multithread) echo 35 ;;
   test:*) echo 30 ;;
-  nist:*:NC) echo 175 ;;
-  nist:*:SQ) echo 170 ;;
-  nist:*:IX) echo 130 ;;
-  nist:*:ST) echo 80 ;;
-  nist:*:IF) echo 75 ;;
-  nist:*:RL) echo 65 ;;
+  nist:*:NC) echo 235 ;;
+  nist:*:SQ) echo 125 ;;
+  nist:*:IX) echo 110 ;;
+  nist:*:IF) echo 80 ;;
+  nist:*:ST) echo 75 ;;
+  nist:*:RL) echo 60 ;;
   nist:*:IC) echo 35 ;;
   nist:*:CM | nist:*:DB | nist:*:RW) echo 2 ;;
-  nist:*) echo 20 ;;
-  esql:*:esql-misc) echo 45 ;;
+  nist:*) echo 15 ;;
+  esql:*:esql-utf8) echo 40 ;;
+  esql:*:esql-misc | esql:*:esql-basic) echo 35 ;;
+  esql:*:esql-cobol-data) echo 30 ;;
   esql:*) echo 20 ;;
-  unit:*) echo 115 ;;
-  smoke:*) echo 15 ;;
+  unit:*) echo 110 ;;
+  smoke:*) echo 10 ;;
   build:*) echo 50 ;;
   *) echo 40 ;;
   esac

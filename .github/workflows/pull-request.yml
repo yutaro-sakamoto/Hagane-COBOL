@@ -56,6 +56,9 @@ jobs:
       matrix:
         os: ["ubuntu:26.04", "almalinux:9"]
         charset: ["sjis", "utf8"]
+        # GitHub runs at most 20 jobs of the account at a time. With 12
+        # test-all jobs, the 4 Windows test jobs and the other checks, a 4th
+        # shard makes the jobs wait for a runner longer than it saves.
         shard: ["1/3", "2/3", "3/3"]
     uses: ./.github/workflows/test-all.yml
     permissions:
@@ -92,10 +95,11 @@ jobs:
       image: ${{ needs.ci-image.outputs.ubuntu }}
 
   # Each group runs in one job with win/run-tests.sh, two items at a time.
-  # The groups take about the same time (about 6 minutes, expected from the averages
-  # of 4 runs on the Windows runners); within a group the long items come
-  # first. Each ESQL suite uses a database of its own, so they are spread over
-  # the groups to fill them up. esql-utf8 is missing on purpose: it needs a
+  # The groups take about the same time (about 6 minutes, expected from the
+  # averages of 6 runs on the Windows runners); within a group the long items come
+  # first. Each ESQL suite uses a database of its own, so they run in
+  # parallel; they are kept in groups 3 and 4, so that groups 1 and 2 do not
+  # start PostgreSQL. esql-utf8 is missing on purpose: it needs a
   # compiler configured with --enable-utf8, and the Windows build is Shift_JIS
   # only.
   windows-test:
@@ -106,13 +110,13 @@ jobs:
         include:
           # run is in two parts (run@K/N): its tests split by number
           - group: "1"
-            tests: "file-lock5 run@2/2 file-lock2 syntax nist:SM esql-sqlca"
+            tests: "file-lock5 jp-compat misc nist:ST nist:RL nist:SG"
           - group: "2"
-            tests: "file-lock3 misc command-line-options nist:ST data-rep nist:RL multithread esql-cobol-data esql-multithread esql-sql-data"
+            tests: "file-lock4 run@2/2 file-lock2 nist:IX data-rep nist:OB"
           - group: "3"
-            tests: "file-lock nist:NC jp-compat nist:IF nist:IC nist:OB"
+            tests: "file-lock3 file-lock nist:IF nist:SM syntax esql-misc esql-basic nist:IC esql-cobol-data"
           - group: "4"
-            tests: "file-lock4 run@1/2 nist:SQ nist:IX esql-misc esql-basic nist:SG"
+            tests: "run@1/2 nist:NC nist:SQ command-line-options multithread esql-sqlca esql-multithread esql-sql-data"
     name: windows-test (${{ matrix.group }})
     uses: ./.github/workflows/windows-test.yml
     with:
