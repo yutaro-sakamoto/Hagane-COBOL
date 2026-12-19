@@ -117,5 +117,6 @@ jobs:
         path: |
           tests/win-logs/*.log
           tests/*.dir/
+          tests/*.p[0-9]*/*.dir/
           tests/cobol85/*/report.txt
         if-no-files-found: warn

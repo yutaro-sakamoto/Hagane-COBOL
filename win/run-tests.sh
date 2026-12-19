@@ -14,6 +14,11 @@
 #   ITEM is one of
 #     SUITE           an autotest suite in tests/ (run, misc, esql-basic, ...)
 #     nist:MODULE     a NIST COBOL85 module in tests/cobol85/ (nist:NC, ...)
+#     SUITE@K/N       part K of N of an autotest suite: its tests split by
+#                     number into N parts (run@1/2 run@2/2). Each part runs in
+#                     tests/SUITE.pK/, which has links to (in Git Bash, copies
+#                     of) the files of tests/, as some tests refer to
+#                     ../../SUITE.src/. Not for the ESQL suites
 #     A+B+...         several items run one after another in the same slot
 #
 #   An ESQL suite (esql-*) creates a database of its own (esql-basic ->
@@ -65,10 +70,42 @@ run_item() {
     echo "database: $db"
     (cd "$TOP/tests" && ESQL_TEST_DB_NAME=$db "./$1" -j"$2")
     ;;
+  *@*)
+    run_part "${1%@*}" "${1#*@}" "$2"
+    ;;
   *)
     (cd "$TOP/tests" && "./$1" -j"$2")
     ;;
   esac
+}
+
+# run_part SUITE K/N AUTOTEST_JOBS: the tests of part K of N, by number, in
+# tests/SUITE.pK/ (-C), so that the parts of a suite do not share SUITE.dir
+# and SUITE.log. The same as the split suites of test-all.
+run_part() {
+  local suite=$1 k=${2%/*} n=${2#*/} total from to dir f
+  cd "$TOP/tests" || return 1
+  total=$("./$suite" -l | grep -cE '^ *[0-9]+: ')
+  [ "$total" -gt 0 ] || {
+    echo "no tests listed by ./$suite -l"
+    return 1
+  }
+  from=$(((k - 1) * total / n + 1))
+  to=$((k * total / n))
+  if [ "$from" -gt "$to" ]; then
+    echo "no tests in part $k of $n ($total tests)"
+    return 0
+  fi
+  dir=$suite.p$k
+  rm -rf "$dir"
+  mkdir "$dir" || return 1
+  for f in *; do
+    # not the results of the suites (some may be running) nor the NIST tests
+    case $f in *.dir | *.log | *.p[0-9]* | win-logs | cobol85) continue ;; esac
+    ln -s "$PWD/$f" "$dir/$f" || return 1
+  done
+  echo "tests $from-$to of $total"
+  "./$suite" -C "$dir" -j"$3" "$from-$to"
 }
 
 # The database of an ESQL suite. The tests put "DB@HOST:PORT" in a PIC X(30),
@@ -139,7 +176,7 @@ if [ $# -eq 0 ]; then
 fi
 
 stamp() { date +%H:%M:%S; }
-log_of() { echo "$LOGDIR/$(echo "$1" | tr ':+' '_-').log"; }
+log_of() { echo "$LOGDIR/$(echo "$1" | sed 'y|:+@/|_-_-|').log"; }
 
 # Each slot writes its result to the file named after it, so two slots with
 # the same log name would overwrite each other's result: a failure could be
@@ -148,7 +185,7 @@ LOGDIR=$TOP/tests/win-logs
 seen=" "
 for slot in "$@"; do
   IFS=+ read -r -a parts <<< "$slot"
-  for key in "log:$(echo "$slot" | tr ':+' '_-')" "${parts[@]}"; do
+  for key in "log:$(echo "$slot" | sed 'y|:+@/|_-_-|')" "${parts[@]}"; do
     case $seen in
     *" $key "*)
       echo "given twice: ${key#log:}" >&2
@@ -156,6 +193,49 @@ for slot in "$@"; do
       ;;
     esac
     seen="$seen$key "
+  done
+done
+
+# The parts of a suite (SUITE@K/N): a valid K/N, the same N for all parts of
+# a suite, and not the whole suite as well, which would run its tests twice
+parts_of=" "
+for slot in "$@"; do
+  IFS=+ read -r -a parts <<< "$slot"
+  for item in "${parts[@]}"; do
+    case $item in
+    *@*)
+      suite=${item%@*}
+      if ! [[ ${item#*@} =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] ||
+        [ "${BASH_REMATCH[1]}" -gt "${BASH_REMATCH[2]}" ]; then
+        echo "$item: the part needs K/N with 1 <= K <= N" >&2
+        exit 2
+      fi
+      case $suite in nist:* | esql-* | *@*)
+        echo "$item: only the autotest suites other than ESQL can be split" >&2
+        exit 2
+        ;;
+      esac
+      case $parts_of in
+      *" $suite@${BASH_REMATCH[2]} "*) ;;
+      *" $suite@"*)
+        echo "$item: the parts of $suite are given with different N" >&2
+        exit 2
+        ;;
+      *) parts_of="$parts_of$suite@${BASH_REMATCH[2]} " ;;
+      esac
+      ;;
+    esac
+  done
+done
+for slot in "$@"; do
+  IFS=+ read -r -a parts <<< "$slot"
+  for item in "${parts[@]}"; do
+    case $parts_of in
+    *" $item@"*)
+      echo "$item is given both whole and in parts" >&2
+      exit 2
+      ;;
+    esac
   done
 done
 

@@ -491,6 +491,65 @@ w_esql_database_names_must_differ() {
   assert_eq "$(cat "$T_MARK/events")" "" "nothing runs"
 }
 
+# mk_split_suite NAME COUNT: a stand-in for an autotest suite of COUNT tests
+# that answers -l and, with -C DIR, logs the directory and the range
+mk_split_suite() {
+  mkdir -p "$TREE/tests/$1.src"
+  touch "$TREE/tests/$1.src/marker"
+  printf '%s\n' '#!/bin/bash' \
+    "if [ \"\$1\" = -l ]; then" \
+    "  for ((i = 1; i <= $2; i++)); do printf '%4d: f.at:%d    test %d\n' \$i \$i \$i; done" \
+    '  exit 0' \
+    'fi' \
+    "echo \"\$(date +%s%N) start $1\$4\" >> \"\$T_MARK/events\"" \
+    '[ "$1" = -C ] || exit 9' \
+    'cd "$2" || exit 9' \
+    "[ -f $1.src/marker ] || exit 8" \
+    '[ -e cobol85 ] && exit 7' \
+    'echo "$(basename "$PWD") $3 $4" >> "$T_MARK/ranges"' \
+    'sleep 1' \
+    "echo \"\$(date +%s%N) end $1\$4\" >> \"\$T_MARK/events\"" > "$TREE/tests/$1"
+  chmod +x "$TREE/tests/$1"
+}
+
+w_suite_parts_run_every_test_once() {
+  make_tree
+  mk_split_suite run 7
+  run -- -j 3 run@1/2 run@2/2
+  assert_eq "$RC" 0 "exit status"
+  assert_eq "$(sort "$T_MARK/ranges" | tr '\n' ' ')" "run.p1 -j3 1-3 run.p2 -j3 4-7 " \
+    "the directories, -j and the ranges"
+  assert_eq "$(max_concurrency "$T_MARK/events")" 2 "the parts run at the same time"
+  assert_contains "$OUT" "PASS  run@1/2"
+  assert_contains "$(cat "$(LOGS)/run_1-2.log")" "tests 1-3 of 7"
+  assert_contains "$(cat "$(LOGS)/run_2-2.log")" "tests 4-7 of 7"
+}
+
+w_suite_part_failure_fails() {
+  make_tree
+  mk_split_suite run 4
+  # the part without its .src fails like a broken test
+  rm -r "$TREE/tests/run.src"
+  run -- run@1/2 run@2/2
+  assert_eq "$RC" 1 "exit status"
+  assert_contains "$OUT" "FAIL  run@1/2"
+  assert_contains "$OUT" "FAIL  run@2/2"
+}
+
+w_suite_parts_are_checked() {
+  make_tree
+  mk_split_suite run 4
+  mk_suite esql-basic 0 0
+  local args
+  for args in "run run@1/2" "run@1/2 run@2/2+run" "run@1/2 run@2/3" "run@3/2" "run@0/2" \
+    "run@1/x" "nist:NC@1/2" "esql-basic@1/2" "run@1/2 run@1/2"; do
+    # shellcheck disable=SC2086
+    run -- $args
+    assert_eq "$RC" 2 "exit status for $args"
+  done
+  assert_eq "$(cat "$T_MARK/events")" "" "nothing runs"
+}
+
 # The groups of the Windows CI: every item once, and the same in both workflows.
 # The groups use no A+B sequences, so the items are split at spaces only.
 w_windows_ci_groups() {
@@ -504,7 +563,7 @@ w_windows_ci_groups() {
     assert_eq "$items" "$pr" "the items of $wf.yml and pull-request.yml"
   done
   local want
-  want=$(printf '%s\n' run misc syntax data-rep jp-compat command-line-options multithread \
+  want=$(printf '%s\n' run@1/2 run@2/2 misc syntax data-rep jp-compat command-line-options multithread \
     file-lock file-lock2 file-lock3 file-lock4 file-lock5 \
     esql-basic esql-sqlca esql-cobol-data esql-misc esql-sql-data esql-multithread \
     nist:NC nist:SQ nist:IX nist:IF nist:ST nist:RL nist:IC nist:SM nist:SG nist:OB | sort)

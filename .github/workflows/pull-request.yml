@@ -92,8 +92,8 @@ jobs:
       image: ${{ needs.ci-image.outputs.ubuntu }}
 
   # Each group runs in one job with win/run-tests.sh, two items at a time.
-  # The groups take about the same time (about 9 minutes, from the durations
-  # measured on the Windows runners); within a group the long items come
+  # The groups take about the same time (about 8 minutes, from the averages
+  # of 4 runs on the Windows runners); within a group the long items come
   # first. Each ESQL suite uses a database of its own, so they are spread over
   # the groups to fill them up. esql-utf8 is missing on purpose: it needs a
   # compiler configured with --enable-utf8, and the Windows build is Shift_JIS
@@ -105,11 +105,12 @@ jobs:
       matrix:
         include:
           - group: "1"
-            tests: "file-lock3 jp-compat command-line-options file-lock2 nist:SQ nist:IX nist:IF esql-misc esql-cobol-data nist:OB"
+            tests: "file-lock5 file-lock4 file-lock2 misc nist:ST esql-misc nist:IC"
           - group: "2"
-            tests: "run file-lock4 data-rep nist:ST nist:RL nist:IC syntax nist:SM nist:SG esql-sqlca"
+            tests: "file-lock3 nist:NC nist:SQ command-line-options nist:IF nist:IX syntax multithread esql-cobol-data esql-sqlca esql-multithread esql-sql-data"
+          # run in two parts (run@K/N): its tests split by number
           - group: "3"
-            tests: "file-lock5 file-lock misc nist:NC multithread esql-basic esql-sql-data esql-multithread"
+            tests: "file-lock run@1/2 run@2/2 jp-compat data-rep nist:RL nist:SM esql-basic nist:OB nist:SG"
     name: windows-test (${{ matrix.group }})
     uses: ./.github/workflows/windows-test.yml
     with:
