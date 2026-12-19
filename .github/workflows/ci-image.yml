@@ -1,0 +1,117 @@
+name: CI images
+
+# The Linux test jobs run in containers that need a few dozen packages, and
+# installing them took 20 seconds to 4 minutes a job. This workflow finds,
+# or builds once, images with those packages already installed
+# (ci/images/<os>/), and the jobs run in them.
+#
+# The tag of an image is a hash of its directory, so a change to a Dockerfile
+# or an install-deps.sh gets an image of its own, built by the first run that
+# needs it, and a run never uses an image made from other files. The
+# scheduled ci-image-refresh.yml rebuilds the images daily, to pick up
+# package updates.
+#
+# An output is empty when the image is neither there nor can be pushed (for
+# example on a pull request from a fork, whose token cannot write packages).
+# The jobs then install the packages themselves, as they did without images.
+
+on:
+  workflow_call:
+    inputs:
+      rebuild:
+        description: "Build and push the images even if they exist"
+        required: false
+        type: boolean
+        default: false
+    outputs:
+      ubuntu:
+        description: "The image for ubuntu:26.04, or empty"
+        value: ${{ jobs.image.outputs.ubuntu }}
+      almalinux:
+        description: "The image for almalinux:9, or empty"
+        value: ${{ jobs.image.outputs.almalinux }}
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      ubuntu: ${{ steps.images.outputs.ubuntu }}
+      almalinux: ${{ steps.images.outputs.almalinux }}
+    steps:
+      - name: Checkout Hagane COBOL
+        uses: actions/checkout@v7
+
+      # A pull request from a fork cannot push packages: do not spend minutes
+      # building an image that cannot be pushed
+      - name: Log in to GitHub Container Registry
+        id: login
+        if: github.event.pull_request.head.repo.full_name == '' || github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+
+      # Both images are looked up, and built if needed, at the same time. The
+      # outputs name the image by digest, so that every job of the run, and a
+      # rerun of a failed job, gets the same image even if
+      # ci-image-refresh.yml pushes a new one under the tag meanwhile.
+      - name: Find or build the images
+        id: images
+        env:
+          REBUILD: ${{ inputs.rebuild }}
+          OWNER: ${{ github.repository_owner }}
+          REPOSITORY: ${{ github.repository }}
+          LOGGED_IN: ${{ steps.login.outcome }}
+        run: |
+          owner=${OWNER,,}
+          digest_of() {
+            docker buildx imagetools inspect "$1" --format '{{json .Manifest}}' |
+              python3 -c 'import json, sys; print(json.load(sys.stdin)["digest"])'
+          }
+          # find_or_build KEY NAME: writes the image of ci/images/NAME, or
+          # nothing, to $RUNNER_TEMP/KEY
+          find_or_build() {
+            local key=$1 name=$2 dir=ci/images/$2 hash ref digest
+            hash=$(cd "$dir" && find . -type f -print0 | LC_ALL=C sort -z |
+              xargs -0 sha256sum | sha256sum | cut -c1-16)
+            ref=ghcr.io/$owner/hagane-cobol-ci:$name-$hash
+            : > "$RUNNER_TEMP/$key"
+            if [ "$REBUILD" != true ] && docker manifest inspect "$ref" > /dev/null 2>&1; then
+              echo "$ref is there"
+            elif [ "$LOGGED_IN" = success ] &&
+              docker build --pull \
+                --label "org.opencontainers.image.source=https://github.com/$REPOSITORY" \
+                -t "$ref" "$dir" > "$RUNNER_TEMP/$key.build.log" 2>&1 &&
+              docker push "$ref" > /dev/null; then
+              echo "built and pushed $ref"
+            else
+              [ -f "$RUNNER_TEMP/$key.build.log" ] && tail -n 50 "$RUNNER_TEMP/$key.build.log"
+              echo "::warning title=ci-image::no image $ref; the jobs install the packages themselves"
+              return 1
+            fi
+            if digest=$(digest_of "$ref") && [ -n "$digest" ]; then
+              echo "${ref%:*}@$digest" > "$RUNNER_TEMP/$key"
+            else
+              echo "$ref" > "$RUNNER_TEMP/$key"
+            fi
+          }
+          find_or_build ubuntu ubuntu-26.04 & ubuntu=$!
+          find_or_build almalinux almalinux-9 & almalinux=$!
+          status=0
+          wait $ubuntu || status=1
+          wait $almalinux || status=1
+          for key in ubuntu almalinux; do
+            echo "$key=$(cat "$RUNNER_TEMP/$key")" | tee -a "$GITHUB_OUTPUT"
+          done
+          # The daily rebuild has no other way to tell that it is broken
+          if [ "$REBUILD" = true ]; then
+            exit $status
+          fi

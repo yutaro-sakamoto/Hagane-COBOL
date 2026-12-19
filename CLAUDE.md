@@ -73,7 +73,7 @@ tests/以下の構成:
 
 - 作業ツリー(未コミットの変更と、無視されていない未追跡ファイルを含む)を`.test-all/tree-*`に複製し、
   そこでShift_JIS版とUTF-8版のコンパイラをビルドする。in-treeのビルド結果や`local/`には触れない。UTF-8版の`touch cobj/*.m4`も自動で行う。
-- タスクはautotestの各スイート(`test:{sjis,utf8}:<スイート>`)、NIST COBOL85(`nist:{sjis,utf8}:<モジュール>`)、
+- タスクはautotestの各スイート(`test:{sjis,utf8}:<スイート>`。長いスイートは`SPLIT_TESTS`の指定で番号順に分割され、`run`は`test:{sjis,utf8}:run.1`と`run.2`の2タスクになる)、NIST COBOL85(`nist:{sjis,utf8}:<モジュール>`)、
   ESQL(`esql:*`。`initdb`/`pg_ctl`で専用のPostgreSQLを起動するのでPostgreSQLのサーバーバイナリが要る)、
   libcobjの単体テスト(`unit:libcobj`)、Spring Bootのsmoke test(`smoke:spring-boot`)。
   静的解析(linter)は含まない(それぞれのCIワークフローで走る)。
@@ -82,15 +82,18 @@ tests/以下の構成:
 - 使い方の詳細はスクリプト冒頭のコメント(`./test-all -h`)。よく使うのは次のとおり。
 
 ```bash
-./test-all -l                          # タスクの一覧
-./test-all 'test:sjis:run' 'nist:*:NC' # パターン(bashのglob)で選んで実行
-./test-all -x 'nist:*'                 # 除外して実行
-./test-all -j 8 -t 4 'test:utf8:*'     # 同時タスク数 / autotestの-j
-./test-all -x 'esql:*' -x 'pg:*'       # ESQLタスクとPostgreSQLの起動を外す
+./test-all -l                            # タスクの一覧
+./test-all 'test:sjis:run.*' 'nist:*:NC' # パターン(bashのglob)で選んで実行
+./test-all -x 'nist:*'                   # 除外して実行
+./test-all -j 8 -t 4 'test:utf8:*'       # 同時タスク数 / autotestの-j
+./test-all -x 'esql:*' -x 'pg:*'         # ESQLタスクとPostgreSQLの起動を外す
 ```
 
-- ログは`.test-all/logs/<タスク名の:を_に置換>.log`(例: `test_sjis_run.log`)。autotestの失敗の詳細は
-  `.test-all/tree-{sjis,utf8}/tests/<スイート>.dir/`に残る。
+- 分割したスイートには`test:sjis:run`のような元の名前のタスクは無い(このパターンはどのタスクにも一致せずエラーになる)。
+  まとめて選ぶときは`'test:sjis:run.*'`とする。
+- ログは`.test-all/logs/<タスク名の:を_に置換>.log`(例: `test_sjis_run.1.log`)。autotestの失敗の詳細は
+  `.test-all/tree-{sjis,utf8}/tests/<スイート>.dir/`に残る。分割したスイートのK番目は`tests/<スイート>.p<K>/`の中で
+  実行されるので、`.test-all/tree-{sjis,utf8}/tests/<スイート>.p<K>/<スイート>.dir/`に残る。
   `.test-all/`は実行中でなければ`rm -rf .test-all`で消してよい。
 - 環境によって手元の結果がCIと変わるもの(コードの問題ではない):
   - Dockerが無いと、`unit:libcobj`はSKIPになる(Testcontainersを使うテストがあるため。一部だけ実行することはしない)。
@@ -118,7 +121,9 @@ WindowsのGit Bashで`run-tests.test.sh`を実行する。
 
 ### CIの既知のフレーク
 
-LinuxのテストはOS × 文字コード(sjis, utf8) × シャード(1/2, 2/2)のmatrixで`test-all`を呼ぶジョブに集約されており、ジョブ名は`test-all (ubuntu:26.04, sjis, 1/2) / test`のような形になる(AlmaLinux 9のジョブはpull_requestでのみ走る)。失敗したジョブは失敗タスクのログを折りたたみグループで出力し、`.test-all/logs/`とautotestの`.dir/`を`test-all-ubuntu-26.04-sjis-1-2`のような名前のアーティファクトにアップロードする。
+LinuxのテストはOS × 文字コード(sjis, utf8) × シャード(1/2, 2/2)のmatrixで`test-all`を呼ぶジョブに集約されており、ジョブ名は`test-all (ubuntu:26.04, sjis, 1/2) / test`のような形になる(AlmaLinux 9のジョブはpull_requestでのみ走る)。失敗したジョブは失敗タスクのログを折りたたみグループで出力し、`.test-all/logs/`とautotestの`.dir/`(分割したスイートの`tests/*.p<K>/*.dir/`を含む)を`test-all-ubuntu-26.04-sjis-1-2`のような名前のアーティファクトにアップロードする。
+
+`test-all`と`windows-generate-test-scripts`のジョブは、必要なパッケージをインストール済みのCI用イメージ(`ghcr.io/<owner>/hagane-cobol-ci:<OS>-<ハッシュ>`、元は`ci/images/{ubuntu-26.04,almalinux-9}/`の`Dockerfile`と`install-deps.sh`)の中で動く。テストジョブの前に`.github/workflows/ci-image.yml`(ジョブ`ci-image / image`)が、ディレクトリの中身のハッシュをタグにしたイメージをGitHub Container Registryで探し、無ければビルドしてpushする(`ci/images/`を変えた直後の1回は数分長くなる)。`.github/workflows/ci-image-refresh.yml`が毎日同じタグで作り直してパッケージの更新を取り込む。イメージが無くpushもできないとき(forkからのpull requestなど)は`ci-image`が警告を出し、ジョブはベースのイメージ(`ubuntu:26.04`/`almalinux:9`)で自分でインストールする(`test-all`は`install-deps.sh`を実行し、`windows-generate-test-scripts`はautotestのスクリプト生成に要る数個のパッケージだけを入れる)。パッケージを追加するときは`install-deps.sh`を変更する(`test-all.yml`には書かない)。詳細は`ci/images/README.md`。
 
 WindowsのテストはWindowsのビルドとテストスクリプト生成のあと、`.github/workflows/windows-test.yml`を3グループのmatrixで呼ぶジョブ(`windows-test (1)`、`windows-test (2)`、`windows-test (3)`)で走る。各ジョブは`win/run-tests.sh -P 2 -j 4 -t 1200 <項目...>`を実行する(項目はautotestのスイート名、`nist:<モジュール>`、同じ枠で順に流す`A+B`形式。詳細はスクリプト冒頭のコメント)。ESQLスイートは`test-all`と同じ名前の専用DB(`esql-basic`→`t_basic`)を`createdb`で作り`ESQL_TEST_DB_NAME`を渡して実行するので並列に走り、3グループに分散している(どのグループもPostgreSQLを起動する)。項目ごとのログは`tests/win-logs/<項目>.log`、失敗した項目はログ末尾に`FAIL`で並び折りたたみグループでログが出る。`-t`は項目ごとの制限時間(秒)で、これを超えた項目は`TIMEOUT <項目> (1200s)`の行を出して失敗し(ログ末尾は`=== <項目> timed out after 1200s`)、他の項目はそのまま続く。失敗時のアーティファクトは`windows-test-<グループ>-log`(`tests/win-logs/`、`tests/*.dir/`、NISTの`report.txt`)。
 

@@ -224,11 +224,16 @@ do_autotest() {
   }
   from=$(((k - 1) * total / n + 1))
   to=$((k * total / n))
+  if [ "$from" -gt "$to" ]; then
+    echo "no tests in part $k of $n ($total tests)"
+    return 0
+  fi
   dir=$name.p$k
   rm -rf "$dir"
   mkdir "$dir" || return 1
   for f in *; do
-    case $f in "$name".dir | "$name".log | "$name".p[0-9]*) continue ;; esac
+    # 自分と他のスイートの結果(実行中のものもある)にはリンクしない
+    case $f in *.dir | *.log | *.p[0-9]*) continue ;; esac
     ln -s "$PWD/$f" "$dir/$f" || return 1
   done
   echo "tests $from-$to of $total"

@@ -131,8 +131,13 @@ the ESQL tasks and the PostgreSQL startup on purpose.
 
 The task names of the suites in this directory are `test:sjis:<suite>` and
 `test:utf8:<suite>`, and the ESQL suites are `esql:sjis:<suite>` and
-`esql:utf8:esql-utf8`. The log of each task is
+`esql:utf8:esql-utf8`. The long suites listed in `SPLIT_TESTS` of `test-all`
+are split by test number into several tasks: `run` is `test:sjis:run.1` and
+`test:sjis:run.2` (and the same for `utf8`), selected together with
+`'test:sjis:run.*'`. Part K runs in `<suite>.pK/` (with `-C`), which has
+symbolic links to the files of this directory. The log of each task is
 `.test-all/logs/<task name with ':' replaced by '_'>.log`, and the details of
-failed test groups stay in `.test-all/tree-{sjis,utf8}/tests/<suite>.dir/`.
+failed test groups stay in `.test-all/tree-{sjis,utf8}/tests/<suite>.dir/`
+(`.test-all/tree-{sjis,utf8}/tests/<suite>.pK/<suite>.dir/` for a split suite).
 Run `./test-all -h` for all options. See also the "Run tests" section of
 [CONTRIBUTING.md](../CONTRIBUTING.md).

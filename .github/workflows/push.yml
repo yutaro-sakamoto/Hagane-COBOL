@@ -59,8 +59,20 @@ jobs:
 
   # Builds and runs the Linux tests with ./test-all. Each job builds one
   # compiler (Shift_JIS or UTF-8) and runs half of its tests.
+  # Images with the packages the Linux test jobs need (ci/images/)
+  # It does not wait for check-workflows: it only reads ci/images/, and the
+  # jobs that use the images wait for both.
+  ci-image:
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/ci-image.yml
+
+  # If ci-image fails, its outputs are empty and the jobs install the
+  # packages themselves: the tests still run.
   test-all:
-    needs: check-workflows
+    needs: [check-workflows, ci-image]
+    if: ${{ !cancelled() && needs.check-workflows.result == 'success' }}
     strategy:
       fail-fast: false
       matrix:
@@ -68,10 +80,14 @@ jobs:
         charset: ["sjis", "utf8"]
         shard: ["1/2", "2/2"]
     uses: ./.github/workflows/test-all.yml
+    permissions:
+      contents: read
+      packages: read
     with:
       os: ${{ matrix.os }}
       charset: ${{ matrix.charset }}
       shard: ${{ matrix.shard }}
+      image: ${{ matrix.os == 'ubuntu:26.04' && needs.ci-image.outputs.ubuntu || matrix.os == 'almalinux:9' && needs.ci-image.outputs.almalinux || '' }}
 
   coverage:
     needs: check-workflows
@@ -93,8 +109,14 @@ jobs:
       upload-artifacts: true
 
   windows-generate-test-scripts:
-    needs: check-workflows
+    needs: [check-workflows, ci-image]
+    if: ${{ !cancelled() && needs.check-workflows.result == 'success' }}
+    permissions:
+      contents: read
+      packages: read
     uses: ./.github/workflows/windows-generate-test-scripts.yml
+    with:
+      image: ${{ needs.ci-image.outputs.ubuntu }}
 
   # Each group runs in one job with win/run-tests.sh, two items at a time.
   # The groups take about the same time (about 9 minutes, from the durations

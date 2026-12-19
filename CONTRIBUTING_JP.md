@@ -34,17 +34,18 @@ Pull Request提出時には、./formatを実行してリポジトリ内のコー
 CIはトップディレクトリの[`./test-all`](test-all)でHagane COBOLをビルドしてLinux向けのテストを実行しています。手元のLinux環境でも同じテストを実行できます。
 作業ツリーの内容(未コミットの変更と、無視されていない未追跡ファイルを含む)を`.test-all/`以下に複製し、そこでShift_JIS版とUTF-8版のコンパイラをビルドして、選択したタスクを並列に実行します。そのため作業ツリー内のビルド結果や`local/`には影響しません。
 タスクには、autotestの各スイート(`test:sjis:*`、`test:utf8:*`)、NIST COBOL85(`nist:*`)、ESQLのテスト(`esql:*`)、libcobjの単体テスト(`unit:libcobj`)、Spring Bootのsmoke test(`smoke:spring-boot`)があります。静的解析は含まれません(それぞれのCIワークフローで実行されます)。
+長いスイートは、テストを分担する複数のタスクに分けて実行します。`run`は`test:sjis:run.1`と`test:sjis:run.2`(`utf8`も同様)になるので、両方を選ぶには`'test:sjis:run.*'`と指定します。`'test:sjis:run'`はどのタスクにも一致しません。
 
 ```
-./test-all -l                          # タスクの一覧を表示する
-./test-all 'test:sjis:run' 'nist:*:NC' # パターンに一致するタスクを実行する
-./test-all -x 'nist:*'                 # パターンに一致するタスクを除いて実行する
+./test-all -l                            # タスクの一覧を表示する
+./test-all 'test:sjis:run.*' 'nist:*:NC' # パターンに一致するタスクを実行する
+./test-all -x 'nist:*'                   # パターンに一致するタスクを除いて実行する
 ```
 
 全タスクの実行には時間がかかるため、push前には変更に関係するタスクだけを実行し、全体はCIに任せるのが現実的です。
 `-j`、`-t`、`--shard`などすべてのオプションはスクリプト冒頭のコメント(`./test-all -h`)を参照してください。
 どのタスクにも一致しないパターンはエラーになります。終了コードは、全タスクが成功すれば0、そうでなければ1(実行できなかったタスクも失敗に数えます)、オプションの誤りは2です。
-各タスクのログは`.test-all/logs/<タスク名の':'を'_'に置き換えた名前>.log`に出力され、失敗したautotestの詳細は`.test-all/tree-{sjis,utf8}/tests/<スイート名>.dir/`に残ります。
+各タスクのログは`.test-all/logs/<タスク名の':'を'_'に置き換えた名前>.log`に出力され、失敗したautotestの詳細は`.test-all/tree-{sjis,utf8}/tests/<スイート名>.dir/`に残ります(分割したスイートのK番目は`.test-all/tree-{sjis,utf8}/tests/<スイート名>.pK/<スイート名>.dir/`)。
 実行中でなければ、`.test-all/`は`rm -rf .test-all`で削除できます。
 
 注意点:
@@ -54,6 +55,8 @@ CIはトップディレクトリの[`./test-all`](test-all)でHagane COBOLをビ
 * Dockerが無い環境では、`unit:libcobj`は`SKIP`になります(一部のテストがTestcontainersを使うため)。
 * `nkf`がインストールされていない場合、`test:utf8:cobol_utf8`はスキップされます。
 * `localhost:5432`で何かが待ち受けていると、`esql:sjis:esql-sqlca`は失敗します。
+
+LinuxのCIのジョブは、ビルドとテストに必要なパッケージをインストール済みのコンテナイメージの中で動きます。イメージは[`ci/images/`](ci/images)から作られ、パッケージの一覧はそこにある`install-deps.sh`です。パッケージを追加するときはこのスクリプトを変更してください。次のCIの実行で新しいイメージが作られます。詳細は[ci/images/README.md](ci/images/README.md)を参照してください。
 
 WindowsのCIは3つのジョブ(`windows-test (1)`、`windows-test (2)`、`windows-test (3)`)でテストを実行し、各ジョブは[`win/run-tests.sh`](win/run-tests.sh)を使います。手元のWindows環境でも、Git Bashから同じスクリプトでテストを実行できます。手順は[tests/README_JP.md](tests/README_JP.md#windowsでテストを実行する)を参照してください。
 

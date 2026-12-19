@@ -47,8 +47,12 @@ PostgreSQLのサーバのバイナリ(`initdb`/`pg_ctl`)が無い場合,`test-al
 
 このディレクトリのスイートのタスク名は`test:sjis:<スイート名>`と`test:utf8:<スイート名>`,
 ESQLのスイートは`esql:sjis:<スイート名>`と`esql:utf8:esql-utf8`である.
+`test-all`の`SPLIT_TESTS`にある長いスイートは,テストの番号で複数のタスクに分ける.
+`run`は`test:sjis:run.1`と`test:sjis:run.2`(`utf8`も同様)になり,`'test:sjis:run.*'`でまとめて選べる.
+K番目は,このディレクトリのファイルへのシンボリックリンクを置いた`<スイート名>.pK/`の中で(`-C`で)実行する.
 各タスクのログは`.test-all/logs/<タスク名の':'を'_'に置き換えた名前>.log`に出力され,
-失敗したテストグループの詳細は`.test-all/tree-{sjis,utf8}/tests/<スイート名>.dir/`に残る.
+失敗したテストグループの詳細は`.test-all/tree-{sjis,utf8}/tests/<スイート名>.dir/`
+(分割したスイートでは`.test-all/tree-{sjis,utf8}/tests/<スイート名>.pK/<スイート名>.dir/`)に残る.
 すべてのオプションは`./test-all -h`で確認できる.
 [CONTRIBUTING_JP.md](../CONTRIBUTING_JP.md)の「テストの実行」も参照.
 

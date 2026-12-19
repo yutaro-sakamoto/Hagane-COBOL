@@ -33,17 +33,18 @@ We strongly recommend using [Visual Studio Code with Dev Containers](https://cod
 CI builds Hagane COBOL and runs the Linux tests with [`./test-all`](test-all) in the top directory, and you can run the same tests on your own Linux machine with it.
 It copies the work tree (including uncommitted changes and untracked files that are not ignored) to `.test-all/`, builds the Shift_JIS and UTF-8 compilers there, and runs the selected tasks in parallel, so the build in your work tree and `local/` are left untouched.
 The tasks are the autotest suites (`test:sjis:*`, `test:utf8:*`), NIST COBOL85 (`nist:*`), the ESQL tests (`esql:*`), the unit tests of libcobj (`unit:libcobj`) and the Spring Boot smoke test (`smoke:spring-boot`). The static analysis is not included; it runs in its own CI workflows.
+Long suites are split into several tasks that each run a share of the tests: `run` is `test:sjis:run.1` and `test:sjis:run.2` (and the same for `utf8`), so select both with `'test:sjis:run.*'`; `'test:sjis:run'` matches no task.
 
 ```
-./test-all -l                          # list the tasks
-./test-all 'test:sjis:run' 'nist:*:NC' # run the tasks matching the patterns
-./test-all -x 'nist:*'                 # run all tasks except the matching ones
+./test-all -l                            # list the tasks
+./test-all 'test:sjis:run.*' 'nist:*:NC' # run the tasks matching the patterns
+./test-all -x 'nist:*'                   # run all tasks except the matching ones
 ```
 
 Running all tasks takes a long time, so a practical flow is to run the tasks related to your change before pushing and leave the full set to CI.
 See the comment at the top of the script (`./test-all -h`) for all options such as `-j`, `-t` and `--shard`.
 A pattern that matches no task is an error. The exit code is 0 if all tasks pass, 1 otherwise (tasks that could not run count as failures) and 2 for invalid options.
-The log of each task is written to `.test-all/logs/<task name with ':' replaced by '_'>.log`, and the details of failed autotest cases stay in `.test-all/tree-{sjis,utf8}/tests/<suite>.dir/`.
+The log of each task is written to `.test-all/logs/<task name with ':' replaced by '_'>.log`, and the details of failed autotest cases stay in `.test-all/tree-{sjis,utf8}/tests/<suite>.dir/` (for part K of a split suite, `.test-all/tree-{sjis,utf8}/tests/<suite>.pK/<suite>.dir/`).
 You can delete `.test-all/` with `rm -rf .test-all` when no run is active.
 
 Notes:
@@ -53,6 +54,8 @@ Notes:
 * Without Docker, `unit:libcobj` is reported as `SKIP`, since some of its tests use Testcontainers.
 * `test:utf8:cobol_utf8` is skipped if `nkf` is not installed.
 * `esql:sjis:esql-sqlca` fails if something listens on `localhost:5432`.
+
+The Linux CI jobs run in container images that have the packages the build and the tests need already installed. They are built from [`ci/images/`](ci/images), whose `install-deps.sh` lists the packages; to add a package, change that script, and the next CI run builds a new image. See [ci/images/README.md](ci/images/README.md).
 
 The Windows CI runs the tests in three jobs (`windows-test (1)`, `windows-test (2)` and `windows-test (3)`), each with [`win/run-tests.sh`](win/run-tests.sh). The same script runs the tests on your own Windows machine in Git Bash; see [tests/README.md](tests/README.md#running-tests-on-windows).
 
