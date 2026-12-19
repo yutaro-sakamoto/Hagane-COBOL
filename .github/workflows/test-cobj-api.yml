@@ -30,10 +30,12 @@ jobs:
         with:
           name: hagane-cobol-${{ env.ARTIFACT_NAME }}-opt_${{ inputs.configure-args }}
 
+      # These tests run through Gradle, which needs JDK 17 or later. The other
+      # test jobs check that the translated programs run on Java 11.
       - uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
-          java-version: '11'
+          java-version: '21'
 
       - name: Install dependencies on Ubuntu 26.04
         if: inputs.os == 'ubuntu:26.04'

@@ -1,12 +1,13 @@
 # Install on Windows
 
 Hagane COBOL is built with Visual Studio (for `cobj.exe`) and a JDK (for `libcobj.jar`).
-It is tested with OpenJDK 21.
+Building `libcobj.jar` requires JDK 17 or later, and `libcobj.jar` and the translated programs run on Java 11 or later.
+It is tested by building with OpenJDK 21 and running the translated programs on Java 11.
 
 ## 1. Prepare the tools
 
 1. Install [Visual Studio](https://visualstudio.microsoft.com/) with the **Desktop development with C++** workload.
-2. Install a [JDK](https://adoptium.net/).
+2. Install a [JDK](https://adoptium.net/) 17 or later.
 3. Download the source code of the [latest release](https://github.com/yutaro-sakamoto/Hagane-COBOL/releases) and extract it.
 
 ## 2. Build cobj.exe

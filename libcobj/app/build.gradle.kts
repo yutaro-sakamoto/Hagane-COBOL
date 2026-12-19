@@ -9,9 +9,7 @@ plugins {
     id("com.github.johnrengelman.shadow") version "8.1.1"
     id("com.diffplug.spotless") version "7.2.1"
     id("java")
-    // 0.36.0 and later require Gradle to run on Java 17, but libcobj is also
-    // built with Java 11 (AlmaLinux 9). Dependabot does not raise it past 0.35.x.
-    id("com.vanniktech.maven.publish") version "0.35.0"
+    id("com.vanniktech.maven.publish") version "0.37.0"
     pmd
     id("com.github.spotbugs") version "6.5.13"
     jacoco
@@ -193,6 +191,14 @@ tasks {
     named("spotbugsJavadocI18nTest") { enabled = false }
     compileJava {
         options.encoding = "UTF-8"
+        // libcobj.jar runs on Java 11 and later. Gradle and its plugins need a
+        // newer JDK to run (see README.md), so the JDK that builds libcobj is
+        // not the one it targets. `release` (unlike sourceCompatibility and
+        // targetCompatibility) also compiles against the Java 11 API, so a
+        // call to an API added after Java 11 fails here instead of with
+        // NoSuchMethodError on a Java 11 runtime. Gradle also records it as the
+        // JVM version required by the artifact published to Maven Central.
+        options.release.set(11)
     }
     compileTestJava {
         options.encoding = "UTF-8"
@@ -226,11 +232,6 @@ configurations {
     testRuntimeOnly {
         exclude(group = "org.slf4j", module = "slf4j-simple")
     }
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
 }
 
 pmd {
