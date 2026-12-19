@@ -63,7 +63,7 @@ The logo and icon images in [website/public/brand/](./website/public/brand/) are
 * Running `libcobj.jar` and the programs translated by `cobj` requires Java 11 or later.
 * Building Hagane COBOL from source requires JDK 17 or later, because Gradle, which builds `libcobj.jar` during `make`, needs it to run.
 
-Hagane COBOL is tested with the following platforms. On each of them, `libcobj.jar` is built with JDK 21 and the translated programs are run on Java 11.
+Hagane COBOL is tested with the following platforms. On each of them, `libcobj.jar` is built with JDK 21 and the translated programs are run on Java 11. On Ubuntu 26.04 and AlmaLinux 9, the unit tests of libcobj are also run on Java 11.
 
 | OS | JDK (build) | Java (run) |
 | -- | -- | -- |

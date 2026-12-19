@@ -30,12 +30,15 @@ jobs:
         with:
           name: hagane-cobol-${{ env.ARTIFACT_NAME }}-opt_${{ inputs.configure-args }}
 
-      # These tests run through Gradle, which needs JDK 17 or later. The other
-      # test jobs check that the translated programs run on Java 11.
+      # Gradle needs JDK 17 or later to run, but libcobj supports Java 11, so
+      # install both: the last one (21) runs Gradle, and the unit tests run on
+      # Java 11 (testJavaHome in libcobj/app/build.gradle.kts).
       - uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
-          java-version: '21'
+          java-version: |
+            11
+            21
 
       - name: Install dependencies on Ubuntu 26.04
         if: inputs.os == 'ubuntu:26.04'
@@ -56,5 +59,11 @@ jobs:
           make install
 
       - name: Run tests cobj-api
-        run:
+        env:
+          ORG_GRADLE_PROJECT_testJavaHome: ${{ env.JAVA_HOME_11_X64 }}
+        run: |
+          if ! "$ORG_GRADLE_PROJECT_testJavaHome/bin/java" -version 2>&1 | tee /dev/stderr | grep -q 'version "11\.'; then
+            echo "::error::testJavaHome is not a Java 11 home: '$ORG_GRADLE_PROJECT_testJavaHome'"
+            exit 1
+          fi
           make test-cobj-api
