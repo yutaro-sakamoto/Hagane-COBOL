@@ -542,12 +542,23 @@ w_suite_parts_are_checked() {
   mk_suite esql-basic 0 0
   local args
   for args in "run run@1/2" "run@1/2 run@2/2+run" "run@1/2 run@2/3" "run@3/2" "run@0/2" \
-    "run@1/x" "nist:NC@1/2" "esql-basic@1/2" "run@1/2 run@1/2"; do
+    "run@1/x" "nist:NC@1/2" "esql-basic@1/2" "run@1/2 run@1/2" "@1/2"; do
     # shellcheck disable=SC2086
     run -- $args
     assert_eq "$RC" 2 "exit status for $args"
   done
   assert_eq "$(cat "$T_MARK/events")" "" "nothing runs"
+}
+
+# Leaving out a part runs the other parts and warns about the missing one
+w_missing_suite_part_is_warned() {
+  make_tree
+  mk_split_suite run 4
+  run -- run@2/3
+  assert_eq "$RC" 0 "exit status"
+  assert_contains "$OUT" "warning: run@1/3 is not given" "warning for part 1"
+  assert_contains "$OUT" "warning: run@3/3 is not given" "warning for part 3"
+  case $OUT in *"run@2/3 is not given"*) fail "warned about the given part" ;; esac
 }
 
 # The groups of the Windows CI: every item once, and the same in both workflows.

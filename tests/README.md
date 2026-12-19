@@ -69,6 +69,14 @@ which takes a list of items and runs a few of them at a time:
 
 - `SUITE` -- an autotest suite of this directory (`run`, `misc`, `esql-basic`, ...)
 - `nist:MODULE` -- a NIST COBOL85 module in `cobol85/` (`nist:NC`, ...)
+- `SUITE@K/N` -- part K of N of an autotest suite: its tests are split by
+  number into N parts (`run@1/2 run@2/2`), as the split suites of
+  `../test-all` are. Each part runs in `SUITE.pK/`, which has links to the
+  files of this directory (copies in Git Bash, where `ln -s` copies) other
+  than the results of the suites and `cobol85/`, as some tests refer to
+  `../../SUITE.src/`. The CI runs `run` in two parts. Not for the NIST modules
+  or the ESQL suites; a bad `K/N`, parts of one suite with different N, and a
+  suite given both whole and in parts are errors before anything runs
 - `A+B+...` -- items run one after another in the same slot
 
 Each ESQL suite (`esql-*`) gets a database of its own, with the same name as
@@ -89,11 +97,12 @@ each autotest suite. `-t SECONDS` is the time limit of each item (default
 1200, which CI also uses): an item that runs longer is stopped, reported as
 `TIMEOUT <item> (<n>s)` and counted as failed, its log ends with
 `=== <item> timed out after <n>s`, and the other items go on. The output of each item goes to
-`win-logs/<item>.log` (`:` and `+` in the name are replaced by `_` and `-`),
-and the failed items are listed at the end. In GitHub Actions their logs are
-also printed in collapsible groups, and a failed job uploads `win-logs/`,
-the `*.dir/` directories and the NIST `report.txt` files as the artifact
-`windows-test-<group>-log`.
+`win-logs/<item>.log` (`:` and `@` in the name are replaced by `_`, and `+`
+and `/` by `-`: `run@1/2` -> `win-logs/run_1-2.log`), and the failed items are
+listed at the end. In GitHub Actions their logs are also printed in
+collapsible groups, and a failed job uploads `win-logs/`, the `*.dir/`
+directories (including the `*.pK/*.dir/` of the parts of a suite) and the
+NIST `report.txt` files as the artifact `windows-test-<group>-log`.
 
 The script also works on your own Windows machine in Git Bash. Install Hagane
 COBOL with `win/make-install.ps1`, put the generated test scripts and

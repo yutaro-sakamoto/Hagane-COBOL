@@ -205,6 +205,10 @@ for slot in "$@"; do
     case $item in
     *@*)
       suite=${item%@*}
+      if [ -z "$suite" ]; then
+        echo "$item: the part needs the name of a suite" >&2
+        exit 2
+      fi
       if ! [[ ${item#*@} =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] ||
         [ "${BASH_REMATCH[1]}" -gt "${BASH_REMATCH[2]}" ]; then
         echo "$item: the part needs K/N with 1 <= K <= N" >&2
@@ -223,6 +227,17 @@ for slot in "$@"; do
         ;;
       *) parts_of="$parts_of$suite@${BASH_REMATCH[2]} " ;;
       esac
+      given_parts="${given_parts:- }$item "
+      ;;
+    esac
+  done
+done
+# Leaving out a part is allowed (to rerun one part by hand), but its tests
+# do not run, so say so
+for sn in $parts_of; do
+  for ((k = 1; k <= ${sn#*@}; k++)); do
+    case $given_parts in *" ${sn%@*}@$k/${sn#*@} "*) ;; *)
+      echo "warning: ${sn%@*}@$k/${sn#*@} is not given; its tests do not run" >&2
       ;;
     esac
   done
