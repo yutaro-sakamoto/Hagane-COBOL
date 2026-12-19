@@ -1,6 +1,7 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import com.vanniktech.maven.publish.JavaLibrary
 import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.SourcesJar
 import org.cyclonedx.Version as CycloneDxVersion
 import org.cyclonedx.model.Component
 
@@ -9,9 +10,7 @@ plugins {
     id("com.github.johnrengelman.shadow") version "8.1.1"
     id("com.diffplug.spotless") version "7.2.1"
     id("java")
-    // 0.36.0 and later require Gradle to run on Java 17, but libcobj is also
-    // built with Java 11 (AlmaLinux 9). Dependabot does not raise it past 0.35.x.
-    id("com.vanniktech.maven.publish") version "0.35.0"
+    id("com.vanniktech.maven.publish") version "0.37.0"
     pmd
     id("com.github.spotbugs") version "6.5.13"
     jacoco
@@ -193,9 +192,19 @@ tasks {
     named("spotbugsJavadocI18nTest") { enabled = false }
     compileJava {
         options.encoding = "UTF-8"
+        // libcobj.jar runs on Java 11 and later. Gradle and its plugins need a
+        // newer JDK to run (see README.md), so the JDK that builds libcobj is
+        // not the one it targets. `release` (unlike sourceCompatibility and
+        // targetCompatibility) also compiles against the Java 11 API, so a
+        // call to an API added after Java 11 fails here instead of with
+        // NoSuchMethodError on a Java 11 runtime. Gradle also records it as the
+        // JVM version required by the artifact published to Maven Central.
+        options.release.set(11)
     }
     compileTestJava {
         options.encoding = "UTF-8"
+        // The tests also run on Java 11 (see testJavaHome below).
+        options.release.set(11)
     }
 }
 
@@ -226,11 +235,6 @@ configurations {
     testRuntimeOnly {
         exclude(group = "org.slf4j", module = "slf4j-simple")
     }
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
 }
 
 pmd {
@@ -284,7 +288,7 @@ tasks.cyclonedxDirectBom {
 //   ORG_GRADLE_PROJECT_signingInMemoryKey / ORG_GRADLE_PROJECT_signingInMemoryKeyPassword
 //     The ASCII-armored GPG private key and its passphrase.
 mavenPublishing {
-    configure(JavaLibrary(javadocJar = JavadocJar.Javadoc(), sourcesJar = true))
+    configure(JavaLibrary(javadocJar = JavadocJar.Javadoc(), sourcesJar = SourcesJar.Sources()))
     publishToMavenCentral()
     // Maven Central requires signatures. Without a key (for example
     // publishToMavenLocal on a developer's machine), publish unsigned.
@@ -381,9 +385,20 @@ tasks.test {
 	}
 }
 
+// The JDK that runs the unit tests. Gradle needs JDK 17 or later, but libcobj
+// supports Java 11, so the CI (test-cobj-api.yml) runs the tests on Java 11
+// with `-PtestJavaHome=<Java 11 home>` (or ORG_GRADLE_PROJECT_testJavaHome).
+// Without it, the tests run on the JDK that runs Gradle. A relative path is
+// resolved against this project. It expects the Unix layout (bin/java); the
+// Windows workflows do not set it.
+val testJavaHome = providers.gradleProperty("testJavaHome").filter { it.isNotBlank() }
+
 tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
+    if (testJavaHome.isPresent) {
+        executable = file(testJavaHome.get()).resolve("bin/java").absolutePath
+    }
     finalizedBy(tasks.jacocoTestReport)
 }
 
