@@ -54,7 +54,7 @@ K番目は,このディレクトリのファイルへのシンボリックリン
 各タスクのログは`.test-all/logs/<タスク名の':'を'_'に置き換えた名前>.log`に出力され,
 失敗したテストグループの詳細は`.test-all/tree-{sjis,utf8}/tests/<スイート名>.dir/`
 (分割したスイートでは`.test-all/tree-{sjis,utf8}/tests/<スイート名>.pK/<スイート名>.dir/`)に残る.
-`-f`/`--fail-fast`(CIで使っている)を指定すると,最初に失敗したタスクの時点で全体を止める.
+`-f`/`--fail-fast`(CIでは使っていない)を指定すると,最初に失敗したタスクの時点で全体を止める.
 止めたタスクと始めなかったタスクは,summaryで失敗として表示される(`stopped (--fail-fast)`,`did not run (pending)`).
 すべてのオプションは`./test-all -h`で確認できる.
 [CONTRIBUTING_JP.md](../CONTRIBUTING_JP.md)の「テストの実行」も参照.

@@ -80,7 +80,7 @@ tests/以下の構成:
   選んだタスクが依存するビルドやDB起動は自動で追加される。どのタスクにも一致しないパターンはエラー(終了コード2)。
 - 終了コードは全タスク成功で0、それ以外は1(オプションの誤りは2)。実行されなかったタスクも失敗に数える。
 - `-f`/`--fail-fast`を付けると、最初のタスクが失敗した時点(`TEST_ALL_STRICT=1`ではSKIPも失敗扱い)で走っているタスクを止めて終了コード1で終わる。
-  summaryでは、止めたタスクは`FAIL <タスク名> stopped (--fail-fast)`、始めなかったタスクは`did not run (pending)`と表示され、どちらも失敗に数える。CIはこのオプションを付けて実行する。
+  summaryでは、止めたタスクは`FAIL <タスク名> stopped (--fail-fast)`、始めなかったタスクは`did not run (pending)`と表示され、どちらも失敗に数える。止めたタスクのログ末尾には`=== stopped by --fail-fast (<理由>)`が付く。CIはこのオプションを使わない(全部の失敗を見るため)。
 - 使い方の詳細はスクリプト冒頭のコメント(`./test-all -h`)。よく使うのは次のとおり。
 
 ```bash
@@ -124,13 +124,13 @@ WindowsのGit Bashで`run-tests.test.sh`を実行する。
 
 ### CIの既知のフレーク
 
-LinuxのテストはOS × 文字コード(sjis, utf8) × シャード(1/3, 2/3, 3/3)のmatrixで`test-all`を呼ぶジョブに集約されており、ジョブ名は`test-all (ubuntu:26.04, sjis, 1/3) / test`のような形になる(AlmaLinux 9のジョブはpull_requestでのみ走る)。各ジョブは`./test-all --fail-fast --shard K/N`を実行するので、ジョブ内で最初に失敗したタスクの時点で残りを止めて終わる。summaryには止めたタスク(`stopped (--fail-fast)`)と始めなかったタスク(`did not run (pending)`)も`FAIL`で並ぶが、これらは本当に落ちたわけではなくログも出ない(止めたタスクのログ末尾には`=== stopped by --fail-fast`が付く)。失敗したジョブは本当に失敗したタスクのログだけを折りたたみグループで出力し、`.test-all/logs/`とautotestの`.dir/`(分割したスイートの`tests/*.p<K>/*.dir/`を含む)を`test-all-ubuntu-26.04-sjis-1-3`のような名前のアーティファクトにアップロードする。
+LinuxのテストはOS × 文字コード(sjis, utf8) × シャード(1/3, 2/3, 3/3)のmatrixで`test-all`を呼ぶジョブに集約されており、ジョブ名は`test-all (ubuntu:26.04, sjis, 1/3) / test`のような形になる(AlmaLinux 9のジョブはpull_requestでのみ走る)。失敗したジョブは失敗タスクのログを折りたたみグループで出力し、`.test-all/logs/`とautotestの`.dir/`(分割したスイートの`tests/*.p<K>/*.dir/`を含む)を`test-all-ubuntu-26.04-sjis-1-3`のような名前のアーティファクトにアップロードする。
 
 `test-all`と`windows-generate-test-scripts`のジョブは、必要なパッケージをインストール済みのCI用イメージ(`ghcr.io/<owner>/hagane-cobol-ci:<OS>-<ハッシュ>`、元は`ci/images/{ubuntu-26.04,almalinux-9}/`の`Dockerfile`と`install-deps.sh`)の中で動く。テストジョブの前に`.github/workflows/ci-image.yml`(ジョブ`ci-image / image`)が、ディレクトリの中身のハッシュをタグにしたイメージをGitHub Container Registryで探し、無ければビルドしてpushする(`ci/images/`を変えた直後の1回は数分長くなる)。`.github/workflows/ci-image-refresh.yml`が毎日同じタグで作り直してパッケージの更新を取り込む。イメージが無くpushもできないとき(forkからのpull requestなど)は`ci-image`が警告を出し、ジョブはベースのイメージ(`ubuntu:26.04`/`almalinux:9`)で自分でインストールする(`test-all`は`install-deps.sh`を実行し、`windows-generate-test-scripts`はautotestのスクリプト生成に要る数個のパッケージだけを入れる)。パッケージを追加するときは`install-deps.sh`を変更する(`test-all.yml`には書かない)。詳細は`ci/images/README.md`。
 
 WindowsのテストはWindowsのビルドとテストスクリプト生成のあと、`.github/workflows/windows-test.yml`を4グループのmatrixで呼ぶジョブ(`windows-test (1)`〜`windows-test (4)`)で走る。各ジョブは`win/run-tests.sh -P 2 -j 4 -t 1200 <項目...>`を実行する(項目はautotestのスイート名、`nist:<モジュール>`、スイートを番号順にN分割したK番目の`<スイート>@K/N`、同じ枠で順に流す`A+B`形式。詳細はスクリプト冒頭のコメント)。`run`は`run@1/2`と`run@2/2`に分割し、`run@1/2`はグループ4、`run@2/2`はグループ1で走る。分割した部分は`tests/<スイート>.p<K>/`(`tests/`のファイルへのリンク。Git Bashではコピー)の中で実行される。NISTのモジュールとESQLスイートは分割できない。ESQLスイートは`test-all`と同じ名前の専用DB(`esql-basic`→`t_basic`)を`createdb`で作り`ESQL_TEST_DB_NAME`を渡して実行するので並列に走り、グループ1・2・4に分散している(ESQLを含むグループだけがPostgreSQLを起動する)。項目ごとのログは`tests/win-logs/<項目>.log`(`:`と`@`は`_`、`+`と`/`は`-`に置換。`run@1/2`は`run_1-2.log`)、失敗した項目はログ末尾に`FAIL`で並び折りたたみグループでログが出る。`-t`は項目ごとの制限時間(秒)で、これを超えた項目は`TIMEOUT <項目> (1200s)`の行を出して失敗し(ログ末尾は`=== <項目> timed out after 1200s`)、他の項目はそのまま続く。失敗時のアーティファクトは`windows-test-<グループ>-log`(`tests/win-logs/`、`tests/*.dir/`、分割した部分の`tests/*.p<K>/*.dir/`、NISTの`report.txt`)。
 
-AlmaLinux 9のfile-lock系スイート(`test-all (almalinux:9, ...)`ジョブ内の`test:*:file-lock*`タスク)が`COB4J_REAL_JAVA does not point at a real java`を大量に出して落ちることがある。コード変更なしの再実行で成功するリポジトリ全体の既存問題。自分の変更を疑う前に失敗ログ(またはアーティファクトを`gh run download`したもの)で確認し、該当すれば`gh run rerun <run-id> --failed`する。なお`test-all`のmatrixは`fail-fast: false`なので、1ジョブが落ちても他のジョブはcancelされない(`./test-all`の`--fail-fast`が止めるのはそのジョブの中のタスクだけ)。
+AlmaLinux 9のfile-lock系スイート(`test-all (almalinux:9, ...)`ジョブ内の`test:*:file-lock*`タスク)が`COB4J_REAL_JAVA does not point at a real java`を大量に出して落ちることがある。コード変更なしの再実行で成功するリポジトリ全体の既存問題。自分の変更を疑う前に失敗ログ(またはアーティファクトを`gh run download`したもの)で確認し、該当すれば`gh run rerun <run-id> --failed`する。なお`test-all`のmatrixは`fail-fast: false`なので、1ジョブが落ちても他のジョブはcancelされない。
 
 ## コード変更終了後
 

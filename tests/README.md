@@ -149,7 +149,7 @@ symbolic links to the files of this directory. The log of each task is
 `.test-all/logs/<task name with ':' replaced by '_'>.log`, and the details of
 failed test groups stay in `.test-all/tree-{sjis,utf8}/tests/<suite>.dir/`
 (`.test-all/tree-{sjis,utf8}/tests/<suite>.pK/<suite>.dir/` for a split suite).
-With `-f`/`--fail-fast` (used by CI), the first failed task stops
+With `-f`/`--fail-fast` (not used by CI), the first failed task stops
 the run; the stopped tasks and the tasks not started are listed as failures
 (`stopped (--fail-fast)`, `did not run (pending)`) in the summary.
 Run `./test-all -h` for all options. See also the "Run tests" section of
