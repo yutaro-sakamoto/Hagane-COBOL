@@ -97,23 +97,24 @@ jobs:
     uses: ./.github/workflows/windows-generate-test-scripts.yml
 
   # Each group runs in one job with win/run-tests.sh, two items at a time.
-  # The groups take about the same time; within a group the long items come
-  # first. The ESQL suites share one database, so they run one after another
-  # (joined with +). esql-utf8 is missing on purpose: it needs a compiler
-  # configured with --enable-utf8, and the Windows build is Shift_JIS only.
+  # The groups take about the same time (about 9 minutes, from the durations
+  # measured on the Windows runners); within a group the long items come
+  # first. Each ESQL suite uses a database of its own, so they are spread over
+  # the groups to fill them up. esql-utf8 is missing on purpose: it needs a
+  # compiler configured with --enable-utf8, and the Windows build is Shift_JIS
+  # only.
   windows-test:
     needs: [windows-build, windows-generate-test-scripts]
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: other-1
-            tests: "run misc file-lock3 command-line-options data-rep multithread syntax"
-          - group: other-2
-            tests: "file-lock file-lock5 file-lock4 jp-compat file-lock2"
-          # Same order as the old Linux ESQL job, which also shared one database
-          - group: nist-esql
-            tests: "esql-basic+esql-sqlca+esql-cobol-data+esql-misc+esql-sql-data+esql-multithread nist:NC nist:SQ nist:IX nist:IF nist:ST nist:RL nist:IC nist:SM nist:SG nist:OB"
+          - group: "1"
+            tests: "file-lock3 jp-compat command-line-options file-lock2 nist:SQ nist:IX nist:IF esql-misc esql-cobol-data nist:OB"
+          - group: "2"
+            tests: "run file-lock4 data-rep nist:ST nist:RL nist:IC syntax nist:SM nist:SG esql-sqlca"
+          - group: "3"
+            tests: "file-lock5 file-lock misc nist:NC multithread esql-basic esql-sql-data esql-multithread"
     name: windows-test (${{ matrix.group }})
     uses: ./.github/workflows/windows-test.yml
     with:

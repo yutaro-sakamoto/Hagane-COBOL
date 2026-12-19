@@ -14,8 +14,12 @@
 #   ITEM is one of
 #     SUITE           an autotest suite in tests/ (run, misc, esql-basic, ...)
 #     nist:MODULE     a NIST COBOL85 module in tests/cobol85/ (nist:NC, ...)
-#     A+B+...         several items run one after another in the same slot.
-#                     Use it for the ESQL suites, which share one database.
+#     A+B+...         several items run one after another in the same slot
+#
+#   An ESQL suite (esql-*) creates a database of its own (esql-basic ->
+#   t_basic) and runs against it, so the ESQL suites can run at the same time.
+#   It needs the server of win/start-test-postgresql.ps1 running and the
+#   PostgreSQL client tools: PG_BIN, PGBIN, PATH or C:/Program Files/PostgreSQL.
 #
 #   Items start in the order given, so put the long ones first. An item given
 #   twice is an error.
@@ -47,10 +51,67 @@ run_item() {
       grep "Successfully executed:" report.txt | grep -q "100.00%"
     )
     ;;
+  esql-*)
+    # Each ESQL suite gets a database of its own (see esql_db_name), so that
+    # the suites can run at the same time without their tables colliding.
+    # tests/embed_db_info.sh substitutes ESQL_TEST_DB_NAME for DB_NAME.
+    local db
+    db=$(esql_db_name "$1")
+    "$PG_BIN/dropdb" -h localhost -p "$DB_PORT" -U "$DB_USER" --if-exists "$db" &&
+      "$PG_BIN/createdb" -h localhost -p "$DB_PORT" -U "$DB_USER" "$db" || {
+      echo "could not create the database $db"
+      return 1
+    }
+    echo "database: $db"
+    (cd "$TOP/tests" && ESQL_TEST_DB_NAME=$db "./$1" -j"$2")
+    ;;
   *)
     (cd "$TOP/tests" && "./$1" -j"$2")
     ;;
   esac
+}
+
+# The database of an ESQL suite. The tests put "DB@HOST:PORT" in a PIC X(30),
+# so the name is kept short (esql-cobol-data -> t_cobol_da). The same names as
+# test-all uses on Linux, where TEST_ALL_DB_NAME plays the part of
+# ESQL_TEST_DB_NAME.
+esql_db_name() {
+  echo "t_$(echo "${1#esql-}" | tr '-' '_' | cut -c1-8)"
+}
+
+# The PostgreSQL client tools. An explicit PG_BIN is an instruction, not a
+# guess (as -PgBin of start-test-postgresql.ps1): a wrong one is an error.
+# Otherwise PGBIN (set on the GitHub Actions Windows runners), then PATH, then
+# the newest C:/Program Files/PostgreSQL/<N>/bin.
+find_pg_bin() {
+  local d
+  if [ -n "${PG_BIN:-}" ]; then
+    d=$PG_BIN
+    command -v cygpath > /dev/null && d=$(cygpath -u "$d")
+    [ -x "$d/createdb" ] || [ -x "$d/createdb.exe" ] || return 1
+    echo "$d"
+    return 0
+  fi
+  if [ -n "${PGBIN:-}" ]; then
+    d=$PGBIN
+    command -v cygpath > /dev/null && d=$(cygpath -u "$d")
+    if [ -x "$d/createdb" ] || [ -x "$d/createdb.exe" ]; then
+      echo "$d"
+      return 0
+    fi
+  fi
+  if command -v createdb > /dev/null; then
+    dirname "$(command -v createdb)"
+    return 0
+  fi
+  while IFS= read -r d; do
+    case ${d%/bin} in */[0-9] | */[0-9][0-9] | */[0-9][0-9][0-9]) ;; *) continue ;; esac
+    if [ -x "$d/createdb.exe" ]; then
+      echo "$d"
+      return 0
+    fi
+  done < <(printf '%s\n' "/c/Program Files/PostgreSQL"/*/bin | sort -V -r)
+  return 1
 }
 
 # The script runs itself as "__item ITEM JOBS" under timeout, which cannot
@@ -97,6 +158,50 @@ for slot in "$@"; do
     seen="$seen$key "
   done
 done
+
+# The ESQL suites create their databases on the server that
+# win/start-test-postgresql.ps1 started, with the port and user of
+# tests/embed_db_info.sh. Two suites with the same database name would drop
+# each other's tables, so that is rejected like an item given twice.
+esql=0
+for slot in "$@"; do
+  IFS=+ read -r -a parts <<< "$slot"
+  for item in "${parts[@]}"; do
+    case $item in
+    esql-*)
+      esql=1
+      key="db:$(esql_db_name "$item")"
+      case $seen in
+      *" $key "*)
+        echo "two ESQL suites would use the database ${key#db:}" >&2
+        exit 2
+        ;;
+      esac
+      seen="$seen$key "
+      ;;
+    esac
+  done
+done
+if [ $esql -eq 1 ]; then
+  # Without the override every suite would connect to the same DB_NAME and
+  # the suites running at the same time would take each other's tables
+  if ! grep -q ESQL_TEST_DB_NAME "$TOP/tests/embed_db_info.sh" 2> /dev/null; then
+    echo "tests/embed_db_info.sh does not read ESQL_TEST_DB_NAME: copy" \
+      ".github/workflows/db-settings/embed_db_info_windows.sh over it" >&2
+    exit 2
+  fi
+  given=${PG_BIN:-}
+  PG_BIN=$(find_pg_bin) || {
+    echo "PostgreSQL client tools (createdb) not found${given:+ in PG_BIN=$given}; set PG_BIN" >&2
+    exit 2
+  }
+  db_setting() {
+    sed -n "s/^$1=\([^[:space:]]*\).*/\1/p" "$TOP/tests/embed_db_info.sh" 2> /dev/null | tail -n 1
+  }
+  DB_PORT=$(db_setting DB_PORT)
+  DB_USER=$(db_setting DB_USER)
+  export PG_BIN DB_PORT="${DB_PORT:-55432}" DB_USER="${DB_USER:-main_user}"
+fi
 
 rm -rf "$LOGDIR"
 mkdir -p "$LOGDIR"

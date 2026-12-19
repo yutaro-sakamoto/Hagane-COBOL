@@ -61,19 +61,27 @@ against the Shift_JIS Windows build.
 
 ## Running tests on Windows
 
-The Windows CI runs the tests in three jobs, `windows-test (other-1)`,
-`windows-test (other-2)` and `windows-test (nist-esql)`, defined by the matrix
+The Windows CI runs the tests in three jobs, `windows-test (1)`,
+`windows-test (2)` and `windows-test (3)`, defined by the matrix
 in `.github/workflows/pull-request.yml` and `push.yml` and run by
 `.github/workflows/windows-test.yml`. Each job calls `../win/run-tests.sh`,
 which takes a list of items and runs a few of them at a time:
 
 - `SUITE` -- an autotest suite of this directory (`run`, `misc`, `esql-basic`, ...)
 - `nist:MODULE` -- a NIST COBOL85 module in `cobol85/` (`nist:NC`, ...)
-- `A+B+...` -- items run one after another in the same slot. The ESQL suites
-  are run this way because they share one database.
+- `A+B+...` -- items run one after another in the same slot
+
+Each ESQL suite (`esql-*`) gets a database of its own, with the same name as
+`../test-all` uses on Linux (`esql-basic` -> `t_basic`, `esql-cobol-data` ->
+`t_cobol_da`), so the ESQL suites can run at the same time. The script drops and
+creates the database with `dropdb`/`createdb` on the server started by
+`win/start-test-postgresql.ps1` and runs the suite with `ESQL_TEST_DB_NAME` set
+to its name; `embed_db_info_windows.sh` uses that in place of `DB_NAME`. The
+PostgreSQL client tools are looked up in `PG_BIN`, `PGBIN`, `PATH` and then
+`C:/Program Files/PostgreSQL/<N>/bin`.
 
 ```
-../win/run-tests.sh -P 2 -j 4 run misc esql-basic+esql-sqlca nist:NC
+../win/run-tests.sh -P 2 -j 4 run misc esql-basic esql-sqlca nist:NC
 ```
 
 `-P` is the number of items that run at the same time and `-j` is passed to
@@ -95,6 +103,9 @@ environment as the "Set up test environment" step of
 `.github/workflows/windows-test.yml` does (`atlocal` from `atlocal-win.env`,
 the paths in `atconfig`, `CLASSPATH`, and `embed_db_info.sh` for the ESQL
 suites). For the ESQL suites, start PostgreSQL first as described above.
+An ESQL suite run by hand (`./esql-basic`, as in "ESQL tests" above) uses the
+database `testdb`; set `ESQL_TEST_DB_NAME` only if you want it to use a
+database of its own, which must exist already.
 
 ## Running the CI test set with test-all
 

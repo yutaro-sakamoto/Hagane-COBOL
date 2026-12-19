@@ -54,7 +54,7 @@ Notes:
 * `test:utf8:cobol_utf8` is skipped if `nkf` is not installed.
 * `esql:sjis:esql-sqlca` fails if something listens on `localhost:5432`.
 
-The Windows CI runs the tests in three jobs (`windows-test (other-1)`, `windows-test (other-2)` and `windows-test (nist-esql)`), each with [`win/run-tests.sh`](win/run-tests.sh). The same script runs the tests on your own Windows machine in Git Bash; see [tests/README.md](tests/README.md#running-tests-on-windows).
+The Windows CI runs the tests in three jobs (`windows-test (1)`, `windows-test (2)` and `windows-test (3)`), each with [`win/run-tests.sh`](win/run-tests.sh). The same script runs the tests on your own Windows machine in Git Bash; see [tests/README.md](tests/README.md#running-tests-on-windows).
 
 If you change `test-all` or `win/run-tests.sh`, run their tests in [`ci-tests/`](ci-tests) and add tests for the behavior you changed: `bash ci-tests/test-all.test.sh` (Linux only) and `bash ci-tests/run-tests.test.sh` (Linux or Git Bash on Windows). They run the real scripts with fake tasks and suites, need no build and take about two and a half minutes; `T_FILTER='<pattern>'` runs only the test functions whose names match. CI runs them, together with `shellcheck --severity=error` on the scripts, in the `test-runners` jobs (`.github/workflows/test-runners.yml`).
 

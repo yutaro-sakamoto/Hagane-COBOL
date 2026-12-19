@@ -54,16 +54,22 @@ ESQLのスイートは`esql:sjis:<スイート名>`と`esql:utf8:esql-utf8`で�
 
 ## Windowsでテストを実行する
 
-WindowsのCIは,`windows-test (other-1)`,`windows-test (other-2)`,`windows-test (nist-esql)`の3つのジョブでテストを実行する.
+WindowsのCIは,`windows-test (1)`,`windows-test (2)`,`windows-test (3)`の3つのジョブでテストを実行する.
 グループ分けは`.github/workflows/pull-request.yml`と`push.yml`のmatrixで定義し,ジョブの中身は`.github/workflows/windows-test.yml`である.
 各ジョブは`../win/run-tests.sh`に項目の一覧を渡し,いくつかずつ並列に実行する.項目には次のものを指定できる.
 
 - `スイート名` -- このディレクトリのautotestスイート(`run`,`misc`,`esql-basic`など)
 - `nist:モジュール名` -- `cobol85/`のNIST COBOL85のモジュール(`nist:NC`など)
-- `A+B+...` -- 同じ枠の中で順に実行する項目.ESQLのスイートは1つのデータベースを共有するため,この形で順に実行する
+- `A+B+...` -- 同じ枠の中で順に実行する項目
+
+ESQLの各スイート(`esql-*`)には専用のデータベースを用意するので,ESQLのスイート同士も同時に実行できる.
+名前はLinuxの`../test-all`と同じである(`esql-basic` -> `t_basic`,`esql-cobol-data` -> `t_cobol_da`).
+スクリプトは`win/start-test-postgresql.ps1`が起動したサーバ上で`dropdb`/`createdb`によってデータベースを作り直し,
+`ESQL_TEST_DB_NAME`にその名前を設定してスイートを実行する.`embed_db_info_windows.sh`は`DB_NAME`の代わりにこの値を使う.
+PostgreSQLのクライアントツールは`PG_BIN`,`PGBIN`,`PATH`,`C:/Program Files/PostgreSQL/<N>/bin`の順に探す.
 
 ```
-../win/run-tests.sh -P 2 -j 4 run misc esql-basic+esql-sqlca nist:NC
+../win/run-tests.sh -P 2 -j 4 run misc esql-basic esql-sqlca nist:NC
 ```
 
 `-P`は同時に実行する項目の数,`-j`は各autotestスイートに渡す値である.
@@ -79,3 +85,5 @@ GitHub Actionsでは失敗した項目のログが折りたたみグループで
 `.github/workflows/windows-test.yml`の「Set up test environment」ステップと同じようにテスト環境を整える
 (`atlocal-win.env`からの`atlocal`の作成,`atconfig`内のパス,`CLASSPATH`,ESQLのスイート用の`embed_db_info.sh`).
 ESQLのスイートを実行する前には,`win/start-test-postgresql.ps1`でPostgreSQLを起動しておく.
+ESQLのスイートを手で(`./esql-basic`のように)実行した場合はデータベース`testdb`を使う.
+別のデータベースを使いたい場合だけ`ESQL_TEST_DB_NAME`を設定する(そのデータベースは作成済みである必要がある).

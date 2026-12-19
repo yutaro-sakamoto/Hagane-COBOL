@@ -398,6 +398,119 @@ w_items_within_the_limit_pass() {
   assert_not_contains "$OUT" "TIMEOUT"
 }
 
+# mk_pg [CREATEDB_RC]: fake PostgreSQL client tools in $T_TMP/pg that log
+# their arguments, and the tests/embed_db_info.sh of the Windows CI
+mk_pg() {
+  PG=$T_TMP/pg
+  mkdir -p "$PG"
+  local tool
+  for tool in dropdb createdb; do
+    printf '#!/bin/sh\necho "%s $*" >> "$T_MARK/pg"\n' "$tool" > "$PG/$tool"
+    chmod +x "$PG/$tool"
+  done
+  [ "${1:-0}" = 0 ] || echo "exit ${1}" >> "$PG/createdb"
+  cp "$REPO_ROOT/.github/workflows/db-settings/embed_db_info_windows.sh" \
+    "$TREE/tests/embed_db_info.sh"
+}
+
+w_esql_suites_get_their_own_database() {
+  make_tree
+  mk_pg
+  mk_suite esql-basic 0 1 'echo "db: $ESQL_TEST_DB_NAME"'
+  mk_suite esql-cobol-data 0 1 'echo "db: $ESQL_TEST_DB_NAME"'
+  run "PG_BIN=$PG" -- esql-basic esql-cobol-data
+  assert_eq "$RC" 0 "exit status"
+  assert_eq "$(max_concurrency "$T_MARK/events")" 2 "the ESQL suites run at the same time"
+  assert_contains "$(cat "$(LOGS)/esql-basic.log")" "db: t_basic"
+  assert_contains "$(cat "$(LOGS)/esql-cobol-data.log")" "db: t_cobol_da"
+  # the port and the user come from tests/embed_db_info.sh
+  assert_contains "$(cat "$T_MARK/pg")" "dropdb -h localhost -p 55432 -U main_user --if-exists t_basic"
+  assert_contains "$(cat "$T_MARK/pg")" "createdb -h localhost -p 55432 -U main_user t_cobol_da"
+}
+
+w_embed_db_info_uses_the_database_of_the_suite() {
+  make_tree
+  mk_pg
+  local src=$T_TMP/prog.cbl
+  echo 'CONNECT TO "<|DB_NAME|>@<|DB_HOST|>:<|DB_PORT|>"' > "$src"
+  ESQL_TEST_DB_NAME=t_basic sh "$TREE/tests/embed_db_info.sh" "$src"
+  assert_eq "$(cat "$src")" 'CONNECT TO "t_basic@localhost:55432"'
+  echo '<|DB_NAME|>' > "$src"
+  env -u ESQL_TEST_DB_NAME sh "$TREE/tests/embed_db_info.sh" "$src"
+  assert_eq "$(cat "$src")" testdb "without ESQL_TEST_DB_NAME"
+  # win/start-test-postgresql.ps1 reads the lines that match this
+  assert_eq "$(grep -E '^\s*DB_NAME=' "$TREE/tests/embed_db_info.sh")" "DB_NAME=testdb" \
+    "the DB_NAME line start-test-postgresql.ps1 reads"
+}
+
+w_esql_database_failure_fails_the_suite() {
+  make_tree
+  mk_pg 1
+  mk_suite esql-basic 0 0
+  mk_suite a 0 0
+  run "PG_BIN=$PG" -- esql-basic a
+  assert_eq "$RC" 1 "exit status"
+  assert_contains "$OUT" "FAIL  esql-basic"
+  assert_contains "$(cat "$(LOGS)/esql-basic.log")" "could not create the database t_basic"
+  assert_not_contains "$(cat "$T_MARK/events")" "start esql-basic" "the suite did not run"
+  assert_contains "$OUT" "PASS  a"
+}
+
+w_esql_without_pg_tools_is_an_error() {
+  make_tree
+  mk_pg
+  mk_suite esql-basic 0 0
+  # An explicit PG_BIN is not replaced by another installation, so this does
+  # not depend on what the host has installed
+  run "PG_BIN=$T_TMP/none" -- esql-basic
+  assert_eq "$RC" 2 "exit status"
+  assert_contains "$OUT" "createdb) not found in PG_BIN=$T_TMP/none"
+  assert_eq "$(cat "$T_MARK/events")" "" "nothing runs"
+}
+
+w_esql_needs_the_windows_embed_db_info() {
+  make_tree
+  mk_pg
+  # the file checked in under tests/ has no ESQL_TEST_DB_NAME
+  cp "$REPO_ROOT/tests/embed_db_info.sh" "$TREE/tests/embed_db_info.sh"
+  mk_suite esql-basic 0 0
+  run "PG_BIN=$PG" -- esql-basic
+  assert_eq "$RC" 2 "exit status"
+  assert_contains "$OUT" "does not read ESQL_TEST_DB_NAME"
+  assert_eq "$(cat "$T_MARK/events")" "" "nothing runs"
+}
+
+w_esql_database_names_must_differ() {
+  make_tree
+  mk_pg
+  mk_suite esql-multithread-a 0 0
+  mk_suite esql-multithread-b 0 0
+  run "PG_BIN=$PG" -- esql-multithread-a esql-multithread-b
+  assert_eq "$RC" 2 "exit status"
+  assert_contains "$OUT" "would use the database t_multithr"
+  assert_eq "$(cat "$T_MARK/events")" "" "nothing runs"
+}
+
+# The groups of the Windows CI: every item once, and the same in both workflows.
+# The groups use no A+B sequences, so the items are split at spaces only.
+w_windows_ci_groups() {
+  local wf items pr=""
+  for wf in pull-request push; do
+    items=$(sed -n '/^  windows-test:/,/^    name:/s/^ *tests: "\(.*\)"$/\1/p' \
+      "$REPO_ROOT/.github/workflows/$wf.yml" | tr ' ' '\n' | sort)
+    [ -n "$items" ] || fail "no groups found in $wf.yml"
+    assert_eq "$(uniq -d <<< "$items")" "" "items given twice in $wf.yml"
+    [ -z "$pr" ] && pr=$items
+    assert_eq "$items" "$pr" "the items of $wf.yml and pull-request.yml"
+  done
+  local want
+  want=$(printf '%s\n' run misc syntax data-rep jp-compat command-line-options multithread \
+    file-lock file-lock2 file-lock3 file-lock4 file-lock5 \
+    esql-basic esql-sqlca esql-cobol-data esql-misc esql-sql-data esql-multithread \
+    nist:NC nist:SQ nist:IX nist:IF nist:ST nist:RL nist:IC nist:SM nist:SG nist:OB | sort)
+  assert_eq "$pr" "$want" "the items of the Windows CI"
+}
+
 w_works_from_any_directory() {
   make_tree
   mk_suite a 0 0
