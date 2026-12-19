@@ -2,17 +2,29 @@ name: Generate test scripts for Windows
 
 on:
   workflow_call:
+    inputs:
+      image:
+        description: "The CI image for ubuntu:26.04 (ci-image.yml), or empty to install the packages here"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   generate:
     runs-on: ubuntu-latest
     container:
-      image: ubuntu:26.04
+      image: ${{ inputs.image || 'ubuntu:26.04' }}
+      # See test-all.yml: the runner logs in only when both are set
+      credentials:
+        username: ${{ inputs.image && github.actor || '' }}
+        password: ${{ inputs.image && secrets.GITHUB_TOKEN || '' }}
     steps:
-      - name: Install dependencies
+      - name: Install dependencies (no CI image)
+        if: inputs.image == ''
         run: |
           apt-get update -y
           apt-get install -y build-essential gettext autoconf bison flex

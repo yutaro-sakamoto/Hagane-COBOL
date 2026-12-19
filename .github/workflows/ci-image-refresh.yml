@@ -1,0 +1,23 @@
+name: refresh CI images
+
+# Rebuilds the CI images (ci-image.yml) once a day, so that the test jobs
+# get the package updates of the distributions without installing them in
+# every job. The tags stay the same: a run picks up the new image when it
+# starts.
+
+on:
+  schedule:
+    - cron: "17 18 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci-image:
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/ci-image.yml
+    with:
+      rebuild: true
