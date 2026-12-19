@@ -130,6 +130,7 @@ jobs:
           path: |
             .test-all/logs/
             .test-all/tree-*/tests/*.dir/
+            .test-all/tree-*/tests/*.p[0-9]*/*.dir/
             .test-all/tree-*/tests/cobol85/*/report.txt
             .test-all/tree-*/samples/spring-boot-smoke/app.log
             .test-all/tree-*/samples/spring-boot-smoke/responses.txt

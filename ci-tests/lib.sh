@@ -77,7 +77,9 @@ run_test() {
   T_CURRENT_FAILED=0
   T_TMP=$T_ROOT/$name
   mkdir -p "$T_TMP"
+  T_STARTED=$name
   "$name"
+  T_DONE=$name
   if [ $T_CURRENT_FAILED -eq 0 ]; then
     T_PASSED=$((T_PASSED + 1))
     echo "ok - $name"
@@ -89,6 +91,13 @@ run_test() {
 }
 
 finish() {
+  # An error such as a bad arithmetic expansion stops the loop over the tests
+  # in the middle of a test, and the shell goes on here: count it as a failure
+  if [ "${T_STARTED:-}" != "${T_DONE:-}" ]; then
+    echo "not ok - $T_STARTED (aborted; the tests after it did not run)"
+    T_FAILED=$((T_FAILED + 1))
+    T_FAILED_NAMES+=("$T_STARTED")
+  fi
   echo
   echo "passed: $T_PASSED  failed: $T_FAILED"
   local n

@@ -520,6 +520,44 @@ l_shard_partitions_the_real_tasks() {
   done
 }
 
+# The suites in SPLIT_TESTS are listed as NAME.1 ... NAME.N, not as NAME
+l_split_suites_are_listed() {
+  assert_eq "$(real_list 'test:*:run*' | grep -v '^build:' | tr '\n' ' ')" \
+    "test:sjis:run.1 test:sjis:run.2 test:utf8:run.1 test:utf8:run.2 " "the parts of run"
+  assert_contains "$(env -u TEST_ALL_TASK_DEFS TEST_ALL_DIR="$T_TMP/work" "$TEST_ALL" -l 'test:sjis:run' 2>&1)" \
+    "no task matches 'test:sjis:run'"
+}
+
+# The parts of a split suite run every test once, each in its own directory
+# that sees the files of tests/
+l_split_suite_runs_every_test_once() {
+  make_repo
+  mkdir -p "$REPO/tests/fakesuite.src"
+  touch "$REPO/tests/fakesuite.src/marker"
+  # a stand-in for an autotest suite of 7 tests
+  printf '%s\n' '#!/bin/bash' \
+    'if [ "$1" = -l ]; then' \
+    '  for i in 1 2 3 4 5 6 7; do printf "%4d: f.at:%d    test %d\n" $i $i $i; done' \
+    '  exit 0' \
+    'fi' \
+    '[ "$1" = -C ] || exit 9' \
+    'cd "$2" || exit 9' \
+    '[ -f fakesuite.src/marker ] || exit 8' \
+    'echo "$(basename "$PWD") $4" >> "$T_MARK/ranges"' > "$REPO/tests/fakesuite"
+  chmod +x "$REPO/tests/fakesuite"
+  git -C "$REPO" add -A
+  git -C "$REPO" -c user.name=test -c user.email=test@example.invalid \
+    -c commit.gpgsign=false commit -q -m suite
+  printf '%s\n' 'for i in 1 2 3; do' \
+    '  add_task "s.$i" "" do_autotest sjis fakesuite "$i" 3' \
+    'done' | defs
+  run --
+  assert_eq "$RC" 0 "exit status"
+  assert_eq "$(sort "$T_MARK/ranges" | tr '\n' ' ')" \
+    "fakesuite.p1 1-2 fakesuite.p2 3-4 fakesuite.p3 5-7 " "the ranges and directories"
+  assert_contains "$(cat "$WORK/logs/s.2.log")" "tests 3-4 of 7"
+}
+
 l_shard_is_deterministic() {
   local a b
   a=$(real_list --shard 2/3 'test:*' 'nist:*')
@@ -533,7 +571,8 @@ l_shard_is_balanced() {
   # LPT: the shards differ by at most the largest single estimate
   local fn n k loads max_task
   fn=$T_TMP/static.sh
-  sed -n '/^static_duration() {/,/^}/p' "$TEST_ALL" > "$fn"
+  # static_duration reads SPLIT_TESTS for the parts of a split suite
+  sed -n -e '/^SPLIT_TESTS=/p' -e '/^static_duration() {/,/^}/p' "$TEST_ALL" > "$fn"
   # shellcheck disable=SC1090
   . "$fn"
   max_task=$(for t in $(real_list 'test:*' 'nist:*' 'esql:*' 'unit:*' 'smoke:*'); do

@@ -58,6 +58,9 @@ OTHER_TESTS_UTF8="cobol_utf8 $OTHER_TESTS_COMMON"
 NIST_MODULES="NC SM IC SQ IX ST SG OB IF RL"
 NIST_EXTRA_MODULES="CM DB RW"
 ESQL_TESTS="esql-basic esql-sqlca esql-cobol-data esql-misc esql-sql-data esql-multithread"
+# 長いスイートは番号の範囲でN個のタスクに分けて並列に走らせる (スイート名:N)。
+# 一番長いタスクがジョブ全体の長さを決めるため
+SPLIT_TESTS="run:2"
 
 # 必要なものが無くて実行できないことを表すタスクの終了コード
 SKIP=77
@@ -81,6 +84,21 @@ add_task() {
   TASK_CMD[$name]=$(printf '%q ' "$@")
 }
 
+# autotestのスイート1つ分のタスク。SPLIT_TESTSにあるものは test:K:NAME.1 ... .N に分ける
+add_autotest_tasks() {
+  local kind=$1 name=$2 n=1 i e
+  for e in $SPLIT_TESTS; do
+    [ "${e%%:*}" = "$name" ] && n=${e#*:}
+  done
+  if [ "$n" -le 1 ]; then
+    add_task "test:$kind:$name" "build:$kind" do_autotest "$kind" "$name"
+    return
+  fi
+  for ((i = 1; i <= n; i++)); do
+    add_task "test:$kind:$name.$i" "build:$kind" do_autotest "$kind" "$name" "$i" "$n"
+  done
+}
+
 define_tasks() {
   local t m
   if [ -n "${TEST_ALL_TASK_DEFS:-}" ]; then
@@ -97,10 +115,10 @@ define_tasks() {
   add_task unit:libcobj "" do_unit_test
 
   for t in $OTHER_TESTS_SJIS; do
-    add_task "test:sjis:$t" build:sjis do_autotest sjis "$t"
+    add_autotest_tasks sjis "$t"
   done
   for t in $OTHER_TESTS_UTF8; do
-    add_task "test:utf8:$t" build:utf8 do_autotest utf8 "$t"
+    add_autotest_tasks utf8 "$t"
   done
 
   # CM/DB/RWは結果の検査をしない
@@ -178,8 +196,14 @@ do_unit_test() {
   cd "$(tree_dir unit)/libcobj" && ./gradlew test
 }
 
+# do_autotest 文字コード スイート [K N]
+#   K/Nを付けると、スイートのテストを番号で N 等分した K 番目だけを流す。
+#   同じスイートを同時に流すとtests/のNAME.dirとNAME.logを取り合うので、
+#   tests/NAME.pK/ の中で実行する(-C)。テストには ../../NAME.src/ のように
+#   tests/からの相対パスで参照するものがあるので、そこにtests/の中身への
+#   シンボリックリンクを置く
 do_autotest() {
-  local kind=$1 name=$2
+  local kind=$1 name=$2 k=${3:-} n=${4:-} total from to dir f
   # cobol_utf8は期待値をnkfでShift_JISに変換して作るので、無いと大半が落ちる
   if [ "$name" = cobol_utf8 ] && ! command -v nkf > /dev/null; then
     echo "nkf not found"
@@ -188,8 +212,28 @@ do_autotest() {
   use_tree "$kind"
   use_test_java || return 1
   cd "$(tree_dir "$kind")/tests" || return 1
-  echo "log directory: $PWD/$name.dir"
-  "./$name" -j"$AT_JOBS"
+  if [ -z "$k" ]; then
+    echo "log directory: $PWD/$name.dir"
+    "./$name" -j"$AT_JOBS"
+    return
+  fi
+  total=$("./$name" -l | grep -cE '^ *[0-9]+: ')
+  [ "$total" -gt 0 ] || {
+    echo "no tests listed by ./$name -l"
+    return 1
+  }
+  from=$(((k - 1) * total / n + 1))
+  to=$((k * total / n))
+  dir=$name.p$k
+  rm -rf "$dir"
+  mkdir "$dir" || return 1
+  for f in *; do
+    case $f in "$name".dir | "$name".log | "$name".p[0-9]*) continue ;; esac
+    ln -s "$PWD/$f" "$dir/$f" || return 1
+  done
+  echo "tests $from-$to of $total"
+  echo "log directory: $PWD/$dir/$name.dir"
+  "./$name" -C "$dir" -j"$AT_JOBS" "$from-$to"
 }
 
 do_nist() {
@@ -406,33 +450,51 @@ fmt_duration() {
   fi
 }
 
-# 所要時間の固定の見積もり(秒)。GitHub Actionsの4コアのrunnerでの実測を丸めたもの。
-# 長いものから先に始めるのと、--shardの分割に使う。どの環境でも同じ値になるので、
-# どのジョブでも--shardの分け方が一致する
+# 所要時間の固定の見積もり(秒)。GitHub Actionsの4コアのrunnerで、4タスクを同時に
+# 流したときの実測(8ジョブの平均)を丸めたもの。長いものから先に始めるのと、
+# --shardの分割に使う。どの環境でも同じ値になるので、どのジョブでも--shardの
+# 分け方が一致する
 static_duration() {
-  case $1 in
-  test:*:run) echo 420 ;;
-  test:*:file-lock5) echo 350 ;;
-  test:*:file-lock) echo 320 ;;
-  test:*:cobj-idx) echo 260 ;;
-  test:*:cobol_utf8) echo 250 ;;
-  test:*:file-lock2) echo 240 ;;
-  test:*:file-lock3 | test:*:file-lock4 | test:*:jp-compat) echo 220 ;;
-  test:*:i18n_sjis) echo 200 ;;
-  test:*:misc | test:*:command-line-options) echo 180 ;;
-  test:*:data-rep) echo 45 ;;
-  test:*) echo 35 ;;
-  nist:*:SQ) echo 160 ;;
-  nist:*:NC) echo 130 ;;
-  nist:*:IX) echo 115 ;;
-  nist:*:IF | nist:*:ST) echo 70 ;;
-  nist:*:RL) echo 60 ;;
+  local name=$1 n=1 e base
+  # 分けたスイート(test:K:NAME.I)は、元の見積もりを分けた数で割る
+  if [[ $name =~ ^(test:[^:]+:.+)\.[0-9]+$ ]]; then
+    base=${BASH_REMATCH[1]}
+    for e in $SPLIT_TESTS; do
+      [ "${e%%:*}" = "${base##*:}" ] && n=${e#*:}
+    done
+    echo $(($(static_duration "$base") / n))
+    return
+  fi
+  case $name in
+  test:*:run) echo 550 ;;
+  test:*:file-lock) echo 430 ;;
+  test:*:file-lock5) echo 415 ;;
+  test:*:cobj-idx) echo 315 ;;
+  test:*:file-lock2) echo 260 ;;
+  test:*:file-lock3) echo 250 ;;
+  test:*:cobol_utf8) echo 230 ;;
+  test:*:jp-compat) echo 225 ;;
+  test:*:file-lock4) echo 220 ;;
+  test:*:misc) echo 215 ;;
+  test:*:i18n_sjis) echo 180 ;;
+  test:*:command-line-options) echo 160 ;;
+  test:*:data-rep) echo 50 ;;
+  test:*:multithread) echo 45 ;;
+  test:*) echo 30 ;;
+  nist:*:NC) echo 175 ;;
+  nist:*:SQ) echo 170 ;;
+  nist:*:IX) echo 130 ;;
+  nist:*:ST) echo 80 ;;
+  nist:*:IF) echo 75 ;;
+  nist:*:RL) echo 65 ;;
+  nist:*:IC) echo 35 ;;
   nist:*:CM | nist:*:DB | nist:*:RW) echo 2 ;;
-  nist:*) echo 30 ;;
-  esql:*:esql-misc) echo 50 ;;
-  esql:*) echo 25 ;;
-  unit:*) echo 90 ;;
-  smoke:*) echo 25 ;;
+  nist:*) echo 20 ;;
+  esql:*:esql-misc) echo 45 ;;
+  esql:*) echo 20 ;;
+  unit:*) echo 115 ;;
+  smoke:*) echo 15 ;;
+  build:*) echo 50 ;;
   *) echo 40 ;;
   esac
 }
