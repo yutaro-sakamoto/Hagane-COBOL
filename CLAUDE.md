@@ -132,7 +132,7 @@ WindowsのテストはWindowsのビルドとテストスクリプト生成のあ
 
 AlmaLinux 9のfile-lock系スイート(`test-all (almalinux:9, ...)`ジョブ内の`test:*:file-lock*`タスク)が`COB4J_REAL_JAVA does not point at a real java`を大量に出して落ちることがある。コード変更なしの再実行で成功するリポジトリ全体の既存問題。自分の変更を疑う前に失敗ログ(またはアーティファクトを`gh run download`したもの)で確認し、該当すれば`gh run rerun <run-id> --failed`する。なお`test-all`のmatrixは`fail-fast: false`なので、1ジョブが落ちても他のジョブはcancelされない。
 
-`test-all`ジョブのGradleを使うタスク(ビルド、`unit:libcobj`、`smoke:spring-boot`)が、Maven Centralからの依存ライブラリの取得で`429 ... Too Many Requests`を受けて落ちることがある。多数のジョブが同時にダウンロードするためで、`test-all.yml`が`GRADLE_OPTS`でGradleの試行回数を増やして(最大6回、待ちは5秒から倍々)緩和している。それでも落ちたらコードの問題ではないので`gh run rerun <run-id> --failed`する。
+Gradleを使うジョブ・タスク(`test-all`のビルド・`unit:libcobj`・`smoke:spring-boot`のほか、libcobjの単体テスト、Javadoc、静的解析、Webサイト、Windowsのビルド、Dockerイメージのビルドなど)が、Maven Centralからの依存ライブラリの取得で`429 ... Too Many Requests`を受けて落ちることがある。多数のジョブが同時にダウンロードするためで、`libcobj/gradle.properties`と`samples/spring-boot-smoke/gradle.properties`の`systemProp.org.gradle.internal.repository.*`でGradleの試行回数を増やして(最大6回、待ちは5秒から倍々)緩和している(ローカルのビルドにも効く)。それでも落ちたらコードの問題ではないので`gh run rerun <run-id> --failed`する。
 
 ## コード変更終了後
 
