@@ -28,6 +28,26 @@ We strongly recommend using [Visual Studio Code with Dev Containers](https://cod
 1. (Optional) Press `Ctrl+Shift+@` to open a new terminal of Visual Studio code.
 1. (Optional) [Setup credentials for git](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials).
 
+## Run tests
+
+CI runs the Linux tests with [`./test-all`](test-all) in the top directory, and you can run the same tests on your own Linux machine with it.
+It copies the work tree (including uncommitted changes) to `.test-all/`, builds the Shift_JIS and UTF-8 compilers there and runs the selected tasks in parallel, so your work tree and `local/` are left untouched.
+
+```
+./test-all -l                            # list the tasks
+./test-all 'test:sjis:run.*' 'nist:*:NC' # run the tasks matching the patterns
+./test-all -x 'esql:*' -x 'pg:*'         # run all tasks except the ESQL tests
+./test-all -f 'test:sjis:*'              # stop at the first failed task
+```
+
+Running all tasks takes a long time: run the tasks related to your change and leave the full set to CI. See `./test-all -h` for all options.
+The logs are in `.test-all/logs/`. The ESQL tests need the PostgreSQL server binaries (`initdb`, `pg_ctl`), and `unit:libcobj` needs Docker; without them, these tasks are skipped.
+
+The Linux CI jobs run in container images built from [`ci/images/`](ci/images). To add a package, change `install-deps.sh` there; see [ci/images/README.md](ci/images/README.md).
+On Windows, the tests run with [`win/run-tests.sh`](win/run-tests.sh); see [tests/README.md](tests/README.md#running-tests-on-windows).
+
+If you change `test-all` or `win/run-tests.sh`, run `bash ci-tests/test-all.test.sh` and `bash ci-tests/run-tests.test.sh`, and add tests for the behavior you changed.
+
 ## Run static analysis
 
 > [!CAUTION]

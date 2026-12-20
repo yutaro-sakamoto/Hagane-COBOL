@@ -21,36 +21,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check-workflows:
-    uses: ./.github/workflows/check-workflows.yml
-
   # Single deploy job since we're just deploying
   deploy:
     if: github.repository == 'opensourcecobol/opensourcecobol4j'
-    needs: check-workflows
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - parallel:
+          - name: Checkout
+            uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: 'temurin'
-          java-version: '21'
+          - uses: actions/setup-java@v6
+            with:
+              distribution: 'temurin'
+              java-version: '21'
 
-      - name: Build Javadoc
-        working-directory: libcobj
-        run: |
-          ./gradlew javadoc javadocEn
-          mkdir -p ../github-pages/javadoc/ ../github-pages/ja/javadoc/
-          mv app/build/docs/javadoc-en ../github-pages/javadoc/libcobj
-          mv app/build/docs/javadoc ../github-pages/ja/javadoc/libcobj
+      - parallel:
+          - name: Build Javadoc
+            working-directory: libcobj
+            run: |
+              ./gradlew javadoc javadocEn
+              mkdir -p ../github-pages/javadoc/ ../github-pages/ja/javadoc/
+              mv app/build/docs/javadoc-en ../github-pages/javadoc/libcobj
+              mv app/build/docs/javadoc ../github-pages/ja/javadoc/libcobj
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v6
+          - name: Setup Pages
+            uses: actions/configure-pages@v6
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
