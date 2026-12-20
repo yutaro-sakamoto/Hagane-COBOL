@@ -31,19 +31,12 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # setup-node reads package-lock.json, and setup-gradle the Gradle
-      # wrapper, from the checkout
-      - parallel:
-          - uses: actions/setup-node@v7
-            with:
-              node-version: '22'
-              cache: npm
-              cache-dependency-path: website/package-lock.json
-
-          - name: Setup Gradle
-            uses: gradle/actions/setup-gradle@v6
-            with:
-              gradle-version: wrapper
+      # setup-node reads package-lock.json from the checkout
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
 
       - name: Build the website
         id: site
@@ -53,7 +46,13 @@ jobs:
           npm ci
           npm run build
 
+      # setup-gradle runs java
       - wait: java
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: wrapper
 
       - name: Build Javadoc
         working-directory: libcobj

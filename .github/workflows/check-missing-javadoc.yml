@@ -26,6 +26,9 @@ jobs:
       - name: Checkout Hagane COBOL
         uses: actions/checkout@v7
 
+      # setup-gradle runs java
+      - wait: java
+
       # Caches the dependencies that Gradle downloads (the runs of the default
       # branch write the cache, the others read it), so that the jobs do not
       # all download them from Maven Central, which answers 429 then
@@ -33,8 +36,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: wrapper
-
-      - wait: java
 
       - name: Build libcobj.jar
         working-directory: libcobj/
