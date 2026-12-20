@@ -12,7 +12,7 @@ env:
   CLASSPATH: ":/usr/lib/hagane-cobol/libcobj.jar"
 
 jobs:
-  build:
+  check-missing-javadoc:
     runs-on: ubuntu-latest
     steps: 
       - uses: actions/setup-java@v6
@@ -27,6 +27,14 @@ jobs:
 
       - name: Checkout Hagane COBOL
         uses: actions/checkout@v7
+
+      # Caches the dependencies that Gradle downloads (the runs of the default
+      # branch write the cache, the others read it), so that the jobs do not
+      # all download them from Maven Central, which answers 429 then
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: wrapper
 
       - name: Install Hagane COBOL
         run: |

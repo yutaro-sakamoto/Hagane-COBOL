@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  website:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
