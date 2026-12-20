@@ -28,6 +28,10 @@
 #   counted in the summary. An item is not run again when a test of it
 #   failed before it hung, nor when it timed out without the fatal error.
 #
+#   Each item runs in a process group of its own. An item stopped at the
+#   time limit or as hung gets TERM, and what is left of its group is
+#   killed RUN_TESTS_KILL_AFTER seconds later (default: 30).
+#
 #   ITEM is one of
 #     SUITE           an autotest suite in tests/ (run, misc, esql-basic, ...)
 #     nist:MODULE     a NIST COBOL85 module in tests/cobol85/ (nist:NC, ...)
@@ -44,7 +48,7 @@
 #   PostgreSQL client tools: PG_BIN, PGBIN, PATH or C:/Program Files/PostgreSQL.
 #
 #   Items start in the order given, so put the long ones first. An item given
-#   twice is an error.
+#   twice, or an empty one (as in a++b), is an error.
 #
 # Before running it, install Hagane COBOL (win/make-install.ps1), put the
 # generated test scripts, atconfig and atlocal in tests/ and set CLASSPATH,
@@ -168,11 +172,11 @@ find_pg_bin() {
   return 1
 }
 
-# The script runs itself as "__item ITEM JOBS" under timeout, which cannot
-# run a shell function
+# The script runs itself as "__item ITEM JOBS" in a process group of its
+# own (see run_once)
 if [ "${1:-}" = __item ]; then
   # On TERM, wait for the processes of the item instead of leaving them
-  # behind: timeout then kills them with --kill-after if they stay
+  # behind: run_once kills them KILL_AFTER seconds later if they stay
   trap : TERM
   run_item "$2" "$3"
   exit $?
@@ -218,6 +222,13 @@ log_of() { echo "$LOGDIR/$(echo "$1" | sed 'y|:+@/|_-_-|').log"; }
 LOGDIR=$TOP/tests/win-logs
 seen=" "
 for slot in "$@"; do
+  # An empty item would run nothing and pass
+  case $slot in
+  "" | +* | *+ | *++*)
+    echo "empty item in: '$slot'" >&2
+    exit 2
+    ;;
+  esac
   IFS=+ read -r -a parts <<< "$slot"
   for key in "log:$(echo "$slot" | sed 'y|:+@/|_-_-|')" "${parts[@]}"; do
     case $seen in
@@ -354,7 +365,7 @@ export PATH="$LOGDIR/diff-wrapper:$PATH"
 MSYS_FATAL='\*\*\* fatal error\( in forked process\)\{0,1\} - '
 # What autotest prints for a failed test (an extended regular expression)
 AT_FAILED=' FAILED \(|UNEXPECTED PASS'
-# Seconds from the TERM to an item until timeout kills what is left of it
+# Seconds from the TERM to an item until what is left of it is killed
 KILL_AFTER=${RUN_TESTS_KILL_AFTER:-30}
 
 # run_once ITEM LOG: runs ITEM under the time limit, its output appended to
@@ -364,42 +375,65 @@ KILL_AFTER=${RUN_TESTS_KILL_AFTER:-30}
 # hung (0 otherwise), and RUN_OUTPUT_FROM to where the output of the item
 # starts in LOG.
 run_once() {
-  local item=$1 log=$2 pid size last=-1 quiet=$SECONDS i rc
+  local item=$1 log=$2 pid size last=-1 start=$SECONDS quiet=$SECONDS i rc
+  local status=$2.status
   RUN_HUNG=0
   RUN_OUTPUT_FROM=$(($(wc -c < "$log") + 1))
-  # The item runs in a process group of its own (set -m), led by timeout, so
-  # that whatever is left of it can be killed at the end: not every timeout
-  # kills more than its child (the one of uutils on Ubuntu 26.04 does not)
+  rm -f "$status"
+  # The item runs in a process group of its own (set -m). The leader of the
+  # group writes the exit status of the item and then waits to be killed:
+  # killing the group while its leader is alive cannot hit another item
+  # that got the same process id, and kills whatever the item left behind.
+  # The time limit is kept here rather than with timeout, whose
+  # implementations differ in what they kill (the one of uutils on Ubuntu
+  # 26.04 kills only its child, GNU timeout makes a group of its own).
+  # The leader does not keep the output of the script open, and waits for
+  # a bounded time, so that it cannot keep the CI step alive if the script
+  # dies before it.
   set -m
-  timeout --kill-after="$KILL_AFTER" "$ITEM_TIMEOUT" bash "$SELF" __item "$item" "$AT_JOBS" < /dev/null >> "$log" 2>&1 &
+  (
+    trap : TERM
+    bash "$SELF" __item "$item" "$AT_JOBS" >> "$log" 2>&1
+    echo $? > "$status"
+    sleep $((ITEM_TIMEOUT + KILL_AFTER + 60))
+  ) < /dev/null > /dev/null 2>&1 &
   pid=$!
   set +m
-  while kill -0 "$pid" 2> /dev/null; do
+  while [ ! -s "$status" ] && kill -0 "$pid" 2> /dev/null; do
     sleep 1
+    [ -s "$status" ] && break
     size=$(wc -c < "$log")
     if [ "$size" != "$last" ]; then
       last=$size
       quiet=$SECONDS
+    fi
+    if [ $((SECONDS - start)) -ge "$ITEM_TIMEOUT" ]; then
+      # The item may have ended since the check above
+      [ -s "$status" ] && break
     elif [ $((SECONDS - quiet)) -ge "$STALL" ] &&
       tail -c +"$RUN_OUTPUT_FROM" "$log" | grep -q "$MSYS_FATAL"; then
       RUN_HUNG=1
-      # TERM first, so that the item can clean up; KILL after KILL_AFTER
-      # seconds what is still there
-      kill -TERM -- -"$pid" 2> /dev/null || kill -TERM "$pid" 2> /dev/null
-      for ((i = 0; i < KILL_AFTER; i++)); do
-        kill -0 -- -"$pid" 2> /dev/null || break
-        sleep 1
-      done
-      kill -KILL -- -"$pid" 2> /dev/null
-      kill -KILL "$pid" 2> /dev/null
-      break
+    else
+      continue
     fi
+    # TERM first, so that the item can clean up; what is still there is
+    # killed with the group KILL_AFTER seconds later
+    kill -TERM -- -"$pid" 2> /dev/null
+    for ((i = 0; i < KILL_AFTER; i++)); do
+      [ -s "$status" ] && break
+      sleep 1
+    done
+    [ $RUN_HUNG -eq 1 ] || rm -f "$status"
+    break
   done
-  wait "$pid"
-  rc=$?
-  # Processes of the item that outlived it, after a timeout or a hang
-  kill -KILL -- -"$pid" 2> /dev/null
-  [ $RUN_HUNG -eq 0 ] && [ $rc -eq 137 ] && return 124
+  # The leader is still there (it waits to be killed): kill the group with
+  # whatever the item left behind
+  kill -KILL -- -"$pid" 2> /dev/null || kill -KILL "$pid" 2> /dev/null
+  wait "$pid" 2> /dev/null
+  rc=$(cat "$status" 2> /dev/null)
+  rm -f "$status"
+  # No status: the time limit, or the leader died before the item ended
+  [ -n "$rc" ] || rc=124
   [ $RUN_HUNG -eq 1 ] && [ $rc -eq 0 ] && return 1
   return $rc
 }

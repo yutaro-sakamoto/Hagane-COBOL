@@ -543,33 +543,13 @@ w_hung_item_that_ignores_term_is_killed() {
   assert_not_contains "$(cat "$T_MARK/events")" "end-hung flaky" "the hung run was killed"
 }
 
-# A timeout that, like the one of uutils (Ubuntu 26.04), signals only its
-# child: GNU timeout --foreground does not signal the rest of the item
-w_hung_item_is_killed_with_a_timeout_that_kills_only_its_child() {
-  make_tree
-  mk_flaky flaky 1 noterm 8
-  mkdir -p "$T_TMP/bin"
-  local real
-  real=$(command -v timeout)
-  printf '#!/bin/sh\nexec %s --foreground "$@"\n' "$real" > "$T_TMP/bin/timeout"
-  chmod +x "$T_TMP/bin/timeout"
-  run PATH="$T_TMP/bin:$PATH" RUN_TESTS_KILL_AFTER=2 -- -t 60 -s 1 flaky
-  assert_eq "$RC" 0 "exit status"
-  assert_contains "$OUT" "RETRY flaky"
-  sleep 8
-  assert_not_contains "$(cat "$T_MARK/events")" "end-hung flaky" "the hung run was killed"
-}
-
+# What an item leaves behind after its time limit, even what ignores TERM,
+# is killed: not left to run on beside the next items
 w_timed_out_item_leaves_nothing_behind() {
   make_tree
   mk_suite slow 0 0 'bash -c "trap \"\" TERM; sleep 6; echo \"\$(date +%s%N) end-left slow\" >> \"\$T_MARK/events\"" &
 sleep 30'
-  mkdir -p "$T_TMP/bin"
-  local real
-  real=$(command -v timeout)
-  printf '#!/bin/sh\nexec %s --foreground "$@"\n' "$real" > "$T_TMP/bin/timeout"
-  chmod +x "$T_TMP/bin/timeout"
-  run PATH="$T_TMP/bin:$PATH" RUN_TESTS_KILL_AFTER=1 -- -t 2 slow
+  run RUN_TESTS_KILL_AFTER=1 -- -t 2 slow
   assert_eq "$RC" 1 "exit status"
   assert_contains "$OUT" "TIMEOUT slow (2s)"
   sleep 6
@@ -646,6 +626,45 @@ w_bad_numbers_are_rejected() {
   assert_contains "$OUT" "RUN_TESTS_KILL_AFTER needs a number"
   run -- -r 0 a
   assert_eq "$RC" 0 "exit status of -r 0"
+}
+
+# If the script dies (the job is cancelled), what is left of it must not keep
+# its output open: the CI step would wait for it
+w_dead_script_leaves_its_output_closed() {
+  command -v pkill > /dev/null || return 0 # not in Git Bash
+  make_tree
+  mk_suite slow 0 0 'sleep 20'
+  local main i
+  (
+    env -u GITHUB_ACTIONS bash "$TREE/win/run-tests.sh" -t 60 slow &
+    echo $! > "$T_TMP/main"
+    wait
+  ) 2>&1 | { cat > /dev/null; date +%s > "$T_TMP/closed"; } &
+  for ((i = 0; i < 50; i++)); do
+    grep -q 'start slow' "$T_MARK/events" && break
+    sleep 0.1
+  done
+  main=$(cat "$T_TMP/main")
+  pkill -KILL -P "$main"
+  kill -KILL "$main"
+  for ((i = 0; i < 50; i++)); do
+    [ -s "$T_TMP/closed" ] && break
+    sleep 0.1
+  done
+  assert_file "$T_TMP/closed" "the output was closed:"
+  wait
+}
+
+w_empty_items_are_rejected() {
+  make_tree
+  mk_suite a 0 0
+  local o
+  for o in "" "+" "a+" "+a" "a++a"; do
+    run -- "$o"
+    assert_eq "$RC" 2 "exit status of '$o'"
+    assert_contains "$OUT" "empty item"
+  done
+  assert_eq "$(cat "$T_MARK/events")" "" "nothing ran"
 }
 
 # mk_pg [CREATEDB_RC]: fake PostgreSQL client tools in $T_TMP/pg that log

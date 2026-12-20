@@ -213,6 +213,19 @@ l_ci_patterns_cover_all_tasks() {
     "tasks+=('esql:examples' 'smoke:spring-boot')" "the patterns in the workflow"
 }
 
+# Every shard of the matrix is there, once: a missing K/N would leave its
+# tasks to no job, and the CI would still pass
+l_ci_shards_cover_all_tasks() {
+  local wf shards n want k
+  for wf in pull-request push; do
+    shards=$(sed -n 's/^ *shard: *\[\(.*\)\]/\1/p' "$REPO_ROOT/.github/workflows/$wf.yml" | tr -d ' "' | tr , '\n')
+    [ -n "$shards" ] || fail "no shards in $wf.yml"
+    n=${shards##*/}
+    want=$(for ((k = 1; k <= n; k++)); do echo "$k/$n"; done)
+    assert_eq "$(sort <<< "$shards")" "$(sort <<< "$want")" "the shards in $wf.yml"
+  done
+}
+
 l_unknown_dependency() {
   make_repo
   defs <<< 'add_task a "nonexistent" fake a 0 0'
