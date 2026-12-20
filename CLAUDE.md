@@ -88,7 +88,7 @@ tests/以下の構成:
 
 ### テストランナー自体のテスト(ci-tests/)
 
-**`test-all`か`win/run-tests.sh`を変更したら`ci-tests/`のテストを回し、変更した振る舞いのテストを追加すること。**
+**`test-all`か`win/run-tests.sh`、`.github/workflows/`のジョブの構成を変更したら`ci-tests/`のテストを回し、変更した振る舞いのテストを追加すること。**
 ビルドは不要で、両方で2分20秒ほどかかる。
 
 ```bash
@@ -104,8 +104,10 @@ T_FILTER='l_shard*' bash ci-tests/test-all.test.sh   # テスト関数名のパ�
 - mainで必須のチェックは`pull-request.yml`の集約ジョブ`pr-checks`だけ。**`pull-request.yml`にジョブを追加したら`pr-checks`の`needs`にも追加すること。**
 - Linuxのテストと静的解析は、パッケージをインストール済みのイメージ(`ci/images/`、GitHub Container Registry)の中で動く。パッケージは`ci/images/*/install-deps.sh`に追加する。詳細は`ci/images/README.md`。
 - AlmaLinux 9の`test:*:file-lock*`が`COB4J_REAL_JAVA does not point at a real java`を大量に出して落ちることがある。既存の問題なので`gh run rerun <run-id> --failed`する。
-- GradleがMaven Centralから`429 Too Many Requests`を受けて落ちることがある。コードの問題ではないので`gh run rerun <run-id> --failed`する。
-  - 対策として、`test-all.yml`のジョブはシャードが走らせるGradleのタスクごとのキャッシュ(`smoke:spring-boot`を含むシャードは`test-all-spring-boot`、`unit:libcobj`を含むシャードは`test-all-unit`、それ以外は`test-all-spring-boot`を読む)を使う。キャッシュを保存するのはデフォルトブランチのUbuntuのジョブのうち該当タスクを走らせるものだけで、他は読むだけ。どのキャッシュを使ったかはステップ`Choose the tasks and the Gradle cache`のログに出る。
+- GradleがMaven Centralから`429 Too Many Requests`を受けて落ちることがある(ランナーのIPを共有する他の利用者の分も数えられる)。コードの問題ではないので`gh run rerun <run-id> --failed`する。
+  - 対策として、シードジョブ`gradle-seed`(`.github/workflows/gradle-seed.yml`、`pull-request.yml`と`push.yml`の両方から毎回呼ぶ)が全ての依存を集めてGradleのキャッシュを保存する。`test-all`のジョブはそれを読むだけ(`GRADLE_BUILD_ACTION_CACHE_KEY_JOB: gradle-seed`、`cache-read-only: true`)。PRでは集めた依存をアーティファクト`gradle-deps`で`docker-image`のDockerビルドにも渡す(`GRADLE_RO_DEP_CACHE`)。依存の解決は`ci/gradle/resolve-dependencies.gradle`の`resolveAllDependencies`。
+  - シードジョブは依存が揃わなくても警告(`::warning::`)を出すだけで成功する。429が出たら、シードジョブのログかSummaryの`Gradle dependencies: ...`(`all in the cache (offline)`/`downloaded (online, attempt N)`/`could not be resolved`)と、`test-all`のステップ「Setup Gradle」の「Restore Gradle state from cache」で`gradle-seed`のキーを復元したかを見て切り分ける。`docker-image`はステップ`Build a docker image`の`Gradle dependencies: ...`で依存を受け取ったかが分かる。シードジョブが`could not be resolved`なら、`--failed`ではシードジョブが再実行されないので、`gh run rerun <run-id>`で全体を再実行する(キーにrunのattemptが入るので、取り直したキャッシュが新しいエントリとして保存される)。
+- `pull-request.yml`の全ジョブが`pr-checks`の`needs`にあることと、Gradleを使うジョブが`gradle-seed`を`needs`に持つことは、ci-testsの`l_ci_pr_checks_needs_every_job`と`l_ci_gradle_seed_runs_before_the_gradle_jobs`が検査する。
 
 ## コード変更終了後
 

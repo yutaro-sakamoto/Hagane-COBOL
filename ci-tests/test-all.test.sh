@@ -226,25 +226,79 @@ l_ci_shards_cover_all_tasks() {
   done
 }
 
-# The Gradle caches of the CI (test-all.yml) are saved by the Ubuntu
-# Shift_JIS job whose shard runs smoke:spring-boot, and by the one whose
-# shard runs unit:libcobj: each task must be in exactly one shard, or a
-# cache would have no job to save it
-l_ci_gradle_caches_have_a_job_that_saves_them() {
-  local n k task count
-  n=$(sed -n 's/^ *shard: *\[\(.*\)\]/\1/p' "$REPO_ROOT/.github/workflows/push.yml" | tr -d ' "' | tr , '\n' | wc -l)
-  for task in smoke:spring-boot unit:libcobj; do
-    count=0
-    for ((k = 1; k <= n; k++)); do
-      real_list --shard "$k/$n" 'test:sjis:*' 'nist:sjis:*' 'esql:sjis:*' unit:libcobj esql:examples smoke:spring-boot |
-        grep -qx "$task" && count=$((count + 1))
-    done
-    assert_eq "$count" 1 "shards of $n running $task"
+# wf_job FILE JOB: the lines of the job JOB of the workflow FILE (in
+# .github/workflows/), from its ID to the next job
+wf_job() {
+  awk -v job="$2" '
+    /^jobs:/ { in_jobs = 1; next }
+    in_jobs && /^  [A-Za-z0-9_-]+:/ { id = $1; sub(/:$/, "", id) }
+    in_jobs && id == job { print }
+  ' "$REPO_ROOT/.github/workflows/$1"
+}
+
+# wf_jobs FILE: the IDs of the jobs of the workflow FILE, one per line
+wf_jobs() {
+  awk '
+    /^jobs:/ { in_jobs = 1; next }
+    in_jobs && /^  [A-Za-z0-9_-]+:/ { id = $1; sub(/:$/, "", id); print id }
+  ' "$REPO_ROOT/.github/workflows/$1"
+}
+
+# wf_needs FILE JOB: the jobs that JOB needs, one per line (needs: a,
+# needs: [a, b], or a list of "- a" lines)
+wf_needs() {
+  wf_job "$1" "$2" | awk '
+    /^    needs:/ {
+      v = $0; sub(/^    needs: */, "", v)
+      if (v != "") { gsub(/[][ ]/, "", v); n = split(v, a, ","); for (i = 1; i <= n; i++) print a[i]; exit }
+      list = 1; next
+    }
+    list && /^      - / { v = $0; sub(/^      - */, "", v); print v; next }
+    list { exit }
+  '
+}
+
+# assert_needs FILE JOB NEEDED: JOB of FILE needs NEEDED
+assert_needs() {
+  grep -qx -- "$3" <<< "$(wf_needs "$1" "$2")" ||
+    fail "$2 of $1 does not need $3 (needs: $(wf_needs "$1" "$2" | tr '\n' ' '))"
+}
+
+# The check that main requires (pr-checks) fails unless every job of
+# pull-request.yml passed: it must need them all, or a failing job that it
+# does not need would not block the merge
+l_ci_pr_checks_needs_every_job() {
+  local jobs needs
+  jobs=$(wf_jobs pull-request.yml | grep -vx pr-checks | sort)
+  needs=$(wf_needs pull-request.yml pr-checks | sort)
+  [ -n "$jobs" ] || fail "no jobs in pull-request.yml"
+  assert_eq "$needs" "$jobs" "the needs of pr-checks"
+}
+
+# The job gradle-seed (gradle-seed.yml) fills the Gradle cache that the
+# test-all jobs read, and gives the dependencies to the Docker build: both
+# must run after it, in every workflow that runs them, or they would download
+# the dependencies from Maven Central each, which answers 429 then
+l_ci_gradle_seed_runs_before_the_gradle_jobs() {
+  local wf
+  for wf in pull-request.yml push.yml; do
+    assert_contains "$(wf_job "$wf" gradle-seed)" "uses: ./.github/workflows/gradle-seed.yml" "gradle-seed of $wf"
+    assert_needs "$wf" test-all gradle-seed
   done
-  assert_contains "$(cat "$REPO_ROOT/.github/workflows/test-all.yml")" \
-    "grep -qx 'smoke:spring-boot'" "the choice of the cache in the workflow"
-  assert_contains "$(cat "$REPO_ROOT/.github/workflows/test-all.yml")" \
-    "grep -qx 'unit:libcobj'" "the choice of the cache in the workflow"
+  assert_needs pull-request.yml docker-image gradle-seed
+  # ... and run when it fails
+  for wf in pull-request.yml push.yml; do
+    assert_contains "$(wf_job "$wf" test-all)" '!cancelled()' "test-all of $wf"
+  done
+  assert_contains "$(wf_job pull-request.yml docker-image)" '!cancelled()' "docker-image of pull-request.yml"
+  assert_contains "$(wf_job pull-request.yml docker-image)" "gradle-deps: true" "docker-image of pull-request.yml"
+  assert_contains "$(wf_job pull-request.yml gradle-seed)" "upload-artifact: true" "gradle-seed of pull-request.yml"
+  # setup-gradle names the cache after the job ID: test-all reads the cache
+  # of the job gradle-seed, and only that job saves it
+  [ -n "$(wf_job gradle-seed.yml gradle-seed)" ] || fail "gradle-seed.yml has no job gradle-seed"
+  assert_contains "$(wf_job gradle-seed.yml gradle-seed)" "cache-read-only: false" "gradle-seed of gradle-seed.yml"
+  assert_contains "$(wf_job test-all.yml test)" "GRADLE_BUILD_ACTION_CACHE_KEY_JOB: gradle-seed" "test of test-all.yml"
+  assert_contains "$(wf_job test-all.yml test)" "cache-read-only: true" "test of test-all.yml"
 }
 
 l_unknown_dependency() {

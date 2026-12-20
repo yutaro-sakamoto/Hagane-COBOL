@@ -13,6 +13,11 @@ on:
         required: false
         type: string
         default: ""
+      gradle-deps:
+        description: "Build libcobj with the Gradle dependencies of the artifact gradle-deps of this run (gradle-seed.yml), if there is one"
+        required: false
+        type: boolean
+        default: false
   # Mirror the workflow_call inputs so a failed release push can be retried
   # manually without re-running the whole release workflow.
   workflow_dispatch:
@@ -88,11 +93,34 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # The dependencies that the job gradle-seed collected. Without them
+      # (another caller, or the job did not upload them), Gradle downloads
+      # them in the build.
+      - name: Download the dependencies of the Gradle builds
+        if: inputs.gradle-deps
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: gradle-deps
+          path: ${{ runner.temp }}/gradle-deps
+
       - name: Build a docker image
+        env:
+          GRADLE_DEPS: ${{ runner.temp }}/gradle-deps
         run: |
+          # The Dockerfile reads the dependencies from the build context
+          # gradle-deps (GRADLE_RO_DEP_CACHE), an empty stage unless given
+          deps=()
+          if [ -d "$GRADLE_DEPS/modules-2" ]; then
+            echo "Gradle dependencies: $GRADLE_DEPS"
+            deps=(--build-context "gradle-deps=$GRADLE_DEPS")
+          else
+            echo "Gradle dependencies: none, Gradle downloads them"
+          fi
           docker build -f docker/Dockerfile \
             -t "$IMAGE_NAME:$IMAGE_TAG" \
             --build-arg configure_args="${{ matrix.configure-args }}" \
+            "${deps[@]}" \
             .
 
       # The checks run the image each in a container of its own, and the
