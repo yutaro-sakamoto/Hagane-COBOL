@@ -95,35 +95,39 @@ jobs:
             --build-arg configure_args="${{ matrix.configure-args }}" \
             .
 
-      - name: Show the docker image size
-        run: |
-          docker images "$IMAGE_NAME:$IMAGE_TAG" --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}"
+      # The checks run the image each in a container of its own, and the
+      # image is saved meanwhile
+      - parallel:
+          - name: Show the docker image size
+            run: |
+              docker images "$IMAGE_NAME:$IMAGE_TAG" --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}"
 
-      - name: Check the version of the installed compiler
-        run: |
-          docker run --rm "$IMAGE_NAME:$IMAGE_TAG" cobj --version
+          - name: Check the version of the installed compiler
+            run: |
+              docker run --rm "$IMAGE_NAME:$IMAGE_TAG" cobj --version
 
-      - name: Check unicode/utf-8 support
-        if: matrix.variant == 'utf8'
-        run: |
-          docker run --rm "$IMAGE_NAME:$IMAGE_TAG" sh -c "cobj --version | grep 'unicode/utf-8 support'"
+          - name: Check unicode/utf-8 support
+            if: matrix.variant == 'utf8'
+            run: |
+              docker run --rm "$IMAGE_NAME:$IMAGE_TAG" sh -c "cobj --version | grep 'unicode/utf-8 support'"
 
-      - name: Run the Hello World sample inside the container
-        run: |
-          output="$(docker run --rm "$IMAGE_NAME:$IMAGE_TAG" \
-            bash -lc 'cd /root/cobol_sample && cobj HELLO.cbl && java HELLO')"
-          echo "$output"
-          echo "$output" | grep -q "HELLO WORLD!"
+          - name: Run the Hello World sample inside the container
+            run: |
+              output="$(docker run --rm "$IMAGE_NAME:$IMAGE_TAG" \
+                bash -lc 'cd /root/cobol_sample && cobj HELLO.cbl && java HELLO')"
+              echo "$output"
+              echo "$output" | grep -q "HELLO WORLD!"
 
-      # The push job needs both images at once to control the push order, so
-      # hand them over as artifacts instead of pushing from the build jobs.
-      # "docker save" embeds the image tag in the tarball, so the push job
-      # derives every tag to push from the artifacts themselves. The tarball
-      # is uploaded uncompressed: upload-artifact compresses it anyway.
-      - name: Save the docker image
-        if: inputs.push-image
-        run: |
-          docker save "$IMAGE_NAME:$IMAGE_TAG" -o "image-${{ matrix.variant }}.tar"
+          # The push job needs both images at once to control the push order,
+          # so hand them over as artifacts instead of pushing from the build
+          # jobs. "docker save" embeds the image tag in the tarball, so the
+          # push job derives every tag to push from the artifacts themselves.
+          # The tarball is uploaded uncompressed: upload-artifact compresses it
+          # anyway.
+          - name: Save the docker image
+            if: inputs.push-image
+            run: |
+              docker save "$IMAGE_NAME:$IMAGE_TAG" -o "image-${{ matrix.variant }}.tar"
 
       - name: Upload the docker image
         if: inputs.push-image
@@ -150,19 +154,19 @@ jobs:
       IMAGE_VERSION: ${{ needs.resolve-version.outputs.version }}
 
     steps:
-      # Login first so that bad credentials fail the job before the large
-      # artifact download.
-      - name: Login to GitHub Container Registry
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+      # Bad credentials still fail the job before anything is pushed
+      - parallel:
+          - name: Login to GitHub Container Registry
+            uses: docker/login-action@v4
+            with:
+              registry: ghcr.io
+              username: ${{ github.actor }}
+              password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Download the docker images
-        uses: actions/download-artifact@v8
-        with:
-          pattern: docker-image-*
+          - name: Download the docker images
+            uses: actions/download-artifact@v8
+            with:
+              pattern: docker-image-*
 
       - name: Load the docker images
         run: |

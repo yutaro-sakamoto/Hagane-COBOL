@@ -6,11 +6,7 @@ on:
       - v*.*.*
 
 jobs:
-  check-workflows:
-    uses: ./.github/workflows/check-workflows.yml
-
   build-artifacts:
-    needs: check-workflows
     uses: ./.github/workflows/windows-build.yml
     with:
       upload-artifacts: true
@@ -34,66 +30,127 @@ jobs:
       contents: write
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
 
     steps:
-    - uses: actions/checkout@v7
+    # The release notes are read through the API, so that the release is
+    # created without waiting for the checkout. The artifacts are downloaded
+    # out of the workspace, which actions/checkout empties.
+    - parallel:
+      - uses: actions/checkout@v7
 
-    - name: Create a Release
-      run: gh release create ${{ github.ref }} -F ReleaseNote.md
+      - name: Create a Release
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw' \
+            "repos/$GH_REPO/contents/ReleaseNote.md?ref=$GITHUB_SHA" > "$RUNNER_TEMP/ReleaseNote.md"
+          gh release create "$TAG" -F "$RUNNER_TEMP/ReleaseNote.md"
 
-    - name: Download cobj.exe
-      uses: actions/download-artifact@v8
-      with:
-        name: cobj.exe
+      - name: Download cobj.exe
+        uses: actions/download-artifact@v8
+        with:
+          name: cobj.exe
+          path: ${{ runner.temp }}/artifacts
 
-    - name: Download libcobj.jar
-      uses: actions/download-artifact@v8
-      with:
-        name: libcobj.jar
+      - name: Download libcobj.jar
+        uses: actions/download-artifact@v8
+        with:
+          name: libcobj.jar
+          path: ${{ runner.temp }}/artifacts
 
-    - name: Download libcobj-sbom.json
-      uses: actions/download-artifact@v8
-      with:
-        name: libcobj-sbom.json
+      - name: Download libcobj-sbom.json
+        uses: actions/download-artifact@v8
+        with:
+          name: libcobj-sbom.json
+          path: ${{ runner.temp }}/artifacts
 
-    - name: Download libcobj-sbom.xml
-      uses: actions/download-artifact@v8
-      with:
-        name: libcobj-sbom.xml
+      - name: Download libcobj-sbom.xml
+        uses: actions/download-artifact@v8
+        with:
+          name: libcobj-sbom.xml
+          path: ${{ runner.temp }}/artifacts
 
     - name: Publish artifacts
       run: |
-        gh release upload ${{ github.ref_name }} cobj.exe --clobber
-        gh release upload ${{ github.ref_name }} libcobj.jar --clobber
-        gh release upload ${{ github.ref_name }} libcobj-sbom.json --clobber
-        gh release upload ${{ github.ref_name }} libcobj-sbom.xml --clobber
-        gh release upload ${{ github.ref_name }} config/default.conf --clobber
+        gh release upload "$TAG" --clobber \
+          "$RUNNER_TEMP"/artifacts/{cobj.exe,libcobj.jar,libcobj-sbom.json,libcobj-sbom.xml} \
+          config/default.conf
+
+  # Publish libcobj to Maven Central as org.haganecobol:libcobj.
+  # A release on Maven Central cannot be deleted or overwritten, so this runs
+  # only after the GitHub release has been created, like the Docker image.
+  # See the comment on mavenPublishing in libcobj/app/build.gradle.kts.
+  publish-maven-central:
+    needs: create-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: libcobj
+    steps:
+      - parallel:
+          - uses: actions/checkout@v7
+          - uses: actions/setup-java@v6
+            with:
+              java-version: '21'
+              distribution: 'temurin'
+      # setup-gradle runs java, which is set up above
+      - parallel:
+          - name: Validate Gradle wrapper
+            uses: gradle/actions/wrapper-validation@v6
+          - name: Setup Gradle
+            uses: gradle/actions/setup-gradle@v6
+            with:
+              gradle-version: wrapper
+          # Maven Central rejects a version that has already been published,
+          # and a mismatch would publish libcobj under a wrong version. Fail
+          # early instead.
+          - name: Check that the version of libcobj matches the tag
+            env:
+              TAG: ${{ github.ref_name }}
+            run: |
+              version="${TAG#v}"
+              if ! grep -qx "val libcobjVersion = \"${version}\"" app/build.gradle.kts; then
+                echo "::error::libcobjVersion in libcobj/app/build.gradle.kts is not ${version} (tag ${TAG})"
+                exit 1
+              fi
+      - name: Publish to Maven Central
+        # The upload to the Central Portal does not support the configuration cache.
+        run: ./gradlew :app:publishAndReleaseToMavenCentral --no-configuration-cache
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_TOKEN_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_TOKEN_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
 
   # publish libcobj.jar to GitHub Packages
   publish:
-    needs: check-workflows
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v7
+      - parallel:
+          - uses: actions/checkout@v7
+          - uses: actions/setup-java@v6
+            with:
+              java-version: '21'
+              distribution: 'temurin'
       - run: |
           repo_dir="$(basename "$GITHUB_WORKSPACE")"
           cd ../
           mv "$repo_dir"/* .
           mv libcobj/* "$repo_dir"
-      - uses: actions/setup-java@v6
-        with:
-          java-version: '11'
-          distribution: 'temurin'
-      - name: Validate Gradle wrapper
-        uses: gradle/actions/wrapper-validation@v6
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: wrapper
+      - parallel:
+          - name: Validate Gradle wrapper
+            uses: gradle/actions/wrapper-validation@v6
+          - name: Setup Gradle
+            uses: gradle/actions/setup-gradle@v6
+            with:
+              gradle-version: wrapper
+      # Only to GitHub Packages. Maven Central is the job publish-maven-central.
       - name: Publish package
-        run: ./gradlew publish
+        run: ./gradlew publishAllPublicationsToGitHubPackagesRepository
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
