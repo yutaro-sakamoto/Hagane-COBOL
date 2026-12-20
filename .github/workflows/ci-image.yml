@@ -1,9 +1,9 @@
 name: CI images
 
-# The Linux test jobs run in containers that need a few dozen packages, and
-# installing them took 20 seconds to 4 minutes a job. This workflow finds,
-# or builds once, images with those packages already installed
-# (ci/images/<os>/), and the jobs run in them.
+# The Linux test jobs and the static-analysis job run in containers that need
+# a few dozen packages, and installing them took 20 seconds to 14 minutes a
+# job. This workflow finds, or builds once, images with those packages
+# already installed (ci/images/<name>/), and the jobs run in them.
 #
 # The tag of an image is a hash of its directory, so a change to a Dockerfile
 # or an install-deps.sh gets an image of its own, built by the first run that
@@ -51,6 +51,9 @@ on:
       almalinux:
         description: "The image for almalinux:9, or empty"
         value: ${{ jobs.image.outputs.almalinux }}
+      static-analysis:
+        description: "The image for static-analysis.yml, or empty"
+        value: ${{ jobs.image.outputs.static-analysis }}
 
 permissions:
   contents: read
@@ -65,6 +68,7 @@ jobs:
     outputs:
       ubuntu: ${{ steps.images.outputs.ubuntu }}
       almalinux: ${{ steps.images.outputs.almalinux }}
+      static-analysis: ${{ steps.images.outputs.static-analysis }}
     steps:
       - name: Checkout Hagane COBOL
         uses: actions/checkout@v7
@@ -80,7 +84,7 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
 
-      # Both images are looked up, and built if needed, at the same time.
+      # The images are looked up, and built if needed, at the same time.
       - name: Find or build the images
         id: images
         env:
@@ -124,10 +128,12 @@ jobs:
           }
           find_or_build ubuntu ubuntu-26.04 & ubuntu=$!
           find_or_build almalinux almalinux-9 & almalinux=$!
+          find_or_build static-analysis static-analysis & static=$!
           status=0
           wait $ubuntu || status=1
           wait $almalinux || status=1
-          for key in ubuntu almalinux; do
+          wait $static || status=1
+          for key in ubuntu almalinux static-analysis; do
             echo "$key=$(cat "$RUNNER_TEMP/$key")" | tee -a "$GITHUB_OUTPUT"
           done
           # The daily rebuild has no other way to tell that it is broken
@@ -135,7 +141,7 @@ jobs:
             exit $status
           fi
 
-      # Only after both images are there: if one could not be built, the
+      # Only after all the images are there: if one could not be built, the
       # older one may still be what the runs use. A failure to delete is a
       # warning, not a failed run. Kept are:
       # - the images just built, and the ones their tags named before;
@@ -145,13 +151,14 @@ jobs:
       # An image that is kept also keeps the manifests it lists (an image
       # index), which GHCR has as untagged versions of their own.
       - name: Delete the old images
-        if: inputs.prune && steps.login.outcome == 'success' && steps.images.outputs.ubuntu != '' && steps.images.outputs.almalinux != ''
+        if: inputs.prune && steps.login.outcome == 'success' && steps.images.outputs.ubuntu != '' && steps.images.outputs.almalinux != '' && steps.images.outputs.static-analysis != ''
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OWNER: ${{ github.repository_owner }}
           UBUNTU: ${{ steps.images.outputs.ubuntu }}
           ALMALINUX: ${{ steps.images.outputs.almalinux }}
+          STATIC_ANALYSIS: ${{ steps.images.outputs.static-analysis }}
         run: |
           export LC_ALL=C
           owner=${OWNER,,}
@@ -172,6 +179,7 @@ jobs:
           }
           keep_image "$UBUNTU"
           keep_image "$ALMALINUX"
+          keep_image "$STATIC_ANALYSIS"
           for f in "$RUNNER_TEMP"/*.previous; do
             if [ -s "$f" ]; then
               keep_image "$image@$(cat "$f")"
@@ -180,7 +188,7 @@ jobs:
           # The tag of each branch, computed as in the step above
           git fetch -q --no-tags --depth=1 origin '+refs/heads/*:refs/remotes/origin/*'
           for branch in $(git for-each-ref --format='%(refname)' refs/remotes/origin); do
-            for name in ubuntu-26.04 almalinux-9; do
+            for name in ubuntu-26.04 almalinux-9 static-analysis; do
               git cat-file -e "$branch:ci/images/$name" 2> /dev/null || continue
               rm -rf "$RUNNER_TEMP/tree" && mkdir "$RUNNER_TEMP/tree"
               git archive "$branch" "ci/images/$name" | tar -x -C "$RUNNER_TEMP/tree"

@@ -2,15 +2,28 @@ name: static analysis
 
 on:
   workflow_call:
+    inputs:
+      image:
+        description: "The CI image to run in (ci-image.yml), or empty to install the packages on almalinux:9"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   static_analysis:
     runs-on: ubuntu-22.04
     container:
-      image: almalinux:9
+      image: ${{ inputs.image || 'almalinux:9' }}
+      # The CI image is in GitHub Container Registry. The runner logs in only
+      # when both are set, so almalinux:9 still pulls from Docker Hub without
+      # credentials.
+      credentials:
+        username: ${{ inputs.image && github.actor || '' }}
+        password: ${{ inputs.image && secrets.GITHUB_TOKEN || '' }}
     steps:
       - name: Checkout Hagane COBOL
         uses: actions/checkout@v7
@@ -20,11 +33,9 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install static analysis tools
-        run: |
-          dnf update -y
-          dnf install -y epel-release
-          dnf install -y gcc make bison flex automake autoconf diffutils gettext java-21-openjdk-devel git-clang-format cppcheck
+      - name: Install static analysis tools (no CI image)
+        if: inputs.image == ''
+        run: bash ci/images/static-analysis/install-deps.sh
 
       - name: Install Hagane COBOL
         run: |

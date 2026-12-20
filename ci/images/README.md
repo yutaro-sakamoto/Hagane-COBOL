@@ -1,20 +1,22 @@
 # CI images
 
 The Linux test jobs of the CI (`.github/workflows/test-all.yml` and
-`windows-generate-test-scripts.yml`) run in containers. Installing their
-packages in every job took from 20 seconds to 4 minutes, depending on the
-mirror. The images built from these directories have the packages already
-installed:
+`windows-generate-test-scripts.yml`) and the static analysis job
+(`static-analysis.yml`) run in containers. Installing their packages in every
+job took from 20 seconds to 4 minutes, depending on the mirror. The images
+built from these directories have the packages already installed:
 
-| Directory | Base | Image |
-|---|---|---|
-| `ubuntu-26.04/` | `ubuntu:26.04` | `ghcr.io/<owner>/hagane-cobol-ci:ubuntu-26.04-<hash>` |
-| `almalinux-9/` | `almalinux:9` | `ghcr.io/<owner>/hagane-cobol-ci:almalinux-9-<hash>` |
+| Directory | Base | Image | Used by |
+|---|---|---|---|
+| `ubuntu-26.04/` | `ubuntu:26.04` | `ghcr.io/<owner>/hagane-cobol-ci:ubuntu-26.04-<hash>` | `test-all.yml`, `windows-generate-test-scripts.yml` |
+| `almalinux-9/` | `almalinux:9` | `ghcr.io/<owner>/hagane-cobol-ci:almalinux-9-<hash>` | `test-all.yml` |
+| `static-analysis/` | `almalinux:9` | `ghcr.io/<owner>/hagane-cobol-ci:static-analysis-<hash>` | `static-analysis.yml` |
 
 Each directory has an `install-deps.sh`, the list of packages, and a
 `Dockerfile` that runs it on the base image.
 
-- `.github/workflows/ci-image.yml` runs before the test jobs. `<hash>` is the
+- `.github/workflows/ci-image.yml` runs before the test and static analysis
+  jobs. `<hash>` is the
   SHA-256 (all 64 hex digits) of the files of the directory. If an image with
   that tag is in GitHub Container Registry it is used. If not, the workflow
   builds and pushes it, so the first run after a change to these files takes a
@@ -24,8 +26,8 @@ Each directory has an `install-deps.sh`, the list of packages, and a
   under the same tags, to pick up package updates.
 - Ordinary CI runs never delete images. Only the scheduled
   `ci-image-refresh.yml` does (the `prune` input of `ci-image.yml`; a manual
-  dispatch prunes only on the default branch). After rebuilding both images
-  it keeps the images it has just built and the ones their tags named
+  dispatch prunes only on the default branch). After rebuilding all the
+  images it keeps the images it has just built and the ones their tags named
   before, the image whose tag matches the `ci/images/` of each branch of the
   repository (so a branch that changed `ci/images/` keeps its image while the
   branch exists), every version pushed or updated in the last 7 days, and the
@@ -50,31 +52,35 @@ Each directory has an `install-deps.sh`, the list of packages, and a
 - When there is no image and none can be pushed (a pull request from a fork,
   whose token cannot write packages), the jobs run on the base image and
   install the packages themselves, as they did before there were images:
-  the `test-all.yml` job runs `install-deps.sh`, and
+  the `test-all.yml` job runs `install-deps.sh`,
   `windows-generate-test-scripts.yml` installs the few packages it needs to
-  generate the test scripts.
+  generate the test scripts, and the `static-analysis.yml` job runs
+  `static-analysis/install-deps.sh` on `almalinux:9`.
 
-To add a package, change `install-deps.sh`. The next CI run builds the new
-image.
+To add a package, change the `install-deps.sh` of the image the job uses (for
+the static analysis, `static-analysis/install-deps.sh`, not
+`static-analysis.yml`). The next CI run builds the new image.
 
 ---
 
 # CI用のイメージ
 
 CIのLinuxのテストジョブ(`.github/workflows/test-all.yml`と
-`windows-generate-test-scripts.yml`)はコンテナの中で動く。必要なパッケージを
-ジョブごとにインストールすると、ミラーの状態によって20秒から4分かかっていた。
-これらのディレクトリから作るイメージには、パッケージがインストール済みである:
+`windows-generate-test-scripts.yml`)と静的解析のジョブ(`static-analysis.yml`)は
+コンテナの中で動く。必要なパッケージをジョブごとにインストールすると、ミラーの
+状態によって20秒から4分かかっていた。これらのディレクトリから作るイメージには、
+パッケージがインストール済みである:
 
-| ディレクトリ | ベース | イメージ |
-|---|---|---|
-| `ubuntu-26.04/` | `ubuntu:26.04` | `ghcr.io/<owner>/hagane-cobol-ci:ubuntu-26.04-<hash>` |
-| `almalinux-9/` | `almalinux:9` | `ghcr.io/<owner>/hagane-cobol-ci:almalinux-9-<hash>` |
+| ディレクトリ | ベース | イメージ | 使うジョブ |
+|---|---|---|---|
+| `ubuntu-26.04/` | `ubuntu:26.04` | `ghcr.io/<owner>/hagane-cobol-ci:ubuntu-26.04-<hash>` | `test-all.yml`、`windows-generate-test-scripts.yml` |
+| `almalinux-9/` | `almalinux:9` | `ghcr.io/<owner>/hagane-cobol-ci:almalinux-9-<hash>` | `test-all.yml` |
+| `static-analysis/` | `almalinux:9` | `ghcr.io/<owner>/hagane-cobol-ci:static-analysis-<hash>` | `static-analysis.yml` |
 
 各ディレクトリには、パッケージの一覧である`install-deps.sh`と、それをベースの
 イメージで実行する`Dockerfile`がある。
 
-- `.github/workflows/ci-image.yml`がテストジョブの前に動く。`<hash>`はディレクトリ
+- `.github/workflows/ci-image.yml`がテストジョブと静的解析のジョブの前に動く。`<hash>`はディレクトリ
   内のファイルのSHA-256(16進64桁すべて)。そのタグのイメージがGitHub Container Registryにあれば
   それを使い、無ければビルドしてpushする。そのため、これらのファイルを変えた
   直後の1回は数分長くかかる。自分と違うファイルから作られたイメージを使うことはない。
@@ -82,7 +88,7 @@ CIのLinuxのテストジョブ(`.github/workflows/test-all.yml`と
   パッケージの更新を取り込む。
 - 通常のCIのrunはイメージを削除しない。削除するのはscheduleで動く
   `ci-image-refresh.yml`だけ(`ci-image.yml`の入力`prune`。手動実行で削除するのは
-  デフォルトブランチのときだけ)。両方のイメージを作り直したあと、作り直したばかりの
+  デフォルトブランチのときだけ)。すべてのイメージを作り直したあと、作り直したばかりの
   イメージとそのタグが以前指していたイメージ、リポジトリの各ブランチの`ci/images/`に
   タグが一致するイメージ(そのため`ci/images/`を変えたブランチのイメージは、ブランチが
   ある限り残る)、直近7日以内にpushまたは更新されたバージョン、残すイメージが参照する
@@ -106,7 +112,9 @@ CIのLinuxのテストジョブ(`.github/workflows/test-all.yml`と
   forkからのpull requestなど)は、ジョブはベースのイメージで動き、
   パッケージを自分でインストールする。イメージを導入する前と同じ動作になる。
   `test-all.yml`のジョブは`install-deps.sh`を実行し、`windows-generate-test-scripts.yml`は
-  テストスクリプトの生成に要る数個のパッケージだけをインストールする。
+  テストスクリプトの生成に要る数個のパッケージだけをインストールし、`static-analysis.yml`の
+  ジョブは`almalinux:9`で`static-analysis/install-deps.sh`を実行する。
 
-パッケージを追加するときは`install-deps.sh`を変更する。次のCIの実行で新しい
-イメージが作られる。
+パッケージを追加するときは、ジョブが使うイメージの`install-deps.sh`を変更する
+(静的解析は`static-analysis.yml`ではなく`static-analysis/install-deps.sh`)。
+次のCIの実行で新しいイメージが作られる。

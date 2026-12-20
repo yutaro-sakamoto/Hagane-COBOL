@@ -106,7 +106,8 @@ jobs:
 
   # Builds and runs the Linux tests with ./test-all. Each job builds one
   # compiler (Shift_JIS or UTF-8) and runs half of its tests.
-  # Images with the packages the Linux test jobs need (ci/images/)
+  # Images with the packages the Linux test jobs and static-analysis need
+  # (ci/images/)
   # It does not wait for check-workflows: it only reads ci/images/, and the
   # jobs that use the images wait for both.
   ci-image:
@@ -196,9 +197,17 @@ jobs:
       group: ${{ matrix.group }}
       tests: ${{ matrix.tests }}
 
+  # If ci-image fails, its output is empty and the job installs the packages
+  # itself
   static-analysis:
-    needs: check-workflows
+    needs: [check-workflows, ci-image]
+    if: ${{ !cancelled() && needs.check-workflows.result == 'success' }}
+    permissions:
+      contents: read
+      packages: read
     uses: ./.github/workflows/static-analysis.yml
+    with:
+      image: ${{ needs.ci-image.outputs.static-analysis }}
 
   check-dev-container:
     needs: check-workflows

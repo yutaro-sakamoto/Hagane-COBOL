@@ -57,7 +57,7 @@ Notes:
 * `test:utf8:cobol_utf8` is skipped if `nkf` is not installed.
 * `esql:sjis:esql-sqlca` fails if something listens on `localhost:5432`.
 
-The Linux CI jobs run in container images that have the packages the build and the tests need already installed. They are built from [`ci/images/`](ci/images), whose `install-deps.sh` lists the packages; to add a package, change that script, and the next CI run builds a new image. See [ci/images/README.md](ci/images/README.md).
+The Linux CI jobs run in container images that have the packages the build, the tests and the static analysis need already installed. They are built from [`ci/images/`](ci/images), whose `install-deps.sh` in each directory lists the packages (`ci/images/static-analysis/install-deps.sh` for the static analysis); to add a package, change that script, and the next CI run builds a new image. See [ci/images/README.md](ci/images/README.md).
 
 The Windows CI runs the tests in four jobs (`windows-test (1)` to `windows-test (4)`), each with [`win/run-tests.sh`](win/run-tests.sh). The same script runs the tests on your own Windows machine in Git Bash; see [tests/README.md](tests/README.md#running-tests-on-windows).
 

@@ -58,7 +58,7 @@ CIはトップディレクトリの[`./test-all`](test-all)でHagane COBOLをビ
 * `nkf`がインストールされていない場合、`test:utf8:cobol_utf8`はスキップされます。
 * `localhost:5432`で何かが待ち受けていると、`esql:sjis:esql-sqlca`は失敗します。
 
-LinuxのCIのジョブは、ビルドとテストに必要なパッケージをインストール済みのコンテナイメージの中で動きます。イメージは[`ci/images/`](ci/images)から作られ、パッケージの一覧はそこにある`install-deps.sh`です。パッケージを追加するときはこのスクリプトを変更してください。次のCIの実行で新しいイメージが作られます。詳細は[ci/images/README.md](ci/images/README.md)を参照してください。
+LinuxのCIのジョブは、ビルド、テスト、静的解析に必要なパッケージをインストール済みのコンテナイメージの中で動きます。イメージは[`ci/images/`](ci/images)から作られ、パッケージの一覧は各ディレクトリにある`install-deps.sh`です(静的解析は`ci/images/static-analysis/install-deps.sh`)。パッケージを追加するときはこのスクリプトを変更してください。次のCIの実行で新しいイメージが作られます。詳細は[ci/images/README.md](ci/images/README.md)を参照してください。
 
 WindowsのCIは4つのジョブ(`windows-test (1)`〜`windows-test (4)`)でテストを実行し、各ジョブは[`win/run-tests.sh`](win/run-tests.sh)を使います。手元のWindows環境でも、Git Bashから同じスクリプトでテストを実行できます。手順は[tests/README_JP.md](tests/README_JP.md#windowsでテストを実行する)を参照してください。
 
