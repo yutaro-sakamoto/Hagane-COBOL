@@ -77,6 +77,47 @@ jobs:
       - name: Checkout Hagane COBOL
         uses: actions/checkout@v7
 
+      # The Gradle cache of a job is the one of the Gradle tasks in its shard,
+      # saved by one job only: each shard needs other dependencies (the build
+      # of libcobj, its unit tests, Spring Boot), and if every job saved its
+      # own, the first to end would win: most often one that failed early,
+      # with half of the dependencies. The jobs that read a cache without its
+      # dependencies would all download them from Maven Central at the same
+      # time, which answers 429 then. The cache is saved by the Ubuntu job of
+      # the default branch that runs the task; the others only read it.
+      - name: Choose the tasks and the Gradle cache
+        id: tasks
+        env:
+          CHARSET: ${{ inputs.charset }}
+          SHARD: ${{ inputs.shard }}
+          OS: ${{ inputs.os }}
+          DEFAULT_BRANCH: ${{ github.ref_name == github.event.repository.default_branch }}
+        run: |
+          if [ "$CHARSET" = utf8 ]; then
+            tasks=('test:utf8:*' 'nist:utf8:*' 'esql:utf8:*')
+          else
+            # unit:libcobj is what `make test-cobj-api` runs
+            tasks=('test:sjis:*' 'nist:sjis:*' 'esql:sjis:*' 'unit:libcobj')
+            if [ "$OS" = 'ubuntu:26.04' ]; then
+              tasks+=('esql:examples' 'smoke:spring-boot')
+            fi
+          fi
+          list=$(./test-all -l --shard "$SHARD" "${tasks[@]}" | awk '{ print $1 }')
+          # Every shard builds libcobj: both caches have its dependencies
+          cache=test-all-spring-boot
+          writes=false
+          if grep -qx 'smoke:spring-boot' <<< "$list"; then
+            writes=true
+          elif grep -qx 'unit:libcobj' <<< "$list"; then
+            cache=test-all-unit
+            writes=true
+          fi
+          [ "$OS" = 'ubuntu:26.04' ] && [ "$DEFAULT_BRANCH" = true ] || writes=false
+          echo "Gradle cache: $cache ($([ $writes = true ] && echo saved || echo read only))"
+          echo "GRADLE_BUILD_ACTION_CACHE_KEY_JOB=$cache" >> "$GITHUB_ENV"
+          echo "read-only=$([ $writes = true ] && echo false || echo true)" >> "$GITHUB_OUTPUT"
+          echo "TEST_ALL_TASKS=${tasks[*]}" >> "$GITHUB_ENV"
+
       - wait: java11
 
       - parallel:
@@ -96,13 +137,12 @@ jobs:
             uses: gradle/actions/setup-gradle@v6
             with:
               gradle-version: wrapper
+              cache-read-only: ${{ steps.tasks.outputs.read-only }}
 
       - name: Run test-all
         env:
           TEST_ALL_TEST_JAVA_HOME: ${{ steps.java11.outputs.path }}
-          CHARSET: ${{ inputs.charset }}
           SHARD: ${{ inputs.shard }}
-          OS: ${{ inputs.os }}
           # A task that hangs must time out before the job does, so that the
           # logs are printed and uploaded
           TEST_ALL_TIMEOUT: 2400
@@ -112,16 +152,10 @@ jobs:
           # test-all copies the work tree with git ls-files. The checkout is
           # owned by another user than the container's root.
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          if [ "$CHARSET" = utf8 ]; then
-            tasks=('test:utf8:*' 'nist:utf8:*' 'esql:utf8:*')
-          else
-            # unit:libcobj is what `make test-cobj-api` runs
-            tasks=('test:sjis:*' 'nist:sjis:*' 'esql:sjis:*' 'unit:libcobj')
-            if [ "$OS" = 'ubuntu:26.04' ]; then
-              tasks+=('esql:examples' 'smoke:spring-boot')
-            fi
-          fi
-          ./test-all --shard "$SHARD" "${tasks[@]}"
+          # The patterns of the tasks (see "Choose the tasks"), unquoted so
+          # that they are split but not expanded as file names
+          set -f
+          ./test-all --shard "$SHARD" $TEST_ALL_TASKS
 
       - name: Get the artifact name
         if: failure()
