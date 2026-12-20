@@ -40,58 +40,69 @@ jobs:
         command -v unzip
         unzip -v > /dev/null
 
-    - uses: actions/checkout@v7
-
-    - name: Download test scripts
-      uses: actions/download-artifact@v8
-      with:
-        name: windows-test-scripts
-        path: tests/
-
-    - name: Download libcobj.jar
-      uses: actions/download-artifact@v8
-      with:
-        name: libcobj.jar
-        path: libcobj/app/build/libs/
-
-    - name: Download cobj.exe
-      uses: actions/download-artifact@v8
-      with:
-        name: cobj.exe
-        path: win/x64/Release/
-
     - name: Install Java
+      id: java
+      background: true
       uses: actions/setup-java@v6
       with:
         distribution: 'temurin'
         java-version: '11'
 
-    - name: Install Hagane COBOL
-      run: |
-        cd win
-        ./make-install.ps1
+    - uses: actions/checkout@v7
 
+    # Only the groups with ESQL suites need PostgreSQL
     - name: Start PostgreSQL
-      if: contains(inputs.tests, 'esql')
+      id: postgresql
+      background: true
       shell: pwsh
-      run: ./win/start-test-postgresql.ps1 -LogFile "$env:RUNNER_TEMP/$env:PG_LOG"
-
-    - name: Set up test environment
-      shell: bash
+      env:
+        TESTS: ${{ inputs.tests }}
       run: |
-        cd tests
-        cp atlocal-win.env atlocal
-        WORKSPACE=$(cd .. && pwd)
-        sed -i "s|abs_builddir=.*|abs_builddir='${WORKSPACE}/tests'|" atconfig
-        sed -i "s|abs_srcdir=.*|abs_srcdir='${WORKSPACE}/tests'|" atconfig
-        sed -i "s|abs_top_srcdir=.*|abs_top_srcdir='${WORKSPACE}'|" atconfig
-        sed -i "s|abs_top_builddir=.*|abs_top_builddir='${WORKSPACE}'|" atconfig
-        sed -i "s|SHELL=.*|SHELL='$(which bash)'|" atconfig
-        # ${EMBED_DB_INFO} substitutes these connection settings into every
-        # COBOL source of the ESQL tests before it is compiled.
-        cp ../.github/workflows/db-settings/embed_db_info_windows.sh embed_db_info.sh
+        if ($env:TESTS -match 'esql') {
+          ./win/start-test-postgresql.ps1 -LogFile "$env:RUNNER_TEMP/$env:PG_LOG"
+        }
 
-    - wait: unzip
+    - parallel:
+      - name: Download test scripts
+        uses: actions/download-artifact@v8
+        with:
+          name: windows-test-scripts
+          path: tests/
+
+      - name: Download libcobj.jar
+        uses: actions/download-artifact@v8
+        with:
+          name: libcobj.jar
+          path: libcobj/app/build/libs/
+
+      - name: Download cobj.exe
+        uses: actions/download-artifact@v8
+        with:
+          name: cobj.exe
+          path: win/x64/Release/
+
+    - parallel:
+      - name: Install Hagane COBOL
+        run: |
+          cd win
+          ./make-install.ps1
+
+      - name: Set up test environment
+        shell: bash
+        run: |
+          cd tests
+          cp atlocal-win.env atlocal
+          WORKSPACE=$(cd .. && pwd)
+          sed -i "s|abs_builddir=.*|abs_builddir='${WORKSPACE}/tests'|" atconfig
+          sed -i "s|abs_srcdir=.*|abs_srcdir='${WORKSPACE}/tests'|" atconfig
+          sed -i "s|abs_top_srcdir=.*|abs_top_srcdir='${WORKSPACE}'|" atconfig
+          sed -i "s|abs_top_builddir=.*|abs_top_builddir='${WORKSPACE}'|" atconfig
+          sed -i "s|SHELL=.*|SHELL='$(which bash)'|" atconfig
+          # ${EMBED_DB_INFO} substitutes these connection settings into every
+          # COBOL source of the ESQL tests before it is compiled.
+          cp ../.github/workflows/db-settings/embed_db_info_windows.sh embed_db_info.sh
+
+    - wait: [unzip, java, postgresql]
 
     - name: Run tests
       shell: bash

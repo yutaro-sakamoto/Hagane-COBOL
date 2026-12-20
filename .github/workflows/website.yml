@@ -22,32 +22,37 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: website/package-lock.json
+      - parallel:
+          - uses: actions/setup-node@v7
+            with:
+              node-version: '22'
+              cache: npm
+              cache-dependency-path: website/package-lock.json
 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: 'temurin'
-          java-version: '21'
+          - uses: actions/setup-java@v6
+            with:
+              distribution: 'temurin'
+              java-version: '21'
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: wrapper
 
-      - name: Build the website
-        working-directory: website
-        run: |
-          npm ci
-          npm run build
+      - parallel:
+          - name: Build the website
+            working-directory: website
+            run: |
+              npm ci
+              npm run build
 
-      - name: Build Javadoc
+          - name: Build Javadoc
+            working-directory: libcobj
+            run: ./gradlew javadoc javadocEn
+
+      - name: Add Javadoc to the website
         working-directory: libcobj
         run: |
-          ./gradlew javadoc javadocEn
           mkdir -p ../website/.vitepress/dist/javadoc ../website/.vitepress/dist/ja/javadoc
           cp -r app/build/docs/javadoc-en ../website/.vitepress/dist/javadoc/libcobj
           cp -r app/build/docs/javadoc ../website/.vitepress/dist/ja/javadoc/libcobj

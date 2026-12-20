@@ -45,13 +45,8 @@ jobs:
         with:
           gradle-version: wrapper
 
-      - name: Install Hagane COBOL
-        run: |
-          ./configure --prefix=/usr/
-          make
-          make install
-
-      # The checks are independent of each other. The Java ones are a single
+      # The checks read only the sources, so nothing is built first, and they
+      # are independent of each other. The Java ones are a single
       # Gradle build: two builds in libcobj at the same time wait for each
       # other's locks. The first two steps are what ./check-format runs.
       - parallel:
