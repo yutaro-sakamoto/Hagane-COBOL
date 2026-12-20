@@ -226,6 +226,27 @@ l_ci_shards_cover_all_tasks() {
   done
 }
 
+# The Gradle caches of the CI (test-all.yml) are saved by the Ubuntu
+# Shift_JIS job whose shard runs smoke:spring-boot, and by the one whose
+# shard runs unit:libcobj: each task must be in exactly one shard, or a
+# cache would have no job to save it
+l_ci_gradle_caches_have_a_job_that_saves_them() {
+  local n k task count
+  n=$(sed -n 's/^ *shard: *\[\(.*\)\]/\1/p' "$REPO_ROOT/.github/workflows/push.yml" | tr -d ' "' | tr , '\n' | wc -l)
+  for task in smoke:spring-boot unit:libcobj; do
+    count=0
+    for ((k = 1; k <= n; k++)); do
+      real_list --shard "$k/$n" 'test:sjis:*' 'nist:sjis:*' 'esql:sjis:*' unit:libcobj esql:examples smoke:spring-boot |
+        grep -qx "$task" && count=$((count + 1))
+    done
+    assert_eq "$count" 1 "shards of $n running $task"
+  done
+  assert_contains "$(cat "$REPO_ROOT/.github/workflows/test-all.yml")" \
+    "grep -qx 'smoke:spring-boot'" "the choice of the cache in the workflow"
+  assert_contains "$(cat "$REPO_ROOT/.github/workflows/test-all.yml")" \
+    "grep -qx 'unit:libcobj'" "the choice of the cache in the workflow"
+}
+
 l_unknown_dependency() {
   make_repo
   defs <<< 'add_task a "nonexistent" fake a 0 0'

@@ -113,9 +113,9 @@ jobs:
             writes=true
           fi
           [ "$OS" = 'ubuntu:26.04' ] && [ "$DEFAULT_BRANCH" = true ] || writes=false
-          echo "Gradle cache: $cache ($([ $writes = true ] && echo saved || echo read only))"
+          echo "Gradle cache: $cache ($([ "$writes" = true ] && echo saved || echo read only))"
           echo "GRADLE_BUILD_ACTION_CACHE_KEY_JOB=$cache" >> "$GITHUB_ENV"
-          echo "read-only=$([ $writes = true ] && echo false || echo true)" >> "$GITHUB_OUTPUT"
+          echo "read-only=$([ "$writes" = true ] && echo false || echo true)" >> "$GITHUB_OUTPUT"
           echo "TEST_ALL_TASKS=${tasks[*]}" >> "$GITHUB_ENV"
 
       - wait: java11

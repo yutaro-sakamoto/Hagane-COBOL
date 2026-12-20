@@ -105,6 +105,7 @@ T_FILTER='l_shard*' bash ci-tests/test-all.test.sh   # テスト関数名のパ�
 - Linuxのテストと静的解析は、パッケージをインストール済みのイメージ(`ci/images/`、GitHub Container Registry)の中で動く。パッケージは`ci/images/*/install-deps.sh`に追加する。詳細は`ci/images/README.md`。
 - AlmaLinux 9の`test:*:file-lock*`が`COB4J_REAL_JAVA does not point at a real java`を大量に出して落ちることがある。既存の問題なので`gh run rerun <run-id> --failed`する。
 - GradleがMaven Centralから`429 Too Many Requests`を受けて落ちることがある。コードの問題ではないので`gh run rerun <run-id> --failed`する。
+  - 対策として、`test-all.yml`のジョブはシャードが走らせるGradleのタスクごとのキャッシュ(`smoke:spring-boot`を含むシャードは`test-all-spring-boot`、`unit:libcobj`を含むシャードは`test-all-unit`、それ以外は`test-all-spring-boot`を読む)を使う。キャッシュを保存するのはデフォルトブランチのUbuntuのジョブのうち該当タスクを走らせるものだけで、他は読むだけ。どのキャッシュを使ったかはステップ`Choose the tasks and the Gradle cache`のログに出る。
 
 ## コード変更終了後
 
