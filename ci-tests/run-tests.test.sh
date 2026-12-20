@@ -543,6 +543,39 @@ w_hung_item_that_ignores_term_is_killed() {
   assert_not_contains "$(cat "$T_MARK/events")" "end-hung flaky" "the hung run was killed"
 }
 
+# A timeout that, like the one of uutils (Ubuntu 26.04), signals only its
+# child: GNU timeout --foreground does not signal the rest of the item
+w_hung_item_is_killed_with_a_timeout_that_kills_only_its_child() {
+  make_tree
+  mk_flaky flaky 1 noterm 8
+  mkdir -p "$T_TMP/bin"
+  local real
+  real=$(command -v timeout)
+  printf '#!/bin/sh\nexec %s --foreground "$@"\n' "$real" > "$T_TMP/bin/timeout"
+  chmod +x "$T_TMP/bin/timeout"
+  run PATH="$T_TMP/bin:$PATH" RUN_TESTS_KILL_AFTER=2 -- -t 60 -s 1 flaky
+  assert_eq "$RC" 0 "exit status"
+  assert_contains "$OUT" "RETRY flaky"
+  sleep 8
+  assert_not_contains "$(cat "$T_MARK/events")" "end-hung flaky" "the hung run was killed"
+}
+
+w_timed_out_item_leaves_nothing_behind() {
+  make_tree
+  mk_suite slow 0 0 'bash -c "trap \"\" TERM; sleep 6; echo \"\$(date +%s%N) end-left slow\" >> \"\$T_MARK/events\"" &
+sleep 30'
+  mkdir -p "$T_TMP/bin"
+  local real
+  real=$(command -v timeout)
+  printf '#!/bin/sh\nexec %s --foreground "$@"\n' "$real" > "$T_TMP/bin/timeout"
+  chmod +x "$T_TMP/bin/timeout"
+  run PATH="$T_TMP/bin:$PATH" RUN_TESTS_KILL_AFTER=1 -- -t 2 slow
+  assert_eq "$RC" 1 "exit status"
+  assert_contains "$OUT" "TIMEOUT slow (2s)"
+  sleep 6
+  assert_not_contains "$(cat "$T_MARK/events")" "end-left slow" "what was left of the item was killed"
+}
+
 w_hang_in_a_sequence_is_run_again_and_the_next_runs() {
   make_tree
   mk_flaky flaky 1 fatal

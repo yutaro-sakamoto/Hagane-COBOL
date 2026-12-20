@@ -367,8 +367,13 @@ run_once() {
   local item=$1 log=$2 pid size last=-1 quiet=$SECONDS i rc
   RUN_HUNG=0
   RUN_OUTPUT_FROM=$(($(wc -c < "$log") + 1))
-  timeout --kill-after="$KILL_AFTER" "$ITEM_TIMEOUT" bash "$SELF" __item "$item" "$AT_JOBS" >> "$log" 2>&1 &
+  # The item runs in a process group of its own (set -m), led by timeout, so
+  # that whatever is left of it can be killed at the end: not every timeout
+  # kills more than its child (the one of uutils on Ubuntu 26.04 does not)
+  set -m
+  timeout --kill-after="$KILL_AFTER" "$ITEM_TIMEOUT" bash "$SELF" __item "$item" "$AT_JOBS" < /dev/null >> "$log" 2>&1 &
   pid=$!
+  set +m
   while kill -0 "$pid" 2> /dev/null; do
     sleep 1
     size=$(wc -c < "$log")
@@ -378,19 +383,22 @@ run_once() {
     elif [ $((SECONDS - quiet)) -ge "$STALL" ] &&
       tail -c +"$RUN_OUTPUT_FROM" "$log" | grep -q "$MSYS_FATAL"; then
       RUN_HUNG=1
-      # timeout passes the TERM on to the processes of the item, and kills
-      # them after KILL_AFTER seconds if they are still there
-      kill -TERM "$pid" 2> /dev/null
-      for ((i = 0; i < KILL_AFTER + 15; i++)); do
-        kill -0 "$pid" 2> /dev/null || break
+      # TERM first, so that the item can clean up; KILL after KILL_AFTER
+      # seconds what is still there
+      kill -TERM -- -"$pid" 2> /dev/null || kill -TERM "$pid" 2> /dev/null
+      for ((i = 0; i < KILL_AFTER; i++)); do
+        kill -0 -- -"$pid" 2> /dev/null || break
         sleep 1
       done
+      kill -KILL -- -"$pid" 2> /dev/null
       kill -KILL "$pid" 2> /dev/null
       break
     fi
   done
   wait "$pid"
   rc=$?
+  # Processes of the item that outlived it, after a timeout or a hang
+  kill -KILL -- -"$pid" 2> /dev/null
   [ $RUN_HUNG -eq 0 ] && [ $rc -eq 137 ] && return 124
   [ $RUN_HUNG -eq 1 ] && [ $rc -eq 0 ] && return 1
   return $rc
