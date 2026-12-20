@@ -50,19 +50,23 @@ jobs:
       almalinux: ${{ steps.images.outputs.almalinux }}
       static-analysis: ${{ steps.images.outputs.static-analysis }}
     steps:
-      - name: Checkout Hagane COBOL
-        uses: actions/checkout@v7
-
       # A pull request from a fork cannot push packages: do not spend minutes
-      # building an image that cannot be pushed
+      # building an image that cannot be pushed. A skipped background step has
+      # an empty outcome, which the steps below take as not logged in.
       - name: Log in to GitHub Container Registry
         id: login
+        background: true
         if: github.event.pull_request.head.repo.full_name == '' || github.event.pull_request.head.repo.full_name == github.repository
         continue-on-error: true
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ACTOR: ${{ github.actor }}
         run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+
+      - name: Checkout Hagane COBOL
+        uses: actions/checkout@v7
+
+      - wait: login
 
       # The images are looked up, and built if needed, at the same time.
       - name: Find or build the images

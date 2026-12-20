@@ -9,8 +9,10 @@ permissions:
 jobs:
   javadoc:
     runs-on: ubuntu-latest
-    steps: 
+    steps:
       - uses: actions/setup-java@v6
+        id: java
+        background: true
         with:
           distribution: 'temurin'
           java-version: '21'
@@ -25,6 +27,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: wrapper
+
+      - wait: java
 
       - name: Run javadoc
         working-directory: libcobj

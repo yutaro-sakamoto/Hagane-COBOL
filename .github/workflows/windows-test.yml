@@ -48,6 +48,32 @@ jobs:
         distribution: 'temurin'
         java-version: '11'
 
+    # The artifacts are downloaded out of the workspace, which
+    # actions/checkout empties, so that they need not wait for it
+    - name: Download test scripts
+      id: test-scripts
+      background: true
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-test-scripts
+        path: ${{ runner.temp }}/test-scripts
+
+    - name: Download libcobj.jar
+      id: libcobj
+      background: true
+      uses: actions/download-artifact@v8
+      with:
+        name: libcobj.jar
+        path: ${{ runner.temp }}/artifacts
+
+    - name: Download cobj.exe
+      id: cobj
+      background: true
+      uses: actions/download-artifact@v8
+      with:
+        name: cobj.exe
+        path: ${{ runner.temp }}/artifacts
+
     - uses: actions/checkout@v7
 
     # Only the groups with ESQL suites need PostgreSQL
@@ -62,34 +88,21 @@ jobs:
           ./win/start-test-postgresql.ps1 -LogFile "$env:RUNNER_TEMP/$env:PG_LOG"
         }
 
-    - parallel:
-      - name: Download test scripts
-        uses: actions/download-artifact@v8
-        with:
-          name: windows-test-scripts
-          path: tests/
-
-      - name: Download libcobj.jar
-        uses: actions/download-artifact@v8
-        with:
-          name: libcobj.jar
-          path: libcobj/app/build/libs/
-
-      - name: Download cobj.exe
-        uses: actions/download-artifact@v8
-        with:
-          name: cobj.exe
-          path: win/x64/Release/
+    - wait: [test-scripts, libcobj, cobj]
 
     - parallel:
       - name: Install Hagane COBOL
         run: |
+          New-Item -ItemType Directory -Force win/x64/Release, libcobj/app/build/libs > $null
+          Move-Item "$env:RUNNER_TEMP/artifacts/cobj.exe" win/x64/Release/
+          Move-Item "$env:RUNNER_TEMP/artifacts/libcobj.jar" libcobj/app/build/libs/
           cd win
           ./make-install.ps1
 
       - name: Set up test environment
         shell: bash
         run: |
+          cp -r "$(cygpath -u "$RUNNER_TEMP")/test-scripts/." tests/
           cd tests
           cp atlocal-win.env atlocal
           WORKSPACE=$(cd .. && pwd)
@@ -116,7 +129,8 @@ jobs:
         win/run-tests.sh -P 2 -j 4 -t 1200 "${items[@]}"
 
     # cancelled() as well: a job that hits timeout-minutes is cancelled, and
-    # that is when the logs are needed most
+    # that is when the logs are needed most. Not in a parallel group: the
+    # steps of one do not run when the job is cancelled.
     - name: Show the PostgreSQL log if tests fail
       if: (failure() || cancelled()) && contains(inputs.tests, 'esql')
       shell: pwsh

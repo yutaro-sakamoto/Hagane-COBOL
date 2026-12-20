@@ -23,14 +23,15 @@ jobs:
         username: ${{ inputs.image && github.actor || '' }}
         password: ${{ inputs.image && secrets.GITHUB_TOKEN || '' }}
     steps:
-      - name: Install dependencies (no CI image)
-        if: inputs.image == ''
-        run: |
-          apt-get update -y
-          apt-get install -y build-essential gettext autoconf bison flex
+      - parallel:
+          - name: Install dependencies (no CI image)
+            if: inputs.image == ''
+            run: |
+              apt-get update -y
+              apt-get install -y build-essential gettext autoconf bison flex
 
-      - name: Checkout Hagane COBOL
-        uses: actions/checkout@v7
+          - name: Checkout Hagane COBOL
+            uses: actions/checkout@v7
 
       - name: Generate test scripts
         run: |
