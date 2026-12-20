@@ -33,6 +33,7 @@ color: yellow
 ## 既知の問題（本当の回帰と間違えないこと）
 
 - **AlmaLinux 9のfile-lock系フレーク**: `test-all (almalinux:9, ...)`ジョブで`test:*:file-lock*`タスクが落ち、失敗ログに `COB4J_REAL_JAVA does not point at a real java` が大量に出ていたらこれ。コード変更なしの再実行で成功するリポジトリ全体の既存問題。`gh run rerun <run-id> --failed` を提案する。
+- **Maven Centralの429**: `test-all`ジョブでGradleを使うタスク(ビルド、`unit:libcobj`、`smoke:spring-boot`)が、依存ライブラリの取得で`Received status code 429 from server: Too Many Requests`(`repo.maven.apache.org`)を出して落ちていたらこれ。多数のジョブが同時にダウンロードするためのインフラ側の問題で、`test-all.yml`が`GRADLE_OPTS`でGradleの試行回数を増やして(最大6回、待ちは5秒から倍々)緩和しているが、それでも起きることがある。コードの問題ではないので`gh run rerun <run-id> --failed`を提案する。
 - **1ジョブ内の複数タスクの失敗を混同しない**: `test-all`のmatrixは`fail-fast: false`なので他のジョブはcancelされないが、1つのジョブの中で複数のタスクが同時に落ちることがある。ビルドタスク(`build:sjis`/`build:utf8`)が落ちると依存するタスクは全て`SKIP`になる(DB起動の`pg:start`が落ちたときのESQLタスクも同様)ので、まずビルドの失敗を見る。**本当に失敗したタスクを特定して報告する。**
 - **PMDの`EmptyCatchBlock`**: static-analysisジョブ。`catch (E e) { /* コメント */ }` はコメントがあっても違反になる。
 - **UTF-8ビルドのsyntax error大量発生**: `touch cobj/*.m4`漏れによる混成ビルドが原因のことがある。CIのビルド手順を確認する。

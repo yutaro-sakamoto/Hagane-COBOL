@@ -99,6 +99,13 @@ jobs:
           CHARSET: ${{ inputs.charset }}
           SHARD: ${{ inputs.shard }}
           OS: ${{ inputs.os }}
+          # Maven Central answers 429 (Too Many Requests) when many jobs
+          # download the same libraries at once. Gradle retries a 429, but by
+          # default it tries only 3 times, waiting 1 s and then 2 s, which is
+          # not enough there: try 6 times, waiting 5 s and doubling each time
+          # (internal properties, checked with Gradle 8.14.5). The Gradle
+          # cache does not help: only the runs of the default branch write it.
+          GRADLE_OPTS: -Dorg.gradle.internal.network.retry.max.attempts=6 -Dorg.gradle.internal.network.retry.initial.backOff=5000
           # A task that hangs must time out before the job does, so that the
           # logs are printed and uploaded
           TEST_ALL_TIMEOUT: 2400
