@@ -147,7 +147,7 @@ w_autotest_jobs_option() {
   run -- -j 7 a
   assert_contains "$(cat "$(LOGS)/a.log")" "args: -j7"
   run -- a
-  assert_contains "$(cat "$(LOGS)/a.log")" "args: -j4" "default -j"
+  assert_contains "$(cat "$(LOGS)/a.log")" "args: -j1" "default -j"
 }
 
 w_suites_run_in_tests_dir() {
@@ -174,12 +174,12 @@ w_parallel_limit() {
   assert_eq "$(max_concurrency "$T_MARK/events")" 1 "max concurrency with -P 1"
 }
 
-w_default_parallelism_is_2() {
+w_default_parallelism_is_4() {
   make_tree
   local n
-  for n in a b c d; do mk_suite $n 0 1; done
-  run -- a b c d
-  assert_eq "$(max_concurrency "$T_MARK/events")" 2 "max concurrency"
+  for n in a b c d e f; do mk_suite $n 0 1; done
+  run -- a b c d e f
+  assert_eq "$(max_concurrency "$T_MARK/events")" 4 "max concurrency"
 }
 
 w_start_order_follows_arguments() {
@@ -396,6 +396,223 @@ w_items_within_the_limit_pass() {
   run -- -t 10 a nist:NC
   assert_eq "$RC" 0 "exit status"
   assert_not_contains "$OUT" "TIMEOUT"
+}
+
+# mk_flaky NAME HANG_RUNS HOW [SECONDS]: a suite whose first HANG_RUNS runs
+# hang for SECONDS (default 30); the other runs pass. HOW is what the runs
+# that hang do first:
+#   fatal    print the fatal error of the MSYS runtime
+#   quiet    nothing
+#   busy     print the fatal error, then a line every half second
+#   failed   print a failed test, then the fatal error
+#   busyfail print a failed test, then as busy
+#   xpass    print an unexpected pass, then the fatal error
+#   forked   print the fatal error of a forked process
+#   noterm   print the fatal error and ignore TERM
+mk_flaky() {
+  local fatal='echo "      0 [fifo_reader] sh 543 C:\\Program Files\\Git\\usr\\bin\\sh.exe: *** fatal error - WFMO failed, Win32 error 6"'
+  local first wait="sleep ${4:-30}"
+  case $3 in
+  fatal) first=$fatal ;;
+  quiet) first=: ;;
+  busy)
+    first=$fatal
+    wait="for i in \$(seq $((${4:-30} * 2))); do echo tick; sleep 0.5; done"
+    ;;
+  failed) first="echo ' 12: something                FAILED (foo.at:3)'; $fatal" ;;
+  busyfail)
+    first="echo ' 12: something                FAILED (foo.at:3)'; $fatal"
+    wait="for i in \$(seq $((${4:-30} * 2))); do echo tick; sleep 0.5; done"
+    ;;
+  xpass) first="echo ' 12: something                UNEXPECTED PASS'; $fatal" ;;
+  forked) first='echo "      0 [main] sh 77 fork: child -1 - CreateProcessW failed; *** fatal error in forked process - fork: cannot reserve space"' ;;
+  noterm) first="trap '' TERM; $fatal" ;;
+  esac
+  mk_suite "$1" 0 0 "n=\$(cat \"\$T_MARK/$1.runs\" 2> /dev/null || echo 0)
+echo \$((n + 1)) > \"\$T_MARK/$1.runs\"
+if [ \"\$n\" -lt $2 ]; then
+  $first
+  $wait
+  echo \"\$(date +%s%N) end-hung $1\" >> \"\$T_MARK/events\"
+  exit 0
+fi"
+}
+
+w_hung_item_is_stopped_and_run_again() {
+  make_tree
+  mk_flaky flaky 1 fatal
+  mk_suite ok 0 0
+  local start=$SECONDS
+  run -- -t 60 -s 2 flaky ok
+  assert_eq "$RC" 0 "exit status"
+  assert_contains "$OUT" "RETRY flaky (hung after a fatal error of the MSYS runtime)"
+  assert_contains "$OUT" "PASS  flaky"
+  assert_contains "$OUT" "pass: 2  fail: 0  retried: 1"
+  assert_eq "$(cat "$T_MARK/flaky.runs")" 2 "runs of the suite"
+  assert_contains "$(cat "$(LOGS)/flaky.log")" "=== flaky hung after a fatal error of the MSYS runtime"
+  [ $((SECONDS - start)) -lt 20 ] || fail "took $((SECONDS - start))s: not stopped before -t"
+  sleep 1
+  assert_not_contains "$(cat "$T_MARK/events")" "end-hung flaky" "the hung run was stopped"
+}
+
+w_item_that_hangs_again_fails() {
+  make_tree
+  mk_flaky flaky 9 fatal
+  run -- -t 60 -s 2 flaky
+  assert_eq "$RC" 1 "exit status"
+  assert_contains "$OUT" "RETRY flaky"
+  assert_contains "$OUT" "HUNG  flaky"
+  assert_contains "$OUT" "FAIL  flaky"
+  assert_eq "$(cat "$T_MARK/flaky.runs")" 2 "runs of the suite"
+}
+
+w_timeout_after_fatal_error_is_run_again() {
+  make_tree
+  mk_flaky flaky 1 busy
+  run -- -t 3 -s 60 flaky
+  assert_eq "$RC" 0 "exit status"
+  assert_contains "$OUT" "RETRY flaky (timed out after 3s)"
+  assert_not_contains "$OUT" "TIMEOUT" "a timeout that passed on the retry"
+  assert_eq "$(cat "$T_MARK/flaky.runs")" 2 "runs of the suite"
+}
+
+w_timeout_without_fatal_error_is_not_run_again() {
+  make_tree
+  mk_flaky flaky 1 quiet
+  run -- -t 2 flaky
+  assert_eq "$RC" 1 "exit status"
+  assert_contains "$OUT" "TIMEOUT flaky (2s)"
+  assert_not_contains "$OUT" "RETRY"
+  assert_eq "$(cat "$T_MARK/flaky.runs")" 1 "runs of the suite"
+}
+
+w_failing_item_is_not_run_again() {
+  make_tree
+  mk_suite bad 1 0 'n=$(cat "$T_MARK/bad.runs" 2> /dev/null || echo 0); echo $((n + 1)) > "$T_MARK/bad.runs"'
+  run -- -t 60 -s 2 bad
+  assert_eq "$RC" 1 "exit status"
+  assert_not_contains "$OUT" "RETRY"
+  assert_eq "$(cat "$T_MARK/bad.runs")" 1 "runs of the suite"
+}
+
+w_failed_test_before_the_hang_is_not_hidden() {
+  make_tree
+  mk_flaky flaky 1 failed
+  run -- -t 60 -s 2 flaky
+  assert_eq "$RC" 1 "exit status"
+  assert_not_contains "$OUT" "RETRY"
+  assert_contains "$OUT" "HUNG  flaky"
+  assert_contains "$(cat "$(LOGS)/flaky.log")" "=== flaky is not run again: a test of it failed"
+  assert_eq "$(cat "$T_MARK/flaky.runs")" 1 "runs of the suite"
+}
+
+w_timeout_after_a_failed_test_is_not_run_again() {
+  make_tree
+  mk_flaky flaky 1 busyfail
+  run -- -t 3 -s 60 flaky
+  assert_eq "$RC" 1 "exit status"
+  assert_not_contains "$OUT" "RETRY"
+  assert_contains "$OUT" "TIMEOUT flaky (3s)"
+  assert_eq "$(cat "$T_MARK/flaky.runs")" 1 "runs of the suite"
+}
+
+w_unexpected_pass_before_the_hang_is_not_hidden() {
+  make_tree
+  mk_flaky flaky 1 xpass
+  run -- -t 60 -s 2 flaky
+  assert_eq "$RC" 1 "exit status"
+  assert_not_contains "$OUT" "RETRY"
+  assert_eq "$(cat "$T_MARK/flaky.runs")" 1 "runs of the suite"
+}
+
+w_fatal_error_in_a_forked_process_is_a_hang() {
+  make_tree
+  mk_flaky flaky 1 forked
+  run -- -t 60 -s 2 flaky
+  assert_eq "$RC" 0 "exit status"
+  assert_contains "$OUT" "RETRY flaky (hung after a fatal error of the MSYS runtime)"
+}
+
+w_hung_item_that_ignores_term_is_killed() {
+  make_tree
+  mk_flaky flaky 1 noterm 8
+  run RUN_TESTS_KILL_AFTER=2 -- -t 60 -s 1 flaky
+  assert_eq "$RC" 0 "exit status"
+  assert_contains "$OUT" "RETRY flaky"
+  sleep 8
+  assert_not_contains "$(cat "$T_MARK/events")" "end-hung flaky" "the hung run was killed"
+}
+
+w_hang_in_a_sequence_is_run_again_and_the_next_runs() {
+  make_tree
+  mk_flaky flaky 1 fatal
+  mk_suite after 0 0
+  run -- -t 60 -s 2 flaky+after
+  assert_eq "$RC" 0 "exit status"
+  assert_contains "$OUT" "RETRY flaky"
+  assert_contains "$OUT" "PASS  flaky+after"
+  assert_contains "$(start_order "$T_MARK/events")" "flaky flaky after" "the order of the runs"
+}
+
+w_quiet_output_without_fatal_error_is_not_a_hang() {
+  make_tree
+  mk_suite slow 0 4
+  run -- -t 60 -s 1 slow
+  assert_eq "$RC" 0 "exit status"
+  assert_not_contains "$OUT" "RETRY"
+}
+
+w_fatal_error_while_output_grows_is_not_a_hang() {
+  make_tree
+  mk_suite busy 0 0 'echo "sh.exe: *** fatal error - WFMO failed, Win32 error 6"
+for i in 1 2 3 4 5 6; do echo "test $i ok"; sleep 0.5; done'
+  run -- -t 60 -s 2 busy
+  assert_eq "$RC" 0 "exit status"
+  assert_not_contains "$OUT" "RETRY"
+}
+
+w_fatal_error_of_an_earlier_item_is_ignored() {
+  make_tree
+  mk_suite first 0 0 'echo "sh.exe: *** fatal error - WFMO failed, Win32 error 6"'
+  mk_suite second 0 4
+  run -- -t 60 -s 1 first+second
+  assert_eq "$RC" 0 "exit status"
+  assert_not_contains "$OUT" "RETRY"
+}
+
+w_no_retries_with_r0() {
+  make_tree
+  mk_flaky flaky 1 fatal
+  run -- -t 60 -s 2 -r 0 flaky
+  assert_eq "$RC" 1 "exit status"
+  assert_not_contains "$OUT" "RETRY"
+  assert_contains "$OUT" "HUNG  flaky"
+  assert_eq "$(cat "$T_MARK/flaky.runs")" 1 "runs of the suite"
+}
+
+w_retry_is_a_warning_in_github_actions() {
+  make_tree
+  mk_flaky flaky 1 fatal
+  OUT=$(GITHUB_ACTIONS=true bash "$TREE/win/run-tests.sh" -t 60 -s 2 flaky 2>&1)
+  assert_contains "$OUT" "::warning title=windows-test::flaky hung after a fatal error of the MSYS runtime; running it again"
+}
+
+w_bad_numbers_are_rejected() {
+  make_tree
+  mk_suite a 0 0
+  local o
+  for o in "-t abc" "-t 0" "-s x" "-s 0" "-r -1" "-P 0" "-j y"; do
+    # shellcheck disable=SC2086
+    run -- $o a
+    assert_eq "$RC" 2 "exit status of $o"
+    assert_contains "$OUT" "${o%% *} needs a number"
+  done
+  assert_eq "$(cat "$T_MARK/events")" "" "nothing ran"
+  run RUN_TESTS_KILL_AFTER=abc -- a
+  assert_eq "$RC" 2 "exit status with RUN_TESTS_KILL_AFTER=abc"
+  assert_contains "$OUT" "RUN_TESTS_KILL_AFTER needs a number"
+  run -- -r 0 a
+  assert_eq "$RC" 0 "exit status of -r 0"
 }
 
 # mk_pg [CREATEDB_RC]: fake PostgreSQL client tools in $T_TMP/pg that log

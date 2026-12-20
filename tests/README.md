@@ -70,11 +70,20 @@ time:
 - `A+B+...` -- items run one after another in the same slot
 
 ```
-../win/run-tests.sh -P 2 -j 4 run misc esql-basic esql-sqlca nist:NC
+../win/run-tests.sh -P 4 -j 1 run misc esql-basic esql-sqlca nist:NC
 ```
 
-`-P` is the number of items that run at the same time, `-j` is passed to each
-autotest suite and `-t SECONDS` is the time limit of each item (default 1200).
+`-P` is the number of items that run at the same time (default 4), `-j` is
+passed to each autotest suite (default 1) and `-t SECONDS` is the time limit of each item (default 900).
+`-s SECONDS` stops an item as hung when its output has a fatal error of the
+MSYS runtime (`*** fatal error - `) and has not grown for that many seconds
+(default 120), and `-r N` is how many times an item that hung on such a fatal
+error (stopped by `-s` or at the time limit) is run again (default 1); a retry
+is reported as `RETRY`, and the result is that of the last run. An item is not
+run again when a test of it failed, nor when it timed out without the fatal
+error. The CI runs it with the defaults: with `-j` above 1, autotest hands the
+tests out through a FIFO, and the MSYS runtime at times dies in it and the
+suite hangs.
 Each ESQL suite gets a database of its own (`esql-basic` -> `t_basic`), created
 on the server started by `win/start-test-postgresql.ps1`, so the ESQL suites
 can run at the same time. The log of each item goes to `win-logs/`, and the

@@ -4,12 +4,29 @@
 # a few at a time, and report which ones failed. The Windows CI runs each
 # group of its tests with this script in one job.
 #
-# Usage: win/run-tests.sh [-P N] [-j N] [-t SECONDS] ITEM...
+# Usage: win/run-tests.sh [-P N] [-j N] [-t SECONDS] [-s SECONDS] [-r N] ITEM...
 #
-#   -P N   number of items that run at the same time (default: 2)
-#   -j N   value passed to -j of each autotest suite (default: 4)
-#   -t S   time limit of each item in seconds (default: 1200). An item that
+#   -P N   number of items that run at the same time (default: 4)
+#   -j N   value passed to -j of each autotest suite (default: 1). With -j
+#          2 or more, autotest hands out the tests through a FIFO, where
+#          the MSYS runtime may die and the suite hang (see below), and runs
+#          each test in a process group of its own, which the time limit
+#          does not kill: what is left of a hung run may then stay
+#   -t S   time limit of each item in seconds (default: 900). An item that
 #          hangs fails instead of holding up the whole run
+#   -s S   an item whose output has a fatal error of the MSYS runtime and has
+#          not grown for S seconds is stopped as hung (default: 120)
+#   -r N   times an item that hung on a fatal error of the MSYS runtime is
+#          run again (default: 1)
+#
+#   The MSYS runtime of Git Bash at times dies with "*** fatal error - WFMO
+#   failed, Win32 error 6" (or WFSO) in an sh of a parallel autotest run. The
+#   test of that sh never ends, so the suite waits for it until it is
+#   stopped. Such an item is stopped as soon as it is seen to hang (or at
+#   the time limit) and run again; its result is that of the last run. A
+#   retry is reported as RETRY, in GitHub Actions also as a warning, and
+#   counted in the summary. An item is not run again when a test of it
+#   failed before it hung, nor when it timed out without the fatal error.
 #
 #   ITEM is one of
 #     SUITE           an autotest suite in tests/ (run, misc, esql-basic, ...)
@@ -154,20 +171,37 @@ find_pg_bin() {
 # The script runs itself as "__item ITEM JOBS" under timeout, which cannot
 # run a shell function
 if [ "${1:-}" = __item ]; then
+  # On TERM, wait for the processes of the item instead of leaving them
+  # behind: timeout then kills them with --kill-after if they stay
+  trap : TERM
   run_item "$2" "$3"
   exit $?
 fi
 
-PARALLEL=2
-AT_JOBS=4
-ITEM_TIMEOUT=1200
-while getopts P:j:t: opt; do
+PARALLEL=4
+AT_JOBS=1
+ITEM_TIMEOUT=900
+STALL=120
+RETRIES=1
+while getopts P:j:t:s:r: opt; do
   case $opt in
   P) PARALLEL=$OPTARG ;;
   j) AT_JOBS=$OPTARG ;;
   t) ITEM_TIMEOUT=$OPTARG ;;
+  s) STALL=$OPTARG ;;
+  r) RETRIES=$OPTARG ;;
   *) exit 2 ;;
   esac
+done
+for v in "-P $PARALLEL" "-j $AT_JOBS" "-t $ITEM_TIMEOUT" "-s $STALL" "-r $RETRIES" \
+  "RUN_TESTS_KILL_AFTER ${RUN_TESTS_KILL_AFTER:-30}"; do
+  case $v in
+  -r*) [[ ${v#* } =~ ^[0-9]+$ ]] ;;
+  *) [[ ${v#* } =~ ^[1-9][0-9]*$ ]] ;;
+  esac || {
+    echo "${v%% *} needs a number: ${v#* }" >&2
+    exit 2
+  }
 done
 shift $((OPTIND - 1))
 if [ $# -eq 0 ]; then
@@ -315,21 +349,98 @@ if [ -d "$INSTALL_DIR/bin" ]; then
 fi
 export PATH="$LOGDIR/diff-wrapper:$PATH"
 
+# The fatal error of the MSYS runtime after which a parallel autotest run
+# hangs (see the top of this file)
+MSYS_FATAL='\*\*\* fatal error\( in forked process\)\{0,1\} - '
+# What autotest prints for a failed test (an extended regular expression)
+AT_FAILED=' FAILED \(|UNEXPECTED PASS'
+# Seconds from the TERM to an item until timeout kills what is left of it
+KILL_AFTER=${RUN_TESTS_KILL_AFTER:-30}
+
+# run_once ITEM LOG: runs ITEM under the time limit, its output appended to
+# LOG. Stops it when its output since the start has the fatal error of the
+# MSYS runtime and has not grown for $STALL seconds. Returns the exit code of
+# the item, 124 if it timed out. Sets RUN_HUNG to 1 if it was stopped as
+# hung (0 otherwise), and RUN_OUTPUT_FROM to where the output of the item
+# starts in LOG.
+run_once() {
+  local item=$1 log=$2 pid size last=-1 quiet=$SECONDS i rc
+  RUN_HUNG=0
+  RUN_OUTPUT_FROM=$(($(wc -c < "$log") + 1))
+  timeout --kill-after="$KILL_AFTER" "$ITEM_TIMEOUT" bash "$SELF" __item "$item" "$AT_JOBS" >> "$log" 2>&1 &
+  pid=$!
+  while kill -0 "$pid" 2> /dev/null; do
+    sleep 1
+    size=$(wc -c < "$log")
+    if [ "$size" != "$last" ]; then
+      last=$size
+      quiet=$SECONDS
+    elif [ $((SECONDS - quiet)) -ge "$STALL" ] &&
+      tail -c +"$RUN_OUTPUT_FROM" "$log" | grep -q "$MSYS_FATAL"; then
+      RUN_HUNG=1
+      # timeout passes the TERM on to the processes of the item, and kills
+      # them after KILL_AFTER seconds if they are still there
+      kill -TERM "$pid" 2> /dev/null
+      for ((i = 0; i < KILL_AFTER + 15; i++)); do
+        kill -0 "$pid" 2> /dev/null || break
+        sleep 1
+      done
+      kill -KILL "$pid" 2> /dev/null
+      break
+    fi
+  done
+  wait "$pid"
+  rc=$?
+  [ $RUN_HUNG -eq 0 ] && [ $rc -eq 137 ] && return 124
+  [ $RUN_HUNG -eq 1 ] && [ $rc -eq 0 ] && return 1
+  return $rc
+}
+
 # Runs the items of one slot one after another. Writes the exit code of the
 # slot to <log>.rc.
 run_slot() {
-  local slot=$1 log rc=0 item start item_rc
+  local slot=$1 log rc=0 item start item_rc tries why again
   log=$(log_of "$slot")
   start=$SECONDS
   IFS=+ read -r -a items <<< "$slot"
   for item in "${items[@]}"; do
-    echo "=== $item" >> "$log"
-    timeout --kill-after=30 "$ITEM_TIMEOUT" bash "$SELF" __item "$item" "$AT_JOBS" >> "$log" 2>&1
-    item_rc=$?
-    if [ $item_rc -eq 124 ] || [ $item_rc -eq 137 ]; then
-      echo "=== $item timed out after ${ITEM_TIMEOUT}s" >> "$log"
-      echo "[$(stamp)] TIMEOUT $item (${ITEM_TIMEOUT}s)"
-    fi
+    tries=0
+    while :; do
+      echo "=== $item" >> "$log"
+      run_once "$item" "$log"
+      item_rc=$?
+      if [ $RUN_HUNG -eq 1 ]; then
+        why="hung after a fatal error of the MSYS runtime"
+      elif [ $item_rc -eq 124 ]; then
+        why="timed out after ${ITEM_TIMEOUT}s"
+      else
+        break
+      fi
+      echo "=== $item $why" >> "$log"
+      # Run again only what hung on the fatal error, and only if no test of
+      # it failed: a failure must not be hidden by a pass of the next run
+      again=1
+      if tail -c +"$RUN_OUTPUT_FROM" "$log" | grep -qE "$AT_FAILED"; then
+        again=0
+        echo "=== $item is not run again: a test of it failed" >> "$log"
+      elif [ $RUN_HUNG -eq 0 ] && ! tail -c +"$RUN_OUTPUT_FROM" "$log" | grep -q "$MSYS_FATAL"; then
+        again=0
+      fi
+      [ $again -eq 1 ] && [ $tries -lt "$RETRIES" ] || {
+        if [ $RUN_HUNG -eq 0 ]; then
+          echo "[$(stamp)] TIMEOUT $item (${ITEM_TIMEOUT}s)"
+        else
+          echo "[$(stamp)] HUNG  $item"
+        fi
+        break
+      }
+      tries=$((tries + 1))
+      echo "$item" >> "$LOGDIR/retried"
+      echo "[$(stamp)] RETRY $item ($why)"
+      if [ "${GITHUB_ACTIONS:-}" = true ]; then
+        echo "::warning title=windows-test::$item $why; running it again"
+      fi
+    done
     if [ $item_rc -ne 0 ]; then
       rc=1
       [ "$item" = "$slot" ] || echo "[$(stamp)] FAIL  $item (in $slot)"
@@ -361,7 +472,8 @@ for slot in "$@"; do
 done
 
 echo
-echo "pass: $(($# - ${#failed[@]}))  fail: ${#failed[@]}  (total ${SECONDS}s)"
+retried=$(cat "$LOGDIR/retried" 2> /dev/null | wc -l)
+echo "pass: $(($# - ${#failed[@]}))  fail: ${#failed[@]}  retried: $((retried))  (total ${SECONDS}s)"
 for slot in "${failed[@]}"; do
   echo "  FAIL  $slot  $(log_of "$slot")"
   if [ "${GITHUB_ACTIONS:-}" = true ]; then
