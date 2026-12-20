@@ -18,12 +18,10 @@ jobs:
     runs-on: ubuntu-22.04
     container:
       image: ${{ inputs.image || 'almalinux:9' }}
-      # The CI image is in GitHub Container Registry. The runner logs in only
-      # when both are set, so almalinux:9 still pulls from Docker Hub without
-      # credentials.
-      credentials:
-        username: ${{ inputs.image && github.actor || '' }}
-        password: ${{ inputs.image && secrets.GITHUB_TOKEN || '' }}
+      # The CI image is in GitHub Container Registry: the runner logs in to it.
+      # Without a CI image there are no credentials (empty strings in them are
+      # an error), so almalinux:9 is pulled from Docker Hub without them.
+      credentials: ${{ inputs.image && fromJSON(format('{{"username":"{0}","password":"{1}"}}', github.actor, secrets.GITHUB_TOKEN)) || fromJSON('{}') }}
     steps:
       - uses: actions/setup-java@v6
         id: java

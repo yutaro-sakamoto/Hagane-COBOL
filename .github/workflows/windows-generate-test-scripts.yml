@@ -18,10 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: ${{ inputs.image || 'ubuntu:26.04' }}
-      # See test-all.yml: the runner logs in only when both are set
-      credentials:
-        username: ${{ inputs.image && github.actor || '' }}
-        password: ${{ inputs.image && secrets.GITHUB_TOKEN || '' }}
+      # See test-all.yml: credentials only with a CI image
+      credentials: ${{ inputs.image && fromJSON(format('{{"username":"{0}","password":"{1}"}}', github.actor, secrets.GITHUB_TOKEN)) || fromJSON('{}') }}
     steps:
       - parallel:
           - name: Install dependencies (no CI image)
