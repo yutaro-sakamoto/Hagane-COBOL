@@ -21,6 +21,8 @@ jobs:
           java-version: '21'
 
       - name: Install dependencies on Ubuntu
+        id: deps
+        background: true
         run: |
           sudo apt-get update -y
           sudo apt-get install -y build-essential gettext autoconf
@@ -35,6 +37,8 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: wrapper
+
+      - wait: deps
 
       - name: Install Hagane COBOL
         run: |

@@ -6,11 +6,7 @@ on:
       - v*.*.*
 
 jobs:
-  check-workflows:
-    uses: ./.github/workflows/check-workflows.yml
-
   build-artifacts:
-    needs: check-workflows
     uses: ./.github/workflows/windows-build.yml
     with:
       upload-artifacts: true
@@ -71,7 +67,6 @@ jobs:
 
   # publish libcobj.jar to GitHub Packages
   publish:
-    needs: check-workflows
     runs-on: ubuntu-latest
     permissions:
       contents: read

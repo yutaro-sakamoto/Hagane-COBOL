@@ -30,38 +30,23 @@ We strongly recommend using [Visual Studio Code with Dev Containers](https://cod
 
 ## Run tests
 
-CI builds Hagane COBOL and runs the Linux tests with [`./test-all`](test-all) in the top directory, and you can run the same tests on your own Linux machine with it.
-It copies the work tree (including uncommitted changes and untracked files that are not ignored) to `.test-all/`, builds the Shift_JIS and UTF-8 compilers there, and runs the selected tasks in parallel, so the build in your work tree and `local/` are left untouched.
-The tasks are the autotest suites (`test:sjis:*`, `test:utf8:*`), NIST COBOL85 (`nist:*`), the ESQL tests (`esql:*`), the unit tests of libcobj (`unit:libcobj`) and the Spring Boot smoke test (`smoke:spring-boot`). The static analysis is not included; it runs in its own CI workflows.
-Long suites are split into several tasks that each run a share of the tests: `run` is `test:sjis:run.1` and `test:sjis:run.2` (and the same for `utf8`), so select both with `'test:sjis:run.*'`; `'test:sjis:run'` matches no task.
+CI runs the Linux tests with [`./test-all`](test-all) in the top directory, and you can run the same tests on your own Linux machine with it.
+It copies the work tree (including uncommitted changes) to `.test-all/`, builds the Shift_JIS and UTF-8 compilers there and runs the selected tasks in parallel, so your work tree and `local/` are left untouched.
 
 ```
 ./test-all -l                            # list the tasks
 ./test-all 'test:sjis:run.*' 'nist:*:NC' # run the tasks matching the patterns
-./test-all -x 'nist:*'                   # run all tasks except the matching ones
-./test-all -f 'test:sjis:*'              # stop everything at the first failed task
+./test-all -x 'esql:*' -x 'pg:*'         # run all tasks except the ESQL tests
+./test-all -f 'test:sjis:*'              # stop at the first failed task
 ```
 
-Running all tasks takes a long time, so a practical flow is to run the tasks related to your change before pushing and leave the full set to CI.
-See the comment at the top of the script (`./test-all -h`) for all options such as `-j`, `-t`, `--shard` and `-f`/`--fail-fast`.
-A pattern that matches no task is an error. The exit code is 0 if all tasks pass, 1 otherwise (tasks that could not run count as failures) and 2 for invalid options.
-With `-f`/`--fail-fast`, `./test-all` stops the running tasks and exits with 1 as soon as a task fails (or is skipped, with `TEST_ALL_STRICT=1`); the summary lists the stopped tasks as `stopped (--fail-fast)` and the tasks not started as `did not run (pending)`, and counts both as failures. The log of each stopped task ends with `=== stopped by --fail-fast`. The CI does not use this option, so that a failed job shows all the failed tasks.
-The log of each task is written to `.test-all/logs/<task name with ':' replaced by '_'>.log`, and the details of failed autotest cases stay in `.test-all/tree-{sjis,utf8}/tests/<suite>.dir/` (for part K of a split suite, `.test-all/tree-{sjis,utf8}/tests/<suite>.pK/<suite>.dir/`).
-You can delete `.test-all/` with `rm -rf .test-all` when no run is active.
+Running all tasks takes a long time: run the tasks related to your change and leave the full set to CI. See `./test-all -h` for all options.
+The logs are in `.test-all/logs/`. The ESQL tests need the PostgreSQL server binaries (`initdb`, `pg_ctl`), and `unit:libcobj` needs Docker; without them, these tasks are skipped.
 
-Notes:
+The Linux CI jobs run in container images built from [`ci/images/`](ci/images). To add a package, change `install-deps.sh` there; see [ci/images/README.md](ci/images/README.md).
+On Windows, the tests run with [`win/run-tests.sh`](win/run-tests.sh); see [tests/README.md](tests/README.md#running-tests-on-windows).
 
-* The ESQL tests start a private PostgreSQL server with `initdb` and `pg_ctl`, so the PostgreSQL server binaries must be installed. Set `TEST_ALL_PG_BIN` if they are not found automatically.
-  Without PostgreSQL, `./test-all` warns at startup and reports the `esql:*` tasks as `SKIP` without failing the run (unless `TEST_ALL_STRICT=1`, which CI sets). To leave out the ESQL tasks and the PostgreSQL startup on purpose, pass `-x 'esql:*' -x 'pg:*'` (e.g. `./test-all -x 'esql:*' -x 'pg:*' -x 'nist:*'`).
-* Without Docker, `unit:libcobj` is reported as `SKIP`, since some of its tests use Testcontainers.
-* `test:utf8:cobol_utf8` is skipped if `nkf` is not installed.
-* `esql:sjis:esql-sqlca` fails if something listens on `localhost:5432`.
-
-The Linux CI jobs run in container images that have the packages the build, the tests and the static analysis need already installed. They are built from [`ci/images/`](ci/images), whose `install-deps.sh` in each directory lists the packages (`ci/images/static-analysis/install-deps.sh` for the static analysis); to add a package, change that script, and the next CI run builds a new image. See [ci/images/README.md](ci/images/README.md).
-
-The Windows CI runs the tests in four jobs (`windows-test (1)` to `windows-test (4)`), each with [`win/run-tests.sh`](win/run-tests.sh). The same script runs the tests on your own Windows machine in Git Bash; see [tests/README.md](tests/README.md#running-tests-on-windows).
-
-If you change `test-all` or `win/run-tests.sh`, run their tests in [`ci-tests/`](ci-tests) and add tests for the behavior you changed: `bash ci-tests/test-all.test.sh` (Linux only) and `bash ci-tests/run-tests.test.sh` (Linux or Git Bash on Windows). They run the real scripts with fake tasks and suites, need no build and take about two and a half minutes; `T_FILTER='<pattern>'` runs only the test functions whose names match. CI runs them, together with `shellcheck --severity=error` on the scripts, in the `test-runners` jobs (`.github/workflows/test-runners.yml`).
+If you change `test-all` or `win/run-tests.sh`, run `bash ci-tests/test-all.test.sh` and `bash ci-tests/run-tests.test.sh`, and add tests for the behavior you changed.
 
 ## Run static analysis
 

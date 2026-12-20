@@ -31,38 +31,23 @@ Pull Request提出時には、./formatを実行してリポジトリ内のコー
 
 ## テストの実行
 
-CIはトップディレクトリの[`./test-all`](test-all)でHagane COBOLをビルドしてLinux向けのテストを実行しています。手元のLinux環境でも同じテストを実行できます。
-作業ツリーの内容(未コミットの変更と、無視されていない未追跡ファイルを含む)を`.test-all/`以下に複製し、そこでShift_JIS版とUTF-8版のコンパイラをビルドして、選択したタスクを並列に実行します。そのため作業ツリー内のビルド結果や`local/`には影響しません。
-タスクには、autotestの各スイート(`test:sjis:*`、`test:utf8:*`)、NIST COBOL85(`nist:*`)、ESQLのテスト(`esql:*`)、libcobjの単体テスト(`unit:libcobj`)、Spring Bootのsmoke test(`smoke:spring-boot`)があります。静的解析は含まれません(それぞれのCIワークフローで実行されます)。
-長いスイートは、テストを分担する複数のタスクに分けて実行します。`run`は`test:sjis:run.1`と`test:sjis:run.2`(`utf8`も同様)になるので、両方を選ぶには`'test:sjis:run.*'`と指定します。`'test:sjis:run'`はどのタスクにも一致しません。
+CIはトップディレクトリの[`./test-all`](test-all)でLinux向けのテストを実行しています。手元のLinux環境でも同じテストを実行できます。
+作業ツリーの内容(未コミットの変更を含む)を`.test-all/`以下に複製し、そこでShift_JIS版とUTF-8版のコンパイラをビルドして、選択したタスクを並列に実行します。そのため作業ツリーや`local/`には影響しません。
 
 ```
-./test-all -l                            # タスクの一覧を表示する
-./test-all 'test:sjis:run.*' 'nist:*:NC' # パターンに一致するタスクを実行する
-./test-all -x 'nist:*'                   # パターンに一致するタスクを除いて実行する
-./test-all -f 'test:sjis:*'              # 最初にタスクが失敗した時点で全体を止める
+./test-all -l                            # タスクの一覧
+./test-all 'test:sjis:run.*' 'nist:*:NC' # パターンに一致するタスクを実行
+./test-all -x 'esql:*' -x 'pg:*'         # ESQLのテスト以外の全タスクを実行
+./test-all -f 'test:sjis:*'              # 最初に失敗したタスクで止める
 ```
 
-全タスクの実行には時間がかかるため、push前には変更に関係するタスクだけを実行し、全体はCIに任せるのが現実的です。
-`-j`、`-t`、`--shard`、`-f`/`--fail-fast`などすべてのオプションはスクリプト冒頭のコメント(`./test-all -h`)を参照してください。
-どのタスクにも一致しないパターンはエラーになります。終了コードは、全タスクが成功すれば0、そうでなければ1(実行できなかったタスクも失敗に数えます)、オプションの誤りは2です。
-`-f`/`--fail-fast`を指定すると、どれか1つのタスクが失敗した時点(`TEST_ALL_STRICT=1`ではSKIPになった時点も)で走っているタスクを止め、終了コード1で終了します。summaryでは止めたタスクを`stopped (--fail-fast)`、始めなかったタスクを`did not run (pending)`と表示し、どちらも失敗に数えます。止めたタスクのログの末尾には`=== stopped by --fail-fast`が付きます。CIは、失敗したジョブで失敗したタスクをすべて表示するため、このオプションを使いません。
-各タスクのログは`.test-all/logs/<タスク名の':'を'_'に置き換えた名前>.log`に出力され、失敗したautotestの詳細は`.test-all/tree-{sjis,utf8}/tests/<スイート名>.dir/`に残ります(分割したスイートのK番目は`.test-all/tree-{sjis,utf8}/tests/<スイート名>.pK/<スイート名>.dir/`)。
-実行中でなければ、`.test-all/`は`rm -rf .test-all`で削除できます。
+全タスクの実行には時間がかかるので、変更に関係するタスクを実行し、全体はCIに任せてください。オプションの一覧は`./test-all -h`を参照してください。
+ログは`.test-all/logs/`に出力されます。ESQLのテストにはPostgreSQLのサーバーバイナリ(`initdb`、`pg_ctl`)が、`unit:libcobj`にはDockerが必要で、無い場合はスキップされます。
 
-注意点:
+LinuxのCIジョブは[`ci/images/`](ci/images)から作るコンテナイメージの中で動きます。パッケージを追加するときはそこの`install-deps.sh`を変更してください。詳細は[ci/images/README.md](ci/images/README.md)を参照してください。
+Windowsでは[`win/run-tests.sh`](win/run-tests.sh)でテストを実行します。[tests/README_JP.md](tests/README_JP.md#windowsでテストを実行する)を参照してください。
 
-* ESQLのテストは`initdb`と`pg_ctl`で専用のPostgreSQLサーバを起動するため、PostgreSQLのサーバのバイナリが必要です。自動で見つからない場合は`TEST_ALL_PG_BIN`で場所を指定してください。
-  PostgreSQLが無い場合、`./test-all`は起動時に警告を出し、`esql:*`タスクを`SKIP`として扱います(`TEST_ALL_STRICT=1`のとき以外は全体の結果を失敗にしません。CIでは`TEST_ALL_STRICT=1`を設定しています)。ESQLのタスクとPostgreSQLの起動を明示的に省くには`-x 'esql:*' -x 'pg:*'`を指定してください(例: `./test-all -x 'esql:*' -x 'pg:*' -x 'nist:*'`)。
-* Dockerが無い環境では、`unit:libcobj`は`SKIP`になります(一部のテストがTestcontainersを使うため)。
-* `nkf`がインストールされていない場合、`test:utf8:cobol_utf8`はスキップされます。
-* `localhost:5432`で何かが待ち受けていると、`esql:sjis:esql-sqlca`は失敗します。
-
-LinuxのCIのジョブは、ビルド、テスト、静的解析に必要なパッケージをインストール済みのコンテナイメージの中で動きます。イメージは[`ci/images/`](ci/images)から作られ、パッケージの一覧は各ディレクトリにある`install-deps.sh`です(静的解析は`ci/images/static-analysis/install-deps.sh`)。パッケージを追加するときはこのスクリプトを変更してください。次のCIの実行で新しいイメージが作られます。詳細は[ci/images/README.md](ci/images/README.md)を参照してください。
-
-WindowsのCIは4つのジョブ(`windows-test (1)`〜`windows-test (4)`)でテストを実行し、各ジョブは[`win/run-tests.sh`](win/run-tests.sh)を使います。手元のWindows環境でも、Git Bashから同じスクリプトでテストを実行できます。手順は[tests/README_JP.md](tests/README_JP.md#windowsでテストを実行する)を参照してください。
-
-`test-all`や`win/run-tests.sh`を変更した場合は、[`ci-tests/`](ci-tests)にあるそれらのテストを実行し、変更した振る舞いのテストを追加してください。`bash ci-tests/test-all.test.sh`(Linuxのみ)と`bash ci-tests/run-tests.test.sh`(LinuxまたはWindowsのGit Bash)で実行できます。本物のスクリプトを偽のタスクやスイートで動かすもので、ビルドは不要で、2分半ほどで終わります。`T_FILTER='<パターン>'`を指定すると、名前が一致するテスト関数だけを実行します。CIでは`test-runners`ジョブ(`.github/workflows/test-runners.yml`)が、スクリプトへの`shellcheck --severity=error`とあわせてこれらを実行します。
+`test-all`か`win/run-tests.sh`を変更したときは、`bash ci-tests/test-all.test.sh`と`bash ci-tests/run-tests.test.sh`を実行し、変更した振る舞いのテストを追加してください。
 
 ## 静的解析の実行
 

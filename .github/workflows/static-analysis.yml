@@ -51,21 +51,20 @@ jobs:
           make
           make install
 
-      - name: Check format with google-java-format and clang-format
-        run: |
-          ./check-format
+      # The checks are independent of each other. The Java ones are a single
+      # Gradle build: two builds in libcobj at the same time wait for each
+      # other's locks. The first two steps are what ./check-format runs.
+      - parallel:
+          - name: Check the Java format, SpotBugs and PMD
+            working-directory: libcobj
+            run: ./gradlew --continue spotlessCheck spotbugsMain spotbugsJavadocI18n pmdMain pmdJavadocI18n
 
-      - name: Run SpotBugs
-        working-directory: libcobj
-        run: |
-          ./gradlew spotbugsMain spotbugsJavadocI18n
+          - name: Check the C format and the diagnostic table
+            working-directory: cobj
+            run: |
+              ./check-format
+              ./check-diagnostics
 
-      - name: Run PMD
-        working-directory: libcobj
-        run: |
-          ./gradlew pmdMain pmdJavadocI18n
-
-      - name: Run cppcheck
-        working-directory: cobj
-        run: |
-          ./cpp-check
+          - name: Run cppcheck
+            working-directory: cobj
+            run: ./cpp-check

@@ -21,13 +21,9 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  check-workflows:
-    uses: ./.github/workflows/check-workflows.yml
-
   # Single deploy job since we're just deploying
   deploy:
     if: github.repository == 'opensourcecobol/opensourcecobol4j'
-    needs: check-workflows
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

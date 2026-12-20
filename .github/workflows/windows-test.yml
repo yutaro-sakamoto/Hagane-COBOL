@@ -27,6 +27,19 @@ jobs:
       CLASSPATH: ".;C:/hagane-cobol/lib/libcobj.jar"
       PG_LOG: "postgresql.log"
     steps:
+    # m.at extracts the generated jar with unzip, which the Windows runner
+    # images no longer provide.
+    - name: Install unzip
+      id: unzip
+      background: true
+      shell: bash
+      run: |
+        if ! command -v unzip > /dev/null; then
+          choco install unzip -y --no-progress
+        fi
+        command -v unzip
+        unzip -v > /dev/null
+
     - uses: actions/checkout@v7
 
     - name: Download test scripts
@@ -58,17 +71,6 @@ jobs:
         cd win
         ./make-install.ps1
 
-    # m.at extracts the generated jar with unzip, which the Windows runner
-    # images no longer provide.
-    - name: Install unzip
-      shell: bash
-      run: |
-        if ! command -v unzip > /dev/null; then
-          choco install unzip -y --no-progress
-        fi
-        command -v unzip
-        unzip -v > /dev/null
-
     - name: Start PostgreSQL
       if: contains(inputs.tests, 'esql')
       shell: pwsh
@@ -88,6 +90,8 @@ jobs:
         # ${EMBED_DB_INFO} substitutes these connection settings into every
         # COBOL source of the ESQL tests before it is compiled.
         cp ../.github/workflows/db-settings/embed_db_info_windows.sh embed_db_info.sh
+
+    - wait: unzip
 
     - name: Run tests
       shell: bash

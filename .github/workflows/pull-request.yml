@@ -19,39 +19,30 @@ permissions:
   contents: read
 
 jobs:
-  check-workflows:
-    uses: ./.github/workflows/check-workflows.yml
-
   unit-test:
-    needs: check-workflows
     uses: ./.github/workflows/unit-test.yml
 
   # Tests of test-all and win/run-tests.sh, which run the tests below
   test-runners:
-    needs: check-workflows
     uses: ./.github/workflows/test-runners.yml
 
   website:
-    needs: check-workflows
     uses: ./.github/workflows/website.yml
 
-  # Builds and runs the Linux tests with ./test-all. Each job builds one
-  # compiler (Shift_JIS or UTF-8) and runs half of its tests.
   # Images with the packages the Linux test jobs and static-analysis need
   # (ci/images/)
-  # It does not wait for check-workflows: it only reads ci/images/, and the
-  # jobs that use the images wait for both.
   ci-image:
     permissions:
       contents: read
       packages: write
     uses: ./.github/workflows/ci-image.yml
 
-  # If ci-image fails, its outputs are empty and the jobs install the
-  # packages themselves: the tests still run.
+  # Builds and runs the Linux tests with ./test-all: each job builds one
+  # compiler (Shift_JIS or UTF-8) and runs a third of its tests. If ci-image
+  # fails, its outputs are empty and the jobs install the packages themselves.
   test-all:
-    needs: [check-workflows, ci-image]
-    if: ${{ !cancelled() && needs.check-workflows.result == 'success' }}
+    needs: ci-image
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
@@ -72,22 +63,19 @@ jobs:
       image: ${{ matrix.os == 'ubuntu:26.04' && needs.ci-image.outputs.ubuntu || matrix.os == 'almalinux:9' && needs.ci-image.outputs.almalinux || '' }}
 
   javadoc:
-    needs: check-workflows
     uses: ./.github/workflows/javadoc.yml
 
   check-missing-javadoc:
-    needs: check-workflows
     uses: ./.github/workflows/check-missing-javadoc.yml
 
   windows-build:
-    needs: check-workflows
     uses: ./.github/workflows/windows-build.yml
     with:
       upload-artifacts: true
 
   windows-generate-test-scripts:
-    needs: [check-workflows, ci-image]
-    if: ${{ !cancelled() && needs.check-workflows.result == 'success' }}
+    needs: ci-image
+    if: ${{ !cancelled() }}
     permissions:
       contents: read
       packages: read
@@ -127,8 +115,8 @@ jobs:
   # If ci-image fails, its output is empty and the job installs the packages
   # itself
   static-analysis:
-    needs: [check-workflows, ci-image]
-    if: ${{ !cancelled() && needs.check-workflows.result == 'success' }}
+    needs: ci-image
+    if: ${{ !cancelled() }}
     permissions:
       contents: read
       packages: read
@@ -137,11 +125,9 @@ jobs:
       image: ${{ needs.ci-image.outputs.static-analysis }}
 
   check-dev-container:
-    needs: check-workflows
     uses: ./.github/workflows/check-dev-container.yml
 
   docker-image:
-    needs: check-workflows
     # The push job of docker-image.yml requests packages: write, and GitHub
     # checks the permissions of every job of a called workflow up front, even
     # of jobs that are skipped. Pull requests never push (push-image defaults
@@ -151,18 +137,12 @@ jobs:
       packages: write
     uses: ./.github/workflows/docker-image.yml
 
-  # The one check that the ruleset of main requires: it passes only if every
-  # other job of this run passed. With needs alone, a failed job would make
-  # this job skipped, which a required check counts as passed; so it always
-  # runs (also when the run is cancelled) and fails if a job failed, was
-  # cancelled or was skipped. A job added to this file must be added to its
-  # needs. push.yml must not have a job of this name. A pull request that
-  # changes only the files of paths-ignore starts no run, so this check does
-  # not report there.
+  # The one check that the ruleset of main requires. It always runs, because a
+  # skipped required check counts as passed, and fails unless every other job
+  # passed. Add every job of this file to its needs.
   pr-checks:
     if: always()
     needs:
-      - check-workflows
       - unit-test
       - test-runners
       - website

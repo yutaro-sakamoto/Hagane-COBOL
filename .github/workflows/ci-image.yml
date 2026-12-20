@@ -1,35 +1,15 @@
 name: CI images
 
-# The Linux test jobs and the static-analysis job run in containers that need
-# a few dozen packages, and installing them took 20 seconds to 14 minutes a
-# job. This workflow finds, or builds once, images with those packages
-# already installed (ci/images/<name>/), and the jobs run in them.
+# Finds, or builds once, the images with the packages that the Linux test jobs
+# and the static-analysis job need (ci/images/<name>/). The tag of an image is a
+# hash of its directory, so a run never uses an image made from other files.
+# The scheduled ci-image-refresh.yml rebuilds the images daily and deletes the
+# ones no branch uses (prune).
 #
-# The tag of an image is a hash of its directory, so a change to a Dockerfile
-# or an install-deps.sh gets an image of its own, built by the first run that
-# needs it, and a run never uses an image made from other files. The
-# scheduled ci-image-refresh.yml rebuilds the images daily, to pick up
-# package updates.
-#
-# Old images are deleted only by the scheduled ci-image-refresh.yml (prune),
-# and only when no branch uses them: it keeps the images it has just built
-# and the ones they replace, the image of every branch of the repository, and
-# every version pushed in the last 7 days. What it deletes are the images of
-# deleted branches and of older commits, and the untagged images that daily
-# rebuilds leave, once they are 7 days old.
-#
-# The outputs name an image by its tag, not by its digest: a job pulls the
-# tag when it starts, so a job that is re-run, even with --failed (which
-# reuses the outputs of this job), gets the image that the tag names then,
-# not one that a daily rebuild replaced and the prune deleted. The jobs of
-# one run can thus get images of two daily builds, which are built from the
-# same files. Only a rerun of a run whose ci/images/ no branch has any more
-# may not find its image, once that image was last pushed more than 7 days
-# ago: re-run all its jobs, so that this job builds it again.
-#
-# An output is empty when the image is neither there nor can be pushed (for
-# example on a pull request from a fork, whose token cannot write packages).
-# The jobs then install the packages themselves, as they did without images.
+# The outputs name an image by its tag, so a rerun gets the image the tag
+# names then. An output is empty when the image is neither there nor can be
+# pushed (a pull request from a fork): the jobs then install the packages
+# themselves.
 
 on:
   workflow_call:

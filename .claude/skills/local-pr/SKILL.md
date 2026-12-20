@@ -14,4 +14,3 @@ description: 自分のフォークのデフォルトブランチに対してDraf
 - PRのタイトルと本文の言語は`CLAUDE.md`の「IssueとPull Requestの書き方」に従う(タイトルは英語、本文は前半が英語・後半が同じ内容の日本語)。
 - タイトルにも本文にも、「Claudeが書いた」といった記述は一切入れない。
 - `$ARGUMENTS` に `not-draft` が指定されていたら、Draftではなく通常のPull Requestを作成する。
-- PRを作成した後は、そのブランチへのpushで`test on push`のrunが全ジョブskippedになる(同じジョブを`test on pull request`のrunが走らせるため)。CIの結果はPRのrun(`gh pr checks`)で確認する。
