@@ -161,14 +161,14 @@ jobs:
     with:
       image: ${{ needs.ci-image.outputs.ubuntu }}
 
-  # Each group runs in one job with win/run-tests.sh, two items at a time.
-  # The groups take about the same time (about 6 minutes, expected from the
-  # averages of 6 runs on the Windows runners); within a group the long items come
-  # first. Each ESQL suite uses a database of its own, so they run in
-  # parallel; they are kept in groups 3 and 4, so that groups 1 and 2 do not
-  # start PostgreSQL. esql-utf8 is missing on purpose: it needs a
-  # compiler configured with --enable-utf8, and the Windows build is Shift_JIS
-  # only.
+  # Each group runs in one job with win/run-tests.sh, four items at a time
+  # (see windows-test.yml). A group takes about 5 to 7 minutes, mostly its
+  # longest item; within a group the long items come first. A fifth group
+  # was not faster (measured in December 2026). Each ESQL suite uses a
+  # database of its own, so they run in parallel; they are kept in groups 3
+  # and 4, so that groups 1 and 2 do not start PostgreSQL. esql-utf8 is
+  # missing on purpose: it needs a compiler configured with --enable-utf8,
+  # and the Windows build is Shift_JIS only.
   windows-test:
     needs: [windows-build, windows-generate-test-scripts]
     strategy:

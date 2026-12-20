@@ -122,11 +122,17 @@ jobs:
       env:
         TESTS: ${{ inputs.tests }}
       run: |
-        # The runners have 4 cores. Two items at a time, each autotest suite
-        # with -j4: many tests wait on file locks or JVM start-up. An item
-        # that hangs fails after 20 minutes, well before timeout-minutes.
+        # The runners have 4 cores: four items at a time, each autotest suite
+        # without -j. With -j, autotest hands the tests out through a FIFO,
+        # and the MSYS runtime of Git Bash at times dies in it ("fatal
+        # error - WFMO failed, Win32 error 6") and the suite hangs: 7 times
+        # in about 130 jobs with -j 4, never in 45 with -j 1, which takes
+        # about as long with -P 4. An item stops after 15 minutes (the
+        # longest take about 7), or 2 minutes after such a fatal error shows
+        # in its output, and after the fatal error runs once more: still
+        # well before timeout-minutes. These are the defaults of the script.
         read -r -a items <<< "$TESTS"
-        win/run-tests.sh -P 2 -j 4 -t 1200 "${items[@]}"
+        win/run-tests.sh -P 4 -j 1 -t 900 -s 120 -r 1 "${items[@]}"
 
     # cancelled() as well: a job that hits timeout-minutes is cancelled, and
     # that is when the logs are needed most. Not in a parallel group: the
