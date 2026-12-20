@@ -16,53 +16,69 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  website:
     runs-on: ubuntu-latest
     steps:
+      # The website and the Javadoc are built at the same time. Each step
+      # waits only for what it uses: Java is installed meanwhile.
+      - uses: actions/setup-java@v6
+        id: java
+        background: true
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
       - name: Checkout
         uses: actions/checkout@v7
 
+      # setup-node reads package-lock.json from the checkout
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
           cache-dependency-path: website/package-lock.json
 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: 'temurin'
-          java-version: '21'
+      - name: Build the website
+        id: site
+        background: true
+        working-directory: website
+        run: |
+          npm ci
+          npm run build
+
+      # setup-gradle runs java
+      - wait: java
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: wrapper
 
-      - name: Build the website
-        working-directory: website
-        run: |
-          npm ci
-          npm run build
-
       - name: Build Javadoc
         working-directory: libcobj
+        run: ./gradlew javadoc javadocEn
+
+      - wait: site
+
+      - name: Add Javadoc to the website
+        working-directory: libcobj
         run: |
-          ./gradlew javadoc javadocEn
           mkdir -p ../website/.vitepress/dist/javadoc ../website/.vitepress/dist/ja/javadoc
           cp -r app/build/docs/javadoc-en ../website/.vitepress/dist/javadoc/libcobj
           cp -r app/build/docs/javadoc ../website/.vitepress/dist/ja/javadoc/libcobj
 
       # Always keep the built HTML as a plain artifact, so that the site can be
       # downloaded and checked before it is published.
-      - name: Upload the website
-        uses: actions/upload-artifact@v7
-        with:
-          name: website
-          path: website/.vitepress/dist
-          if-no-files-found: error
+      - parallel:
+          - name: Upload the website
+            uses: actions/upload-artifact@v7
+            with:
+              name: website
+              path: website/.vitepress/dist
+              if-no-files-found: error
 
-      - name: Upload the GitHub Pages artifact
-        if: inputs.upload-pages-artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: website/.vitepress/dist
+          - name: Upload the GitHub Pages artifact
+            if: inputs.upload-pages-artifact
+            uses: actions/upload-pages-artifact@v5
+            with:
+              path: website/.vitepress/dist

@@ -14,37 +14,41 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    steps: 
-      - uses: actions/setup-java@v6
-        with:
-          distribution: 'temurin'
-          java-version: '21'
+    steps:
+      - parallel:
+          - uses: actions/setup-java@v6
+            with:
+              distribution: 'temurin'
+              java-version: '21'
 
-      - name: Install dependencies on Ubuntu
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y build-essential gettext autoconf bison flex gcovr
+          - name: Install dependencies on Ubuntu
+            run: |
+              sudo apt-get update -y
+              sudo apt-get install -y build-essential gettext autoconf bison flex gcovr
 
-      - name: Checkout Hagane COBOL
-        uses: actions/checkout@v7
-      
+          - name: Checkout Hagane COBOL
+            uses: actions/checkout@v7
+
       - name: Install Hagane COBOL
         run: |
           ./configure --prefix=/usr/ CFLAGS='-fprofile-arcs -ftest-coverage'
           make
           sudo make install
 
-      - name: Run NIST test
-        working-directory: tests/cobol85
-        run: make test || true
+      # The counters of a .gcda file are merged under a lock, so the tests
+      # can run at the same time
+      - parallel:
+          - name: Run NIST test
+            working-directory: tests/cobol85
+            run: make test || true
 
-      - name: Run other tests
-        working-directory: tests
-        run: |
-          tests=("command-line-options" "data-rep" "i18n_sjis" "jp-compat" "run" "syntax" "cobj-idx" "file-lock" "file-lock2" "file-lock3" "file-lock4" "file-lock5" "misc" "multithread")
-          for test in "${tests[@]}"; do
-            ./"$test" || true
-          done
+          - name: Run other tests
+            working-directory: tests
+            run: |
+              tests=("command-line-options" "data-rep" "i18n_sjis" "jp-compat" "run" "syntax" "cobj-idx" "file-lock" "file-lock2" "file-lock3" "file-lock4" "file-lock5" "misc" "multithread")
+              for test in "${tests[@]}"; do
+                ./"$test" || true
+              done
 
       - name: Generate a coverage report
         working-directory: cobj
