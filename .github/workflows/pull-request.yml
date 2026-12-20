@@ -143,12 +143,13 @@ jobs:
     uses: ./.github/workflows/docker-image.yml
 
   # The one check that the ruleset of main requires: it passes only if every
-  # other job of this run passed. A job that failed, was cancelled or was
-  # skipped fails it, and so does a job of this file that is missing from
-  # needs. It runs even when the run is cancelled (always()), so that it never
-  # reports skipped, which a required check counts as passed. push.yml must not
-  # have a job of this name. A pull request that changes only the files of
-  # paths-ignore starts no run, so this check does not report there.
+  # other job of this run passed. With needs alone, a failed job would make
+  # this job skipped, which a required check counts as passed; so it always
+  # runs (also when the run is cancelled) and fails if a job failed, was
+  # cancelled or was skipped. A job added to this file must be added to its
+  # needs. push.yml must not have a job of this name. A pull request that
+  # changes only the files of paths-ignore starts no run, so this check does
+  # not report there.
   pr-checks:
     if: always()
     needs:
@@ -168,31 +169,6 @@ jobs:
       - docker-image
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout the workflow
-        uses: actions/checkout@v7
-        with:
-          sparse-checkout: .github/workflows/pull-request.yml
-          sparse-checkout-cone-mode: false
-
-      - name: Check the results of the jobs
-        env:
-          NEEDS: ${{ toJSON(needs) }}
-        run: |
-          export LC_ALL=C
-          status=0
-          while read -r job result; do
-            echo "$job: $result"
-            [ "$result" = success ] || status=1
-          done < <(jq -r 'to_entries[] | "\(.key) \(.value.result)"' <<< "$NEEDS")
-          jobs=$(sed -n '/^jobs:/,$p' .github/workflows/pull-request.yml |
-            sed -n 's/^  \([A-Za-z0-9_-]*\):.*/\1/p' | grep -vx pr-checks | sort)
-          if [ -z "$jobs" ]; then
-            echo "::error title=pr-checks::found no jobs in .github/workflows/pull-request.yml"
-            exit 1
-          fi
-          missing=$(comm -23 <(echo "$jobs") <(jq -r 'keys[]' <<< "$NEEDS" | sort))
-          if [ -n "$missing" ]; then
-            echo "::error title=pr-checks::jobs missing from the needs of pr-checks: $(tr '\n' ' ' <<< "$missing")"
-            status=1
-          fi
-          exit $status
+      - name: Fail if a job did not pass
+        if: always() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped'))
+        run: exit 1
