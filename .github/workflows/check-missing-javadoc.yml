@@ -8,31 +8,38 @@ on:
 permissions:
   contents: read
 
+# javadoc resolves the libraries that libcobj uses through libcobj.jar
 env:
-  CLASSPATH: ":/usr/lib/hagane-cobol/libcobj.jar"
+  CLASSPATH: ":${{ github.workspace }}/libcobj/app/build/libs/libcobj.jar"
 
 jobs:
-  build:
+  check-missing-javadoc:
     runs-on: ubuntu-latest
-    steps: 
+    steps:
       - uses: actions/setup-java@v6
+        id: java
+        background: true
         with:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install dependencies on Ubuntu
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y build-essential gettext autoconf
-
       - name: Checkout Hagane COBOL
         uses: actions/checkout@v7
 
-      - name: Install Hagane COBOL
-        run: |
-          ./configure --prefix=/usr/
-          make
-          sudo make install
+      # setup-gradle runs java
+      - wait: java
+
+      # Caches the dependencies that Gradle downloads (the runs of the default
+      # branch write the cache, the others read it), so that the jobs do not
+      # all download them from Maven Central, which answers 429 then
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: wrapper
+
+      - name: Build libcobj.jar
+        working-directory: libcobj/
+        run: ./gradlew shadowJar
 
       - name: Check javadoc comments
         working-directory: libcobj/
