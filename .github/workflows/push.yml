@@ -18,7 +18,54 @@ permissions:
   contents: read
 
 jobs:
+  # A push to a branch that has an open pull request in this repository also
+  # starts "test on pull request", which runs the jobs of this run on the
+  # merge with the base branch, and on AlmaLinux too. This run is then
+  # skipped, so that the same tests do not run twice. The pull request run is
+  # unchanged, and so is what it takes to merge. Everything runs on the
+  # default branch (deploy-website), on develop (coverage), in manual runs,
+  # when the pull request has conflicts (GitHub then starts no pull request
+  # run), when GitHub has not computed that yet, and when the lookup fails. A
+  # branch pushed before its pull request is opened runs both once.
+  open-pull-request:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      skip: ${{ steps.lookup.outputs.skip }}
+    steps:
+      - name: Look for an open pull request from this branch
+        id: lookup
+        if: github.event_name == 'push' && github.ref_type == 'branch' && github.ref != format('refs/heads/{0}', github.event.repository.default_branch) && github.ref != 'refs/heads/develop'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if ! numbers=$(gh api -X GET "repos/$REPOSITORY/pulls" -f state=open -f "head=$OWNER:$BRANCH" \
+            --jq '.[] | select(.head.repo.full_name == env.REPOSITORY) | .number'); then
+            echo "::warning title=open-pull-request::could not look up the pull requests; running everything"
+            exit 0
+          fi
+          for number in $numbers; do
+            # mergeable is null until GitHub has computed it after the push
+            for _ in 1 2 3 4 5 6; do
+              mergeable=$(gh api "repos/$REPOSITORY/pulls/$number" --jq '.mergeable') || mergeable=
+              [ "$mergeable" = true ] || [ "$mergeable" = false ] && break
+              sleep 5
+            done
+            if [ "$mergeable" = true ]; then
+              echo "skipping this run: the run of pull request #$number tests $BRANCH"
+              echo skip=true >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "pull request #$number: mergeable=${mergeable:-unknown}, so it may have no run"
+          done
+
   check-workflows:
+    needs: open-pull-request
+    if: needs.open-pull-request.outputs.skip != 'true'
     uses: ./.github/workflows/check-workflows.yml
 
   unit-test:
@@ -63,6 +110,8 @@ jobs:
   # It does not wait for check-workflows: it only reads ci/images/, and the
   # jobs that use the images wait for both.
   ci-image:
+    needs: open-pull-request
+    if: needs.open-pull-request.outputs.skip != 'true'
     permissions:
       contents: read
       packages: write
