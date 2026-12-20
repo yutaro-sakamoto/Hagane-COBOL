@@ -32,11 +32,19 @@ Each directory has an `install-deps.sh`, the list of packages, and a
   manifests a kept image lists. It deletes the other versions of the package
   `hagane-cobol-ci`: the images of deleted branches and of older commits, and
   the untagged images that daily rebuilds leave, once they are 7 days old.
-  - A rerun of a run older than that may find its image deleted: pulling it
-    fails (`manifest unknown` or `not found` when the job initializes its
-    container). Rerun all the jobs of the run (`gh run rerun <run-id>`,
-    without `--failed`; a rerun of the failed jobs reuses the deleted
-    digest); it finds or builds the image again.
+  - The jobs get the image by its tag, not by its digest, and pull it when
+    they start. A rerun, even of the failed jobs only (`--failed`, which
+    reuses the outputs of `ci-image`), thus gets the image the tag names
+    then, not one that a daily rebuild replaced and the prune deleted. The
+    jobs of one run may get images of two daily builds, built from the same
+    files.
+  - Only a rerun of a run whose `ci/images/` no branch has any more may find
+    its tag deleted, once that image was last pushed or rebuilt more than 7
+    days ago (not 7 days after the run): pulling it fails (`manifest
+    unknown` or `not found` when the job initializes its container). Rerun
+    all the jobs of the run (`gh run rerun <run-id>`, without `--failed`);
+    `ci-image` then builds the image again. The runs from before the jobs
+    got the image by tag still name it by digest: rerun all their jobs too.
 
   A failure to delete is only a warning; the run does not fail.
 - When there is no image and none can be pushed (a pull request from a fork,
@@ -81,11 +89,17 @@ CIのLinuxのテストジョブ(`.github/workflows/test-all.yml`と
   manifestを残し、パッケージ`hagane-cobol-ci`のそれ以外のバージョンを削除する。
   つまり、削除されたブランチや古いコミットのイメージと、毎日の作り直しで残るタグ無しの
   イメージが、7日たつと消える。
-  - それより古いrunを再実行すると、イメージが削除されていることがある(ジョブが
-    コンテナを初期化するときに`manifest unknown`や`not found`でイメージのpullが
-    失敗する)。run全体のジョブを再実行する(`--failed`を付けない
-    `gh run rerun <run-id>`。失敗したジョブの再実行は削除されたdigestをそのまま使う)。
-    イメージを探し直し、無ければビルドし直す。
+  - ジョブはイメージをdigestではなくタグで指定し、開始時にpullする。そのため、
+    失敗したジョブだけの再実行(`ci-image`の出力を使い回す`--failed`)でも、その時点で
+    タグが指すイメージを使い、毎日の作り直しで置き換わって削除されたイメージは使わない。
+    1回のrunのジョブが、同じファイルから作った2日分のイメージを使うことはある。
+  - どのブランチにも無くなった`ci/images/`のrunを再実行したときだけ、そのイメージが
+    最後にpushまたは作り直されてから7日以上たっていれば(runから7日ではない)、
+    タグが削除されていることがある(ジョブがコンテナを初期化するときに
+    `manifest unknown`や`not found`でイメージのpullが失敗する)。run全体のジョブを
+    再実行する(`--failed`を付けない`gh run rerun <run-id>`)と、`ci-image`がイメージを
+    ビルドし直す。ジョブがタグでイメージを指定するようになる前のrunは、まだdigestで
+    指定しているので、これもrun全体のジョブを再実行する。
 
   削除に失敗しても警告になるだけで、runは失敗しない。
 - イメージが無く、pushもできないとき(packagesに書き込めないトークンで動く、

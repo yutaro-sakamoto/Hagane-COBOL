@@ -16,9 +16,16 @@ name: CI images
 # and the ones they replace, the image of every branch of the repository, and
 # every version pushed in the last 7 days. What it deletes are the images of
 # deleted branches and of older commits, and the untagged images that daily
-# rebuilds leave, once they are 7 days old. A rerun of a run older than that
-# may not find its image: re-run all its jobs, so that it looks the image up
-# again.
+# rebuilds leave, once they are 7 days old.
+#
+# The outputs name an image by its tag, not by its digest: a job pulls the
+# tag when it starts, so a job that is re-run, even with --failed (which
+# reuses the outputs of this job), gets the image that the tag names then,
+# not one that a daily rebuild replaced and the prune deleted. The jobs of
+# one run can thus get images of two daily builds, which are built from the
+# same files. Only a rerun of a run whose ci/images/ no branch has any more
+# may not find its image, once that image was last pushed more than 7 days
+# ago: re-run all its jobs, so that this job builds it again.
 #
 # An output is empty when the image is neither there nor can be pushed (for
 # example on a pull request from a fork, whose token cannot write packages).
@@ -73,10 +80,7 @@ jobs:
           ACTOR: ${{ github.actor }}
         run: echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
 
-      # Both images are looked up, and built if needed, at the same time. The
-      # outputs name the image by digest, so that every job of the run gets
-      # the same image even if ci-image-refresh.yml pushes a new one under
-      # the tag meanwhile.
+      # Both images are looked up, and built if needed, at the same time.
       - name: Find or build the images
         id: images
         env:
@@ -93,13 +97,13 @@ jobs:
           # find_or_build KEY NAME: writes the image of ci/images/NAME, or
           # nothing, to $RUNNER_TEMP/KEY
           find_or_build() {
-            local key=$1 name=$2 dir=ci/images/$2 hash ref digest
+            local key=$1 name=$2 dir=ci/images/$2 hash ref
             hash=$(cd "$dir" && find . -type f -print0 | LC_ALL=C sort -z |
               xargs -0 sha256sum | sha256sum | awk '{print $1}')
             ref=ghcr.io/$owner/hagane-cobol-ci:$name-$hash
             : > "$RUNNER_TEMP/$key"
-            # The image that the tag names before a rebuild may still be what
-            # a run uses: the prune step keeps it
+            # The image that the tag names before a rebuild may be what a job
+            # is pulling meanwhile: the prune step keeps it
             if [ "$REBUILD" = true ]; then
               digest_of "$ref" > "$RUNNER_TEMP/$key.previous" 2> /dev/null || true
             fi
@@ -116,11 +120,7 @@ jobs:
               echo "::warning title=ci-image::no image $ref; the jobs install the packages themselves"
               return 1
             fi
-            if digest=$(digest_of "$ref") && [ -n "$digest" ]; then
-              echo "${ref%:*}@$digest" > "$RUNNER_TEMP/$key"
-            else
-              echo "$ref" > "$RUNNER_TEMP/$key"
-            fi
+            echo "$ref" > "$RUNNER_TEMP/$key"
           }
           find_or_build ubuntu ubuntu-26.04 & ubuntu=$!
           find_or_build almalinux almalinux-9 & almalinux=$!
@@ -145,7 +145,7 @@ jobs:
       # An image that is kept also keeps the manifests it lists (an image
       # index), which GHCR has as untagged versions of their own.
       - name: Delete the old images
-        if: inputs.prune && steps.login.outcome == 'success' && contains(steps.images.outputs.ubuntu, '@sha256:') && contains(steps.images.outputs.almalinux, '@sha256:')
+        if: inputs.prune && steps.login.outcome == 'success' && steps.images.outputs.ubuntu != '' && steps.images.outputs.almalinux != ''
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
