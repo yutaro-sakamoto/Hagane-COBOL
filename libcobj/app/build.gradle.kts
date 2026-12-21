@@ -389,7 +389,7 @@ tasks.test {
 // supports Java 11, so the CI (test-all, unit:libcobj) runs the tests on Java 11
 // with `-PtestJavaHome=<Java 11 home>` (TEST_ALL_TEST_JAVA_HOME of test-all).
 // Without it, the tests run on the JDK that runs Gradle. A relative path is
-// resolved against this project. It expects the Unix layout (bin/java); the
+// resolved against libcobj/, where gradlew is. It expects the Unix layout (bin/java); the
 // Windows workflows do not set it.
 val testJavaHome = providers.gradleProperty("testJavaHome").filter { it.isNotBlank() }
 
@@ -397,7 +397,7 @@ tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
     if (testJavaHome.isPresent) {
-        executable = file(testJavaHome.get()).resolve("bin/java").absolutePath
+        executable = rootProject.file(testJavaHome.get()).resolve("bin/java").absolutePath
     }
     finalizedBy(tasks.jacocoTestReport)
 }

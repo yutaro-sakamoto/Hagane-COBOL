@@ -209,7 +209,7 @@ do_unit_test() {
       "$TEST_JAVA_HOME/bin/java" -version 2>&1 | head -n 1
     args+=("-PtestJavaHome=$TEST_JAVA_HOME")
   fi
-  cd "$(tree_dir unit)/libcobj" && ./gradlew test "${args[@]}"
+  cd "$(tree_dir unit)/libcobj" && ./gradlew test ${args[@]+"${args[@]}"}
 }
 
 # do_autotest 文字コード スイート [K N]

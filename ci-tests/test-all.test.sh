@@ -197,6 +197,46 @@ l_bad_test_java_home() {
   assert_contains "$(cat "$WORK/logs/t.log")" "no bin/java in TEST_ALL_TEST_JAVA_HOME"
 }
 
+# unit:libcobj runs Gradle on the JDK of JAVA_HOME (Gradle needs JDK 17 or
+# later) and only the test JVM on TEST_ALL_TEST_JAVA_HOME (-PtestJavaHome)
+l_unit_test_java_home() {
+  local log
+  make_repo
+  mkdir -p "$REPO/libcobj" "$T_TMP/jdk11/bin"
+  cat > "$REPO/libcobj/gradlew" << 'EOF2'
+#!/bin/sh
+echo "gradlew JAVA_HOME=${JAVA_HOME:-} args=$*"
+EOF2
+  chmod +x "$REPO/libcobj/gradlew"
+  git -C "$REPO" add -A
+  git -C "$REPO" -c user.name=test -c user.email=test@example.invalid \
+    -c commit.gpgsign=false commit -q -m gradlew
+  cat > "$T_TMP/jdk11/bin/java" << 'EOF2'
+#!/bin/sh
+echo 'openjdk version "11.0.0"'
+EOF2
+  chmod +x "$T_TMP/jdk11/bin/java"
+  defs <<< 'add_task t "" do_unit_test'
+
+  # DOCKER_HOST passes the check for Docker, which the real tests need
+  run DOCKER_HOST=tcp://localhost:1 JAVA_HOME=/gradle-jdk "TEST_ALL_TEST_JAVA_HOME=$T_TMP/jdk11" --
+  assert_eq "$RC" 0 "exit status"
+  log=$(cat "$WORK/logs/t.log")
+  assert_contains "$log" 'openjdk version "11.0.0"'
+  assert_contains "$log" "gradlew JAVA_HOME=/gradle-jdk args=test -PtestJavaHome=$T_TMP/jdk11"
+
+  run DOCKER_HOST=tcp://localhost:1 JAVA_HOME=/gradle-jdk TEST_ALL_TEST_JAVA_HOME= --
+  assert_eq "$RC" 0 "exit status without TEST_ALL_TEST_JAVA_HOME"
+  log=$(cat "$WORK/logs/t.log")
+  assert_contains "$log" "gradlew JAVA_HOME=/gradle-jdk args=test"
+  assert_not_contains "$log" "-PtestJavaHome"
+
+  run DOCKER_HOST=tcp://localhost:1 "TEST_ALL_TEST_JAVA_HOME=$T_TMP/nonexistent" --
+  assert_eq "$RC" 1 "exit status with a bad TEST_ALL_TEST_JAVA_HOME"
+  assert_contains "$(cat "$WORK/logs/t.log")" "no bin/java in TEST_ALL_TEST_JAVA_HOME"
+  assert_not_contains "$(cat "$WORK/logs/t.log")" "gradlew JAVA_HOME"
+}
+
 # The patterns of the CI jobs (.github/workflows/test-all.yml) together must
 # select every task, so that a new kind of task cannot be left out of CI
 l_ci_patterns_cover_all_tasks() {
