@@ -6,7 +6,8 @@ name: test-all
 # separate build, autotest, NIST, ESQL, cobj-api and Spring Boot jobs.
 #
 # The callers split the tests by character set (each job builds only one
-# compiler) and into shards with `--shard`.
+# compiler) and into shards with `--shard`. They run gradle-seed.yml before
+# it: the jobs read the Gradle cache of that job.
 
 on:
   workflow_call:
@@ -46,6 +47,12 @@ jobs:
       credentials: ${{ inputs.image && fromJSON(format('{{"username":"{0}","password":"{1}"}}', github.actor, secrets.GITHUB_TOKEN)) || fromJSON('{}') }}
     env:
       DEBIAN_FRONTEND: noninteractive
+      # The Gradle cache is the one that the job gradle-seed (gradle-seed.yml)
+      # fills and saves before this job: setup-gradle names a cache after the
+      # job ID unless told otherwise. The test-all jobs only read it. If each
+      # job saved its own, the first to end would win: often one that failed
+      # early, with a part of the dependencies.
+      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: gradle-seed
     defaults:
       run:
         # Steps in a container job run with sh unless told otherwise
@@ -96,6 +103,7 @@ jobs:
             uses: gradle/actions/setup-gradle@v6
             with:
               gradle-version: wrapper
+              cache-read-only: true
 
       - name: Run test-all
         env:
