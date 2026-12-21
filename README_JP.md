@@ -57,7 +57,7 @@ Hagane COBOLは、これまで[opensource COBOL 4J](https://github.com/opensourc
 * `libcobj.jar`と、`cobj`で変換したプログラムの実行には、Java 11以降が必要です。
 * Hagane COBOLをソースコードからビルドするには、JDK 17以降が必要です。`make`の中で`libcobj.jar`をビルドするGradleの実行に必要なためです。
 
-Hagane COBOLは、下記の環境でテストされています。いずれの環境でも、`libcobj.jar`はJDK 21でビルドし、変換したプログラムはJava 11で実行しています。
+Hagane COBOLは、下記の環境でテストされています。いずれの環境でも、`libcobj.jar`はJDK 21でビルドし、変換したプログラムはJava 11で実行しています。Ubuntu 26.04とAlmaLinux 9では、libcobjの単体テストもJava 11で実行しています。
 
 | OS | JDK (ビルド) | Java (実行) |
 | -- | -- | -- |

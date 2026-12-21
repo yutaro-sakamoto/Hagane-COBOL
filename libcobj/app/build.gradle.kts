@@ -1,6 +1,7 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import com.vanniktech.maven.publish.JavaLibrary
 import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.SourcesJar
 import org.cyclonedx.Version as CycloneDxVersion
 import org.cyclonedx.model.Component
 
@@ -202,6 +203,8 @@ tasks {
     }
     compileTestJava {
         options.encoding = "UTF-8"
+        // The tests also run on Java 11 (see testJavaHome below).
+        options.release.set(11)
     }
 }
 
@@ -285,7 +288,7 @@ tasks.cyclonedxDirectBom {
 //   ORG_GRADLE_PROJECT_signingInMemoryKey / ORG_GRADLE_PROJECT_signingInMemoryKeyPassword
 //     The ASCII-armored GPG private key and its passphrase.
 mavenPublishing {
-    configure(JavaLibrary(javadocJar = JavadocJar.Javadoc(), sourcesJar = true))
+    configure(JavaLibrary(javadocJar = JavadocJar.Javadoc(), sourcesJar = SourcesJar.Sources()))
     publishToMavenCentral()
     // Maven Central requires signatures. Without a key (for example
     // publishToMavenLocal on a developer's machine), publish unsigned.
@@ -382,9 +385,20 @@ tasks.test {
 	}
 }
 
+// The JDK that runs the unit tests. Gradle needs JDK 17 or later, but libcobj
+// supports Java 11, so the CI (test-all, unit:libcobj) runs the tests on Java 11
+// with `-PtestJavaHome=<Java 11 home>` (TEST_ALL_TEST_JAVA_HOME of test-all).
+// Without it, the tests run on the JDK that runs Gradle. A relative path is
+// resolved against this project. It expects the Unix layout (bin/java); the
+// Windows workflows do not set it.
+val testJavaHome = providers.gradleProperty("testJavaHome").filter { it.isNotBlank() }
+
 tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
+    if (testJavaHome.isPresent) {
+        executable = file(testJavaHome.get()).resolve("bin/java").absolutePath
+    }
     finalizedBy(tasks.jacocoTestReport)
 }
 
