@@ -101,13 +101,13 @@ T_FILTER='l_shard*' bash ci-tests/test-all.test.sh   # テスト関数名のパ�
 
 - Linuxのテストは`test-all (ubuntu:26.04, sjis, 1/3) / test`のようなOS × 文字コード × シャードのジョブ、Windowsのテストは`windows-test (1)`〜`(4)`(`win/run-tests.sh`、ログは`tests/win-logs/`)で走る。失敗したジョブはログをアーティファクトに残す。
 - pull requestが開いているブランチへのpushでは、`test on push`のrunはskipされる。結果は`test on pull request`のrunで見る。
-- mainで必須のチェックは`pull-request.yml`の集約ジョブ`pr-checks`だけ。**`pull-request.yml`にジョブを追加したら`pr-checks`の`needs`にも追加すること。**
+- mainで必須のチェックは`pull-request.yml`の集約ジョブ`pr-checks`だけ。**`pull-request.yml`にジョブを追加したら`pr-checks`の`needs`にも追加すること。**また`pull-request.yml`のトリガには`paths-ignore`などのパスの絞り込みを付けない(ドキュメントだけのPRでも`pr-checks`が要る。`push.yml`の`paths-ignore`はそのまま)。
 - Linuxのテストと静的解析は、パッケージをインストール済みのイメージ(`ci/images/`、GitHub Container Registry)の中で動く。パッケージは`ci/images/*/install-deps.sh`に追加する。詳細は`ci/images/README.md`。
 - AlmaLinux 9の`test:*:file-lock*`が`COB4J_REAL_JAVA does not point at a real java`を大量に出して落ちることがある。既存の問題なので`gh run rerun <run-id> --failed`する。
 - GradleがMaven Centralから`429 Too Many Requests`を受けて落ちることがある(ランナーのIPを共有する他の利用者の分も数えられる)。コードの問題ではないので`gh run rerun <run-id> --failed`する。
   - 対策として、シードジョブ`gradle-seed`(`.github/workflows/gradle-seed.yml`、`pull-request.yml`と`push.yml`の両方から毎回呼ぶ)が全ての依存を集めてGradleのキャッシュを保存する。`test-all`のジョブはそれを読むだけ(`GRADLE_BUILD_ACTION_CACHE_KEY_JOB: gradle-seed`、`cache-read-only: true`)。PRでは集めた依存をアーティファクト`gradle-deps`で`docker-image`のDockerビルドにも渡す(`GRADLE_RO_DEP_CACHE`)。依存の解決は`ci/gradle/resolve-dependencies.gradle`の`resolveAllDependencies`。
   - シードジョブは依存が揃わなくても警告(`::warning::`)を出すだけで成功する。429が出たら、シードジョブのログかSummaryの`Gradle dependencies: ...`(`all in the cache (offline)`/`downloaded (online, attempt N)`/`could not be resolved`)と、`test-all`のステップ「Setup Gradle」の「Restore Gradle state from cache」で`gradle-seed`のキーを復元したかを見て切り分ける。実際に復元したエントリは`Cache hit for restore-key: …`の行に出る(`Restored cache entry with key …`の行は要求したキーを出すだけで、別のエントリにフォールバックしても`gradle-seed`のキーが出る)。`docker-image`はステップ`Build a docker image`の`Gradle dependencies: ...`で依存を受け取ったかが分かる。シードジョブが`could not be resolved`なら、`--failed`ではシードジョブが再実行されないので、`gh run rerun <run-id>`で全体を再実行する(キーにrunのattemptが入るので、取り直したキャッシュが新しいエントリとして保存される)。
-- `pull-request.yml`の全ジョブが`pr-checks`の`needs`にあることと、Gradleを使うジョブが`gradle-seed`を`needs`に持つことは、ci-testsの`l_ci_pr_checks_needs_every_job`と`l_ci_gradle_seed_runs_before_the_gradle_jobs`が検査する。
+- `pull-request.yml`の全ジョブが`pr-checks`の`needs`にあることと、トリガにパスの絞り込みが無いこと、Gradleを使うジョブが`gradle-seed`を`needs`に持つことは、ci-testsの`l_ci_pr_checks_needs_every_job`と`l_ci_pull_request_runs_for_every_change`、`l_ci_gradle_seed_runs_before_the_gradle_jobs`が検査する。
 
 ## コード変更終了後
 

@@ -275,6 +275,17 @@ l_ci_pr_checks_needs_every_job() {
   assert_eq "$needs" "$jobs" "the needs of pr-checks"
 }
 
+# pr-checks is required by main: pull-request.yml must run for every pull
+# request, also one that changes only Markdown files, or the check never
+# reports and the pull request cannot be merged
+l_ci_pull_request_runs_for_every_change() {
+  local on
+  on=$(sed -n '/^on:/,/^[a-z]/p' "$REPO_ROOT/.github/workflows/pull-request.yml")
+  assert_contains "$on" "pull_request:" "the triggers of pull-request.yml"
+  assert_not_contains "$on" "paths" "the triggers of pull-request.yml"
+  assert_not_contains "$on" "branches-ignore" "the triggers of pull-request.yml"
+}
+
 # The job gradle-seed (gradle-seed.yml) fills the Gradle cache that the
 # test-all jobs read, and gives the dependencies to the Docker build: both
 # must run after it, in every workflow that runs them, or they would download

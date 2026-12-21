@@ -1,14 +1,12 @@
 name: test on pull request
 
+# Runs for every pull request, also one that changes only documentation:
+# pr-checks below is the check that the ruleset of main requires, and a
+# required check of a run that never started blocks the merge. No
+# paths-ignore here.
 on:
   pull_request:
     types: [opened, reopened, synchronize]
-    paths-ignore:
-      - "*.md"
-      - "ChangeLog"
-      - "NEWS"
-      - "README"
-      - "COPYING"
   workflow_dispatch:
 
 concurrency:
