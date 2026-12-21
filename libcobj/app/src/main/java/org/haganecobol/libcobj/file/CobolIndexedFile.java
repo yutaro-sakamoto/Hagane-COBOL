@@ -67,6 +67,9 @@ public class CobolIndexedFile extends CobolFile {
     private byte[] previousLockedRecordKey = null;
 
     /** このJVM(プロセス)を識別するUUID。クラス初期化時に1回だけ生成する。 */
+    /** 重複を許す副キーごとに、次に払い出す重複番号({@code dupNo})の下限を保持するテーブルの名前。 */
+    private static final String DUPNO_SEQUENCE_TABLE = "metadata_dupno";
+
     private static final String PROCESS_UUID = java.util.UUID.randomUUID().toString();
 
     /** このJVM(プロセス)のプロセスID。 */
@@ -197,6 +200,10 @@ public class CobolIndexedFile extends CobolFile {
         return String.format("subindex%d", index);
     }
 
+    private static String getDupNoIndexName(int index) {
+        return String.format("dupno_index%d", index);
+    }
+
     /**
      * 指定したインデックスのキーに対応するSQLiteテーブル名を返す。
      *
@@ -284,6 +291,9 @@ public class CobolIndexedFile extends CobolFile {
                     this.deleteAllTablesExceptForFileLockTable();
                 }
                 this.createAllTablesIfNotExists();
+                if (mode != COB_OPEN_INPUT) {
+                    this.prepareDupNoSequences();
+                }
                 if (mode == COB_OPEN_OUTPUT) {
                     this.writeMetaData(p);
                 }
@@ -492,6 +502,91 @@ public class CobolIndexedFile extends CobolFile {
             }
             statement.execute("drop table if exists metadata_string_int");
             statement.execute("drop table if exists metadata_key");
+            statement.execute("drop table if exists " + DUPNO_SEQUENCE_TABLE);
+        }
+    }
+
+    /**
+     * 重複番号({@code dupNo})の採番に使う索引とカウンタを用意する。
+     *
+     * <p>重複を許す副キーごとに、副キーテーブルの{@code dupNo}列の索引と、{@value
+     * #DUPNO_SEQUENCE_TABLE}テーブルのカウンタ行を作る。どちらも既にあれば何もしない。 これより前の版のlibcobjが作ったファイルでも、I-O等で開いた時点で用意される。
+     * カウンタの初期値は0でよい。採番時には索引から求めた{@code max(dupNo) + 1}との大きい方を使うため({@link
+     * #getNextKeyDupNo}参照)、既存のレコードを走査して初期値を求める必要はない。
+     *
+     * <p>{@code INPUT}モードではWRITEもREWRITEも実行されないため呼ばない。読み取り専用で開いたファイルに 書き込みを発生させないためである。
+     */
+    private void prepareDupNoSequences() throws SQLException {
+        IndexedFile p = this.filei;
+        // 既に揃っているファイル(通常のOPEN)では書き込みを発生させない。書き込みには
+        // SQLiteの書き込みロックが必要で、他のプロセスが長い更新トランザクションを
+        // 実行していると待たされたり、OPENが失敗したりするためである
+        boolean tableExists =
+                existsInDatabase(
+                        "select 1 from sqlite_master where type = 'table' and name = ?",
+                        DUPNO_SEQUENCE_TABLE);
+        for (int i = 1; i < this.nkeys; ++i) {
+            if (!isDuplicateColumn(i)) {
+                continue;
+            }
+            if (!existsInDatabase(
+                    "select 1 from sqlite_master where type = 'index' and name = ?",
+                    getDupNoIndexName(i))) {
+                try (Statement statement = p.connection.createStatement()) {
+                    statement.execute(
+                            String.format(
+                                    "create index if not exists %s on %s(dupNo)",
+                                    getDupNoIndexName(i), getTableName(i)));
+                }
+            }
+            if (tableExists
+                    && existsInDatabase(
+                            "select 1 from " + DUPNO_SEQUENCE_TABLE + " where idx = ?", i)) {
+                continue;
+            }
+            if (!tableExists) {
+                try (Statement statement = p.connection.createStatement()) {
+                    statement.execute(
+                            "create table if not exists "
+                                    + DUPNO_SEQUENCE_TABLE
+                                    + " (idx integer not null primary key, next integer not null)");
+                }
+                tableExists = true;
+            }
+            try (PreparedStatement insertStatement =
+                    p.connection.prepareStatement(
+                            "insert or ignore into " + DUPNO_SEQUENCE_TABLE + " values (?, 0)")) {
+                insertStatement.setInt(1, i);
+                insertStatement.execute();
+            }
+        }
+    }
+
+    /** 1つのパラメータを取る問い合わせが1行以上を返すかを調べる。 */
+    private boolean existsInDatabase(String sql, Object param) throws SQLException {
+        try (PreparedStatement statement = this.filei.connection.prepareStatement(sql)) {
+            statement.setObject(1, param);
+            try (ResultSet rs = statement.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    /**
+     * OUTPUTモードでメモリ上のカウンタ({@code last_dupno})で払い出した重複番号を、 {@value
+     * #DUPNO_SEQUENCE_TABLE}テーブルに反映する。CLOSE時のコミットの直前に呼ぶ。
+     */
+    private void saveDupNoSequences() throws SQLException {
+        IndexedFile p = this.filei;
+        String sql = "update " + DUPNO_SEQUENCE_TABLE + " set next = max(next, ?) where idx = ?";
+        for (int i = 1; i < this.nkeys; ++i) {
+            if (!isDuplicateColumn(i)) {
+                continue;
+            }
+            PreparedStatement statement = p.statementCache.get(sql);
+            statement.setInt(1, p.last_dupno[i]);
+            statement.setInt(2, i);
+            statement.executeUpdate();
         }
     }
 
@@ -627,6 +722,9 @@ public class CobolIndexedFile extends CobolFile {
             PreparedStatement unlockRecordsStatement = p.statementCache.get(unlockRecordsSql);
             unlockRecordsStatement.setString(1, this.getProcessUuid());
             unlockRecordsStatement.executeUpdate();
+            if (this.deferCommitsInOutputMode) {
+                this.saveDupNoSequences();
+            }
             // このコミットはロック解放に加えて、OUTPUTモードで遅延された
             // WRITE群（writeDeferred参照）をまとめて永続化する役割も持つ
             p.connection.commit();
@@ -1073,21 +1171,62 @@ public class CobolIndexedFile extends CobolFile {
         return this.keys[index].getFlag() != 0;
     }
 
-    private int getNextKeyDupNo(IndexedFile p, int index) {
-        try {
+    /**
+     * 重複を許す副キーに挿入するレコードの重複番号({@code dupNo})を払い出す。
+     *
+     * <p>重複番号は、同じキー値を持つレコードを書き込んだ順に並べるためのものである。払い出す値は、 {@value
+     * #DUPNO_SEQUENCE_TABLE}テーブルのカウンタと、副キーテーブルに現存する{@code max(dupNo) + 1} の大きい方とし、カウンタをその次の値に進める。
+     *
+     * <ul>
+     *   <li>カウンタは減らないため、削除されたレコードの番号が再び使われることはない。 再利用されると、READ
+     *       NEXTのカーソルが{@code dupNo}の大小で位置を再開するため、削除済みのレコードの位置に 入った新しいレコードを読み飛ばしてしまう。
+     *   <li>{@code max(dupNo)}は{@code dupNo}列の索引で求めるため、レコード数によらず高速である。
+     *       カウンタを更新しない古い版のlibcobjがレコードを追加した場合でも、この項によって順序が保たれる。
+     * </ul>
+     *
+     * <p>呼び出し時点で、このトランザクションは既に主キーテーブルへの書き込み(WRITEのINSERT、REWRITEのレコードロック)を
+     * 済ませており、SQLiteの書き込みロックを保持している。そのため採番してから挿入するまでの間に
+     * 他のプロセスがレコードを追加・削除することはない。またカウンタの読み出しと更新は1つのUPDATE文で行うため、
+     * 書き込みロックを持たずに呼ばれた場合でも複数のプロセスが同じ番号を得ることはない。
+     *
+     * @param p ファイルの状態
+     * @param index 副キーのインデックス
+     * @return 払い出した重複番号
+     * @throws SQLException SQLの実行に失敗した場合、または重複番号が{@code int}の範囲を超えた場合
+     */
+    private int getNextKeyDupNo(IndexedFile p, int index) throws SQLException {
+        PreparedStatement updateStatement =
+                p.statementCache.get(
+                        String.format(
+                                "update %s set next = max(next, (select ifnull(max(dupNo), -1)"
+                                        + " + 1 from %s)) + 1 where idx = ? returning next - 1",
+                                DUPNO_SEQUENCE_TABLE, getTableName(index)));
+        updateStatement.setInt(1, index);
+        long dupNo;
+        try (ResultSet rs = updateStatement.executeQuery()) {
+            if (rs.next()) {
+                dupNo = rs.getLong(1);
+            } else {
+                // カウンタの行はINPUT以外のOPENで必ず作られるため通常は到達しない。
+                // 念のため、現存する最大の番号の次を使う
+                dupNo = -1;
+            }
+        }
+        if (dupNo < 0) {
             PreparedStatement selectStatement =
                     p.statementCache.get(
                             String.format(
-                                    "select ifnull(max(dupNo), -1) from %s", getTableName(index)));
+                                    "select ifnull(max(dupNo), -1) + 1 from %s",
+                                    getTableName(index)));
             try (ResultSet rs = selectStatement.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getInt(1) + 1;
-                }
-                return 0;
+                dupNo = rs.next() ? rs.getLong(1) : 0;
             }
-        } catch (SQLException e) {
-            return 0;
         }
+        if (dupNo > Integer.MAX_VALUE) {
+            // 負の値に桁あふれさせると、新しいレコードが既存のレコードより前に並んでしまう
+            throw new SQLException("The duplicate number of an alternate key overflowed");
+        }
+        return (int) dupNo;
     }
 
     private int returnWith(IndexedFile p, boolean closeCursor, int index, int returnCode) {

@@ -51,8 +51,8 @@ class IndexedFile {
     byte[][] last_readkey;
 
     /**
-     * キーごとの次の重複番号（{@code dupNo}）。OUTPUTモード（遅延コミット中）のWRITEでは、{@code select
-     * max(dupNo)}の代わりにこの配列で採番する。それ以外のモードでは確保されるのみで使用されない。
+     * キーごとの次の重複番号（{@code dupNo}）。OUTPUTモード（遅延コミット中）のWRITEでは、
+     * 採番カウンタのテーブルを更新する代わりにこの配列で採番し、CLOSE時にまとめてカウンタへ反映する。 それ以外のモードでは確保されるのみで使用されない。
      */
     int[] last_dupno;
 

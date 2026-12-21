@@ -48,6 +48,11 @@
   en: |-
     UUID identifying this JVM (process). Generated only once at class initialization.
 - ja: |-
+    重複を許す副キーごとに、次に払い出す重複番号({@code dupNo})の下限を保持するテーブルの名前。
+  en: |-
+    The name of the table that holds, for each alternate key with duplicates, the lowest duplicate
+    number ({@code dupNo}) to assign next.
+- ja: |-
     このJVM(プロセス)のプロセスID。
   en: |-
     Process ID of this JVM (process).
@@ -233,6 +238,37 @@
   en: |-
     {@code true} to commit on every update, or {@code false} to defer commits
 - ja: |-
+    重複番号({@code dupNo})の採番に使う索引とカウンタを用意する。
+
+    <p>重複を許す副キーごとに、副キーテーブルの{@code dupNo}列の索引と、{@value
+    #DUPNO_SEQUENCE_TABLE}テーブルのカウンタ行を作る。どちらも既にあれば何もしない。 これより前の版のlibcobjが作ったファイルでも、I-O等で開いた時点で用意される。
+    カウンタの初期値は0でよい。採番時には索引から求めた{@code max(dupNo) + 1}との大きい方を使うため({@link
+    #getNextKeyDupNo}参照)、既存のレコードを走査して初期値を求める必要はない。
+
+    <p>{@code INPUT}モードではWRITEもREWRITEも実行されないため呼ばない。読み取り専用で開いたファイルに 書き込みを発生させないためである。
+  en: |-
+    Prepares the index and the counter used to assign duplicate numbers ({@code dupNo}).
+
+    <p>For each alternate key with duplicates, creates an index on the {@code dupNo} column of the
+    alternate key table and a counter row in the {@value #DUPNO_SEQUENCE_TABLE} table. Nothing is done
+    for those that already exist. They are also prepared when a file created by an earlier version of
+    libcobj is opened in I-O or another mode. The counter may start at 0: numbering uses the larger of
+    the counter and {@code max(dupNo) + 1} found through the index (see {@link #getNextKeyDupNo}), so the
+    existing records need not be scanned to find the initial value.
+
+    <p>This is not called in {@code INPUT} mode, where neither WRITE nor REWRITE is executed, so that a
+    file opened read-only is not written to.
+- ja: |-
+    1つのパラメータを取る問い合わせが1行以上を返すかを調べる。
+  en: |-
+    Checks whether a query that takes one parameter returns at least one row.
+- ja: |-
+    OUTPUTモードでメモリ上のカウンタ({@code last_dupno})で払い出した重複番号を、 {@value
+    #DUPNO_SEQUENCE_TABLE}テーブルに反映する。CLOSE時のコミットの直前に呼ぶ。
+  en: |-
+    Writes the duplicate numbers assigned in OUTPUT mode from the counters in memory ({@code
+    last_dupno}) to the {@value #DUPNO_SEQUENCE_TABLE} table. Called right before the commit on CLOSE.
+- ja: |-
     指定したキーと比較条件に一致する最初のレコードにカーソルを位置づける。
 
     <p>キーフィールドのアドレスを宣言済みのキーと照合してどのキー（したがってどのSQLiteテーブル）を使うかを判定し、そのキー向けに新しい{@link
@@ -318,6 +354,62 @@
     存在チェックのSQLの実行に失敗した場合
   en: |-
     if executing the SQL for the existence check fails
+- ja: |-
+    重複を許す副キーに挿入するレコードの重複番号({@code dupNo})を払い出す。
+
+    <p>重複番号は、同じキー値を持つレコードを書き込んだ順に並べるためのものである。払い出す値は、 {@value
+    #DUPNO_SEQUENCE_TABLE}テーブルのカウンタと、副キーテーブルに現存する{@code max(dupNo) + 1} の大きい方とし、カウンタをその次の値に進める。
+
+    <ul>
+      <li>カウンタは減らないため、削除されたレコードの番号が再び使われることはない。 再利用されると、READ
+          NEXTのカーソルが{@code dupNo}の大小で位置を再開するため、削除済みのレコードの位置に 入った新しいレコードを読み飛ばしてしまう。
+      <li>{@code max(dupNo)}は{@code dupNo}列の索引で求めるため、レコード数によらず高速である。
+          カウンタを更新しない古い版のlibcobjがレコードを追加した場合でも、この項によって順序が保たれる。
+    </ul>
+
+    <p>呼び出し時点で、このトランザクションは既に主キーテーブルへの書き込み(WRITEのINSERT、REWRITEのレコードロック)を
+    済ませており、SQLiteの書き込みロックを保持している。そのため採番してから挿入するまでの間に
+    他のプロセスがレコードを追加・削除することはない。またカウンタの読み出しと更新は1つのUPDATE文で行うため、
+    書き込みロックを持たずに呼ばれた場合でも複数のプロセスが同じ番号を得ることはない。
+  en: |-
+    Assigns the duplicate number ({@code dupNo}) of a record to insert into an alternate key with
+    duplicates.
+
+    <p>Duplicate numbers order the records with the same key value in the order they were written. The
+    assigned value is the larger of the counter in the {@value #DUPNO_SEQUENCE_TABLE} table and {@code
+    max(dupNo) + 1} over the records in the alternate key table, and the counter advances to the value
+    after it.
+
+    <ul>
+      <li>The counter never decreases, so the number of a deleted record is never used again. If it were
+          reused, a new record would take the position of the deleted record, and READ NEXT would skip it
+          because its cursor resumes from the position given by {@code dupNo}.
+      <li>{@code max(dupNo)} is found through the index on the {@code dupNo} column, so it is fast
+          regardless of the number of records. This term also keeps the order when an older version of
+          libcobj, which does not update the counter, has added records.
+    </ul>
+
+    <p>When this is called, the transaction has already written to the primary key table (the INSERT of
+    WRITE, or the record lock of REWRITE) and holds the SQLite write lock. No other process can therefore
+    add or delete records between numbering and inserting. Moreover, the counter is read and updated by a
+    single UPDATE statement, so multiple processes never get the same number even if this is called
+    without the write lock.
+- ja: |-
+    ファイルの状態
+  en: |-
+    the state of the file
+- ja: |-
+    副キーのインデックス
+  en: |-
+    the index of the alternate key
+- ja: |-
+    払い出した重複番号
+  en: |-
+    the assigned duplicate number
+- ja: |-
+    SQLの実行に失敗した場合、または重複番号が{@code int}の範囲を超えた場合
+  en: |-
+    if executing the SQL fails, or if the duplicate number exceeds the range of {@code int}
 - ja: |-
     SQLの実行時例外をCOBOLのファイルステータスへ変換する。
 

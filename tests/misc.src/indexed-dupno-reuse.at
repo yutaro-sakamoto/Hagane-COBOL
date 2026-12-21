@@ -1,0 +1,101 @@
+AT_SETUP([Duplicate numbers of a deleted record are not reused])
+
+# Records with the same alternate key value are ordered by a duplicate
+# number (dupNo), and READ NEXT resumes from the dupNo of the previous
+# record. If a record written after a DELETE got the dupNo of the deleted
+# record again, READ NEXT would skip it. The numbers must keep growing
+# across OPEN OUTPUT, CLOSE and later OPEN I-O.
+
+AT_DATA([prog.cbl],
+[       IDENTIFICATION DIVISION.
+       PROGRAM-ID. prog.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT IDX-FILE ASSIGN TO "./IDX-FILE"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS IDX-KEY
+               ALTERNATE RECORD KEY IS ALT-DUP WITH DUPLICATES
+               FILE STATUS IS FS.
+       DATA DIVISION.
+       FILE SECTION.
+       FD IDX-FILE.
+       01 IDX-REC.
+          03 IDX-KEY PIC 9(3).
+          03 ALT-DUP PIC X(5).
+       WORKING-STORAGE SECTION.
+       01 FS PIC XX.
+       PROCEDURE DIVISION.
+           OPEN OUTPUT IDX-FILE.
+           MOVE "001AAAAA" TO IDX-REC.
+           WRITE IDX-REC.
+           MOVE "002AAAAA" TO IDX-REC.
+           WRITE IDX-REC.
+           CLOSE IDX-FILE.
+
+      *> delete the last record of AAAAA and write a new one
+           OPEN I-O IDX-FILE.
+           MOVE "AAAAA" TO ALT-DUP.
+           START IDX-FILE KEY IS >= ALT-DUP.
+           READ IDX-FILE NEXT RECORD.
+           DISPLAY "R1 " FS " " IDX-REC.
+           READ IDX-FILE NEXT RECORD.
+           DISPLAY "R1 " FS " " IDX-REC.
+           DELETE IDX-FILE.
+           DISPLAY "D1 " FS.
+           MOVE "003AAAAA" TO IDX-REC.
+           WRITE IDX-REC.
+           DISPLAY "W1 " FS.
+           READ IDX-FILE NEXT RECORD.
+           DISPLAY "R1 " FS " " IDX-REC.
+           CLOSE IDX-FILE.
+
+      *> the same in another OPEN I-O
+           OPEN I-O IDX-FILE.
+           MOVE "AAAAA" TO ALT-DUP.
+           START IDX-FILE KEY IS >= ALT-DUP.
+           READ IDX-FILE NEXT RECORD.
+           DISPLAY "R2 " FS " " IDX-REC.
+           READ IDX-FILE NEXT RECORD.
+           DISPLAY "R2 " FS " " IDX-REC.
+           DELETE IDX-FILE.
+           DISPLAY "D2 " FS.
+           MOVE "004AAAAA" TO IDX-REC.
+           WRITE IDX-REC.
+           DISPLAY "W2 " FS.
+           READ IDX-FILE NEXT RECORD.
+           DISPLAY "R2 " FS " " IDX-REC.
+           CLOSE IDX-FILE.
+
+           OPEN INPUT IDX-FILE.
+           MOVE "AAAAA" TO ALT-DUP.
+           START IDX-FILE KEY IS >= ALT-DUP.
+           PERFORM UNTIL FS NOT = "00"
+               READ IDX-FILE NEXT RECORD
+               IF FS = "00"
+                   DISPLAY "R3 " IDX-REC
+               END-IF
+           END-PERFORM.
+           CLOSE IDX-FILE.
+           STOP RUN.
+])
+
+AT_CHECK([${COBJ} prog.cbl])
+
+AT_CHECK([${RUN_MODULE} prog], [0],
+[R1 00 001AAAAA
+R1 00 002AAAAA
+D1 00
+W1 00
+R1 00 003AAAAA
+R2 00 001AAAAA
+R2 00 003AAAAA
+D2 00
+W2 00
+R2 00 004AAAAA
+R3 001AAAAA
+R3 004AAAAA
+])
+
+AT_CLEANUP

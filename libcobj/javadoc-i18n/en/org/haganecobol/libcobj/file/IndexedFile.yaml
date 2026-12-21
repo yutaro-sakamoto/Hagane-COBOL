@@ -46,12 +46,12 @@
   en: |-
     Reserved for per-key read management, but not actually used in the current implementation.
 - ja: |-
-    キーごとの次の重複番号（{@code dupNo}）。OUTPUTモード（遅延コミット中）のWRITEでは、{@code select
-    max(dupNo)}の代わりにこの配列で採番する。それ以外のモードでは確保されるのみで使用されない。
+    キーごとの次の重複番号（{@code dupNo}）。OUTPUTモード（遅延コミット中）のWRITEでは、
+    採番カウンタのテーブルを更新する代わりにこの配列で採番し、CLOSE時にまとめてカウンタへ反映する。 それ以外のモードでは確保されるのみで使用されない。
   en: |-
-    The next duplicate number ({@code dupNo}) per key. In WRITE in OUTPUT mode (during deferred
-    commit), numbers are assigned from this array instead of {@code select max(dupNo)}. In other modes it
-    is only allocated and not used.
+    The next duplicate number ({@code dupNo}) for each key. In OUTPUT mode (while commits are deferred),
+    WRITE assigns numbers from this array instead of updating the table of numbering counters, and the
+    numbers are written to the counters at once on CLOSE. In the other modes it is only allocated and not used.
 - ja: |-
     この接続で発行するSQL文のPreparedStatementキャッシュ。接続確立時に生成され、
     CLOSE時に解放される。

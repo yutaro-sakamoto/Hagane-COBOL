@@ -10,6 +10,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - libcobj is published to [Maven Central](https://central.sonatype.com/artifact/org.haganecobol/libcobj) as `org.haganecobol:libcobj` on every release, so Maven and Gradle projects can depend on it without installing Hagane COBOL. Unlike the `libcobj.jar` installed by `make install` or attached to the GitHub releases, the artifact on Maven Central does not bundle its dependencies; Maven and Gradle resolve them from its POM. See "Use libcobj.jar from Maven Central" in README.md.
 
+### Performance
+
+- `WRITE` and `REWRITE` on an INDEXED file that is not opened `OUTPUT` no longer scan a whole table for each alternate key `WITH DUPLICATES`. With 100,000 records, they are about 50 to 120 times faster. When such a file is opened in any mode except `INPUT`, a table `metadata_dupno` and an index on each duplicate key table are added to it, including files created by earlier versions. Earlier versions can still read and write the file.
+
+### Bug Fixes
+
+- A record written to an INDEXED file after `DELETE` of the last record with the same value of an alternate key `WITH DUPLICATES` is no longer skipped by the next `READ NEXT`. The record used to get the duplicate number of the deleted record again.
+
 ## [2.0.0] - 2026-11-21
 
 Hagane COBOL 2.0.0 drops the names inherited from opensource COBOL 4J: the Java package, the install paths and the package name used by `configure` now belong to Hagane COBOL. Programs translated by 1.0.0 must be translated and compiled again.
