@@ -20,7 +20,10 @@ package org.haganecobol.libcobj.file;
 
 import org.haganecobol.libcobj.data.CobolDataStorage;
 
-/** TODO: 準備中 */
+/**
+ * {@code SORT}文の整列処理で、メモリ上の待ち行列や一時ファイルとの間でやり取りするレコード1件。libcobの{@code struct cobitem}に相当する。<br>
+ * 現在は{@link CobolFileSort}がJavaの標準ライブラリで整列するため使用していない。
+ */
 class CobolItem {
     private CobolItem next;
     private int endOfBlock;
@@ -29,115 +32,115 @@ class CobolItem {
     private CobolDataStorage unique = new CobolDataStorage(new byte[8]);
     private CobolDataStorage item;
 
-    /** TODO: 準備中 */
+    /** 後続の要素が無く、ブロックの最後の要素でもない状態で構築する。 */
     CobolItem() {
         this.next = null;
         this.endOfBlock = 0;
     }
 
     /**
-     * TODO: 準備中
+     * 待ち行列（または再利用を待つ空きリスト）で次に続く要素を取得する。
      *
-     * @return TODO: 準備中
+     * @return 次の要素。無い場合はnull
      */
     CobolItem getNext() {
         return next;
     }
 
     /**
-     * TODO: 準備中
+     * 待ち行列（または再利用を待つ空きリスト）で次に続く要素を設定する。
      *
-     * @param next TODO: 準備中
+     * @param next 次の要素。無い場合はnull
      */
     void setNext(CobolItem next) {
         this.next = next;
     }
 
     /**
-     * TODO: 準備中
+     * 整列済みのブロックの最後の要素であるかを表すフラグを取得する。
      *
-     * @return TODO: 準備中
+     * @return ブロックの最後の要素であれば0以外
      */
     int getEndOfBlock() {
         return endOfBlock;
     }
 
     /**
-     * TODO: 準備中
+     * 整列済みのブロックの最後の要素であるかを表すフラグを設定する。
      *
-     * @param endOfBlock TODO: 準備中
+     * @param endOfBlock ブロックの最後の要素であれば0以外
      */
     void setEndOfBlock(int endOfBlock) {
         this.endOfBlock = endOfBlock;
     }
 
     /**
-     * TODO: 準備中
+     * このレコードの長さを取得する。
      *
-     * @return TODO: 準備中
+     * @return レコード長
      */
     int getRecordSize() {
         return recordSize;
     }
 
     /**
-     * TODO: 準備中
+     * このレコードの長さを設定する。
      *
-     * @param recordSize TODO: 準備中
+     * @param recordSize レコード長
      */
     void setRecordSize(int recordSize) {
         this.recordSize = recordSize;
     }
 
     /**
-     * TODO: 準備中
+     * 一時ファイルに書き出すときに各レコードの前に置く1バイトの値を取得する。読み込み時にこの値が{@code 0}以外であれば、ブロックの終端とみなす。
      *
-     * @return TODO: 準備中
+     * @return 各レコードの前に置く1バイトの値
      */
     byte getBlockByte() {
         return blockByte;
     }
 
     /**
-     * TODO: 準備中
+     * 一時ファイルに書き出すときに各レコードの前に置く1バイトの値を設定する。
      *
-     * @param blockByte TODO: 準備中
+     * @param blockByte 各レコードの前に置く1バイトの値
      */
     void setBlockByte(byte blockByte) {
         this.blockByte = blockByte;
     }
 
     /**
-     * TODO: 準備中
+     * 整列対象に加えた順にレコードへ振る通し番号を取得する。整列キーが等しいレコードの順序を保つために使う。
      *
-     * @return TODO: 準備中
+     * @return 通し番号を格納する8バイトの領域
      */
     CobolDataStorage getUnique() {
         return unique;
     }
 
     /**
-     * TODO: 準備中
+     * 整列対象に加えた順にレコードへ振る通し番号を設定する。
      *
-     * @param unique TODO: 準備中
+     * @param unique 通し番号を格納する8バイトの領域
      */
     void setUnique(CobolDataStorage unique) {
         this.unique = unique;
     }
 
     /**
-     * TODO: 準備中
+     * レコードのデータを取得する。
      *
-     * @return TODO: 準備中
+     * @return レコードのデータ
      */
     CobolDataStorage getItem() {
         return item;
     }
 
     /**
-     * TODO: 準備中
+     * レコードのデータを設定する。
      *
-     * @param item TODO: 準備中
+     * @param item レコードのデータ
      */
     void setItem(CobolDataStorage item) {
         this.item = item;

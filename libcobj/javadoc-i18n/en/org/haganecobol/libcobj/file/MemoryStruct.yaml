@@ -3,6 +3,52 @@
 # Fill in `en` for each `ja`. Do not edit `ja` by hand:
 # it must match the Japanese text in the source file.
 - ja: |-
-    TODO: 準備中
+    整列処理でメモリ上に保持するレコードのキュー（{@link CobolItem}の連結リスト）。<br>
+    現在は{@link CobolFileSort}がJavaの標準ライブラリで整列するため使用していない。
   en: |-
-    TODO: Not documented yet.
+    A queue of records that the sort keeps in memory (a linked list of {@link CobolItem}).<br>
+    Not used currently, because {@link CobolFileSort} sorts with the Java standard library.
+- ja: |-
+    空のキューを作成する。
+  en: |-
+    Creates an empty queue.
+- ja: |-
+    キューの先頭の要素を取得する。
+  en: |-
+    Returns the first element of the queue.
+- ja: |-
+    先頭の要素。キューが空の場合はnull
+  en: |-
+    the first element, or null if the queue is empty
+- ja: |-
+    キューの先頭の要素を設定する。
+  en: |-
+    Sets the first element of the queue.
+- ja: |-
+    先頭の要素
+  en: |-
+    the first element
+- ja: |-
+    キューの末尾の要素を取得する。
+  en: |-
+    Returns the last element of the queue.
+- ja: |-
+    末尾の要素
+  en: |-
+    the last element
+- ja: |-
+    キューの末尾の要素を設定する。
+  en: |-
+    Sets the last element of the queue.
+- ja: |-
+    キューに含まれる要素の数を取得する。
+  en: |-
+    Returns the number of elements in the queue.
+- ja: |-
+    要素の数
+  en: |-
+    the number of elements
+- ja: |-
+    キューに含まれる要素の数を設定する。
+  en: |-
+    Sets the number of elements in the queue.

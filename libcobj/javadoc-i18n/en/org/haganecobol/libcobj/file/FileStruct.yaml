@@ -3,6 +3,37 @@
 # Fill in `en` for each `ja`. Do not edit `ja` by hand:
 # it must match the Japanese text in the source file.
 - ja: |-
-    TODO: 準備中
+    整列処理がメモリに収まらないときに使う作業ファイルと、そこに書き出した整列済みブロックの数を保持するクラス。<br>
+    現在は{@link CobolFileSort}がJavaの標準ライブラリで整列するため使用していない。
   en: |-
-    TODO: Not documented yet.
+    Holds the work file used when the sort does not fit in memory, and the number of sorted blocks
+    written to it.<br>
+    Not used currently, because {@link CobolFileSort} sorts with the Java standard library.
+- ja: |-
+    作業ファイルを取得する。
+  en: |-
+    Returns the work file.
+- ja: |-
+    作業ファイル。まだ作成していない場合はnull
+  en: |-
+    the work file, or null if it has not been created yet
+- ja: |-
+    作業ファイルを設定する。
+  en: |-
+    Sets the work file.
+- ja: |-
+    作業ファイル
+  en: |-
+    the work file
+- ja: |-
+    作業ファイルに書き出した整列済みブロックの数を取得する。
+  en: |-
+    Returns the number of sorted blocks written to the work file.
+- ja: |-
+    整列済みブロックの数
+  en: |-
+    the number of sorted blocks
+- ja: |-
+    作業ファイルに書き出した整列済みブロックの数を設定する。
+  en: |-
+    Sets the number of sorted blocks written to the work file.
