@@ -44,7 +44,7 @@ dependencies {
 }
 
 // Compile the COBOL sources with cobj into Java sources
-val compileCobol by tasks.registering(Exec::class) {
+val compileCobol = tasks.register<Exec>("compileCobol") {
     val sources = fileTree("cobol") { include("*.cbl") }
     inputs.files(sources)
     outputs.dir(generatedCobol)

@@ -1,17 +1,16 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 import com.vanniktech.maven.publish.JavaLibrary
 import com.vanniktech.maven.publish.JavadocJar
+import com.vanniktech.maven.publish.SourcesJar
 import org.cyclonedx.Version as CycloneDxVersion
 import org.cyclonedx.model.Component
 
 plugins {
     application
-    id("com.github.johnrengelman.shadow") version "8.1.1"
+    id("com.gradleup.shadow") version "9.6.1"
     id("com.diffplug.spotless") version "7.2.1"
     id("java")
-    // 0.36.0 and later require Gradle to run on Java 17, but libcobj is also
-    // built with Java 11 (AlmaLinux 9). Dependabot does not raise it past 0.35.x.
-    id("com.vanniktech.maven.publish") version "0.35.0"
+    id("com.vanniktech.maven.publish") version "0.37.0"
     pmd
     id("com.github.spotbugs") version "6.5.13"
     jacoco
@@ -31,8 +30,8 @@ val libcobjVersion = "2.0.0"
 // the Japanese version from them as they are. `javadocEn` builds the English
 // version from a copy of the sources whose comments are replaced with the
 // translations in libcobj/javadoc-i18n/en/ (see JavadocTranslator).
-val javadocI18n: SourceSet by sourceSets.creating
-val javadocI18nTest: SourceSet by sourceSets.creating {
+val javadocI18n: SourceSet = sourceSets.create("javadocI18n")
+val javadocI18nTest: SourceSet = sourceSets.create("javadocI18nTest") {
     compileClasspath += javadocI18n.output + javadocI18n.compileClasspath
     runtimeClasspath += javadocI18n.output + javadocI18n.runtimeClasspath
 }
@@ -98,7 +97,7 @@ tasks {
             "ja_JP", javadocUrlEn, "English", "en")
     }
 
-    val translateJavadocEn by registering(JavaExec::class) {
+    val translateJavadocEn = register<JavaExec>("translateJavadocEn") {
         description = "Copies the sources of libcobj with the Javadoc comments translated into English."
         group = "documentation"
         classpath = javadocI18n.runtimeClasspath
@@ -191,11 +190,19 @@ tasks {
     // The tests of the translation tool are checked by testJavadocI18n itself.
     named("pmdJavadocI18nTest") { enabled = false }
     named("spotbugsJavadocI18nTest") { enabled = false }
-    compileJava {
+    // Every source set, not only the main one: the tests also run on Java 11
+    // (see testJavaHome below), and PMD 6 cannot read the class files of newer
+    // Java versions (it skips the sources and still succeeds).
+    withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
-    }
-    compileTestJava {
-        options.encoding = "UTF-8"
+        // libcobj.jar runs on Java 11 and later. Gradle and its plugins need a
+        // newer JDK to run (see README.md), so the JDK that builds libcobj is
+        // not the one it targets. `release` (unlike sourceCompatibility and
+        // targetCompatibility) also compiles against the Java 11 API, so a
+        // call to an API added after Java 11 fails here instead of with
+        // NoSuchMethodError on a Java 11 runtime. Gradle also records it as the
+        // JVM version required by the artifact published to Maven Central.
+        options.release.set(11)
     }
 }
 
@@ -228,12 +235,10 @@ configurations {
     }
 }
 
-java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
-}
-
 pmd {
+    // The default changes with the Gradle version: 9.x uses PMD 7, whose rules
+    // report violations in the existing code that PMD 6 does not.
+    toolVersion = "6.55.0"
     isConsoleOutput = true
     ruleSets = listOf()
     ruleSetFiles = files("${rootDir}/config/pmdRuleSet.xml")
@@ -284,7 +289,7 @@ tasks.cyclonedxDirectBom {
 //   ORG_GRADLE_PROJECT_signingInMemoryKey / ORG_GRADLE_PROJECT_signingInMemoryKeyPassword
 //     The ASCII-armored GPG private key and its passphrase.
 mavenPublishing {
-    configure(JavaLibrary(javadocJar = JavadocJar.Javadoc(), sourcesJar = true))
+    configure(JavaLibrary(javadocJar = JavadocJar.Javadoc(), sourcesJar = SourcesJar.Sources()))
     publishToMavenCentral()
     // Maven Central requires signatures. Without a key (for example
     // publishToMavenLocal on a developer's machine), publish unsigned.
@@ -371,6 +376,14 @@ tasks.jar {
 
 tasks.withType<ShadowJar> {
     archiveClassifier.set("")
+    // sqlite-jdbc and postgresql both have META-INF/services/java.sql.Driver.
+    // mergeServiceFiles merges only the files that it gets, and by default it
+    // gets the first one alone (EXCLUDE), which would lose a driver: pass it
+    // all the service files, and keep the first of any other duplicates.
+    duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    filesNotMatching("META-INF/services/**") {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
     mergeServiceFiles()
 }
 
@@ -381,9 +394,20 @@ tasks.test {
 	}
 }
 
+// The JDK that runs the unit tests. Gradle needs JDK 17 or later, but libcobj
+// supports Java 11, so the CI (test-all, unit:libcobj) runs the tests on Java 11
+// with `-PtestJavaHome=<Java 11 home>` (TEST_ALL_TEST_JAVA_HOME of test-all).
+// Without it, the tests run on the JDK that runs Gradle. A relative path is
+// resolved against libcobj/, where gradlew is. It expects the Unix layout
+// (bin/java); the Windows workflows do not set it.
+val testJavaHome = providers.gradleProperty("testJavaHome").filter { it.isNotBlank() }
+
 tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.
     useJUnitPlatform()
+    if (testJavaHome.isPresent) {
+        executable = rootProject.file(testJavaHome.get()).resolve("bin/java").absolutePath
+    }
     finalizedBy(tasks.jacocoTestReport)
 }
 

@@ -73,7 +73,8 @@ jobs:
 
       # Java 11 is installed while the work tree is checked out. The tests run
       # on it. The setup-java waited for last sets JAVA_HOME and PATH, which
-      # test-all uses for the build and the Gradle tasks: Java 21 on Ubuntu.
+      # test-all uses for the build and the Gradle tasks: Java 21, as Gradle
+      # needs Java 17 or later.
       - uses: actions/setup-java@v6
         id: java11
         background: true
@@ -94,7 +95,6 @@ jobs:
             run: bash "ci/images/${OS/:/-}/install-deps.sh"
 
           - uses: actions/setup-java@v6
-            if: inputs.os == 'ubuntu:26.04'
             with:
               distribution: 'temurin'
               java-version: '21'
@@ -117,6 +117,12 @@ jobs:
           # A skipped task means a missing tool here, not an expected skip
           TEST_ALL_STRICT: 1
         run: |
+          # Without TEST_ALL_TEST_JAVA_HOME, test-all runs the tests on the
+          # JDK of the build: they would pass without testing Java 11
+          if ! "$TEST_ALL_TEST_JAVA_HOME/bin/java" -version 2>&1 | grep 'version "11\.'; then
+            echo "::error::TEST_ALL_TEST_JAVA_HOME is not a Java 11 home: '$TEST_ALL_TEST_JAVA_HOME'"
+            exit 1
+          fi
           # test-all copies the work tree with git ls-files. The checkout is
           # owned by another user than the container's root.
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
