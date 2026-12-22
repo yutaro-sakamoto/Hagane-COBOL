@@ -19,9 +19,9 @@
 
 package org.haganecobol.libcobj;
 
-/** TODO: 準備中 */
+/** libcobj全体で共有する定数を定義するクラス。 */
 public class Const {
 
-    /** TODO: 準備中 */
+    /** libcobjのバージョン番号。{@code cobj-idx -v}などで表示する。 */
     public static final String version = "2.0.0";
 }

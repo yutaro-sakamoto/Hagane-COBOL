@@ -28,9 +28,9 @@
   en: |-
     Organization: sort-merge file (a file defined with {@code SD}).
 - ja: |-
-    TODO: 準備中
+    ファイル編成の種類の数（{@code COB_ORG_*}の値の上限）。
   en: |-
-    TODO: Not documented yet.
+    Number of kinds of file organization (the upper bound of the {@code COB_ORG_*} values).
 - ja: |-
     アクセスモード：順次アクセス（{@code ACCESS MODE SEQUENTIAL}）。
   en: |-
@@ -43,6 +43,344 @@
     アクセスモード：乱アクセス（{@code ACCESS MODE RANDOM}）。
   en: |-
     Access mode: random ({@code ACCESS MODE RANDOM}).
+- ja: |-
+    外部ファイルハンドラ（{@link #invokeFun}）に渡す操作の種類：{@code OPEN}。
+  en: |-
+    Kind of operation passed to the external file handler ({@link #invokeFun}): {@code OPEN}.
+- ja: |-
+    外部ファイルハンドラ（{@link #invokeFun}）に渡す操作の種類：{@code READ}。
+  en: |-
+    Kind of operation passed to the external file handler ({@link #invokeFun}): {@code READ}.
+- ja: |-
+    外部ファイルハンドラ（{@link #invokeFun}）に渡す操作の種類：{@code WRITE}。
+  en: |-
+    Kind of operation passed to the external file handler ({@link #invokeFun}): {@code WRITE}.
+- ja: |-
+    外部ファイルハンドラ（{@link #invokeFun}）に渡す操作の種類：{@code CLOSE}。
+  en: |-
+    Kind of operation passed to the external file handler ({@link #invokeFun}): {@code CLOSE}.
+- ja: |-
+    外部ファイルハンドラ（{@link #invokeFun}）に渡す操作の種類：{@code DELETE}。
+  en: |-
+    Kind of operation passed to the external file handler ({@link #invokeFun}): {@code DELETE}.
+- ja: |-
+    外部ファイルハンドラ（{@link #invokeFun}）に渡す操作の種類：{@code REWRITE}。
+  en: |-
+    Kind of operation passed to the external file handler ({@link #invokeFun}): {@code REWRITE}.
+- ja: |-
+    外部ファイルハンドラ（{@link #invokeFun}）に渡す操作の種類：{@code START}。
+  en: |-
+    Kind of operation passed to the external file handler ({@link #invokeFun}): {@code START}.
+- ja: |-
+    外部ファイルハンドラ（{@link #invokeFun}）に渡す操作の種類：{@code COMMIT}。
+  en: |-
+    Kind of operation passed to the external file handler ({@link #invokeFun}): {@code COMMIT}.
+- ja: |-
+    外部ファイルハンドラ（{@link #invokeFun}）に渡す操作の種類：{@code ROLLBACK}。
+  en: |-
+    Kind of operation passed to the external file handler ({@link #invokeFun}): {@code ROLLBACK}.
+- ja: |-
+    外部ファイルハンドラ（{@link #invokeFun}）に渡す操作の種類：{@code UNLOCK}。
+  en: |-
+    Kind of operation passed to the external file handler ({@link #invokeFun}): {@code UNLOCK}.
+- ja: |-
+    外部ファイルハンドラ（{@link #invokeFun}）に渡す操作の種類：{@code DELETE FILE}。
+  en: |-
+    Kind of operation passed to the external file handler ({@link #invokeFun}): {@code DELETE FILE}.
+- ja: |-
+    オープンモード：クローズしている。
+  en: |-
+    Open mode: closed.
+- ja: |-
+    オープンモード：入力（{@code OPEN INPUT}）。
+  en: |-
+    Open mode: input ({@code OPEN INPUT}).
+- ja: |-
+    オープンモード：出力（{@code OPEN OUTPUT}）。
+  en: |-
+    Open mode: output ({@code OPEN OUTPUT}).
+- ja: |-
+    オープンモード：入出力（{@code OPEN I-O}）。
+  en: |-
+    Open mode: input-output ({@code OPEN I-O}).
+- ja: |-
+    オープンモード：拡張（{@code OPEN EXTEND}）。
+  en: |-
+    Open mode: extend ({@code OPEN EXTEND}).
+- ja: |-
+    オープンモード：{@code CLOSE WITH LOCK}でクローズしたため、再びオープンできない。
+  en: |-
+    Open mode: closed with {@code CLOSE WITH LOCK}, so the file cannot be opened again.
+- ja: |-
+    {@code CLOSE}のオプション：指定なし。
+  en: |-
+    {@code CLOSE} option: none specified.
+- ja: |-
+    {@code CLOSE}のオプション：{@code WITH LOCK}。
+  en: |-
+    {@code CLOSE} option: {@code WITH LOCK}.
+- ja: |-
+    {@code CLOSE}のオプション：{@code WITH NO REWIND}。
+  en: |-
+    {@code CLOSE} option: {@code WITH NO REWIND}.
+- ja: |-
+    {@code CLOSE}のオプション：{@code REEL}または{@code UNIT}。
+  en: |-
+    {@code CLOSE} option: {@code REEL} or {@code UNIT}.
+- ja: |-
+    {@code CLOSE}のオプション：{@code REEL}または{@code UNIT}と{@code FOR REMOVAL}。
+  en: |-
+    {@code CLOSE} option: {@code REEL} or {@code UNIT} with {@code FOR REMOVAL}.
+- ja: |-
+    {@code WRITE}のオプションのうち、行数またはチャネル番号を保持する下位ビットのマスク。
+  en: |-
+    Mask of the low-order bits of the {@code WRITE} options that hold the line count or the channel
+    number.
+- ja: |-
+    {@code WRITE}のオプション：{@code ADVANCING}で行数を指定した。
+  en: |-
+    {@code WRITE} option: a line count is specified with {@code ADVANCING}.
+- ja: |-
+    {@code WRITE}のオプション：改ページする（{@code ADVANCING PAGE}）。
+  en: |-
+    {@code WRITE} option: advance to the next page ({@code ADVANCING PAGE}).
+- ja: |-
+    {@code WRITE}のオプション：{@code ADVANCING}でチャネル（{@code C01}〜{@code C12}）を指定した。
+  en: |-
+    {@code WRITE} option: a channel ({@code C01} to {@code C12}) is specified with {@code
+    ADVANCING}.
+- ja: |-
+    {@code WRITE}のオプション：レコードの前に行送りする（{@code AFTER ADVANCING}）。
+  en: |-
+    {@code WRITE} option: advance before writing the record ({@code AFTER ADVANCING}).
+- ja: |-
+    {@code WRITE}のオプション：レコードの後に行送りする（{@code BEFORE ADVANCING}）。
+  en: |-
+    {@code WRITE} option: advance after writing the record ({@code BEFORE ADVANCING}).
+- ja: |-
+    {@code WRITE}のオプション：{@code AT END-OF-PAGE}が指定されている。
+  en: |-
+    {@code WRITE} option: {@code AT END-OF-PAGE} is specified.
+- ja: |-
+    {@code WRITE}のオプション：レコードをロックする（{@code WITH LOCK}）。
+  en: |-
+    {@code WRITE} option: lock the record ({@code WITH LOCK}).
+- ja: |-
+    {@code READ}のオプション：次のレコードを読む（{@code NEXT}）。
+  en: |-
+    {@code READ} option: read the next record ({@code NEXT}).
+- ja: |-
+    {@code READ}のオプション：前のレコードを読む（{@code PREVIOUS}）。
+  en: |-
+    {@code READ} option: read the previous record ({@code PREVIOUS}).
+- ja: |-
+    {@code READ}のオプション：先頭のレコードを読む。
+  en: |-
+    {@code READ} option: read the first record.
+- ja: |-
+    {@code READ}のオプション：末尾のレコードを読む。
+  en: |-
+    {@code READ} option: read the last record.
+- ja: |-
+    {@code READ}のオプション：レコードをロックする（{@code WITH LOCK}）。
+  en: |-
+    {@code READ} option: lock the record ({@code WITH LOCK}).
+- ja: |-
+    {@code READ}のオプション：レコードをロックしない（{@code WITH NO LOCK}）。
+  en: |-
+    {@code READ} option: do not lock the record ({@code WITH NO LOCK}).
+- ja: |-
+    {@code READ}のオプション：{@code WITH KEPT LOCK}。
+  en: |-
+    {@code READ} option: {@code WITH KEPT LOCK}.
+- ja: |-
+    {@code READ}のオプション：ロックの解除を待つ（{@code WITH WAIT}）。
+  en: |-
+    {@code READ} option: wait for the lock to be released ({@code WITH WAIT}).
+- ja: |-
+    {@code READ}のオプション：ロックを無視する（{@code WITH IGNORE LOCK}、{@code IGNORING LOCK}）。
+  en: |-
+    {@code READ} option: ignore locks ({@code WITH IGNORE LOCK}, {@code IGNORING LOCK}).
+- ja: |-
+    利用者定義のファイルハンドラを指定する環境変数の名前。現在は使用していない。
+  en: |-
+    Name of the environment variable that specifies a user-defined file handler. Currently unused.
+- ja: |-
+    値が{@code yes}のとき、存在しないファイルを{@code OPEN I-O}で作成することを指定する環境変数の名前。
+  en: |-
+    Name of the environment variable that, when set to {@code yes}, makes {@code OPEN I-O} create a
+    file that does not exist.
+- ja: |-
+    値が{@code yes}のとき、存在しないファイルを{@code OPEN EXTEND}で作成することを指定する環境変数の名前。
+  en: |-
+    Name of the environment variable that, when set to {@code yes}, makes {@code OPEN EXTEND} create
+    a file that does not exist.
+- ja: |-
+    ファイル状態{@code 00}：正常終了。
+  en: |-
+    File status {@code 00}: successful completion.
+- ja: |-
+    ファイル状態{@code 02}：正常終了（重複が許された副キーの値が重複している）。
+  en: |-
+    File status {@code 02}: successful completion (the value of an alternate key that allows
+    duplicates is duplicated).
+- ja: |-
+    ファイル状態{@code 04}：正常終了（読み込んだレコードの長さがレコード記述と合わない）。
+  en: |-
+    File status {@code 04}: successful completion (the length of the record read does not match the
+    record description).
+- ja: |-
+    ファイル状態{@code 05}：正常終了（{@code OPTIONAL}のファイルが存在しない）。
+  en: |-
+    File status {@code 05}: successful completion (an {@code OPTIONAL} file does not exist).
+- ja: |-
+    ファイル状態{@code 07}：正常終了（{@code NO REWIND}や{@code REEL}/{@code UNIT}の指定が、リールや装置の概念が無いファイルに対して行われた）。
+  en: |-
+    File status {@code 07}: successful completion ({@code NO REWIND} or {@code REEL}/{@code UNIT}
+    was specified for a file that has no notion of reels or units).
+- ja: |-
+    ファイル状態{@code 10}：ファイルの終端に達した（{@code AT END}条件）。
+  en: |-
+    File status {@code 10}: the end of the file has been reached (the {@code AT END} condition).
+- ja: |-
+    ファイル状態{@code 14}：相対レコード番号が相対キー項目に収まらない。
+  en: |-
+    File status {@code 14}: the relative record number does not fit in the relative key data item.
+- ja: |-
+    ファイル状態{@code 21}：キーが不正である（順次アクセスでのキーの順序誤り、{@code REWRITE}での主キーの変更など）。
+  en: |-
+    File status {@code 21}: the key is invalid (keys out of order in sequential access, a change
+    of the primary key in {@code REWRITE}, and so on).
+- ja: |-
+    ファイル状態{@code 22}：同じキーのレコードが既に存在する。
+  en: |-
+    File status {@code 22}: a record with the same key already exists.
+- ja: |-
+    ファイル状態{@code 23}：指定したキーのレコードが存在しない。
+  en: |-
+    File status {@code 23}: no record with the specified key exists.
+- ja: |-
+    ファイル状態{@code 30}：永続的なエラー。
+  en: |-
+    File status {@code 30}: permanent error.
+- ja: |-
+    ファイル状態{@code 31}：ファイル名が不整合である。
+  en: |-
+    File status {@code 31}: the file name is inconsistent.
+- ja: |-
+    ファイル状態{@code 34}：ファイルの境界を越えて書き込もうとした。
+  en: |-
+    File status {@code 34}: an attempt was made to write beyond the boundary of the file.
+- ja: |-
+    ファイル状態{@code 35}：{@code OPTIONAL}でないファイルが存在しない。
+  en: |-
+    File status {@code 35}: a file that is not {@code OPTIONAL} does not exist.
+- ja: |-
+    ファイル状態{@code 37}：ファイルへのアクセスが許可されていない。
+  en: |-
+    File status {@code 37}: access to the file is not permitted.
+- ja: |-
+    ファイル状態{@code 38}：{@code CLOSE WITH LOCK}でクローズしたファイルをオープンしようとした。
+  en: |-
+    File status {@code 38}: an attempt was made to open a file closed with {@code CLOSE WITH LOCK}.
+- ja: |-
+    ファイル状態{@code 39}：ファイルの属性がプログラムの定義と一致しない。
+  en: |-
+    File status {@code 39}: the attributes of the file do not match the program's definition.
+- ja: |-
+    ファイル状態{@code 41}：ファイルが既にオープンされている。
+  en: |-
+    File status {@code 41}: the file is already open.
+- ja: |-
+    ファイル状態{@code 42}：ファイルがオープンされていない。
+  en: |-
+    File status {@code 42}: the file is not open.
+- ja: |-
+    ファイル状態{@code 43}：{@code REWRITE}/{@code DELETE}の前に{@code READ}が成功していない。
+  en: |-
+    File status {@code 43}: no successful {@code READ} preceded the {@code REWRITE}/{@code DELETE}.
+- ja: |-
+    ファイル状態{@code 44}：レコード長が許される範囲外である。
+  en: |-
+    File status {@code 44}: the record length is outside the permitted range.
+- ja: |-
+    ファイル状態{@code 46}：読み込みに失敗した（ファイルの終端に達した後の順次{@code READ}など）。
+  en: |-
+    File status {@code 46}: the read failed (such as a sequential {@code READ} after reaching the
+    end of the file).
+- ja: |-
+    ファイル状態{@code 47}：入力が許されないオープンモードで{@code READ}/{@code START}を実行した。
+  en: |-
+    File status {@code 47}: {@code READ}/{@code START} was executed in an open mode that does not
+    permit input.
+- ja: |-
+    ファイル状態{@code 48}：出力が許されないオープンモードで{@code WRITE}を実行した。
+  en: |-
+    File status {@code 48}: {@code WRITE} was executed in an open mode that does not permit output.
+- ja: |-
+    ファイル状態{@code 49}：{@code I-O}以外のオープンモードで{@code REWRITE}/{@code DELETE}を実行した。
+  en: |-
+    File status {@code 49}: {@code REWRITE}/{@code DELETE} was executed in an open mode other than
+    {@code I-O}.
+- ja: |-
+    ファイル状態{@code 51}：レコードが他のファイル結合子によってロックされている。
+  en: |-
+    File status {@code 51}: the record is locked by another file connector.
+- ja: |-
+    ファイル状態{@code 52}：改ページ条件（{@code END-OF-PAGE}）が発生した。
+  en: |-
+    File status {@code 52}: a page overflow condition ({@code END-OF-PAGE}) occurred.
+- ja: |-
+    ファイル状態{@code 57}：{@code LINAGE}句の値が不正である。
+  en: |-
+    File status {@code 57}: the values of the {@code LINAGE} clause are invalid.
+- ja: |-
+    ファイル状態{@code 61}：ファイルの共有で競合が発生した。
+  en: |-
+    File status {@code 61}: a file sharing conflict occurred.
+- ja: |-
+    ファイル状態{@code 91}：実行時ライブラリがこの操作に対応するよう構成されていない。
+  en: |-
+    File status {@code 91}: the runtime library is not configured for this operation.
+- ja: |-
+    {@link #open_}が返す内部エラーコード：ファイルが存在しない（{@code errno}の{@code ENOENT}に相当）。
+  en: |-
+    Internal error code returned by {@link #open_}: the file does not exist (equivalent to {@code
+    ENOENT} of {@code errno}).
+- ja: |-
+    {@link #open_}が返す内部エラーコード：ファイル記述子が不正である（{@code errno}の{@code EBADF}に相当）。
+  en: |-
+    Internal error code returned by {@link #open_}: the file descriptor is invalid (equivalent to
+    {@code EBADF} of {@code errno}).
+- ja: |-
+    {@link #open_}が返す内部エラーコード：アクセスが許可されていない（{@code errno}の{@code EACCES}に相当）。
+  en: |-
+    Internal error code returned by {@link #open_}: access is not permitted (equivalent to {@code
+    EACCES} of {@code errno}).
+- ja: |-
+    内部エラーコード：ディレクトリである（{@code errno}の{@code EISDIR}に相当）。
+  en: |-
+    Internal error code: the path is a directory (equivalent to {@code EISDIR} of {@code errno}).
+- ja: |-
+    内部エラーコード：読み取り専用のファイルシステムである（{@code errno}の{@code EROFS}に相当）。
+  en: |-
+    Internal error code: the file system is read-only (equivalent to {@code EROFS} of {@code
+    errno}).
+- ja: |-
+    内部エラーコード：資源が一時的に利用できない（{@code errno}の{@code EAGAIN}に相当）。
+  en: |-
+    Internal error code: the resource is temporarily unavailable (equivalent to {@code EAGAIN} of
+    {@code errno}).
+- ja: |-
+    {@link #open_}が返す内部エラーコード：{@code LINAGE}句の値が不正である。
+  en: |-
+    Internal error code returned by {@link #open_}: the values of the {@code LINAGE} clause are
+    invalid.
+- ja: |-
+    内部エラーコード：実行時ライブラリが構成されていない機能を要求された。現在は使用していない。
+  en: |-
+    Internal error code: a feature the runtime library is not configured for was requested.
+    Currently unused.
 - ja: |-
     特殊ファイルの種類：特殊ファイルではない通常のファイル。
   en: |-
@@ -80,6 +418,34 @@
   en: |-
     Comparison condition for {@code START}/{@code READ}: the key is not equal ({@code <>}).
 - ja: |-
+    {@code SELECT}句の機能フラグ：{@code FILE STATUS}句が指定されている。
+  en: |-
+    {@code SELECT} feature flag: the {@code FILE STATUS} clause is specified.
+- ja: |-
+    {@code SELECT}句の機能フラグ：{@code ASSIGN}句で外部名（{@code EXTERNAL}）を指定している。
+  en: |-
+    {@code SELECT} feature flag: an external name ({@code EXTERNAL}) is specified in the {@code
+    ASSIGN} clause.
+- ja: |-
+    {@code SELECT}句の機能フラグ：{@code FD}に{@code LINAGE}句が指定されている。
+  en: |-
+    {@code SELECT} feature flag: the {@code LINAGE} clause is specified in the {@code FD}.
+- ja: |-
+    {@code SELECT}句の機能フラグ：分割キーを使用している。現在、生成コードはこのフラグを設定しない。
+  en: |-
+    {@code SELECT} feature flag: split keys are used. Generated code does not set this flag
+    currently.
+- ja: |-
+    ファイル状態の文字列を格納するバッファのバイト数（2桁の状態と終端のNUL文字）。
+  en: |-
+    Size in bytes of the buffer that holds a file status string (two status digits and a terminating
+    NUL character).
+- ja: |-
+    現在のスレッドで直近にI/Oステータスが設定されたファイル。{@link #getErrorFile}で取得する。
+  en: |-
+    File whose I/O status was set most recently in the current thread. Obtained with {@link
+    #getErrorFile}.
+- ja: |-
     現在のスレッドで直近にI/Oステータスが設定されたファイルを取得する。
   en: |-
     Returns the file whose I/O status was most recently set in the current thread.
@@ -87,6 +453,15 @@
     直近にI/Oが行われたファイル。まだI/Oが行われていない場合はnull
   en: |-
     the file on which I/O was most recently performed, or null if no I/O has been performed yet
+- ja: |-
+    ファイル名などを組み立てる作業バッファのバイト数。
+  en: |-
+    Size in bytes of the work buffer for building file names and the like.
+- ja: |-
+    {@link #COB_SMALL_BUFF}の作業バッファに格納できる最大の文字数（終端の分を除く）。
+  en: |-
+    Maximum number of characters that fit in the {@link #COB_SMALL_BUFF} work buffer (excluding the
+    terminator).
 - ja: |-
     ロックモード：排他（{@code LOCK MODE EXCLUSIVE}）。
   en: |-
@@ -103,6 +478,35 @@
     ロックモード：複数レコードのロック（{@code WITH LOCK ON MULTIPLE RECORDS}）。他のロックモードと論理和で組み合わせる。
   en: |-
     Lock mode: locks on multiple records ({@code WITH LOCK ON MULTIPLE RECORDS}). Combined with another lock mode by bitwise OR.
+- ja: |-
+    ロックモードから{@link #COB_LOCK_MULTIPLE}を除いた部分を取り出すためのマスク。
+  en: |-
+    Mask for extracting the lock mode without {@link #COB_LOCK_MULTIPLE}.
+- ja: |-
+    環境変数{@code COB_FILE_PATH}の値。ファイル名の対応付けで、環境変数で置き換えられなかった単純なファイル名の前に付けるディレクトリとして使用する。
+  en: |-
+    Value of the environment variable {@code COB_FILE_PATH}. In file name mapping, it is used as the
+    directory prepended to a simple file name that was not replaced by an environment variable.
+- ja: |-
+    環境変数{@code COB_LS_NULLS}の値。nullでなければ、行順ファイルの書き込みで制御文字の前にNUL文字を挿入し、読み込みではNUL文字の次の文字をそのまま取り込む。
+  en: |-
+    Value of the environment variable {@code COB_LS_NULLS}. If not null, writing a line sequential
+    file inserts a NUL character before each control character, and reading takes the character
+    after a NUL character as is.
+- ja: |-
+    環境変数{@code COB_LS_FIXED}の値。nullでなければ、行順ファイルにレコードを末尾の空白を削らずに書き込む。
+  en: |-
+    Value of the environment variable {@code COB_LS_FIXED}. If not null, records are written to line
+    sequential files without removing trailing spaces.
+- ja: |-
+    ファイル名の対応付けで、ファイル名に対応する環境変数を探すときに付ける接頭辞。
+  en: |-
+    Prefixes added to a file name when looking up the environment variable for it in file name
+    mapping.
+- ja: |-
+    {@link #prefix}の要素数。
+  en: |-
+    Number of elements of {@link #prefix}.
 - ja: |-
     改ページ(EOP)が発生したことを示すフラグ(スレッドごとに保持する)
   en: |-
@@ -124,6 +528,12 @@
   en: |-
     the value to set
 - ja: |-
+    環境変数{@code COB_SYNC}による設定。{@code 0}は何もしない、{@code 1}（{@code Y}）と{@code 2}（{@code P}）は{@code WRITE}/{@code REWRITE}/{@code DELETE}が成功するたびにファイルをフラッシュする。
+  en: |-
+    Setting given by the environment variable {@code COB_SYNC}. {@code 0} does nothing; {@code 1}
+    ({@code Y}) and {@code 2} ({@code P}) flush the file after each successful {@code WRITE}/{@code
+    REWRITE}/{@code DELETE}.
+- ja: |-
     オープン中のファイルの集合。{@code COMMIT}/{@code ROLLBACK}文とプログラム終了時に、
     後始末が必要なファイルを見つけるために使用する。オープン時に追加し、クローズに
     成功した時点で取り除く。{@link CobolFile}は{@code equals}を上書きしていないため
@@ -138,6 +548,41 @@
     現在のスレッドに紐づくファイル関連の状態を破棄する。実行単位の終了時に呼び出す。
   en: |-
     Discards the file-related state bound to the current thread. Called when the run unit terminates.
+- ja: |-
+    ファイル状態の上位桁から、設定する例外コード（{@link CobolExceptionId}）を引く表。
+  en: |-
+    Table that maps the upper digit of a file status to the exception code ({@link
+    CobolExceptionId}) to set.
+- ja: |-
+    {@code SELECT}句で指定されたファイル名。
+  en: |-
+    File name specified in the {@code SELECT} clause.
+- ja: |-
+    直近の入出力のファイル状態を2バイトの数字の文字で保持するバッファ。
+  en: |-
+    Buffer that holds the file status of the latest I/O as two digit characters.
+- ja: |-
+    割り当て名（ファイルパス）を保持するフィールド。特殊ファイルの場合はnull。
+  en: |-
+    Field holding the assigned name (file path). Null for special files.
+- ja: |-
+    レコード領域を表すフィールド。
+  en: |-
+    Field representing the record area.
+- ja: |-
+    可変長レコードの現在のレコード長を保持するフィールド（{@code RECORD VARYING DEPENDING ON}の項目）。指定が無い場合はnull。
+  en: |-
+    Field holding the current record length of a variable-length record (the data item of {@code
+    RECORD VARYING DEPENDING ON}). Null if not specified.
+- ja: |-
+    キー記述子の配列。相対ファイルと索引ファイル以外では構築時はnull（整列ファイルでは{@link CobolFileSort#sortInit}で整列キーを設定する）。
+  en: |-
+    The array of key descriptors. Null at construction except for relative and indexed files (for a
+    sort file, {@link CobolFileSort#sortInit} sets the sort keys).
+- ja: |-
+    ファイルへの実際の入出力を行うオブジェクト。
+  en: |-
+    Object that performs the actual I/O on the file.
 - ja: |-
     このファイルのOPENで取得したJVM内ファイルロックの票。ロックを取得していない場合はnull
   en: |-
@@ -156,6 +601,291 @@
   en: |-
     the channel that was used for the file's I/O; may be null
 - ja: |-
+    {@code SORT}/{@code MERGE}文で使用する整列ファイルの作業状態。
+  en: |-
+    Work state of the sort file used by the {@code SORT}/{@code MERGE} statements.
+- ja: |-
+    索引ファイルの実装（{@link CobolIndexedFile}）が使用する管理情報。
+  en: |-
+    Control information used by the indexed file implementation ({@link CobolIndexedFile}).
+- ja: |-
+    {@code LINAGE}句の情報。{@code LINAGE}句が無い場合はnull。
+  en: |-
+    Information of the {@code LINAGE} clause. Null if there is no {@code LINAGE} clause.
+- ja: |-
+    整列で使用する照合順序。
+  en: |-
+    Collating sequence used for sorting.
+- ja: |-
+    外部ファイルハンドラ用の領域。現在は使用していない。
+  en: |-
+    Area for the external file handler. Currently unused.
+- ja: |-
+    最小レコード長。
+  en: |-
+    Minimum record length.
+- ja: |-
+    最大レコード長。
+  en: |-
+    Maximum record length.
+- ja: |-
+    キーの数。
+  en: |-
+    Number of keys.
+- ja: |-
+    ファイル編成（{@code COB_ORG_*}）。
+  en: |-
+    File organization ({@code COB_ORG_*}).
+- ja: |-
+    アクセスモード（{@code COB_ACCESS_*}）。
+  en: |-
+    Access mode ({@code COB_ACCESS_*}).
+- ja: |-
+    ロックモード（{@code COB_LOCK_*}の論理和）。
+  en: |-
+    Lock mode (bitwise OR of {@code COB_LOCK_*}).
+- ja: |-
+    現在のオープンモード（{@code COB_OPEN_*}）。
+  en: |-
+    Current open mode ({@code COB_OPEN_*}).
+- ja: |-
+    ファイルが{@code OPTIONAL}と宣言されているかどうか。
+  en: |-
+    Whether the file is declared {@code OPTIONAL}.
+- ja: |-
+    直近の{@code OPEN}文で指定されたオープンモード。
+  en: |-
+    Open mode specified in the latest {@code OPEN} statement.
+- ja: |-
+    特殊ファイルの種類（{@code COB_SPECIAL_*}）。
+  en: |-
+    Kind of special file ({@code COB_SPECIAL_*}).
+- ja: |-
+    {@code OPTIONAL}のファイルが存在しないままオープンされたことを示すフラグ。
+  en: |-
+    Flag indicating that an {@code OPTIONAL} file was opened while it did not exist.
+- ja: |-
+    順次読み込みがファイルの終端に達したことを示すフラグ。
+  en: |-
+    Flag indicating that sequential reading has reached the end of the file.
+- ja: |-
+    逆方向の順次読み込み（{@code READ PREVIOUS}）がファイルの先頭に達したことを示すフラグ。
+  en: |-
+    Flag indicating that backward sequential reading ({@code READ PREVIOUS}) has reached the
+    beginning of the file.
+- ja: |-
+    {@code OPEN}または{@code START}の後にまだ{@code READ}していないことを示すフラグ。{@code OPEN}の後は2、{@code START}の成功後は1、{@code READ}の後は0になる。
+  en: |-
+    Flag indicating that no {@code READ} has been done yet after {@code OPEN} or {@code START}. It
+    is 2 after {@code OPEN}, 1 after a successful {@code START}, and 0 after {@code READ}.
+- ja: |-
+    直前の{@code READ}が成功したことを示すフラグ。順次アクセスの{@code REWRITE}/{@code DELETE}を実行できるかの判定に使用する。
+  en: |-
+    Flag indicating that the preceding {@code READ} succeeded. Used to decide whether {@code
+    REWRITE}/{@code DELETE} can be executed in sequential access.
+- ja: |-
+    {@code SELECT}句の機能フラグ（{@code COB_SELECT_*}の論理和）。
+  en: |-
+    {@code SELECT} feature flags (bitwise OR of {@code COB_SELECT_*}).
+- ja: |-
+    書き込んだレコードの後にまだ改行を出力していないことを示すフラグ。{@code LINAGE}句の無い行順ファイルのクローズ時にこのフラグが立っていれば改行を出力する。
+  en: |-
+    A flag indicating that a newline has not been written yet after the last record. If it is set
+    when a line sequential file without a {@code LINAGE} clause is closed, a newline is written.
+- ja: |-
+    {@code LINAGE}句の上部余白（{@code LINES AT TOP}）をまだ出力していないことを示すフラグ。
+  en: |-
+    Flag indicating that the top margin of the {@code LINAGE} clause ({@code LINES AT TOP}) has not
+    been written yet.
+- ja: |-
+    ファイル形式のバージョン（{@code COB_FILE_VERSION}）。
+  en: |-
+    Version of the file format ({@code COB_FILE_VERSION}).
+- ja: |-
+    {@code LINAGE}句の情報を取得する。
+  en: |-
+    Gets the information of the {@code LINAGE} clause.
+- ja: |-
+    {@code LINAGE}句の情報。{@code LINAGE}句が無い場合はnull
+  en: |-
+    the information of the {@code LINAGE} clause, or null if there is no {@code LINAGE} clause
+- ja: |-
+    {@code LINAGE}句の情報を設定する。
+  en: |-
+    Sets the information of the {@code LINAGE} clause.
+- ja: |-
+    {@code LINAGE}句の情報
+  en: |-
+    the information of the {@code LINAGE} clause
+- ja: |-
+    属性を設定せずにインスタンスを構築する。
+  en: |-
+    Constructs an instance without setting any attributes.
+- ja: |-
+    ファイルのインスタンスを構築する。通常は生成されたJavaコードから{@link CobolFileFactory#makeCobolFileInstance}を介して呼び出され、引数はCOBOLの{@code SELECT}/{@code FD}の宣言の属性に対応する。
+  en: |-
+    Constructs a file instance. It is normally called from the generated Java code through {@link
+    CobolFileFactory#makeCobolFileInstance}, and the arguments correspond to the attributes of the
+    COBOL {@code SELECT}/{@code FD} declarations.
+- ja: |-
+    {@code SELECT}句で指定されたファイル名
+  en: |-
+    the file name specified in the {@code SELECT} clause
+- ja: |-
+    ファイル状態を保持する2バイトのバッファ
+  en: |-
+    the 2-byte buffer that holds the file status
+- ja: |-
+    割り当て名（ファイルパス）を保持するフィールド。特殊ファイルの場合はnull
+  en: |-
+    the field holding the assigned name (file path), or null for special files
+- ja: |-
+    レコード領域を表すフィールド
+  en: |-
+    the field representing the record area
+- ja: |-
+    現在のレコード長を保持するフィールド。指定が無い場合はnull
+  en: |-
+    the field holding the current record length, or null if not specified
+- ja: |-
+    最小レコード長
+  en: |-
+    the minimum record length
+- ja: |-
+    最大レコード長
+  en: |-
+    the maximum record length
+- ja: |-
+    キーの数
+  en: |-
+    the number of keys
+- ja: |-
+    キー記述子の配列。キーが無い場合はnull
+  en: |-
+    the array of key descriptors, or null if there are no keys
+- ja: |-
+    ファイル編成（{@code COB_ORG_*}）
+  en: |-
+    the file organization ({@code COB_ORG_*})
+- ja: |-
+    アクセスモード（{@code COB_ACCESS_*}）
+  en: |-
+    the access mode ({@code COB_ACCESS_*})
+- ja: |-
+    ロックモード（{@code COB_LOCK_*}の論理和）
+  en: |-
+    the lock mode (bitwise OR of {@code COB_LOCK_*})
+- ja: |-
+    初期のオープンモード
+  en: |-
+    the initial open mode
+- ja: |-
+    ファイルが{@code OPTIONAL}と宣言されているかどうか
+  en: |-
+    whether the file is declared {@code OPTIONAL}
+- ja: |-
+    直近のオープンモードの初期値（コンストラクタでは使用しない）
+  en: |-
+    the initial value of the latest open mode (not used by the constructor)
+- ja: |-
+    特殊ファイルの種類（{@code COB_SPECIAL_*}）
+  en: |-
+    the kind of special file ({@code COB_SPECIAL_*})
+- ja: |-
+    ファイルが存在しないままオープンされたかどうかの初期値
+  en: |-
+    the initial value of whether the file was opened while it did not exist
+- ja: |-
+    ファイルの終端に達したかどうかの初期値
+  en: |-
+    the initial value of whether the end of the file has been reached
+- ja: |-
+    ファイルの先頭に達したかどうかの初期値
+  en: |-
+    the initial value of whether the beginning of the file has been reached
+- ja: |-
+    まだ{@code READ}していないことを示すフラグの初期値
+  en: |-
+    the initial value of the flag indicating that no {@code READ} has been done yet
+- ja: |-
+    {@code READ}が成功したかどうかの初期値
+  en: |-
+    the initial value of whether a {@code READ} succeeded
+- ja: |-
+    {@code SELECT}句の機能フラグ（{@code COB_SELECT_*}の論理和）
+  en: |-
+    the {@code SELECT} feature flags (bitwise OR of {@code COB_SELECT_*})
+- ja: |-
+    改行の出力が必要かどうかの初期値
+  en: |-
+    the initial value of whether a newline needs to be written
+- ja: |-
+    {@code LINAGE}の上部余白の出力が必要かどうかの初期値
+  en: |-
+    the initial value of whether the {@code LINAGE} top margin needs to be written
+- ja: |-
+    ファイル形式のバージョン（{@code COB_FILE_VERSION}）
+  en: |-
+    the version of the file format ({@code COB_FILE_VERSION})
+- ja: |-
+    入出力の結果のファイル状態を保存する。このファイルを直近に入出力を行ったファイルとして記録し、ファイル状態を{@link #file_status}と{@code fnstatus}に設定する。状態が0以外（{@code 52}を除く）の場合は、上位桁に対応する例外を設定する。
+  en: |-
+    Saves the file status resulting from an I/O operation. Records this file as the file that
+    performed the latest I/O and sets the file status in {@link #file_status} and {@code fnstatus}.
+    If the status is not 0 (except {@code 52}), sets the exception corresponding to its upper digit.
+- ja: |-
+    ファイル状態を表す2桁の数値（{@code COB_STATUS_*}）
+  en: |-
+    the file status as a 2-digit number ({@code COB_STATUS_*})
+- ja: |-
+    ファイル状態を格納する{@code FILE STATUS}のデータ項目。nullでもよい
+  en: |-
+    the {@code FILE STATUS} data item that receives the file status; may be null
+- ja: |-
+    外部ファイルハンドラを呼び出すためのフック。現在は何もせず常に0を返す。
+  en: |-
+    Hook for calling an external file handler. Currently does nothing and always returns 0.
+- ja: |-
+    操作の種類（{@code COB_IO_*}）
+  en: |-
+    the kind of operation ({@code COB_IO_*})
+- ja: |-
+    操作の対象のファイル
+  en: |-
+    the file to operate on
+- ja: |-
+    キー
+  en: |-
+    the key
+- ja: |-
+    レコードの領域
+  en: |-
+    the record area
+- ja: |-
+    オープンモードを2桁の数字で表した文字列
+  en: |-
+    the open mode as a 2-digit string
+- ja: |-
+    {@code START}の比較条件を表す文字列
+  en: |-
+    the comparison condition of {@code START} as a string
+- ja: |-
+    {@code READ}のオプションを2桁以上の10進数で表した文字列
+  en: |-
+    the {@code READ} options as a decimal string of at least 2 digits
+- ja: |-
+    外部ファイルハンドラが処理した場合は0以外。現在は常に0
+  en: |-
+    non-zero if the external file handler processed the operation; currently always 0
+- ja: |-
+    オープンしたファイルを、オープン中のファイルの集合に追加する。
+  en: |-
+    Adds an opened file to the set of open files.
+- ja: |-
+    追加するファイル
+  en: |-
+    the file to add
+- ja: |-
     クローズが完了したファイルをキャッシュから取り除く。<br>
     クローズに失敗した場合は呼び出してはならない。プログラム終了時の暗黙クローズで
     再試行する機会が失われ、遅延中の書き込みが確定しなくなるためである。
@@ -167,6 +897,80 @@
     取り除くファイル
   en: |-
     the file to remove
+- ja: |-
+    {@code LINAGE}句の各項目の値を読み取って{@code LINAGE}の情報に設定し、値が正しいかを検査する。値が不正な場合は{@code LINAGE-COUNTER}を0にする。
+  en: |-
+    Reads the values of the items of the {@code LINAGE} clause into the {@code LINAGE} information
+    and checks whether they are valid. If the values are invalid, sets {@code LINAGE-COUNTER} to 0.
+- ja: |-
+    値が不正であればtrue、正しければfalse
+  en: |-
+    true if the values are invalid, false if they are valid
+- ja: |-
+    {@code LINAGE}句を持つファイルについて、{@code WRITE}の{@code ADVANCING}の指定に従って改行を出力し、{@code LINAGE-COUNTER}を更新する。ページの終わりを越えた場合は下部余白と次のページの上部余白を出力し、{@code END-OF-PAGE}の条件を満たせばEOPフラグを設定する。
+  en: |-
+    For a file with the {@code LINAGE} clause, writes newlines according to the {@code ADVANCING}
+    specification of {@code WRITE} and updates {@code LINAGE-COUNTER}. When the end of the page is
+    passed, writes the bottom margin and the top margin of the next page, and sets the EOP flag if
+    the {@code END-OF-PAGE} condition is met.
+- ja: |-
+    {@code WRITE}のオプション（{@code COB_WRITE_*}の論理和と行数）
+  en: |-
+    the {@code WRITE} options (bitwise OR of {@code COB_WRITE_*} and the line count)
+- ja: |-
+    成功した場合は0、{@code LINAGE}の値が不正な場合は{@link #COB_STATUS_57_I_O_LINAGE}
+  en: |-
+    0 on success, or {@link #COB_STATUS_57_I_O_LINAGE} if the {@code LINAGE} values are invalid
+- ja: |-
+    出力中に実行が停止された場合
+  en: |-
+    if the run is stopped during output
+- ja: |-
+    16進数の文字で表された名前をバイト列に復号する（opensource COBOLの{@code cb_get_jisword_buff}の移植）。前後の引用符を除いた名前が6文字以上の場合は前後3文字ずつを除いた部分を2文字ずつ1バイトに復号し、それ以外の場合は名前の複製を返す。{@code jbuf}がnullの場合の処理は実装されていない。
+  en: |-
+    Decodes a name written in hexadecimal digits into a byte sequence (a port of {@code
+    cb_get_jisword_buff} of opensource COBOL). If the name without surrounding quotes is 6
+    characters or longer, decodes the part without the first and last 3 characters, 2 characters per
+    byte; otherwise returns a copy of the name. The case where {@code jbuf} is null is not
+    implemented.
+- ja: |-
+    復号する名前のバイト列
+  en: |-
+    the bytes of the name to decode
+- ja: |-
+    結果を格納するバッファ。現在はnullかどうかの判定にのみ使用する
+  en: |-
+    the buffer to store the result in; currently only checked for null
+- ja: |-
+    {@code jbuf}のバイト数
+  en: |-
+    the size of {@code jbuf} in bytes
+- ja: |-
+    復号したバイト列
+  en: |-
+    the decoded bytes
+- ja: |-
+    COBOLの{@code OPEN}文を実行する。オープンモードと状態を検査し、ファイル名の対応付けを行ってから{@link #open_}でファイルを開き、結果のファイル状態を設定する。
+  en: |-
+    Executes the COBOL {@code OPEN} statement. Checks the open mode and the state, maps the file
+    name, opens the file with {@link #open_}, and sets the resulting file status.
+- ja: |-
+    オープンモード（{@code COB_OPEN_*}）
+  en: |-
+    the open mode ({@code COB_OPEN_*})
+- ja: |-
+    共有の指定。0の場合は{@code OUTPUT}以外のオープンモードで共有ロックを、それ以外は排他ロックを取得する（{@code /dev/}以下のファイルはロックしない）
+  en: |-
+    the sharing mode: if 0, a shared lock is taken for open modes other than {@code OUTPUT},
+    otherwise an exclusive lock (files under {@code /dev/} are not locked)
+- ja: |-
+    {@code OPEN}の処理を行うためのメソッド。現在は何もしない。
+  en: |-
+    Method for performing the {@code OPEN} processing. Currently does nothing.
+- ja: |-
+    共有の指定
+  en: |-
+    the sharing specification
 - ja: |-
     順編成ファイルの入出力バッファに割り当てるバイト数の上限。
   en: |-
@@ -194,6 +998,188 @@
     直前の操作が成功していればレコード領域、失敗していればnull
   en: |-
     the record area if the last operation succeeded, or null if it failed
+- ja: |-
+    ファイルを指定したモードで開き、ロックを取得する。{@code LINAGE}句がある場合はその値を検査し、順編成と行順編成のファイルでは入出力バッファを準備する。
+  en: |-
+    Opens the file in the specified mode and acquires a lock. If there is a {@code LINAGE} clause,
+    checks its values, and for sequential and line sequential files, prepares the I/O buffers.
+- ja: |-
+    開くファイルのパス
+  en: |-
+    the path of the file to open
+- ja: |-
+    成功した場合は0、失敗した場合はエラーコード（{@link #ENOENT}、{@link #EACCESS}、{@link #COB_STATUS_61_FILE_SHARING}など）
+  en: |-
+    0 on success, or an error code ({@link #ENOENT}, {@link #EACCESS}, {@link
+    #COB_STATUS_61_FILE_SHARING}, etc.) on failure
+- ja: |-
+    ファイルの切り詰めに失敗した場合など、入出力エラーが発生した場合
+  en: |-
+    if an I/O error occurs, such as a failure to truncate the file
+- ja: |-
+    COBOLの{@code CLOSE}文を実行する。オープンしていなければファイル状態{@code 42}を設定し、それ以外は{@link #close_}でファイルを閉じて結果のファイル状態を設定する。
+  en: |-
+    Executes the COBOL {@code CLOSE} statement. Sets file status {@code 42} if the file is not open;
+    otherwise closes the file with {@link #close_} and sets the resulting file status.
+- ja: |-
+    {@code CLOSE}のオプション（{@code COB_CLOSE_*}）
+  en: |-
+    the {@code CLOSE} option ({@code COB_CLOSE_*})
+- ja: |-
+    ファイルを閉じる。行順ファイルで改行の出力が残っていれば出力し、ロックを解放してチャネルを閉じる。{@code REEL}/{@code UNIT}の指定ではフラッシュだけを行う。
+  en: |-
+    Closes the file. For a line sequential file, writes a pending newline, then releases the lock
+    and closes the channel. With {@code REEL}/{@code UNIT}, only flushes the file.
+- ja: |-
+    ファイル状態（{@code COB_STATUS_*}）
+  en: |-
+    the file status ({@code COB_STATUS_*})
+- ja: |-
+    COBOLの{@code START}文を実行する。オープンモードとアクセスモードを検査してから{@link #start_}を呼び出し、結果のファイル状態を設定する。
+  en: |-
+    Executes the COBOL {@code START} statement. Checks the open mode and the access mode, calls
+    {@link #start_}, and sets the resulting file status.
+- ja: |-
+    比較条件（{@code COB_EQ}などの{@code START}/{@code READ}の比較条件）
+  en: |-
+    the comparison condition (a {@code START}/{@code READ} comparison condition such as {@code
+    COB_EQ})
+- ja: |-
+    比較に使用するキー
+  en: |-
+    the key used for the comparison
+- ja: |-
+    状態の検査とファイル状態の設定を行わずに{@link #start_}を呼び出す。
+  en: |-
+    Calls {@link #start_} without checking the state or setting the file status.
+- ja: |-
+    使用しない
+  en: |-
+    not used
+- ja: |-
+    {@code START}文のファイル編成ごとの処理。サブクラスでオーバーライドする。基底クラスでは何もせず0を返す。
+  en: |-
+    Per-organization processing of the {@code START} statement, overridden by subclasses. The base
+    class does nothing and returns 0.
+- ja: |-
+    COBOLの{@code READ}文を実行する。ファイルの状態とオープンモードを検査し、ロックの指定を調整してから、キーがあれば{@link #read_}を、無ければ{@link #readNext}を呼び出し、結果のファイル状態を設定する。
+  en: |-
+    Executes the COBOL {@code READ} statement. Checks the file state and the open mode, adjusts the
+    lock options, calls {@link #read_} if a key is given or {@link #readNext} otherwise, and sets
+    the resulting file status.
+- ja: |-
+    読み込むレコードのキー。順次読み込みの場合はnull
+  en: |-
+    the key of the record to read, or null for a sequential read
+- ja: |-
+    {@code READ}のオプション（{@code COB_READ_*}の論理和）
+  en: |-
+    the {@code READ} options (bitwise OR of {@code COB_READ_*})
+- ja: |-
+    キーを指定せずに順次読み込みで{@code READ}文を実行する。
+  en: |-
+    Executes the {@code READ} statement as a sequential read without a key.
+- ja: |-
+    状態の検査とファイル状態の設定を行わずに{@link #read_}を呼び出す。
+  en: |-
+    Calls {@link #read_} without checking the state or setting the file status.
+- ja: |-
+    読み込むレコードのキー
+  en: |-
+    the key of the record to read
+- ja: |-
+    キーを指定した{@code READ}文のファイル編成ごとの処理。サブクラスでオーバーライドする。基底クラスでは何もせず0を返す。
+  en: |-
+    Per-organization processing of the {@code READ} statement with a key, overridden by subclasses.
+    The base class does nothing and returns 0.
+- ja: |-
+    順次読み込みの{@code READ}文のファイル編成ごとの処理。サブクラスでオーバーライドする。基底クラスでは何もせず0を返す。
+  en: |-
+    Per-organization processing of the sequential {@code READ} statement, overridden by subclasses.
+    The base class does nothing and returns 0.
+- ja: |-
+    COBOLの{@code WRITE}文を実行する。オープンモードとレコード長を検査してから{@link #write_}を呼び出し、結果のファイル状態を設定する。順次アクセスで{@code I-O}モードのファイルに対し、{@code WRITE}を{@code REWRITE}とみなす設定が有効な場合は{@link #rewrite}を実行する。
+  en: |-
+    Executes the COBOL {@code WRITE} statement. Checks the open mode and the record length, calls
+    {@link #write_}, and sets the resulting file status. For a sequential-access file opened in
+    {@code I-O} mode, executes {@link #rewrite} if the setting that treats {@code WRITE} as {@code
+    REWRITE} is enabled.
+- ja: |-
+    書き込むレコード
+  en: |-
+    the record to write
+- ja: |-
+    書き込み中に実行が停止された場合
+  en: |-
+    if the run is stopped during writing
+- ja: |-
+    状態の検査とファイル状態の設定を行わずに{@link #write_}を呼び出す。
+  en: |-
+    Calls {@link #write_} without checking the state or setting the file status.
+- ja: |-
+    {@code WRITE}文のファイル編成ごとの処理。サブクラスでオーバーライドする。基底クラスでは何もせず0を返す。
+  en: |-
+    Per-organization processing of the {@code WRITE} statement, overridden by subclasses. The base
+    class does nothing and returns 0.
+- ja: |-
+    {@code WRITE}の{@code ADVANCING}の指定に従って、指定した行数の改行または改ページ文字を出力する。{@code LINAGE}句を持つファイルでは{@link #linage_write_opt}に処理を任せる。
+  en: |-
+    Writes the specified number of newlines or a form feed according to the {@code ADVANCING}
+    specification of {@code WRITE}. For a file with the {@code LINAGE} clause, delegates to {@link
+    #linage_write_opt}.
+- ja: |-
+    成功した場合は0、失敗した場合はファイル状態（{@code COB_STATUS_*}）
+  en: |-
+    0 on success, or the file status ({@code COB_STATUS_*}) on failure
+- ja: |-
+    COBOLの{@code REWRITE}文を実行する。オープンモード、直前の{@code READ}、レコード長を検査してから{@link #rewrite_}を呼び出し、結果のファイル状態を設定する。
+  en: |-
+    Executes the COBOL {@code REWRITE} statement. Checks the open mode, the preceding {@code READ},
+    and the record length, calls {@link #rewrite_}, and sets the resulting file status.
+- ja: |-
+    書き換えるレコード
+  en: |-
+    the record to rewrite
+- ja: |-
+    {@code REWRITE}のオプション（{@code COB_WRITE_LOCK}など）
+  en: |-
+    the {@code REWRITE} options (such as {@code COB_WRITE_LOCK})
+- ja: |-
+    状態の検査とファイル状態の設定を行わずに{@link #rewrite_}を呼び出す。
+  en: |-
+    Calls {@link #rewrite_} without checking the state or setting the file status.
+- ja: |-
+    {@code REWRITE}文のファイル編成ごとの処理。サブクラスでオーバーライドする。基底クラスでは何もせず0を返す。
+  en: |-
+    Per-organization processing of the {@code REWRITE} statement, overridden by subclasses. The base
+    class does nothing and returns 0.
+- ja: |-
+    COBOLの{@code DELETE}文を実行する。オープンモードと直前の{@code READ}を検査してから{@link #delete_}を呼び出し、結果のファイル状態を設定する。
+  en: |-
+    Executes the COBOL {@code DELETE} statement. Checks the open mode and the preceding {@code
+    READ}, calls {@link #delete_}, and sets the resulting file status.
+- ja: |-
+    状態の検査とファイル状態の設定を行わずに{@link #delete_}を呼び出す。
+  en: |-
+    Calls {@link #delete_} without checking the state or setting the file status.
+- ja: |-
+    {@code DELETE}文のファイル編成ごとの処理。サブクラスでオーバーライドする。基底クラスでは何もせず0を返す。
+  en: |-
+    Per-organization processing of the {@code DELETE} statement, overridden by subclasses. The base
+    class does nothing and returns 0.
+- ja: |-
+    COBOLの{@code UNLOCK}文を実行する。{@link #unlock_}を呼び出し、ファイル状態{@code 00}を設定する。
+  en: |-
+    Executes the COBOL {@code UNLOCK} statement. Calls {@link #unlock_} and sets file status {@code
+    00}.
+- ja: |-
+    {@code UNLOCK}文のファイルごとの処理。オープン中であればファイルをフラッシュする。
+  en: |-
+    Per-file processing of the {@code UNLOCK} statement. Flushes the file if it is open.
+- ja: |-
+    COBOLの{@code COMMIT}文の処理。オープン中の全ファイルに対して{@link #commit_}を実行する。
+  en: |-
+    Processing of the COBOL {@code COMMIT} statement. Executes {@link #commit_} on all open files.
 - ja: |-
     COBOLの{@code COMMIT}文によるファイルごとの処理。デフォルトでは{@link #unlock_}と同じ。
     書き込みを遅延しているファイル実装（INDEXEDファイルのOUTPUTモード等）は、
@@ -235,11 +1221,78 @@
     This flushes buffered writes (the write buffer of sequential files and the commits deferred in
     OUTPUT mode of INDEXED files).
 - ja: |-
+    {@code COB_SYNC}の設定に従って、更新したファイルをフラッシュする。整列併合用ファイルは対象外である。
+  en: |-
+    Flushes an updated file according to the {@code COB_SYNC} setting. Sort-merge files are
+    excluded.
+- ja: |-
+    対象のファイル
+  en: |-
+    the target file
+- ja: |-
+    {@link #cob_do_sync}の値
+  en: |-
+    the value of {@link #cob_do_sync}
+- ja: |-
+    ファイル入出力に関する環境変数（{@code COB_SYNC}、{@code COB_FILE_PATH}、{@code COB_LS_NULLS}、{@code COB_LS_FIXED}）を読み込んで設定を初期化する。
+  en: |-
+    Reads the environment variables related to file I/O ({@code COB_SYNC}, {@code COB_FILE_PATH},
+    {@code COB_LS_NULLS}, {@code COB_LS_FIXED}) and initializes the settings.
+- ja: |-
+    直近に入出力を行ったファイルのファイル状態に対応するエラーメッセージを、ファイル名とともに標準エラー出力に出力する。{@code FILE STATUS}句の無いファイルで入出力エラーが発生したときに、生成されたコードが呼び出す。
+  en: |-
+    Prints the error message corresponding to the file status of the file that performed the latest
+    I/O, together with the file name, to the standard error output. The generated code calls it when
+    an I/O error occurs on a file without a {@code FILE STATUS} clause.
+- ja: |-
+    COBOLの{@code DELETE FILE}文を実行する。クローズしているファイルを削除し、結果のファイル状態を設定する。削除に失敗した場合は、ファイルを開いてみて失敗の原因に対応するファイル状態を設定する。
+  en: |-
+    Executes the COBOL {@code DELETE FILE} statement. Deletes the closed file and sets the resulting
+    file status. If the deletion fails, tries to open the file and sets the file status
+    corresponding to the cause of the failure.
+- ja: |-
+    {@code SELECT}句で指定されたファイル名を取得する。
+  en: |-
+    Gets the file name specified in the {@code SELECT} clause.
+- ja: |-
+    直近の入出力のファイル状態を保持するバッファを取得する。
+  en: |-
+    Gets the buffer that holds the file status of the latest I/O.
+- ja: |-
     EXTERNALファイルのファイルステータスの対応表(実行単位ごとに保持するためスレッドごとに独立)
   en: |-
     Mapping table of file statuses for EXTERNAL files (independent per thread, since it is held per
     run unit).
 - ja: |-
+    {@code EXTERNAL}ファイルのファイル状態を保持するバッファを取得する。まだ無い場合は作成して登録する。
+  en: |-
+    Gets the buffer that holds the file status of an {@code EXTERNAL} file, creating and registering
+    it if it does not exist yet.
+- ja: |-
+    ファイルの名前
+  en: |-
+    the name of the file
+- ja: |-
     EXTERNALファイルの対応表(実行単位ごとに保持するためスレッドごとに独立)
   en: |-
     Mapping table of EXTERNAL files (independent per thread, since it is held per run unit).
+- ja: |-
+    登録済みの{@code EXTERNAL}ファイルを取得する。
+  en: |-
+    Gets a registered {@code EXTERNAL} file.
+- ja: |-
+    登録済みのファイル。登録されていない場合はnull
+  en: |-
+    the registered file, or null if it is not registered
+- ja: |-
+    {@code EXTERNAL}ファイルを登録する。
+  en: |-
+    Registers an {@code EXTERNAL} file.
+- ja: |-
+    登録するファイル
+  en: |-
+    the file to register
+- ja: |-
+    同じ名前で以前に登録されていたファイル。無い場合はnull
+  en: |-
+    the file previously registered under the same name, or null if there was none
