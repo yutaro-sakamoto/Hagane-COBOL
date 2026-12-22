@@ -237,6 +237,22 @@ EOF2
   assert_not_contains "$(cat "$WORK/logs/t.log")" "gradlew JAVA_HOME"
 }
 
+# The step of test-all.yml that runs test-all must stop when Java 11 is
+# missing: test-all would run the tests on the JDK of the build
+l_ci_tests_run_on_java_11() {
+  local check v
+  check=$(sed -n '/if ! "$TEST_ALL_TEST_JAVA_HOME/,/^ *fi$/p' "$REPO_ROOT/.github/workflows/test-all.yml")
+  [ -n "$check" ] || fail "no check of TEST_ALL_TEST_JAVA_HOME in test-all.yml"
+  for v in 11 21; do
+    mkdir -p "$T_TMP/jdk$v/bin"
+    printf '#!/bin/sh\necho "openjdk version \\"%s.0.1\\""\n' "$v" > "$T_TMP/jdk$v/bin/java"
+    chmod +x "$T_TMP/jdk$v/bin/java"
+  done
+  TEST_ALL_TEST_JAVA_HOME=$T_TMP/jdk11 bash -ec "$check" > /dev/null || fail "Java 11 is refused"
+  ! TEST_ALL_TEST_JAVA_HOME=$T_TMP/jdk21 bash -ec "$check" > /dev/null || fail "Java 21 is accepted"
+  ! TEST_ALL_TEST_JAVA_HOME=$T_TMP/none bash -ec "$check" > /dev/null || fail "a missing JDK is accepted"
+}
+
 # The patterns of the CI jobs (.github/workflows/test-all.yml) together must
 # select every task, so that a new kind of task cannot be left out of CI
 l_ci_patterns_cover_all_tasks() {

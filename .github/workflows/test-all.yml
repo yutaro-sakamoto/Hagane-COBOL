@@ -117,6 +117,12 @@ jobs:
           # A skipped task means a missing tool here, not an expected skip
           TEST_ALL_STRICT: 1
         run: |
+          # Without TEST_ALL_TEST_JAVA_HOME, test-all runs the tests on the
+          # JDK of the build: they would pass without testing Java 11
+          if ! "$TEST_ALL_TEST_JAVA_HOME/bin/java" -version 2>&1 | grep 'version "11\.'; then
+            echo "::error::TEST_ALL_TEST_JAVA_HOME is not a Java 11 home: '$TEST_ALL_TEST_JAVA_HOME'"
+            exit 1
+          fi
           # test-all copies the work tree with git ls-files. The checkout is
           # owned by another user than the container's root.
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
