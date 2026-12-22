@@ -36,18 +36,21 @@ import org.haganecobol.libcobj.data.CobolFieldAttribute;
 import org.haganecobol.libcobj.data.CobolFieldFactory;
 import org.haganecobol.libcobj.exceptions.CobolStopRunException;
 
-/** TODO: 準備中 */
+/**
+ * {@code SORT}文・{@code MERGE}文と、{@code RELEASE}文・{@code RETURN}文の実行時処理を提供するクラス。<br>
+ * 整列ファイルを使う整列・併合のほか、表（{@code OCCURS}項目）の整列も扱う。
+ */
 public class CobolFileSort {
-    /** TODO: 準備中 */
+    /** 整列処理の戻り値：取り出すレコードが残っていない。 */
     protected static final int COBSORTEND = 1;
 
-    /** TODO: 準備中 */
+    /** 整列処理の戻り値：レコードの取り出しを始めた後にレコードを投入しようとした。 */
     protected static final int COBSORTABORT = 2;
 
-    /** TODO: 準備中 */
+    /** 整列処理の戻り値：一時ファイルの入出力に失敗した。 */
     protected static final int COBSORTFILEERR = 3;
 
-    /** TODO: 準備中 */
+    /** 整列処理の戻り値：整列ファイルが初期化されていない。 */
     protected static final int COBSORTNOTOPEN = 4;
 
     /** 整列キーの順序：昇順（{@code ASCENDING KEY}）。 */
@@ -61,7 +64,7 @@ public class CobolFileSort {
 
     private static final AtomicInteger cob_iteration = new AtomicInteger(0);
 
-    /** TODO: 準備中 */
+    /** 整列処理がメモリ上に保持するレコードの合計サイズの目安（バイト数）。現在はJavaの標準ライブラリで整列するため使用していない。 */
     protected static final int cob_sort_memory = 128 * 1024 * 1024;
 
     // Javaの標準ライブラリでソートするならtrue
@@ -124,11 +127,11 @@ public class CobolFileSort {
     /**
      * libcob/fileio.cのsort_cmpsの実装
      *
-     * @param s1 TODO: 準備中
-     * @param s2 TODO: 準備中
-     * @param size TODO: 準備中
-     * @param col TODO: 準備中
-     * @return TODO: 準備中
+     * @param s1 比較するデータの一方
+     * @param s2 比較するデータの他方
+     * @param size 比較するバイト数
+     * @param col 照合順序の変換表。nullならバイト値のまま比較する
+     * @return {@code s1}が小さければ負、等しければ0、大きければ正の値
      */
     private static int sortCmps(
             CobolDataStorage s1, CobolDataStorage s2, int size, CobolDataStorage col) {
@@ -159,10 +162,10 @@ public class CobolFileSort {
     /**
      * libcob/fileio.cのcob_file_sort_compareの実装
      *
-     * @param k1 TODO: 準備中
-     * @param k2 TODO: 準備中
-     * @param pointer TODO: 準備中
-     * @return TODO: 準備中
+     * @param k1 比較するレコードの一方
+     * @param k2 比較するレコードの他方
+     * @param pointer 整列キーと照合順序を持つ整列ファイル
+     * @return {@code k1}を先に並べるなら負、後に並べるなら正の値。キーが等しければ通し番号の順
      */
     private static int sortCompare(CobolItem k1, CobolItem k2, CobolFile pointer) {
         CobolFile f = pointer;
@@ -210,7 +213,7 @@ public class CobolFileSort {
     /**
      * libcob/fileio.cのcob_free_listの実装
      *
-     * @param q TODO: 準備中
+     * @param q 解放するリストの先頭（Javaでは何もしない）
      */
     private static void cob_free_list(CobolItem q) {
         // nothing to do
@@ -219,8 +222,8 @@ public class CobolFileSort {
     /**
      * libcob/fileio.cのcob_new_itemの実装
      *
-     * @param hp TODO: 準備中
-     * @return TODO: 準備中
+     * @param hp 整列の作業状態
+     * @return 空きリストから取り出した要素。空きが無ければ新しく作った要素
      */
     private static CobolItem newItem(CobolSort hp) {
         CobolItem q;
@@ -236,7 +239,7 @@ public class CobolFileSort {
     /**
      * libcob/fileio.cのcob_tmpfileの実装
      *
-     * @return TODO: 準備中
+     * @return 作成した一時ファイル。作成に失敗した場合はnull
      */
     private static FileIO tmpfile() {
         FileIO fp = new FileIO();
@@ -284,9 +287,9 @@ public class CobolFileSort {
     /**
      * libcob/fileio.cのcob_get_temp_fileの実装
      *
-     * @param hp TODO: 準備中
-     * @param n TODO: 準備中
-     * @return TODO: 準備中
+     * @param hp 整列の作業状態
+     * @param n 一時ファイルの番号（0から3）
+     * @return 一時ファイルを用意できなければtrue
      */
     private static boolean getTempFile(CobolSort hp, int n) {
         if (hp.getFile()[n].getFp() == null) {
@@ -306,8 +309,8 @@ public class CobolFileSort {
     /**
      * libcob/fileio.cのcob_sort_queuesの実装
      *
-     * @param hp TODO: 準備中
-     * @return TODO: 準備中
+     * @param hp 整列の作業状態
+     * @return 併合した結果が入ったキューの組の先頭の番号（0または2）
      */
     private static int sortQueues(CobolSort hp) {
         CobolItem q;
@@ -374,9 +377,9 @@ public class CobolFileSort {
     /**
      * libcob/fileio.cのcob_read_itemの実装
      *
-     * @param hp TODO: 準備中
-     * @param n TODO: 準備中
-     * @return TODO: 準備中
+     * @param hp 整列の作業状態
+     * @param n 読み込む一時ファイルとキューの番号
+     * @return 成功すれば0、読み込みに失敗すれば1
      */
     private static int readItem(CobolSort hp, int n) {
         FileIO fp = hp.getFile()[n].getFp();
@@ -401,9 +404,9 @@ public class CobolFileSort {
     /**
      * writeBlock内で使う補助メソッド
      *
-     * @param fp TODO: 準備中
-     * @param q TODO: 準備中
-     * @param hp TODO: 準備中
+     * @param fp 書き込み先の一時ファイル
+     * @param q 書き込むレコード要素
+     * @param hp 整列の作業状態
      * @return 書き込み失敗時true,それ以外はfalse
      */
     private static boolean writeItem(FileIO fp, CobolItem q, CobolSort hp) {
@@ -421,9 +424,9 @@ public class CobolFileSort {
     /**
      * libcob/fileio.cのcob_write_blockの実装
      *
-     * @param hp TODO: 準備中
-     * @param n TODO: 準備中
-     * @return TODO: 準備中
+     * @param hp 整列の作業状態
+     * @param n 書き出すキューの番号
+     * @return 成功すれば0、書き込みに失敗すれば1
      */
     private static int writeBlock(CobolSort hp, int n) {
         FileIO fp = hp.getFile()[hp.getDestinationFile()].getFp();
@@ -451,7 +454,7 @@ public class CobolFileSort {
     /**
      * libcob/fileio.cのcob_copy_checkの実装
      *
-     * @param from TODO: 準備中
+     * @param from 複写元のファイル
      */
     private static void copyCheck(CobolFile to, CobolFile from) {
         CobolDataStorage toptr = to.record.getDataStorage();
@@ -475,8 +478,8 @@ public class CobolFileSort {
     /**
      * libcob/fileio.cのcob_file_sort_processの実装
      *
-     * @param hp TODO: 準備中
-     * @return TODO: 準備中
+     * @param hp 整列の作業状態
+     * @return 成功すれば0、一時ファイルの入出力に失敗すれば{@link #COBSORTFILEERR}
      */
     private static int sortProcess(CobolSort hp) {
         hp.setRetrieving(1);
@@ -568,8 +571,8 @@ public class CobolFileSort {
     /**
      * libcob/fileio.cのcob_file_sort_submitの実装
      *
-     * @param p TODO: 準備中
-     * @return TODO: 準備中
+     * @param p 投入するレコードのデータ
+     * @return 成功すれば0、失敗すれば{@link #COBSORTNOTOPEN}などの戻り値
      */
     private static int sortSubmit(CobolFile f, CobolDataStorage p) {
         State st = state.get();
@@ -639,8 +642,8 @@ public class CobolFileSort {
     /**
      * libcob/fileio.cのcob_file_sort_retrieveの実装
      *
-     * @param p TODO: 準備中
-     * @return TODO: 準備中
+     * @param p 取り出したレコードの格納先
+     * @return 成功すれば0、レコードが残っていなければ{@link #COBSORTEND}、それ以外の失敗は{@link #COBSORTNOTOPEN}などの戻り値
      */
     private static int sortRetrieve(CobolFile f, CobolDataStorage p) {
         State st = state.get();
@@ -760,13 +763,14 @@ public class CobolFileSort {
 
     // libcob/fileio.cのcob_file_sort_initの実装
     /**
-     * TODO: 準備中
+     * 整列ファイルの整列・併合を始めるために作業状態を初期化する。<br>
+     * {@code SORT}文・{@code MERGE}文の開始時に呼び出され、続けて{@link #sortInitKey}で整列キーを登録する。
      *
-     * @param f TODO: 準備中
-     * @param nkeys TODO: 準備中
-     * @param collatingSequence TODO: 準備中
-     * @param sortReturn TODO: 準備中
-     * @param fnstatus TODO: 準備中
+     * @param f 整列ファイル
+     * @param nkeys 整列キーの個数
+     * @param collatingSequence 照合順序の変換表。nullなら現在のモジュールのプログラムの照合順序を使う
+     * @param sortReturn 特殊レジスタ{@code SORT-RETURN}の格納領域。0に初期化する
+     * @param fnstatus 整列ファイルのファイル状態を格納するデータ項目
      */
     public static void sortInit(
             CobolFile f,
@@ -803,13 +807,14 @@ public class CobolFileSort {
 
     // libcob/fileio.cのcob_file_sort_initの実装
     /**
-     * TODO: 準備中
+     * 整列ファイルの整列・併合を始めるために作業状態を初期化する。<br>
+     * 照合順序の引数は使わず、現在のモジュールのプログラムの照合順序を使う。
      *
-     * @param f TODO: 準備中
-     * @param nkeys TODO: 準備中
-     * @param collatingSequence TODO: 準備中
-     * @param sortReturn TODO: 準備中
-     * @param fnstatus TODO: 準備中
+     * @param f 整列ファイル
+     * @param nkeys 整列キーの個数
+     * @param collatingSequence 使用しない
+     * @param sortReturn 特殊レジスタ{@code SORT-RETURN}の格納領域。0に初期化する
+     * @param fnstatus 整列ファイルのファイル状態を格納するデータ項目
      */
     public static void sortInit(
             CobolFile f,
@@ -822,12 +827,12 @@ public class CobolFileSort {
 
     // libcob/fileio.cのcob_file_sort_init_keyの実装
     /**
-     * TODO: 準備中
+     * 整列ファイルに整列キーを1つ追加する。キーは追加した順に優先される。
      *
-     * @param f TODO: 準備中
-     * @param flag TODO: 準備中
-     * @param field TODO: 準備中
-     * @param offset TODO: 準備中
+     * @param f 整列ファイル
+     * @param flag キーの順序（{@link #COB_ASCENDING}または{@link #COB_DESCENDING}）
+     * @param field キーのデータ項目
+     * @param offset レコードの先頭からキーまでのオフセット
      */
     public static void sortInitKey(CobolFile f, int flag, AbstractCobolField field, int offset) {
         f.keys[f.nkeys].setFlag(flag);
@@ -838,10 +843,10 @@ public class CobolFileSort {
 
     // libcob/fileio.cのcob_file_sort_usingの実装
     /**
-     * TODO: 準備中
+     * {@code USING}指定のファイルを開いて全レコードを読み込み、整列ファイルに投入して閉じる。
      *
-     * @param sortFile TODO: 準備中
-     * @param dataFile TODO: 準備中
+     * @param sortFile 整列ファイル
+     * @param dataFile {@code USING}に指定した入力ファイル
      */
     public static void sortUsing(CobolFile sortFile, CobolFile dataFile) {
         dataFile.open(CobolFile.COB_OPEN_INPUT, 0, null);
@@ -861,12 +866,13 @@ public class CobolFileSort {
 
     // libcob/fileio.cのcob_file_sort_givingの実装
     /**
-     * TODO: 準備中
+     * 整列した全レコードを{@code GIVING}指定の各ファイルに書き出す。<br>
+     * 出力ファイルは開いてから書き込み、最後に閉じる。全件を書き出すと整列ファイルのファイル状態を{@code 10}にする。
      *
-     * @param sortFile TODO: 準備中
-     * @param varcnt TODO: 準備中
-     * @param fbase TODO: 準備中
-     * @throws CobolStopRunException TODO: 準備中
+     * @param sortFile 整列ファイル
+     * @param varcnt 出力ファイルの個数
+     * @param fbase {@code GIVING}に指定した出力ファイル
+     * @throws CobolStopRunException 出力ファイルへの書き込みでランタイムを停止する場合
      */
     public static void sortGiving(CobolFile sortFile, int varcnt, CobolFile... fbase)
             throws CobolStopRunException {
@@ -943,9 +949,10 @@ public class CobolFileSort {
 
     // libcob/fileio.cのcob_file_sort_closeの実装
     /**
-     * TODO: 準備中
+     * 整列ファイルの整列・併合を終了し、一時ファイルを閉じて作業状態を破棄する。<br>
+     * {@code SORT}文・{@code MERGE}文の終了時に呼び出される。
      *
-     * @param f TODO: 準備中
+     * @param f 整列ファイル
      */
     public static void sortClose(CobolFile f) {
         AbstractCobolField fnstatus = null;
@@ -967,9 +974,10 @@ public class CobolFileSort {
 
     // libcob/fileio.cのcob_file_releaseの実装
     /**
-     * TODO: 準備中
+     * {@code RELEASE}文を実行する。整列ファイルのレコード領域の内容を整列対象として投入する。<br>
+     * 失敗した場合は{@code SORT-RETURN}を16にし、ファイル状態を{@code 30}にする。
      *
-     * @param f TODO: 準備中
+     * @param f 整列ファイル
      */
     public static void performRelease(CobolFile f) {
         AbstractCobolField fnstatus = null;
@@ -994,9 +1002,10 @@ public class CobolFileSort {
 
     // libcob/fileio.cのcob_file_returnの実装
     /**
-     * TODO: 準備中
+     * {@code RETURN}文を実行する。整列済みのレコードを1件取り出して整列ファイルのレコード領域に格納する。<br>
+     * レコードが残っていなければファイル状態を{@code 10}にする。それ以外で失敗した場合は{@code SORT-RETURN}を16にし、ファイル状態を{@code 30}にする。
      *
-     * @param f TODO: 準備中
+     * @param f 整列ファイル
      */
     public static void performReturn(CobolFile f) {
         AbstractCobolField fnstatus = null;
@@ -1025,20 +1034,22 @@ public class CobolFileSort {
     /* Table sort */
 
     /**
-     * TODO: 準備中
+     * 表の整列を始めるために整列キーの登録先を初期化する。<br>
+     * 照合順序の引数は使わず、現在のモジュールのプログラムの照合順序を使う。
      *
-     * @param nkeys TODO: 準備中
-     * @param collatingSequence TODO: 準備中
+     * @param nkeys 整列キーの個数
+     * @param collatingSequence 使用しない
      */
     public static void sortTableInit(int nkeys, int collatingSequence) {
         sortTableInit(nkeys, null);
     }
 
     /**
-     * TODO: 準備中
+     * 表の整列を始めるために整列キーの登録先と照合順序を初期化する。<br>
+     * 整列ファイルではなく表を対象とする{@code SORT}文で呼び出され、続けて{@link #sortTableInitKey}でキーを登録し、{@link #sortTable}で整列する。
      *
-     * @param nkeys TODO: 準備中
-     * @param collatingSequence TODO: 準備中
+     * @param nkeys 整列キーの個数
+     * @param collatingSequence 照合順序の変換表。nullなら現在のモジュールのプログラムの照合順序を使う
      */
     public static void sortTableInit(int nkeys, CobolDataStorage collatingSequence) {
         State st = state.get();
@@ -1054,11 +1065,11 @@ public class CobolFileSort {
     }
 
     /**
-     * TODO: 準備中
+     * 表の整列キーを1つ追加する。キーは追加した順に優先される。
      *
-     * @param flag TODO: 準備中
-     * @param field TODO: 準備中
-     * @param offset TODO: 準備中
+     * @param flag キーの順序（{@link #COB_ASCENDING}または{@link #COB_DESCENDING}）
+     * @param field キーのデータ項目。長さと属性だけを使う
+     * @param offset 表の要素の先頭からキーまでのオフセット
      */
     public static void sortTableInitKey(int flag, AbstractCobolField field, int offset) {
         State st = state.get();
@@ -1074,10 +1085,10 @@ public class CobolFileSort {
     }
 
     /**
-     * TODO: 準備中
+     * 登録した整列キーで表の要素を並べ替える。
      *
-     * @param f TODO: 準備中
-     * @param n TODO: 準備中
+     * @param f 表の要素（先頭の要素を指すデータ項目）
+     * @param n 整列する要素の個数
      */
     public static void sortTable(AbstractCobolField f, int n) {
         State st = state.get();

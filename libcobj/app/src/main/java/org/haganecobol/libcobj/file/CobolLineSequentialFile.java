@@ -23,37 +23,42 @@ import org.haganecobol.libcobj.data.CobolDataStorage;
 import org.haganecobol.libcobj.exceptions.CobolRuntimeException;
 import org.haganecobol.libcobj.exceptions.CobolStopRunException;
 
-/** TODO: 準備中 */
+/**
+ * 行順編成のファイル（{@code ORGANIZATION LINE SEQUENTIAL}）を扱う{@link CobolFile}の具象実装。
+ *
+ * <p>1レコードを1行として読み書きする。書き込み時はレコード末尾の空白を取り除く（環境変数{@code COB_LS_FIXED}を設定した場合は取り除かない）。読み込み時は{@code CR}を無視して改行までをレコード領域に格納し、残りを空白で埋める。
+ */
 public class CobolLineSequentialFile extends CobolFile {
 
     /**
-     * TODO: 準備中
+     * 行順編成のファイルのインスタンスを構築する。通常このコンストラクタは、生成されたJavaコードから{@link
+     * CobolFileFactory#makeCobolFileInstance}を介して呼び出される。
      *
-     * @param selectName TODO: 準備中
-     * @param fileStatus TODO: 準備中
-     * @param assign TODO: 準備中
-     * @param record TODO: 準備中
-     * @param recordSize TODO: 準備中
-     * @param recordMin TODO: 準備中
-     * @param recordMax TODO: 準備中
-     * @param nkeys TODO: 準備中
-     * @param keys TODO: 準備中
-     * @param organization TODO: 準備中
-     * @param accessMode TODO: 準備中
-     * @param lockMode TODO: 準備中
-     * @param openMode TODO: 準備中
-     * @param flagOptional TODO: 準備中
-     * @param lastOpenMode TODO: 準備中
-     * @param special TODO: 準備中
-     * @param flagNonexistent TODO: 準備中
-     * @param flagEndOfFile TODO: 準備中
-     * @param flagBeginOfFile TODO: 準備中
-     * @param flagFirstRead TODO: 準備中
-     * @param flagReadDone TODO: 準備中
-     * @param flagSelectFeatures TODO: 準備中
-     * @param flagNeedsNl TODO: 準備中
-     * @param flagNeedsTop TODO: 準備中
-     * @param fileVersion TODO: 準備中
+     * @param selectName {@code SELECT}句で指定された名前
+     * @param fileStatus COBOLの{@code FILE STATUS}用ストレージ（2バイトのバッファ）
+     * @param assign 割り当て名（ファイルパス）を保持するフィールド。特殊ファイルではnull
+     * @param record レコード領域を表すフィールド
+     * @param recordSize 可変長レコードの長さを保持するフィールド（{@code DEPENDING ON}の指定が無い場合はnull）
+     * @param recordMin 最小レコード長
+     * @param recordMax 最大レコード長
+     * @param nkeys キーの数（このクラスでは{@code 0}）
+     * @param keys キー記述子の配列（このクラスではnull）
+     * @param organization ファイル編成（このクラスでは{@code COB_ORG_LINE_SEQUENTIAL}）
+     * @param accessMode アクセスモード（{@code COB_ACCESS_*}）
+     * @param lockMode ロックモード（{@code COB_LOCK_*}）
+     * @param openMode 初期オープンモード（生成コードは{@code COB_OPEN_CLOSED}を渡す）
+     * @param flagOptional ファイルが{@code OPTIONAL}と宣言されているか
+     * @param lastOpenMode 直近のオープンモード（{@link CobolFile}のコンストラクタでは使用しない）
+     * @param special 特殊ファイルの種類（{@code COB_SPECIAL_*}）
+     * @param flagNonexistent ファイルが現在存在しないと判明しているか
+     * @param flagEndOfFile ファイル終端に達しているか
+     * @param flagBeginOfFile ファイル先頭に位置しているか
+     * @param flagFirstRead 次の読み込みが最初の読み込みか
+     * @param flagReadDone 直前の読み込みが成功したか
+     * @param flagSelectFeatures {@code SELECT}句の機能フラグの論理和（{@code COB_SELECT_*}）
+     * @param flagNeedsNl 末尾の改行の出力が必要か
+     * @param flagNeedsTop {@code LINAGE}の上部余白の出力が必要か
+     * @param fileVersion ファイル形式のバージョン（生成コードは{@code COB_FILE_VERSION}を渡す）
      */
     public CobolLineSequentialFile(
             String selectName,
