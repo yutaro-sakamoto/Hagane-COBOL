@@ -28,7 +28,10 @@ import java.nio.channels.NonReadableChannelException;
 import java.nio.channels.NonWritableChannelException;
 import org.haganecobol.libcobj.data.CobolDataStorage;
 
-/** TODO: 準備中 */
+/**
+ * ファイルの読み書きを行うクラス。<br>
+ * {@link FileChannel}を介してファイルを読み書きする。読み込みと書き込みのそれぞれでバッファを使うこともできる。
+ */
 class FileIO {
 
     private FileChannel fc;
@@ -46,25 +49,26 @@ class FileIO {
     private int writeBufferEndIndex = 0;
     private byte[] writeBuffer;
 
-    /** TODO: 準備中 */
+    /** 標準入出力を使う状態でインスタンスを作成する。 */
     FileIO() {
         this.useStdOut = true;
         this.useStdIn = true;
     }
 
     /**
-     * TODO: 準備中
+     * 直前の{@link #read(byte[], int)}がファイル終端に達したかを返す。
      *
-     * @return TODO: 準備中
+     * @return ファイル終端に達した場合はtrue
      */
     boolean isAtEnd() {
         return this.atEnd;
     }
 
     /**
-     * TODO: 準備中
+     * 読み書きに使うファイルチャネルを設定する。<br>
+     * 標準入出力は使わない状態になり、ファイル終端の状態と読み込みバッファは初期化する。
      *
-     * @param fc TODO: 準備中
+     * @param fc 読み書きに使うファイルチャネル
      */
     void setChannel(FileChannel fc) {
         this.fc = fc;
@@ -76,9 +80,10 @@ class FileIO {
     }
 
     /**
-     * TODO: 準備中
+     * 読み書きに使うファイルを設定する。<br>
+     * 指定したファイルのチャネルを使い、標準入出力は使わない状態になる。ファイル終端の状態と読み込みバッファは初期化する。
      *
-     * @param ra TODO: 準備中
+     * @param ra 読み書きに使うファイル
      */
     void setRandomAccessFile(RandomAccessFile ra) {
         this.useStdOut = false;
@@ -90,27 +95,28 @@ class FileIO {
     }
 
     /**
-     * TODO: 準備中
+     * 標準出力を使う状態にする。
      *
-     * @param out TODO: 準備中
+     * @param out 出力先のストリーム(未使用)
      */
     void setOut(PrintStream out) {
         this.useStdOut = true;
     }
 
     /**
-     * TODO: 準備中
+     * 標準入力を使う状態にする。
      *
-     * @param in TODO: 準備中
+     * @param in 入力元のストリーム(未使用)
      */
     void setIn(InputStream in) {
         this.useStdIn = true;
     }
 
     /**
-     * TODO: 準備中
+     * 書き込みバッファを有効にする。<br>
+     * 以降のwrite/putcは、書き込むデータをバッファに溜め、バッファに収まらなくなったときやflush/closeのときにまとめてファイルに書き込む。
      *
-     * @param bufferSize TODO: 準備中
+     * @param bufferSize 書き込みバッファのバイト数。0以下の場合はバッファを有効にしない
      */
     void prepareWriteBuffer(int bufferSize) {
         if (bufferSize > 0) {
@@ -224,11 +230,11 @@ class FileIO {
     }
 
     /**
-     * TODO: 準備中
+     * ファイルから最大sizeバイトをバイト配列に読み込む。
      *
-     * @param bytes TODO: 準備中
-     * @param size TODO: 準備中
-     * @return TODO: 準備中
+     * @param bytes 読み込み先のバイト配列
+     * @param size 読み込むバイト数
+     * @return 読み込めた場合は1。ファイル終端に達した場合、読み込みエラーの場合、標準入力を使っている場合は0
      */
     int read(byte[] bytes, int size) {
         if (useStdIn) {
@@ -264,12 +270,12 @@ class FileIO {
     }
 
     /**
-     * TODO: 準備中
+     * ファイルから最大sizeバイトをデータストレージに読み込む。
      *
-     * @param storage TODO: 準備中
-     * @param size TODO: 準備中
-     * @return TODO: 準備中
-     * @throws IOException TODO: 準備中
+     * @param storage 読み込み先のデータストレージ
+     * @param size 読み込むバイト数
+     * @return 実際に読み込んだバイト数。標準入力を使っている場合は0
+     * @throws IOException ファイルチャネルが設定されていない場合、または読み込みエラーが発生した場合
      */
     int read(CobolDataStorage storage, int size) throws IOException {
         if (useStdIn) {
@@ -323,11 +329,12 @@ class FileIO {
     }
 
     /**
-     * TODO: 準備中
+     * バイト配列の先頭sizeバイトをファイルに書き込む。<br>
+     * 書き込みバッファが有効な場合は、バッファに収まる限りバッファに溜める。
      *
-     * @param bytes TODO: 準備中
-     * @param size TODO: 準備中
-     * @return TODO: 準備中
+     * @param bytes 書き込むデータのバイト配列
+     * @param size 書き込むバイト数
+     * @return 成功した場合はtrue。ファイルチャネルが設定されていない場合や書き込みエラーの場合はfalse
      */
     boolean write(byte[] bytes, int size) {
         if (this.fc == null) {
@@ -351,11 +358,12 @@ class FileIO {
     }
 
     /**
-     * TODO: 準備中
+     * データストレージの先頭sizeバイトをファイルに書き込む。<br>
+     * 書き込みバッファが有効な場合は、バッファに収まる限りバッファに溜める。
      *
-     * @param storage TODO: 準備中
-     * @param size TODO: 準備中
-     * @return TODO: 準備中
+     * @param storage 書き込むデータのデータストレージ
+     * @param size 書き込むバイト数
+     * @return 成功した場合はtrue。ファイルチャネルが設定されていない場合や書き込みエラーの場合はfalse
      */
     boolean write(CobolDataStorage storage, int size) {
         if (this.fc == null) {
@@ -383,10 +391,11 @@ class FileIO {
     }
 
     /**
-     * TODO: 準備中
+     * ファイルに1バイトを書き込む。<br>
+     * 書き込みバッファが有効な場合は、バッファに収まる限りバッファに溜める。
      *
-     * @param val TODO: 準備中
-     * @return TODO: 準備中
+     * @param val 書き込むバイト
+     * @return 成功した場合は書き込んだバイト（値が0xFFのバイトでは-1となり、書き込みエラーと区別できない）。ファイルチャネルが設定されていない場合は0、書き込みエラーの場合は-1
      */
     byte putc(byte val) {
         if (this.fc == null) {
@@ -412,9 +421,9 @@ class FileIO {
     }
 
     /**
-     * TODO: 準備中
+     * ファイルから1バイトを読み込む。
      *
-     * @return TODO: 準備中
+     * @return 読み込んだバイトの符号付きの値（-128〜127）。ファイル終端または読み込みエラーの場合は-1（値が0xFFのバイトと区別できない）、ファイルチャネルが設定されていない場合は0
      */
     int getc() {
         if (this.fc == null) {
@@ -443,7 +452,10 @@ class FileIO {
         }
     }
 
-    /** TODO: 準備中 */
+    /**
+     * 書き込みバッファの内容を出力し、読み書きのバッファを破棄してから、ファイルチャネルを閉じる。<br>
+     * 標準入出力を使っている場合は何もしない。
+     */
     void close() {
         if (!useStdOut && !useStdIn && this.fc != null) {
             try {
@@ -477,7 +489,10 @@ class FileIO {
         return channel;
     }
 
-    /** TODO: 準備中 */
+    /**
+     * 書き込みバッファの内容を出力し、ファイルへの変更を記憶装置に書き込む。<br>
+     * 標準出力を使っている場合は何もしない。
+     */
     void flush() {
         if (!useStdOut) {
             try {
@@ -489,23 +504,24 @@ class FileIO {
         }
     }
 
-    /** TODO: 準備中 */
+    /** {@link #seek(long, int)}の基準位置：ファイルの先頭（Cの{@code SEEK_SET}）。 */
     static final int SEEK_SET = 0;
 
-    /** TODO: 準備中 */
+    /** {@link #seek(long, int)}の基準位置：現在の位置（Cの{@code SEEK_CUR}）。 */
     static final int SEEK_CUR = 1;
 
     /**
-     * TODO: 準備中
+     * ファイルの読み書きの位置を変更する。<br>
+     * 標準入出力を使っている場合は何もしない。
      *
      * <p>現状このメソッドの呼び出し元はREWRITE(OPEN I-O)だけであり、読み込みバッファはOPEN INPUTのときしか<br>
      * 有効にならないため、読み込みバッファを考慮していない。将来OPEN I-Oでも読み込みバッファを使うようにする<br>
      * 場合は、SEEK_CURの基準となるファイルチャネルの位置がバッファ内の未読データの分だけ論理的な現在位置より<br>
      * 先に進んでいることと、位置の変更後はバッファ内の未読データが無効になることに注意が必要。
      *
-     * @param offset TODO: 準備中
-     * @param origin TODO: 準備中
-     * @return TODO: 準備中
+     * @param offset 基準位置からのバイト数
+     * @param origin 基準位置（{@link #SEEK_SET}または{@link #SEEK_CUR}）
+     * @return 成功した場合、および標準入出力を使っている場合はtrue。基準位置が不正な場合やエラーの場合はfalse
      */
     boolean seek(long offset, int origin) {
         if (!useStdOut && !useStdIn) {
@@ -527,11 +543,15 @@ class FileIO {
         return true;
     }
 
-    /** TODO: 準備中 */
+    /**
+     * 何もしない。<br>
+     * 順編成ファイルのREADとWRITEの前に呼び出されるが、現在は空の実装である。
+     */
     void seekInit() {}
 
     /**
-     * TODO: 準備中
+     * ファイルの読み書きの位置を先頭に戻す。<br>
+     * 標準入出力を使っている場合は何もしない。
      *
      * <p>現状このメソッドの呼び出し元はCobolFileSortの作業ファイルだけであり、そこでは読み込みバッファを<br>
      * 有効にしないため、読み込みバッファを考慮していない。将来これらのファイルでも読み込みバッファを使う<br>
