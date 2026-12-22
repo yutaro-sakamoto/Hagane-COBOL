@@ -73,7 +73,7 @@ The project will be created according to the above steps.
     info_sample.json describes the variables defined in the "LINKAGE SECTION" and their type names.
     ```
     {
-      "opensourcecobol4j_version": "2.0.0",
+      "hagane_cobol_version": "2.0.0",
       "program_id": "sample",
       "procedure_division_using_parameters": [
         {

@@ -33,7 +33,7 @@ Hagane COBOL をインストールすると、デフォルトの設定ファイ�
 
 | No | パラメータ名 | 設定できる値 | デフォルト値 | パラメータの説明 | 備考 |
 |----|--------------|--------------|--------------|------------------|------|
-| 1  | name | 任意の文字列 | OpenCOBOL | 設定ファイル名 | |
+| 1  | name | 任意の文字列 | Hagane COBOL | 設定ファイル名 | |
 | 2  | tab-width | 整数 | 8 | タブ文字を何文字分のスペースとして扱うかを決める | 動作が安定しない |
 | 3  | text-column | 整数 | 72 | コードを何桁目まで記述できるかを決める | |
 | 4  | default-organization | `record-sequential`, `line-sequential` | `record-sequential` | `SELECT`で`ORGANIZATION`が定義されていない場合に、ここにセットされている値を`ORGANIZATION`として扱う | |

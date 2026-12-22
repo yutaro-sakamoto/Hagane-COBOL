@@ -33,8 +33,8 @@ RUN microdnf update -y && \
     microdnf clean all
 
 # build and install Hagane COBOL (EXEC SQL support is included)
-COPY . /root/opensourcecobol4j
-WORKDIR /root/opensourcecobol4j
+COPY . /root/hagane-cobol
+WORKDIR /root/hagane-cobol
 RUN --mount=type=bind,from=gradle-deps,target=/gradle-deps \
     if [ -d /gradle-deps/modules-2 ]; then export GRADLE_RO_DEP_CACHE=/gradle-deps; fi && \
     ./configure --prefix=/usr/ ${configure_args} && \

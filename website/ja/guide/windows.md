@@ -12,7 +12,7 @@ OpenJDK 21でビルドし、変換したプログラムをJava 11で実行して
 
 ## 2. cobj.exeのビルド
 
-1. `win/opensourcecobol4j.sln`をVisual Studioで開きます。
+1. `win/hagane-cobol.sln`をVisual Studioで開きます。
 2. 構成で**Release**を選びます。
 3. **ビルド** → **ソリューションのビルド**をクリックします。
 

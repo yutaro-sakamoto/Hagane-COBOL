@@ -124,7 +124,7 @@ Windows版のHagane COBOLはVisual Studioに含まれるCLコンパイラを使�
 
 ### ソリューションファイルのビルド
 1. Hagane COBOLのファイル一式をダウンロードする。
-2. Visual Studioでwin/opensourcecobol4j.slnを開く。
+2. Visual Studioでwin/hagane-cobol.slnを開く。
 3. ”Debug”または”Release”モードを選択する。
     ![alt text](image/readme1.png)
 4. ”ビルド” -> ”ソリューションのビルド” を選択する。
