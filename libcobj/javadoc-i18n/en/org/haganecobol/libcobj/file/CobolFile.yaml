@@ -991,14 +991,6 @@
   en: |-
     the size of the buffer in bytes, or 0 if no buffer is used
 - ja: |-
-    直前の操作が成功していればレコード領域を返す。振る舞いの記録で、READに失敗したときのレコード領域を記録しないために使う。
-  en: |-
-    Returns the record area if the last operation succeeded. Used so that behavior recording does not record the record area after a failed READ.
-- ja: |-
-    直前の操作が成功していればレコード領域、失敗していればnull
-  en: |-
-    the record area if the last operation succeeded, or null if it failed
-- ja: |-
     ファイルを指定したモードで開き、ロックを取得する。{@code LINAGE}句がある場合はその値を検査し、順編成と行順編成のファイルでは入出力バッファを準備する。
   en: |-
     Opens the file in the specified mode and acquires a lock. If there is a {@code LINAGE} clause,
@@ -1075,6 +1067,14 @@
     {@code READ}のオプション（{@code COB_READ_*}の論理和）
   en: |-
     the {@code READ} options (bitwise OR of {@code COB_READ_*})
+- ja: |-
+    直前の操作が成功していればレコード領域を返す。振る舞いの記録で、READに失敗したときのレコード領域を記録しないために使う。
+  en: |-
+    Returns the record area if the last operation succeeded. Used so that behavior recording does not record the record area after a failed READ.
+- ja: |-
+    直前の操作が成功していればレコード領域、失敗していればnull
+  en: |-
+    the record area if the last operation succeeded, or null if it failed
 - ja: |-
     キーを指定せずに順次読み込みで{@code READ}文を実行する。
   en: |-
