@@ -12,7 +12,7 @@ plugins {
     id("java")
     id("com.vanniktech.maven.publish") version "0.37.0"
     pmd
-    id("com.github.spotbugs") version "6.5.13"
+    id("com.github.spotbugs") version "6.5.15"
     jacoco
     id("org.cyclonedx.bom") version "3.6.1"
 }
