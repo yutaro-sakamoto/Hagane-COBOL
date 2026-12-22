@@ -3,6 +3,197 @@
 # Fill in `en` for each `ja`. Do not edit `ja` by hand:
 # it must match the Japanese text in the source file.
 - ja: |-
-    TODO: 準備中
+    {@code SORT}/{@code MERGE}文で使用する整列ファイル1つ分の作業状態を保持するクラス。
   en: |-
-    TODO: Not documented yet.
+    Holds the working state of one sort file used by a {@code SORT}/{@code MERGE} statement.
+- ja: |-
+    4本のメモリ上のキューと4つの一時ファイルの管理領域を確保して、作業状態を初期化する。
+  en: |-
+    Initializes the working state by allocating four in-memory queues and the management areas of four
+    temporary files.
+- ja: |-
+    この作業状態を使う整列ファイルを取得する。
+  en: |-
+    Returns the sort file that uses this working state.
+- ja: |-
+    整列ファイル
+  en: |-
+    sort file
+- ja: |-
+    この作業状態を使う整列ファイルを設定する。
+  en: |-
+    Sets the sort file that uses this working state.
+- ja: |-
+    再利用できる空きレコード要素のリストの先頭を取得する。
+  en: |-
+    Returns the head of the list of free record elements that can be reused.
+- ja: |-
+    空きレコード要素のリストの先頭。無ければnull
+  en: |-
+    head of the list of free record elements, or null if there is none
+- ja: |-
+    再利用できる空きレコード要素のリストの先頭を設定する。
+  en: |-
+    Sets the head of the list of free record elements that can be reused.
+- ja: |-
+    特殊レジスタ{@code SORT-RETURN}の格納領域を取得する。
+  en: |-
+    Returns the storage of the special register {@code SORT-RETURN}.
+- ja: |-
+    {@code SORT-RETURN}の格納領域
+  en: |-
+    storage of {@code SORT-RETURN}
+- ja: |-
+    特殊レジスタ{@code SORT-RETURN}の格納領域を設定する。
+  en: |-
+    Sets the storage of the special register {@code SORT-RETURN}.
+- ja: |-
+    整列ファイルのファイル状態を格納するデータ項目を取得する。
+  en: |-
+    Returns the data item that stores the file status of the sort file.
+- ja: |-
+    ファイル状態を格納するデータ項目
+  en: |-
+    data item that stores the file status
+- ja: |-
+    整列ファイルのファイル状態を格納するデータ項目を設定する。
+  en: |-
+    Sets the data item that stores the file status of the sort file.
+- ja: |-
+    次に投入するレコードに付ける通し番号を取得する。<br>
+    通し番号は、キーが等しいレコードを投入順に並べるために使う。
+  en: |-
+    Returns the sequence number given to the next submitted record.<br>
+    The sequence number is used to keep records with equal keys in the order they were submitted.
+- ja: |-
+    次に付ける通し番号
+  en: |-
+    next sequence number
+- ja: |-
+    次に投入するレコードに付ける通し番号を設定する。<br>
+    通し番号は、キーが等しいレコードを投入順に並べるために使う。
+  en: |-
+    Sets the sequence number given to the next submitted record.<br>
+    The sequence number is used to keep records with equal keys in the order they were submitted.
+- ja: |-
+    レコードの取り出しを始めたかどうかを取得する。
+  en: |-
+    Returns whether retrieval of records has started.
+- ja: |-
+    取り出しを始めていれば0以外
+  en: |-
+    non-zero if retrieval has started
+- ja: |-
+    レコードの取り出しを始めたかどうかを設定する。
+  en: |-
+    Sets whether retrieval of records has started.
+- ja: |-
+    一時ファイルを使用しているかどうかを取得する。
+  en: |-
+    Returns whether temporary files are used.
+- ja: |-
+    一時ファイルを使用していれば0以外
+  en: |-
+    non-zero if temporary files are used
+- ja: |-
+    一時ファイルを使用しているかどうかを設定する。
+  en: |-
+    Sets whether temporary files are used.
+- ja: |-
+    レコードの長さ（バイト数）を取得する。
+  en: |-
+    Returns the length of a record (in bytes).
+- ja: |-
+    レコードの長さ
+  en: |-
+    length of a record
+- ja: |-
+    レコードの長さ（バイト数）を設定する。
+  en: |-
+    Sets the length of a record (in bytes).
+- ja: |-
+    レコードの長さに通し番号の8バイトを加えた長さを取得する。
+  en: |-
+    Returns the length of a record plus the 8 bytes of the sequence number.
+- ja: |-
+    レコードと通し番号の長さ
+  en: |-
+    length of a record plus the sequence number
+- ja: |-
+    レコードの長さに通し番号の8バイトを加えた長さを設定する。
+  en: |-
+    Sets the length of a record plus the 8 bytes of the sequence number.
+- ja: |-
+    一時ファイルに書き出す1件の長さ（区切りの1バイト、通し番号の8バイト、レコードの合計）を取得する。
+  en: |-
+    Returns the length of one entry written to a temporary file (the sum of the 1-byte separator, the 8-byte
+    sequence number, and the record).
+- ja: |-
+    一時ファイルに書き出す1件の長さ
+  en: |-
+    length of one entry written to a temporary file
+- ja: |-
+    一時ファイルに書き出す1件の長さ（区切りの1バイト、通し番号の8バイト、レコードの合計）を設定する。
+  en: |-
+    Sets the length of one entry written to a temporary file (the sum of the 1-byte separator, the 8-byte
+    sequence number, and the record).
+- ja: |-
+    メモリ上のキューに保持するレコード数の上限を取得する。
+  en: |-
+    Returns the maximum number of records held in the in-memory queues.
+- ja: |-
+    保持するレコード数の上限
+  en: |-
+    maximum number of records held
+- ja: |-
+    メモリ上のキューに保持するレコード数の上限を設定する。
+  en: |-
+    Sets the maximum number of records held in the in-memory queues.
+- ja: |-
+    次にレコードのブロックを書き出す一時ファイルの番号を取得する。
+  en: |-
+    Returns the number of the temporary file to which the next block of records is written.
+- ja: |-
+    書き出し先の一時ファイルの番号
+  en: |-
+    number of the temporary file to write to
+- ja: |-
+    次にレコードのブロックを書き出す一時ファイルの番号を設定する。
+  en: |-
+    Sets the number of the temporary file to which the next block of records is written.
+- ja: |-
+    レコードを取り出すキュー（一時ファイルを使う場合はその番号）を取得する。
+  en: |-
+    Returns the queue from which records are retrieved (its number when temporary files are used).
+- ja: |-
+    取り出し元のキューの番号
+  en: |-
+    number of the queue to retrieve from
+- ja: |-
+    レコードを取り出すキュー（一時ファイルを使う場合はその番号）を設定する。
+  en: |-
+    Sets the queue from which records are retrieved (its number when temporary files are used).
+- ja: |-
+    メモリ上でレコードを併合する4本のキューを取得する。
+  en: |-
+    Returns the four queues in which records are merged in memory.
+- ja: |-
+    4本のキューの配列
+  en: |-
+    array of the four queues
+- ja: |-
+    メモリ上でレコードを併合する4本のキューを設定する。
+  en: |-
+    Sets the four queues in which records are merged in memory.
+- ja: |-
+    レコードのブロックを書き出す4つの一時ファイルを取得する。
+  en: |-
+    Returns the four temporary files to which blocks of records are written.
+- ja: |-
+    4つの一時ファイルの配列
+  en: |-
+    array of the four temporary files
+- ja: |-
+    レコードのブロックを書き出す4つの一時ファイルを設定する。
+  en: |-
+    Sets the four temporary files to which blocks of records are written.

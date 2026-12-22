@@ -18,67 +18,69 @@
  */
 package org.haganecobol.libcobj.file;
 
-/** TODO: 準備中 */
+/** 整列処理でメモリ上に保持するレコードのキュー（{@link CobolItem}の連結リスト）。<br>
+ * 現在は{@link CobolFileSort}がJavaの標準ライブラリで整列するため使用していない。
+ */
 class MemoryStruct {
     private CobolItem first;
     private CobolItem last;
     private int count;
 
-    /** TODO: 準備中 */
+    /** 空のキューを作成する。 */
     MemoryStruct() {
         this.first = null;
         this.last = null;
     }
 
     /**
-     * TODO: 準備中
+     * キューの先頭の要素を取得する。
      *
-     * @return TODO: 準備中
+     * @return 先頭の要素。キューが空の場合はnull
      */
     CobolItem getFirst() {
         return first;
     }
 
     /**
-     * TODO: 準備中
+     * キューの先頭の要素を設定する。
      *
-     * @param first TODO: 準備中
+     * @param first 先頭の要素
      */
     void setFirst(CobolItem first) {
         this.first = first;
     }
 
     /**
-     * TODO: 準備中
+     * キューの末尾の要素を取得する。
      *
-     * @return TODO: 準備中
+     * @return 末尾の要素
      */
     CobolItem getLast() {
         return last;
     }
 
     /**
-     * TODO: 準備中
+     * キューの末尾の要素を設定する。
      *
-     * @param last TODO: 準備中
+     * @param last 末尾の要素
      */
     void setLast(CobolItem last) {
         this.last = last;
     }
 
     /**
-     * TODO: 準備中
+     * キューに含まれる要素の数を取得する。
      *
-     * @return TODO: 準備中
+     * @return 要素の数
      */
     int getCount() {
         return count;
     }
 
     /**
-     * TODO: 準備中
+     * キューに含まれる要素の数を設定する。
      *
-     * @param count TODO: 準備中
+     * @param count 要素の数
      */
     void setCount(int count) {
         this.count = count;

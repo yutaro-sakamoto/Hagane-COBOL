@@ -18,42 +18,45 @@
  */
 package org.haganecobol.libcobj.file;
 
-/** TODO: 準備中 */
+/**
+ * 整列処理がメモリに収まらないときに使う作業ファイルと、そこに書き出した整列済みブロックの数を保持するクラス。<br>
+ * 現在は{@link CobolFileSort}がJavaの標準ライブラリで整列するため使用していない。
+ */
 class FileStruct {
     private FileIO fp;
     private int count;
 
     /**
-     * TODO: 準備中
+     * 作業ファイルを取得する。
      *
-     * @return TODO: 準備中
+     * @return 作業ファイル。まだ作成していない場合はnull
      */
     FileIO getFp() {
         return fp;
     }
 
     /**
-     * TODO: 準備中
+     * 作業ファイルを設定する。
      *
-     * @param fp TODO: 準備中
+     * @param fp 作業ファイル
      */
     void setFp(FileIO fp) {
         this.fp = fp;
     }
 
     /**
-     * TODO: 準備中
+     * 作業ファイルに書き出した整列済みブロックの数を取得する。
      *
-     * @return TODO: 準備中
+     * @return 整列済みブロックの数
      */
     int getCount() {
         return count;
     }
 
     /**
-     * TODO: 準備中
+     * 作業ファイルに書き出した整列済みブロックの数を設定する。
      *
-     * @param count TODO: 準備中
+     * @param count 整列済みブロックの数
      */
     void setCount(int count) {
         this.count = count;

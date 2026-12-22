@@ -21,7 +21,7 @@ package org.haganecobol.libcobj.file;
 import org.haganecobol.libcobj.data.AbstractCobolField;
 import org.haganecobol.libcobj.data.CobolDataStorage;
 
-/** TODO: 準備中 */
+/** {@code SORT}/{@code MERGE}文で使用する整列ファイル1つ分の作業状態を保持するクラス。 */
 class CobolSort {
     private CobolFile pointer;
     private CobolItem empty;
@@ -39,7 +39,7 @@ class CobolSort {
     private MemoryStruct[] queue = new MemoryStruct[4];
     private FileStruct[] file = new FileStruct[4];
 
-    /** TODO: 準備中 */
+    /** 4本のメモリ上のキューと4つの一時ファイルの管理領域を確保して、作業状態を初期化する。 */
     CobolSort() {
         for (int i = 0; i < 4; ++i) {
             this.queue[i] = new MemoryStruct();
@@ -48,270 +48,272 @@ class CobolSort {
     }
 
     /**
-     * TODO: 準備中
+     * この作業状態を使う整列ファイルを取得する。
      *
-     * @return TODO: 準備中
+     * @return 整列ファイル
      */
     CobolFile getPointer() {
         return pointer;
     }
 
     /**
-     * TODO: 準備中
+     * この作業状態を使う整列ファイルを設定する。
      *
-     * @param pointer TODO: 準備中
+     * @param pointer 整列ファイル
      */
     void setPointer(CobolFile pointer) {
         this.pointer = pointer;
     }
 
     /**
-     * TODO: 準備中
+     * 再利用できる空きレコード要素のリストの先頭を取得する。
      *
-     * @return TODO: 準備中
+     * @return 空きレコード要素のリストの先頭。無ければnull
      */
     CobolItem getEmpty() {
         return empty;
     }
 
     /**
-     * TODO: 準備中
+     * 再利用できる空きレコード要素のリストの先頭を設定する。
      *
-     * @param empty TODO: 準備中
+     * @param empty 空きレコード要素のリストの先頭。無ければnull
      */
     void setEmpty(CobolItem empty) {
         this.empty = empty;
     }
 
     /**
-     * TODO: 準備中
+     * 特殊レジスタ{@code SORT-RETURN}の格納領域を取得する。
      *
-     * @return TODO: 準備中
+     * @return {@code SORT-RETURN}の格納領域
      */
     CobolDataStorage getSortReturn() {
         return sortReturn;
     }
 
     /**
-     * TODO: 準備中
+     * 特殊レジスタ{@code SORT-RETURN}の格納領域を設定する。
      *
-     * @param sortReturn TODO: 準備中
+     * @param sortReturn {@code SORT-RETURN}の格納領域
      */
     void setSortReturn(CobolDataStorage sortReturn) {
         this.sortReturn = sortReturn;
     }
 
     /**
-     * TODO: 準備中
+     * 整列ファイルのファイル状態を格納するデータ項目を取得する。
      *
-     * @return TODO: 準備中
+     * @return ファイル状態を格納するデータ項目
      */
     AbstractCobolField getFnstatus() {
         return fnstatus;
     }
 
     /**
-     * TODO: 準備中
+     * 整列ファイルのファイル状態を格納するデータ項目を設定する。
      *
-     * @param fnstatus TODO: 準備中
+     * @param fnstatus ファイル状態を格納するデータ項目
      */
     void setFnstatus(AbstractCobolField fnstatus) {
         this.fnstatus = fnstatus;
     }
 
     /**
-     * TODO: 準備中
+     * 次に投入するレコードに付ける通し番号を取得する。<br>
+     * 通し番号は、キーが等しいレコードを投入順に並べるために使う。
      *
-     * @return TODO: 準備中
+     * @return 次に付ける通し番号
      */
     int getUnique() {
         return unique;
     }
 
     /**
-     * TODO: 準備中
+     * 次に投入するレコードに付ける通し番号を設定する。<br>
+     * 通し番号は、キーが等しいレコードを投入順に並べるために使う。
      *
-     * @param unique TODO: 準備中
+     * @param unique 次に付ける通し番号
      */
     void setUnique(int unique) {
         this.unique = unique;
     }
 
     /**
-     * TODO: 準備中
+     * レコードの取り出しを始めたかどうかを取得する。
      *
-     * @return TODO: 準備中
+     * @return 取り出しを始めていれば0以外
      */
     int getRetrieving() {
         return retrieving;
     }
 
     /**
-     * TODO: 準備中
+     * レコードの取り出しを始めたかどうかを設定する。
      *
-     * @param retrieving TODO: 準備中
+     * @param retrieving 取り出しを始めていれば0以外
      */
     void setRetrieving(int retrieving) {
         this.retrieving = retrieving;
     }
 
     /**
-     * TODO: 準備中
+     * 一時ファイルを使用しているかどうかを取得する。
      *
-     * @return TODO: 準備中
+     * @return 一時ファイルを使用していれば0以外
      */
     int getFilesUsed() {
         return filesUsed;
     }
 
     /**
-     * TODO: 準備中
+     * 一時ファイルを使用しているかどうかを設定する。
      *
-     * @param filesUsed TODO: 準備中
+     * @param filesUsed 一時ファイルを使用していれば0以外
      */
     void setFilesUsed(int filesUsed) {
         this.filesUsed = filesUsed;
     }
 
     /**
-     * TODO: 準備中
+     * レコードの長さ（バイト数）を取得する。
      *
-     * @return TODO: 準備中
+     * @return レコードの長さ
      */
     int getSize() {
         return size;
     }
 
     /**
-     * TODO: 準備中
+     * レコードの長さ（バイト数）を設定する。
      *
-     * @param size TODO: 準備中
+     * @param size レコードの長さ
      */
     void setSize(int size) {
         this.size = size;
     }
 
     /**
-     * TODO: 準備中
+     * レコードの長さに通し番号の8バイトを加えた長さを取得する。
      *
-     * @return TODO: 準備中
+     * @return レコードと通し番号の長さ
      */
     int getrSize() {
         return rSize;
     }
 
     /**
-     * TODO: 準備中
+     * レコードの長さに通し番号の8バイトを加えた長さを設定する。
      *
-     * @param rSize TODO: 準備中
+     * @param rSize レコードと通し番号の長さ
      */
     void setrSize(int rSize) {
         this.rSize = rSize;
     }
 
     /**
-     * TODO: 準備中
+     * 一時ファイルに書き出す1件の長さ（区切りの1バイト、通し番号の8バイト、レコードの合計）を取得する。
      *
-     * @return TODO: 準備中
+     * @return 一時ファイルに書き出す1件の長さ
      */
     int getwSize() {
         return wSize;
     }
 
     /**
-     * TODO: 準備中
+     * 一時ファイルに書き出す1件の長さ（区切りの1バイト、通し番号の8バイト、レコードの合計）を設定する。
      *
-     * @param wSize TODO: 準備中
+     * @param wSize 一時ファイルに書き出す1件の長さ
      */
     void setwSize(int wSize) {
         this.wSize = wSize;
     }
 
     /**
-     * TODO: 準備中
+     * メモリ上のキューに保持するレコード数の上限を取得する。
      *
-     * @return TODO: 準備中
+     * @return 保持するレコード数の上限
      */
     int getMemory() {
         return memory;
     }
 
     /**
-     * TODO: 準備中
+     * メモリ上のキューに保持するレコード数の上限を設定する。
      *
-     * @param memory TODO: 準備中
+     * @param memory 保持するレコード数の上限
      */
     void setMemory(int memory) {
         this.memory = memory;
     }
 
     /**
-     * TODO: 準備中
+     * 次にレコードのブロックを書き出す一時ファイルの番号を取得する。
      *
-     * @return TODO: 準備中
+     * @return 書き出し先の一時ファイルの番号
      */
     int getDestinationFile() {
         return destinationFile;
     }
 
     /**
-     * TODO: 準備中
+     * 次にレコードのブロックを書き出す一時ファイルの番号を設定する。
      *
-     * @param destinationFile TODO: 準備中
+     * @param destinationFile 書き出し先の一時ファイルの番号
      */
     void setDestinationFile(int destinationFile) {
         this.destinationFile = destinationFile;
     }
 
     /**
-     * TODO: 準備中
+     * レコードを取り出すキュー（一時ファイルを使う場合はその番号）を取得する。
      *
-     * @return TODO: 準備中
+     * @return 取り出し元のキューの番号
      */
     int getRetrievalQueue() {
         return retrievalQueue;
     }
 
     /**
-     * TODO: 準備中
+     * レコードを取り出すキュー（一時ファイルを使う場合はその番号）を設定する。
      *
-     * @param retrievalQueue TODO: 準備中
+     * @param retrievalQueue 取り出し元のキューの番号
      */
     void setRetrievalQueue(int retrievalQueue) {
         this.retrievalQueue = retrievalQueue;
     }
 
     /**
-     * TODO: 準備中
+     * メモリ上でレコードを併合する4本のキューを取得する。
      *
-     * @return TODO: 準備中
+     * @return 4本のキューの配列
      */
     MemoryStruct[] getQueue() {
         return queue;
     }
 
     /**
-     * TODO: 準備中
+     * メモリ上でレコードを併合する4本のキューを設定する。
      *
-     * @param queue TODO: 準備中
+     * @param queue 4本のキューの配列
      */
     void setQueue(MemoryStruct[] queue) {
         this.queue = queue;
     }
 
     /**
-     * TODO: 準備中
+     * レコードのブロックを書き出す4つの一時ファイルを取得する。
      *
-     * @return TODO: 準備中
+     * @return 4つの一時ファイルの配列
      */
     FileStruct[] getFile() {
         return file;
     }
 
     /**
-     * TODO: 準備中
+     * レコードのブロックを書き出す4つの一時ファイルを設定する。
      *
-     * @param file TODO: 準備中
+     * @param file 4つの一時ファイルの配列
      */
     void setFile(FileStruct[] file) {
         this.file = file;
