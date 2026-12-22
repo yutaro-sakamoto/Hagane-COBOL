@@ -262,7 +262,7 @@ public class CobolResolve {
         }
 
         s = CobolUtil.getEnv("COB_LIBRARY_PATH");
-        if (s == null || s.equals("")) {
+        if (s == null || s.isEmpty()) {
             buf = "." + System.getProperty("path.separator") + CobolConstant.COB_LIBRARY_PATH;
         } else {
             buf =
@@ -550,7 +550,7 @@ public class CobolResolve {
      * @throws CobolStopRunException プログラム名がnullまたは空文字列の場合にスローされる
      */
     public static void fieldCancel(AbstractCobolField f) throws CobolStopRunException {
-        CobolResolve.cobCancel(f.fieldToString());
+        cobCancel(f.fieldToString());
     }
 
     /**
@@ -560,7 +560,7 @@ public class CobolResolve {
      * @throws CobolStopRunException プログラム名がnullまたは空文字列の場合にスローされる
      */
     public static void cobCancel(String name) throws CobolStopRunException {
-        if (name == null || name.equals("")) {
+        if (name == null || name.isEmpty()) {
             // TODO cob_runtime_errorの実装
             CobolStopRunException.stopRunAndThrow(1);
         }
@@ -611,7 +611,7 @@ public class CobolResolve {
         String programName = p.getName();
         if (programName != null) {
             try {
-                CobolResolve.cobCancel(programName);
+                cobCancel(programName);
             } catch (CobolStopRunException e) {
                 return;
             }

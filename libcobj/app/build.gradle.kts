@@ -191,8 +191,7 @@ tasks {
     named("pmdJavadocI18nTest") { enabled = false }
     named("spotbugsJavadocI18nTest") { enabled = false }
     // Every source set, not only the main one: the tests also run on Java 11
-    // (see testJavaHome below), and PMD 6 cannot read the class files of newer
-    // Java versions (it skips the sources and still succeeds).
+    // (see testJavaHome below).
     withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
         // libcobj.jar runs on Java 11 and later. Gradle and its plugins need a
@@ -236,9 +235,8 @@ configurations {
 }
 
 pmd {
-    // The default changes with the Gradle version: 9.x uses PMD 7, whose rules
-    // report violations in the existing code that PMD 6 does not.
-    toolVersion = "6.55.0"
+    // Set explicitly, so that upgrading Gradle does not change the rules.
+    toolVersion = "7.30.0"
     isConsoleOutput = true
     ruleSets = listOf()
     ruleSetFiles = files("${rootDir}/config/pmdRuleSet.xml")

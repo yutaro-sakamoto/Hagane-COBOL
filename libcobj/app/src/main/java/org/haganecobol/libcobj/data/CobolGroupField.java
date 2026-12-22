@@ -42,7 +42,7 @@ public class CobolGroupField extends AbstractCobolField {
 
     @Override
     public String getString() {
-        return new String(dataStorage.getData(), AbstractCobolField.charSetSJIS);
+        return new String(dataStorage.getData(), charSetSJIS);
     }
 
     @Override
@@ -84,7 +84,7 @@ public class CobolGroupField extends AbstractCobolField {
     @Override
     public void moveFrom(String string) {
         byte[] bytes;
-        bytes = string.getBytes(AbstractCobolField.charSetSJIS);
+        bytes = string.getBytes(charSetSJIS);
 
         this.moveFrom(bytes);
     }

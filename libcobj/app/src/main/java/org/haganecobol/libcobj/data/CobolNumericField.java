@@ -142,7 +142,7 @@ public class CobolNumericField extends AbstractCobolField {
                 x -= (x >= 0x70) ? 0x70 : 0x30;
                 val = val * 10 + x;
             }
-            val *= AbstractCobolField.cobExp10[-scale];
+            val *= cobExp10[-scale];
         } else {
             size -= scale;
             for (; i < size; ++i) {
@@ -162,7 +162,7 @@ public class CobolNumericField extends AbstractCobolField {
 
     @Override
     public void setDecimal(BigDecimal decimal) {
-        byte[] decimalBytes = decimal.toPlainString().getBytes(AbstractCobolField.charSetSJIS);
+        byte[] decimalBytes = decimal.toPlainString().getBytes(charSetSJIS);
         int length = Math.min(this.size, decimalBytes.length);
 
         for (int i = 0; i < length; ++i) {
@@ -426,7 +426,7 @@ public class CobolNumericField extends AbstractCobolField {
             }
         }
 
-        byte[] picBytes = field.getAttribute().getPic().getBytes(AbstractCobolField.charSetSJIS);
+        byte[] picBytes = field.getAttribute().getPic().getBytes(charSetSJIS);
         int count = 0;
         if (scale == 0) {
             for (int p1 = 0; p1 < picBytes.length; p1 += 5) {
@@ -587,7 +587,7 @@ public class CobolNumericField extends AbstractCobolField {
 
     @Override
     public void moveFrom(String string) {
-        this.dataStorage.setData(string.getBytes(AbstractCobolField.charSetSJIS));
+        this.dataStorage.setData(string.getBytes(charSetSJIS));
     }
 
     @Override

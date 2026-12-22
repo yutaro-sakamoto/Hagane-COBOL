@@ -90,7 +90,7 @@ class SqlCATest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetState_ShortString() {
         SqlCA.setState(sqlca, "AB");
         byte[] stateBytes = sqlca.getByteArray(128, 5);
@@ -104,7 +104,7 @@ class SqlCATest {
     // ---------- setErrmc / clearErrmc ----------
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetErrmc_ShortMessage() {
         SqlCA.setErrmc(sqlca, "hello");
         short len = ByteBuffer.wrap(sqlca.getByteArray(16, 2)).getShort();
@@ -131,7 +131,7 @@ class SqlCATest {
 
     /** SQLERRMC は (COBOL フィールドの読み出しと同じ) SHIFT-JIS でエンコードされること。 */
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetErrmc_JapaneseEncodedAsShiftJis() {
         java.nio.charset.Charset sjis = java.nio.charset.Charset.forName("SHIFT-JIS");
         String message = "エラー発生";
@@ -145,7 +145,7 @@ class SqlCATest {
 
     /** 70 バイト超の切り詰めで多バイト文字を途中分割しないこと。 */
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetErrmc_MultibyteTruncationDoesNotSplit() {
         java.nio.charset.Charset sjis = java.nio.charset.Charset.forName("SHIFT-JIS");
         // "A"(1 バイト) + "あ"(2 バイト)×40 = 81 バイト。70 バイトで素朴に切ると
@@ -183,7 +183,7 @@ class SqlCATest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testClearErrmc() {
         SqlCA.setErrmc(sqlca, "some error");
         SqlCA.clearErrmc(sqlca);
@@ -201,7 +201,7 @@ class SqlCATest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetSuccessKeepErrmc() {
         // SQLERRMC のバイト列は保持しつつ、SQLCODE=0 / SQLSTATE=00000 / SQLERRML=0 にする。
         SqlCA.setErrmc(sqlca, "stale");
@@ -218,7 +218,7 @@ class SqlCATest {
     // ---------- setErrd ----------
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetErrd_AllIndices() {
         for (int i = 0; i < 6; i++) {
             SqlCA.setErrd(sqlca, i, (i + 1) * 100);
@@ -267,7 +267,7 @@ class SqlCATest {
     // ---------- setSuccess ----------
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetSuccess() {
         SqlCA.setError(sqlca, -400, "08001", "connection error");
         SqlCA.setSuccess(sqlca);
@@ -287,7 +287,7 @@ class SqlCATest {
     // ---------- setError ----------
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetError() {
         SqlCA.setError(sqlca, -402, "08001", "conn refused");
         assertEquals(-402, SqlCA.getCode(sqlca), "SQLCODE should be -402");

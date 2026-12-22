@@ -93,7 +93,7 @@ public class CobolAlphanumericEditedField extends AbstractCobolField {
                     newSrc.moveFrom(src1);
                     this.moveFrom(newSrc);
                 } else {
-                    CobolAlphanumericEditedField.moveAlphanumToEdited(this, src1);
+                    moveAlphanumToEdited(this, src1);
                 }
                 break;
             case CobolFieldAttribute.COB_TYPE_NUMERIC_PACKED:
@@ -106,7 +106,7 @@ public class CobolAlphanumericEditedField extends AbstractCobolField {
                 CobolAlphanumericField.moveAlphanumToAlphanum(this, src1);
                 break;
             default:
-                CobolAlphanumericEditedField.moveAlphanumToEdited(this, src1);
+                moveAlphanumToEdited(this, src1);
                 break;
         }
     }
@@ -124,7 +124,7 @@ public class CobolAlphanumericEditedField extends AbstractCobolField {
         int max = src.getFieldSize();
         int srcp = src.getFirstDataIndex();
         int dstp = 0;
-        byte[] picBytes = dst.getAttribute().getPic().getBytes(AbstractCobolField.charSetSJIS);
+        byte[] picBytes = dst.getAttribute().getPic().getBytes(charSetSJIS);
         final int sizeOfInt = 4;
 
         for (int p = 0; p < picBytes.length; ) {

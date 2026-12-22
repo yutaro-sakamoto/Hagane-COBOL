@@ -1542,7 +1542,7 @@ public class CobolIntrinsic {
         d1.setField(basemin);
         d2.setField(basemax);
         d1.add(d2);
-        d2 = new CobolDecimal(new BigDecimal(2), 0);
+        d2 = new CobolDecimal(BigDecimal.valueOf(2), 0);
         try {
             d1.div(d2);
             d1.getField(currField(), 0);
@@ -1584,7 +1584,7 @@ public class CobolIntrinsic {
             d1.setField(fieldAlloc[i]);
             d2.setField(fieldAlloc[i - 1]);
             d1.add(d2);
-            d2 = new CobolDecimal(new BigDecimal(2), 0);
+            d2 = new CobolDecimal(BigDecimal.valueOf(2), 0);
             try {
                 d1.div(d2);
                 d1.getField(currField(), 0);
