@@ -26,9 +26,10 @@ ARG configure_args=""
 SHELL ["/bin/bash", "-c"]
 
 # install build dependencies (configure needs the EUC-JP converter of
-# glibc-gconv-extra to detect a working iconv)
+# glibc-gconv-extra to detect a working iconv; Gradle needs JDK 17 or later
+# to build libcobj, which still runs on the Java 11 of the runtime stage)
 RUN microdnf update -y && \
-    microdnf install -y gcc make bison flex m4 automake autoconf diffutils gettext glibc-gconv-extra java-11-openjdk-devel tar gzip && \
+    microdnf install -y gcc make bison flex m4 automake autoconf diffutils gettext glibc-gconv-extra java-21-openjdk-devel tar gzip && \
     microdnf clean all
 
 # build and install Hagane COBOL (EXEC SQL support is included)

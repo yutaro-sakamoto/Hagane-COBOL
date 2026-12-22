@@ -39,7 +39,8 @@
 #   TEST_ALL_STRICT     1にすると、SKIPになったタスクも失敗として数える
 #   TEST_ALL_PG_BIN     initdb/pg_ctlのあるディレクトリ (既定: PATHか/usr/lib/postgresql/*/bin)
 #   TEST_ALL_TEST_JAVA_HOME  テスト(test/nist/esql/unit)だけを別のJDKで動かす。
-#                       CIはテストをJava 11で動かしている
+#                       CIはテストをJava 11で動かしている。unitでもGradle自体は
+#                       JAVA_HOMEのJDK(17以降)で動き、テストのJVMだけが替わる
 #   TEST_ALL_TASK_DEFS  タスク定義を差し替えるファイル。define_tasksの代わりにこれを読み込む
 #                       (ci-tests/のテストで、スケジューラを本物のビルドなしに動かすためのもの)
 
@@ -196,8 +197,19 @@ do_unit_test() {
     echo "Docker not found (the Testcontainers tests need it)"
     return $SKIP
   fi
-  use_test_java || return 1
-  cd "$(tree_dir unit)/libcobj" && ./gradlew test
+  # Gradleの実行にはJDK 17以降が要るので、JAVA_HOMEは切り替えず、
+  # テストのJVMだけをTEST_ALL_TEST_JAVA_HOMEにする (build.gradle.ktsのtestJavaHome)
+  local args=()
+  if [ -n "$TEST_JAVA_HOME" ]; then
+    [ -x "$TEST_JAVA_HOME/bin/java" ] || {
+      echo "no bin/java in TEST_ALL_TEST_JAVA_HOME=$TEST_JAVA_HOME"
+      return 1
+    }
+    env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS \
+      "$TEST_JAVA_HOME/bin/java" -version 2>&1 | head -n 1
+    args+=("-PtestJavaHome=$TEST_JAVA_HOME")
+  fi
+  cd "$(tree_dir unit)/libcobj" && ./gradlew test ${args[@]+"${args[@]}"}
 }
 
 # do_autotest 文字コード スイート [K N]

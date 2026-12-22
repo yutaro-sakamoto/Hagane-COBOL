@@ -42,6 +42,7 @@ It copies the work tree (including uncommitted changes) to `.test-all/`, builds 
 
 Running all tasks takes a long time: run the tasks related to your change and leave the full set to CI. See `./test-all -h` for all options.
 The logs are in `.test-all/logs/`. The ESQL tests need the PostgreSQL server binaries (`initdb`, `pg_ctl`), and `unit:libcobj` needs Docker; without them, these tasks are skipped.
+test-all builds Hagane COBOL and runs Gradle with the JDK of `JAVA_HOME` (or `PATH`), which must be JDK 17 or later. To run the tests on another Java, as CI does with Java 11, set `TEST_ALL_TEST_JAVA_HOME` to its home directory: it only switches the JVM that runs the tests, including the unit tests of `unit:libcobj`, while Gradle itself keeps running on the JDK 17+.
 
 The Linux CI jobs run in container images built from [`ci/images/`](ci/images). To add a package, change `install-deps.sh` there; see [ci/images/README.md](ci/images/README.md).
 On Windows, the tests run with [`win/run-tests.sh`](win/run-tests.sh); see [tests/README.md](tests/README.md#running-tests-on-windows).
