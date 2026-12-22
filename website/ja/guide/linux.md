@@ -1,11 +1,13 @@
 # Linuxへのインストール
 
+Hagane COBOLのビルドにはJDK 17以降が必要です。`libcobj.jar`と変換したプログラムは、Java 11以降で動作します。
+
 Hagane COBOLは、下記の環境でテストされています。
 
-| OS | JDK |
-| -- | -- |
-| Ubuntu 26.04 | OpenJDK 21 |
-| AlmaLinux 9 | OpenJDK 11 |
+| OS | JDK (ビルド) | Java (実行) |
+| -- | -- | -- |
+| Ubuntu 26.04 | OpenJDK 21 | 11 |
+| AlmaLinux 9 | OpenJDK 21 | 11 |
 
 ## 1. 依存パッケージのインストール
 
@@ -18,7 +20,7 @@ sudo apt-get install -y default-jdk build-essential bison flex gettext texinfo l
 
 ```bash [AlmaLinux]
 sudo dnf -y update
-sudo dnf install -y java-11-openjdk-devel gcc make bison flex automake autoconf diffutils gettext glibc-gconv-extra
+sudo dnf install -y java-21-openjdk-devel gcc make bison flex automake autoconf diffutils gettext glibc-gconv-extra
 ```
 
 :::

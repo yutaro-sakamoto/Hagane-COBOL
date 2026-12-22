@@ -1,12 +1,13 @@
 # Windowsへのインストール
 
 Windowsでは、Visual Studioで`cobj.exe`を、JDKで`libcobj.jar`をビルドします。
-OpenJDK 21でテストされています。
+`libcobj.jar`のビルドにはJDK 17以降が必要で、`libcobj.jar`と変換したプログラムはJava 11以降で動作します。
+OpenJDK 21でビルドし、変換したプログラムをJava 11で実行してテストしています。
 
 ## 1. ツールの準備
 
 1. [Visual Studio](https://visualstudio.microsoft.com/)を、**C++によるデスクトップ開発**のワークロードを含めてインストールします。
-2. [JDK](https://adoptium.net/)をインストールします。
+2. [JDK](https://adoptium.net/) 17以降をインストールします。
 3. [最新のリリース](https://github.com/yutaro-sakamoto/Hagane-COBOL/releases)のソースコードをダウンロードして展開します。
 
 ## 2. cobj.exeのビルド
