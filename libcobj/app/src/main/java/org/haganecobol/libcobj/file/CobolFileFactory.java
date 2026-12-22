@@ -20,38 +20,43 @@ package org.haganecobol.libcobj.file;
 
 import org.haganecobol.libcobj.data.AbstractCobolField;
 
-/** TODO: 準備中 */
+/**
+ * 生成されたJavaコードが{@link CobolFile}のインスタンスを作るためのファクトリ。
+ */
 public class CobolFileFactory {
 
     /**
-     * TODO: 準備中
+     * ファイル編成に応じた{@link CobolFile}のサブクラスのインスタンスを生成する。順編成は{@link
+     * CobolSequentialFile}、行順編成は{@link CobolLineSequentialFile}、相対編成は{@link
+     * CobolRelativeFile}、索引編成は{@link CobolIndexedFile}を生成し、それ以外（整列併合用ファイル）は{@link
+     * CobolFile}を生成する。引数はそのままコンストラクタに渡す。
      *
-     * @param selectName TODO: 準備中
-     * @param fileStatus TODO: 準備中
-     * @param assign TODO: 準備中
-     * @param record TODO: 準備中
-     * @param recordSize TODO: 準備中
-     * @param recordMin TODO: 準備中
-     * @param recordMax TODO: 準備中
-     * @param nkeys TODO: 準備中
-     * @param keys TODO: 準備中
-     * @param organization TODO: 準備中
-     * @param accessMode TODO: 準備中
-     * @param lockMode TODO: 準備中
-     * @param openMode TODO: 準備中
-     * @param flagOptional TODO: 準備中
-     * @param lastOpenMode TODO: 準備中
-     * @param special TODO: 準備中
-     * @param flagNonexistent TODO: 準備中
-     * @param flagEndOfFile TODO: 準備中
-     * @param flagBeginOfFile TODO: 準備中
-     * @param flagFirstRead TODO: 準備中
-     * @param flagReadDone TODO: 準備中
-     * @param flagSelectFeatures TODO: 準備中
-     * @param flagNeedsNl TODO: 準備中
-     * @param flagNeedsTop TODO: 準備中
-     * @param fileVersion TODO: 準備中
-     * @return TODO: 準備中
+     * @param selectName {@code SELECT}句で指定された名前
+     * @param fileStatus COBOLの{@code FILE STATUS}用ストレージ（2バイトのバッファ）
+     * @param assign 割り当て名（ファイルパス）を保持するフィールド。特殊ファイルではnull
+     * @param record レコード領域を表すフィールド
+     * @param recordSize 可変長レコードの長さを保持するフィールド（{@code DEPENDING ON}の指定が無い場合はnull）
+     * @param recordMin 最小レコード長
+     * @param recordMax 最大レコード長
+     * @param nkeys キーの数（相対編成と索引編成以外では{@code 0}）
+     * @param keys キー記述子の配列（相対編成では要素{@code 0}が相対キー、索引編成では要素{@code 0}が主キー）。キーが無い場合はnull
+     * @param organization ファイル編成（{@code COB_ORG_*}）。生成するクラスの選択に使う
+     * @param accessMode アクセスモード（{@code COB_ACCESS_*}）
+     * @param lockMode ロックモード（{@code COB_LOCK_*}）
+     * @param openMode 初期オープンモード（生成コードは{@code COB_OPEN_CLOSED}を渡す）
+     * @param flagOptional ファイルが{@code OPTIONAL}と宣言されているか
+     * @param lastOpenMode 直近のオープンモード（{@link CobolFile}のコンストラクタでは使用しない）
+     * @param special 特殊ファイルの種類（{@code COB_SPECIAL_*}）
+     * @param flagNonexistent ファイルが現在存在しないと判明しているか
+     * @param flagEndOfFile ファイル終端に達しているか
+     * @param flagBeginOfFile ファイル先頭に位置しているか
+     * @param flagFirstRead 次の読み込みが最初の読み込みか
+     * @param flagReadDone 直前の読み込みが成功したか
+     * @param flagSelectFeatures {@code SELECT}句の機能フラグの論理和（{@code COB_SELECT_*}）
+     * @param flagNeedsNl 末尾の改行の出力が必要か
+     * @param flagNeedsTop {@code LINAGE}の上部余白の出力が必要か
+     * @param fileVersion ファイル形式のバージョン（生成コードは{@code COB_FILE_VERSION}を渡す）
+     * @return 生成したファイルのインスタンス
      */
     public static CobolFile makeCobolFileInstance(
             String selectName,

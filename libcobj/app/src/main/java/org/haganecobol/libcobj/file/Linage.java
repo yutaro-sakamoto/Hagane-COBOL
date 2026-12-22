@@ -20,7 +20,7 @@ package org.haganecobol.libcobj.file;
 
 import org.haganecobol.libcobj.data.AbstractCobolField;
 
-/** TODO: 準備中 */
+/** {@code LINAGE}句を指定したファイルのページ構成（ページ本体、フッティング、上下の余白の行数と{@code LINAGE-COUNTER}）を保持するクラス。 */
 public class Linage {
     private AbstractCobolField linage;
     private AbstractCobolField linageCtr;
@@ -33,162 +33,166 @@ public class Linage {
     private int linBot;
 
     /**
-     * TODO: 準備中
+     * {@code LINAGE}句に指定したページ本体の行数を保持するフィールドを取得する。
      *
-     * @return TODO: 準備中
+     * @return ページ本体の行数を保持するフィールド
      */
     AbstractCobolField getLinage() {
         return linage;
     }
 
     /**
-     * TODO: 準備中
+     * {@code LINAGE}句に指定したページ本体の行数を保持するフィールドを設定する。
      *
-     * @param linage TODO: 準備中
+     * @param linage ページ本体の行数を保持するフィールド
      */
     public void setLinage(AbstractCobolField linage) {
         this.linage = linage;
     }
 
     /**
-     * TODO: 準備中
+     * {@code LINAGE-COUNTER}のフィールドを取得する。
      *
-     * @return TODO: 準備中
+     * @return {@code LINAGE-COUNTER}のフィールド
      */
     AbstractCobolField getLinageCtr() {
         return linageCtr;
     }
 
     /**
-     * TODO: 準備中
+     * {@code LINAGE-COUNTER}のフィールドを設定する。
      *
-     * @param linageCtr TODO: 準備中
+     * @param linageCtr {@code LINAGE-COUNTER}のフィールド
      */
     public void setLinageCtr(AbstractCobolField linageCtr) {
         this.linageCtr = linageCtr;
     }
 
     /**
-     * TODO: 準備中
+     * {@code FOOTING}指定のフッティング領域の開始行を保持するフィールドを取得する。
      *
-     * @return TODO: 準備中
+     * @return フッティング領域の開始行を保持するフィールド。{@code FOOTING}の指定がない場合はnull
      */
     AbstractCobolField getLatfoot() {
         return latfoot;
     }
 
     /**
-     * TODO: 準備中
+     * {@code FOOTING}指定のフッティング領域の開始行を保持するフィールドを設定する。
      *
-     * @param latfoot TODO: 準備中
+     * @param latfoot フッティング領域の開始行を保持するフィールド。{@code FOOTING}の指定がない場合はnull
      */
     public void setLatfoot(AbstractCobolField latfoot) {
         this.latfoot = latfoot;
     }
 
     /**
-     * TODO: 準備中
+     * {@code TOP}指定の上部余白の行数を保持するフィールドを取得する。
      *
-     * @return TODO: 準備中
+     * @return 上部余白の行数を保持するフィールド。{@code TOP}の指定がない場合はnull
      */
     AbstractCobolField getLattop() {
         return lattop;
     }
 
     /**
-     * TODO: 準備中
+     * {@code TOP}指定の上部余白の行数を保持するフィールドを設定する。
      *
-     * @param lattop TODO: 準備中
+     * @param lattop 上部余白の行数を保持するフィールド。{@code TOP}の指定がない場合はnull
      */
     public void setLattop(AbstractCobolField lattop) {
         this.lattop = lattop;
     }
 
     /**
-     * TODO: 準備中
+     * {@code BOTTOM}指定の下部余白の行数を保持するフィールドを取得する。
      *
-     * @return TODO: 準備中
+     * @return 下部余白の行数を保持するフィールド。{@code BOTTOM}の指定がない場合はnull
      */
     AbstractCobolField getLatbot() {
         return latbot;
     }
 
     /**
-     * TODO: 準備中
+     * {@code BOTTOM}指定の下部余白の行数を保持するフィールドを設定する。
      *
-     * @param latbot TODO: 準備中
+     * @param latbot 下部余白の行数を保持するフィールド。{@code BOTTOM}の指定がない場合はnull
      */
     public void setLatbot(AbstractCobolField latbot) {
         this.latbot = latbot;
     }
 
     /**
-     * TODO: 準備中
+     * ページ本体の行数を取得する。<br>
+     * ファイルのオープン時と改ページ時に{@code LINAGE}句のフィールドから取り出した値である。
      *
-     * @return TODO: 準備中
+     * @return ページ本体の行数
      */
     int getLinLines() {
         return linLines;
     }
 
     /**
-     * TODO: 準備中
+     * ページ本体の行数を設定する。
      *
-     * @param linLines TODO: 準備中
+     * @param linLines ページ本体の行数
      */
     public void setLinLines(int linLines) {
         this.linLines = linLines;
     }
 
     /**
-     * TODO: 準備中
+     * フッティング領域の開始行を取得する。<br>
+     * ファイルのオープン時と改ページ時に{@code FOOTING}のフィールドから取り出した値である。
      *
-     * @return TODO: 準備中
+     * @return フッティング領域の開始行。{@code FOOTING}の指定がない場合は0
      */
     int getLinFoot() {
         return linFoot;
     }
 
     /**
-     * TODO: 準備中
+     * フッティング領域の開始行を設定する。
      *
-     * @param linFoot TODO: 準備中
+     * @param linFoot フッティング領域の開始行。{@code FOOTING}の指定がない場合は0
      */
     public void setLinFoot(int linFoot) {
         this.linFoot = linFoot;
     }
 
     /**
-     * TODO: 準備中
+     * 上部余白の行数を取得する。<br>
+     * ファイルのオープン時と改ページ時に{@code TOP}のフィールドから取り出した値である。
      *
-     * @return TODO: 準備中
+     * @return 上部余白の行数。{@code TOP}の指定がない場合は0
      */
     int getLinTop() {
         return linTop;
     }
 
     /**
-     * TODO: 準備中
+     * 上部余白の行数を設定する。
      *
-     * @param linTop TODO: 準備中
+     * @param linTop 上部余白の行数。{@code TOP}の指定がない場合は0
      */
     public void setLinTop(int linTop) {
         this.linTop = linTop;
     }
 
     /**
-     * TODO: 準備中
+     * 下部余白の行数を取得する。<br>
+     * ファイルのオープン時と改ページ時に{@code BOTTOM}のフィールドから取り出した値である。
      *
-     * @return TODO: 準備中
+     * @return 下部余白の行数。{@code BOTTOM}の指定がない場合は0
      */
     int getLinBot() {
         return linBot;
     }
 
     /**
-     * TODO: 準備中
+     * 下部余白の行数を設定する。
      *
-     * @param linBot TODO: 準備中
+     * @param linBot 下部余白の行数。{@code BOTTOM}の指定がない場合は0
      */
     public void setLinBot(int linBot) {
         this.linBot = linBot;

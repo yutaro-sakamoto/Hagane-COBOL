@@ -3,6 +3,123 @@
 # Fill in `en` for each `ja`. Do not edit `ja` by hand:
 # it must match the Japanese text in the source file.
 - ja: |-
-    TODO: 準備中
+    生成されたJavaコードが{@link CobolFile}のインスタンスを作るためのファクトリ。
   en: |-
-    TODO: Not documented yet.
+    Factory used by generated Java code to create instances of {@link CobolFile}.
+- ja: |-
+    ファイル編成に応じた{@link CobolFile}のサブクラスのインスタンスを生成する。順編成は{@link
+    CobolSequentialFile}、行順編成は{@link CobolLineSequentialFile}、相対編成は{@link
+    CobolRelativeFile}、索引編成は{@link CobolIndexedFile}を生成し、それ以外（整列併合用ファイル）は{@link
+    CobolFile}を生成する。引数はそのままコンストラクタに渡す。
+  en: |-
+    Creates an instance of the subclass of {@link CobolFile} that matches the file organization. It
+    creates {@link CobolSequentialFile} for sequential files, {@link CobolLineSequentialFile} for line
+    sequential files, {@link CobolRelativeFile} for relative files, and {@link CobolIndexedFile} for
+    indexed files, and {@link CobolFile} otherwise (sort-merge files). The arguments are passed to the
+    constructor as they are.
+- ja: |-
+    {@code SELECT}句で指定された名前
+  en: |-
+    the name specified in the {@code SELECT} clause
+- ja: |-
+    COBOLの{@code FILE STATUS}用ストレージ（2バイトのバッファ）
+  en: |-
+    the storage for the COBOL {@code FILE STATUS} (a 2-byte buffer)
+- ja: |-
+    割り当て名（ファイルパス）を保持するフィールド。特殊ファイルではnull
+  en: |-
+    the field holding the assignment name (file path), or null for a special file
+- ja: |-
+    レコード領域を表すフィールド
+  en: |-
+    the field representing the record area
+- ja: |-
+    可変長レコードの長さを保持するフィールド（{@code DEPENDING ON}の指定が無い場合はnull）
+  en: |-
+    the field holding the length of a variable-length record (null if {@code DEPENDING ON} is not
+    specified)
+- ja: |-
+    最小レコード長
+  en: |-
+    the minimum record length
+- ja: |-
+    最大レコード長
+  en: |-
+    the maximum record length
+- ja: |-
+    キーの数（相対編成と索引編成以外では{@code 0}）
+  en: |-
+    the number of keys ({@code 0} unless the file is relative or indexed)
+- ja: |-
+    キー記述子の配列（相対編成では要素{@code 0}が相対キー、索引編成では要素{@code 0}が主キー）。キーが無い場合はnull
+  en: |-
+    the array of key descriptors (element {@code 0} is the relative key for a relative file, and the
+    primary key for an indexed file), or null if there are no keys
+- ja: |-
+    ファイル編成（{@code COB_ORG_*}）。生成するクラスの選択に使う
+  en: |-
+    the file organization ({@code COB_ORG_*}), used to choose the class to create
+- ja: |-
+    アクセスモード（{@code COB_ACCESS_*}）
+  en: |-
+    the access mode ({@code COB_ACCESS_*})
+- ja: |-
+    ロックモード（{@code COB_LOCK_*}）
+  en: |-
+    the lock mode ({@code COB_LOCK_*})
+- ja: |-
+    初期オープンモード（生成コードは{@code COB_OPEN_CLOSED}を渡す）
+  en: |-
+    the initial open mode (generated code passes {@code COB_OPEN_CLOSED})
+- ja: |-
+    ファイルが{@code OPTIONAL}と宣言されているか
+  en: |-
+    whether the file is declared {@code OPTIONAL}
+- ja: |-
+    直近のオープンモード（{@link CobolFile}のコンストラクタでは使用しない）
+  en: |-
+    the most recent open mode (not used by the {@link CobolFile} constructor)
+- ja: |-
+    特殊ファイルの種類（{@code COB_SPECIAL_*}）
+  en: |-
+    the kind of special file ({@code COB_SPECIAL_*})
+- ja: |-
+    ファイルが現在存在しないと判明しているか
+  en: |-
+    whether the file is known not to exist currently
+- ja: |-
+    ファイル終端に達しているか
+  en: |-
+    whether the end of the file has been reached
+- ja: |-
+    ファイル先頭に位置しているか
+  en: |-
+    whether the position is at the beginning of the file
+- ja: |-
+    次の読み込みが最初の読み込みか
+  en: |-
+    whether the next read is the first read
+- ja: |-
+    直前の読み込みが成功したか
+  en: |-
+    whether the last read succeeded
+- ja: |-
+    {@code SELECT}句の機能フラグの論理和（{@code COB_SELECT_*}）
+  en: |-
+    the bitwise OR of the feature flags of the {@code SELECT} clause ({@code COB_SELECT_*})
+- ja: |-
+    末尾の改行の出力が必要か
+  en: |-
+    whether a trailing newline needs to be written
+- ja: |-
+    {@code LINAGE}の上部余白の出力が必要か
+  en: |-
+    whether the top margin of {@code LINAGE} needs to be written
+- ja: |-
+    ファイル形式のバージョン（生成コードは{@code COB_FILE_VERSION}を渡す）
+  en: |-
+    the version of the file format (generated code passes {@code COB_FILE_VERSION})
+- ja: |-
+    生成したファイルのインスタンス
+  en: |-
+    the created file instance
