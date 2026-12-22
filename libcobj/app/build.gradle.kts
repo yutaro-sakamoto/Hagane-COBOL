@@ -8,7 +8,7 @@ import org.cyclonedx.model.Component
 plugins {
     application
     id("com.gradleup.shadow") version "9.6.1"
-    id("com.diffplug.spotless") version "7.2.1"
+    id("com.diffplug.spotless") version "8.12.0"
     id("java")
     id("com.vanniktech.maven.publish") version "0.37.0"
     pmd
