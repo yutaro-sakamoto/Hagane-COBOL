@@ -6,9 +6,10 @@ name: gradle-seed
 # time. The callers run it first in every run:
 #
 # - The job restores the cache of the job ID gradle-seed (setup-gradle), then
-#   resolves every dependency of libcobj (Java 21 and Java 11) and of
-#   samples/spring-boot-smoke (Java 21, which needs Java 17 or later) with
-#   --offline. If the cache has them all, nothing is downloaded.
+#   resolves every dependency of libcobj and of samples/spring-boot-smoke
+#   with --offline, on Java 21: Gradle needs Java 17 or later, so the builds
+#   never run on the Java 11 that the tests use (test-all.yml). If the cache
+#   has them all, nothing is downloaded.
 # - Otherwise it resolves them online, a few times if Maven Central refuses,
 #   and saves the cache, also in pull requests (the cache of a pull request is
 #   seen by its later runs only). Only this job saves it: the test-all jobs
@@ -54,12 +55,6 @@ jobs:
         uses: actions/checkout@v7
 
       - uses: actions/setup-java@v6
-        id: java11
-        with:
-          distribution: 'temurin'
-          java-version: '11'
-
-      - uses: actions/setup-java@v6
         id: java21
         with:
           distribution: 'temurin'
@@ -81,7 +76,6 @@ jobs:
 
       - name: Resolve the dependencies of the Gradle builds
         env:
-          JAVA11: ${{ steps.java11.outputs.path }}
           JAVA21: ${{ steps.java21.outputs.path }}
         run: |
           set -o pipefail
@@ -95,7 +89,6 @@ jobs:
           resolve() {
             : > "$log"
             gradle "$JAVA21" libcobj "$@" &&
-              gradle "$JAVA11" libcobj "$@" &&
               gradle "$JAVA21" samples/spring-boot-smoke "$@"
           }
           result() {

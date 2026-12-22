@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Breaking Changes
+
+- **`libcobj.jar` and the programs translated by `cobj` now require Java 11 or later.** libcobj was previously compiled for Java 8 (though Java 8 was never tested); it is now compiled with `--release 11`, and the artifact on Maven Central declares Java 11 as the required JVM version.
+- **Building Hagane COBOL from source now requires JDK 17 or later**, because Gradle and its plugins, which build `libcobj.jar` during `make`, need it to run. The Gradle wrapper of libcobj is upgraded from 8.14.5 to 9.9.4, which itself does not run on older JDKs. On AlmaLinux 9, install `java-21-openjdk-devel` instead of `java-11-openjdk-devel`. The CI builds with JDK 21 on every OS and still runs the translated programs on Java 11, as well as the unit tests of libcobj on Ubuntu 26.04 and AlmaLinux 9. The Docker image builds with JDK 21 and runs on Java 11 as before.
+
 ### Added
 
 - libcobj is published to [Maven Central](https://central.sonatype.com/artifact/org.haganecobol/libcobj) as `org.haganecobol:libcobj` on every release, so Maven and Gradle projects can depend on it without installing Hagane COBOL. Unlike the `libcobj.jar` installed by `make install` or attached to the GitHub releases, the artifact on Maven Central does not bundle its dependencies; Maven and Gradle resolve them from its POM. See "Use libcobj.jar from Maven Central" in README.md.

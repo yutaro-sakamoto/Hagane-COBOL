@@ -54,11 +54,16 @@ Hagane COBOLは、これまで[opensource COBOL 4J](https://github.com/opensourc
 [website/public/brand/](./website/public/brand/)にあるロゴとアイコンの画像は[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)の下で提供しています。[利用ルール](./website/public/brand/README.md#hagane-cobolのロゴとアイコン日本語)も参照してください。
 
 ## 動作環境
-Hagane COBOLは、下記の環境でテストされています：
+* `libcobj.jar`と、`cobj`で変換したプログラムの実行には、Java 11以降が必要です。
+* Hagane COBOLをソースコードからビルドするには、JDK 17以降が必要です。`make`の中で`libcobj.jar`をビルドするGradleの実行に必要なためです。
 
-* Ubuntu 26.04 と OpenJDK 21
-* AlmaLinux 9 と OpenJDK 11
-* Windows と OpenJDK 21
+Hagane COBOLは、下記の環境でテストされています。いずれの環境でも、`libcobj.jar`はJDK 21でビルドし、変換したプログラムはJava 11で実行しています。Ubuntu 26.04とAlmaLinux 9では、libcobjの単体テストもJava 11で実行しています。
+
+| OS | JDK (ビルド) | Java (実行) |
+| -- | -- | -- |
+| Ubuntu 26.04 | OpenJDK 21 | 11 |
+| AlmaLinux 9 | OpenJDK 21 | 11 |
+| Windows | OpenJDK 21 | 11 |
 
 古いバージョンの動作環境については、[doc/requirements-all.md](./doc/requirements-all.md)をご覧ください。
 
@@ -77,7 +82,7 @@ sudo apt-get install -y default-jdk build-essential bison flex gettext texinfo l
 #### AlmaLinux 9
 ```
 dnf -y update
-dnf install -y java-11-openjdk-devel gcc make bison flex automake autoconf diffutils gettext glibc-gconv-extra
+dnf install -y java-21-openjdk-devel gcc make bison flex automake autoconf diffutils gettext glibc-gconv-extra
 ```
 
 ### Hagane COBOLのインストール
@@ -127,8 +132,7 @@ Windows版のHagane COBOLはVisual Studioに含まれるCLコンパイラを使�
     ビルドが完了すると、`win/x64/Debug`または`win/x64/Release`に"cobj.exe"が作成される。
 
 ### Javaファイルのビルド
-1. JDKをインストールする。
-    https://www.oracle.com/java/technologies/downloads/?er=221886#java8-windows
+1. JDK 17以降(たとえば[Eclipse Temurin](https://adoptium.net/))をインストールする。
 2. PowerShellを開く。
 3. "libcobj"ディレクトリに移動し、`.\gradlew shadowJar`を実行する。
     ```
@@ -187,6 +191,7 @@ HELLO WORLD!
 
 ランタイムライブラリ`libcobj.jar`は、リリースのたびに`org.haganecobol:libcobj`として[Maven Central](https://central.sonatype.com/artifact/org.haganecobol/libcobj)に公開しています。
 MavenやGradleでビルドするJavaプロジェクトは、Hagane COBOLをインストールしなくても、これを依存関係に加えることで、`cobj`が生成したJavaプログラムをコンパイル・実行したり、Javaから呼び出したりできます。
+libcobjの実行にはJava 11以降が必要です。
 
 Maven (`pom.xml`):
 

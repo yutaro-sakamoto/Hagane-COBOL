@@ -43,6 +43,7 @@ CIはトップディレクトリの[`./test-all`](test-all)でLinux向けのテ�
 
 全タスクの実行には時間がかかるので、変更に関係するタスクを実行し、全体はCIに任せてください。オプションの一覧は`./test-all -h`を参照してください。
 ログは`.test-all/logs/`に出力されます。ESQLのテストにはPostgreSQLのサーバーバイナリ(`initdb`、`pg_ctl`)が、`unit:libcobj`にはDockerが必要で、無い場合はスキップされます。
+test-allは、`JAVA_HOME`(または`PATH`)のJDKでHagane COBOLのビルドとGradleの実行を行うため、このJDKは17以降である必要があります。CIがJava 11で実行しているように別のJavaでテストを実行するには、`TEST_ALL_TEST_JAVA_HOME`にそのホームディレクトリを指定してください。切り替わるのはテストを実行するJVMだけで(`unit:libcobj`の単体テストを含む)、Gradle自体はJDK 17以降のまま動きます。
 
 LinuxのCIジョブは[`ci/images/`](ci/images)から作るコンテナイメージの中で動きます。パッケージを追加するときはそこの`install-deps.sh`を変更してください。詳細は[ci/images/README.md](ci/images/README.md)を参照してください。
 Windowsでは[`win/run-tests.sh`](win/run-tests.sh)でテストを実行します。[tests/README_JP.md](tests/README_JP.md#windowsでテストを実行する)を参照してください。
