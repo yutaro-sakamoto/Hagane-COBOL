@@ -167,8 +167,8 @@ $script:pgBinDir = Resolve-PgBin -Requested $PgBin
 if (-not $DataDir -or -not $LogFile) {
     $base = $env:RUNNER_TEMP
     if (-not $base) { $base = $env:TEMP }
-    if (-not $DataDir) { $DataDir = Join-Path $base 'oc4j-esql-pgdata' }
-    if (-not $LogFile) { $LogFile = Join-Path $base 'oc4j-esql-postgresql.log' }
+    if (-not $DataDir) { $DataDir = Join-Path $base 'hagane-cobol-esql-pgdata' }
+    if (-not $LogFile) { $LogFile = Join-Path $base 'hagane-cobol-esql-postgresql.log' }
 }
 
 $clusterExists = Test-Path (Join-Path $DataDir 'PG_VERSION')

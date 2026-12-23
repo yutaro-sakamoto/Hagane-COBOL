@@ -1502,9 +1502,9 @@ Optional Features:
                           do not reject slow dependency extractors
   --disable-dependency-tracking
                           speeds up one-time build
-  --enable-debug          (OpenCOBOL) enable -g C compiler debug option
-  --enable-param-check    (OpenCOBOL) enable CALL parameter checking
-  --enable-utf8           (OpenCOBOL) enable UTF-8 support.
+  --enable-debug          (Hagane COBOL) enable -g C compiler debug option
+  --enable-param-check    (Hagane COBOL) enable CALL parameter checking
+  --enable-utf8           (Hagane COBOL) enable UTF-8 support.
   --enable-shared[=PKGS]  build shared libraries [default=yes]
   --enable-static[=PKGS]  build static libraries [default=yes]
   --enable-fast-install[=PKGS]
@@ -1516,9 +1516,9 @@ Optional Features:
 Optional Packages:
   --with-PACKAGE[=ARG]    use PACKAGE [ARG=yes]
   --without-PACKAGE       do not use PACKAGE (same as --with-PACKAGE=no)
-  --with-cc=<cc>          (OpenCOBOL) specify the C compiler used by cobc
-  --with-seqra-extfh      (OpenCOBOL) Use external SEQ/RAN file handler
-  --with-varseq           (OpenCOBOL) define variable sequential format (default 0)
+  --with-cc=<cc>          (Hagane COBOL) specify the C compiler used by cobc
+  --with-seqra-extfh      (Hagane COBOL) Use external SEQ/RAN file handler
+  --with-varseq           (Hagane COBOL) define variable sequential format (default 0)
   --with-pic[=PKGS]       try to use only PIC/non-PIC objects [default=use
                           both]
   --with-aix-soname=aix|svr4|both
@@ -4794,7 +4794,7 @@ fi
 
 
 #AC_ARG_WITH(lfs64,
-#  [  --with-lfs64            (OpenCOBOL) use large file system for file I/O (default)],
+#  [  --with-lfs64            (Hagane COBOL) use large file system for file I/O (default)],
 #  [ if test "$with_lfs64" = "yes"
 #    then
 #	AC_DEFINE(WITH_LFS64)
@@ -23593,7 +23593,7 @@ rm -f core *.core core.conftest.* gmon.out bb.out conftest$ac_exeext \
 fi
 
 
-# OpenCOBOL Configuration
+# Hagane COBOL Configuration
 
 if test "x$prefix" = "xNONE"
 then
@@ -26801,7 +26801,7 @@ fi
 
 
 echo ""
-echo "OpenCOBOL Configuration:"
+echo "Hagane COBOL Configuration:"
 echo ""
 echo "  CC                   ${CC}"
 echo "  COB_CC               ${COB_CC}"
