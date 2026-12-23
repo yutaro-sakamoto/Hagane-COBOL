@@ -69,15 +69,16 @@ jobs:
 
       # Always keep the built HTML as a plain artifact, so that the site can be
       # downloaded and checked before it is published.
-      - name: Upload the website
-        uses: actions/upload-artifact@v7
-        with:
-          name: website
-          path: website/.vitepress/dist
-          if-no-files-found: error
+      - parallel:
+          - name: Upload the website
+            uses: actions/upload-artifact@v7
+            with:
+              name: website
+              path: website/.vitepress/dist
+              if-no-files-found: error
 
-      - name: Upload the GitHub Pages artifact
-        if: inputs.upload-pages-artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: website/.vitepress/dist
+          - name: Upload the GitHub Pages artifact
+            if: inputs.upload-pages-artifact
+            uses: actions/upload-pages-artifact@v5
+            with:
+              path: website/.vitepress/dist

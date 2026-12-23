@@ -183,17 +183,18 @@ jobs:
 
     steps:
       # Bad credentials still fail the job before anything is pushed
-      - name: Login to GitHub Container Registry
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+      - parallel:
+          - name: Login to GitHub Container Registry
+            uses: docker/login-action@v4
+            with:
+              registry: ghcr.io
+              username: ${{ github.actor }}
+              password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Download the docker images
-        uses: actions/download-artifact@v8
-        with:
-          pattern: docker-image-*
+          - name: Download the docker images
+            uses: actions/download-artifact@v8
+            with:
+              pattern: docker-image-*
 
       - name: Load the docker images
         run: |

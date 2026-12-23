@@ -49,10 +49,9 @@ jobs:
         java-version: '11'
 
     # The artifacts are downloaded out of the workspace, which
-    # actions/checkout empties, so that they need not wait for it. One after
-    # the other, not in the background: an action that is still starting
-    # crashes at times when the next step starts ("Unexpected end of JSON
-    # input"), see l_ci_event_readers_start_alone in ci-tests/test-all.test.sh
+    # actions/checkout empties. One after the other, not in the background:
+    # an action crashes at times if another step starts while it is starting
+    # ("Unexpected end of JSON input").
     - name: Download test scripts
       uses: actions/download-artifact@v8
       with:
