@@ -18,8 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Others
 
-- The remaining names inherited from opensource COBOL 4J and OpenCOBOL are replaced by Hagane COBOL ones.
-  - The default configurations (`default.conf`, `default-en.conf` and `default-jp.conf`) are now named `Hagane COBOL` instead of `OpenCOBOL`, so the diagnostics that show the name read, for example, `STOP literal is obsolete in Hagane COBOL`.
+- Remaining names inherited from opensource COBOL 4J and OpenCOBOL are replaced by Hagane COBOL ones.
   - The Visual Studio solution is renamed from `win/opensourcecobol4j.sln` to `win/hagane-cobol.sln`.
   - The directory to which libcobj extracts the native library of sqlite-jdbc in the temporary directory is now `hagane-cobol-sqlitejdbc-*` instead of `opensourcecobol4j-sqlitejdbc-*`.
 
