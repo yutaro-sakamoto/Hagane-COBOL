@@ -16,6 +16,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - libcobj is published to [Maven Central](https://central.sonatype.com/artifact/org.haganecobol/libcobj) as `org.haganecobol:libcobj` on every release, so Maven and Gradle projects can depend on it without installing Hagane COBOL. Unlike the `libcobj.jar` installed by `make install` or attached to the GitHub releases, the artifact on Maven Central does not bundle its dependencies; Maven and Gradle resolve them from its POM. See "Use libcobj.jar from Maven Central" in README.md.
 
+### Removed
+
+- The `configure` options `--with-seqra-extfh`, `--with-varseq` and `--enable-param-check` are removed. They configured the C runtime of OpenCOBOL (libcob), which Hagane COBOL does not have, and had no effect. `configure` now only warns about them as unrecognized options.
+- `configure` no longer has settings specific to AIX, HP-UX and Solaris.
+
 ### Others
 
 - Remaining names inherited from opensource COBOL 4J and OpenCOBOL are replaced by Hagane COBOL ones.

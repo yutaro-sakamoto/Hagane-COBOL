@@ -25,7 +25,6 @@ OBJEXT="@OBJEXT@"
 SHROPT="@COB_SHARED_OPT@ @COB_PIC_FLAGS@ @CFLAGS@ @LDFLAGS@"
 COB_BIGENDIAN="@COB_BIGENDIAN@"
 COB_SPLITKEY_FLAGS="@COB_SPLITKEY_FLAGS@"
-COB_HAS_ISAM="@COB_HAS_ISAM@"
 PATH="${abs_top_builddir}/cobj:${abs_top_builddir}/bin:${abs_top_builddir}/libcob/.libs:${PATH}"
 
 # Run every JVM the tests start with -XX:-UsePerfData, so that concurrent
@@ -85,7 +84,6 @@ export LD_LIBRARY_PATH="${abs_top_builddir}/libcob/.libs:$LD_LIBRARY_PATH"
 export DYLD_LIBRARY_PATH="${abs_top_builddir}/libcob/.libs:$DYLD_LIBRARY_PATH"
 export SHLIB_PATH="${abs_top_builddir}/libcob/.libs:$SHLIB_PATH"
 export LIBPATH="${abs_top_builddir}/libcob/.libs:$LIBPATH"
-export COB_HAS_ISAM
 export COB_SPLITKEY_FLAGS
 
 SKIP_TEST="exit 77"
