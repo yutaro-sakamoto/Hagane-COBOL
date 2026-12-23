@@ -59,12 +59,15 @@ public final class JavadocTranslator {
      * コマンドラインのエントリポイント。
      *
      * @param args コマンドライン引数
-     * @throws IOException 標準出力の文字コードを設定できない場合
      */
-    public static void main(String[] args) throws IOException {
+    public static void main(String[] args) {
         // 未翻訳の原文などの日本語を、プラットフォームの文字コードによらずに出力する。
-        PrintStream out = new PrintStream(new FileOutputStream(FileDescriptor.out), true, "UTF-8");
-        PrintStream err = new PrintStream(new FileOutputStream(FileDescriptor.err), true, "UTF-8");
+        PrintStream out =
+                new PrintStream(
+                        new FileOutputStream(FileDescriptor.out), true, StandardCharsets.UTF_8);
+        PrintStream err =
+                new PrintStream(
+                        new FileOutputStream(FileDescriptor.err), true, StandardCharsets.UTF_8);
         System.exit(run(args, out, err));
     }
 

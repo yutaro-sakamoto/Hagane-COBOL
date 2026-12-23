@@ -412,13 +412,10 @@ public class CobolFileSort {
     private static boolean writeItem(FileIO fp, CobolItem q, CobolSort hp) {
         byte[] blockByteData = new byte[1];
         blockByteData[0] = q.getBlockByte();
-        if (!fp.write(blockByteData, 1)) {
-            return true;
-        }
-        if (!fp.write(q.getUnique(), 8)) {
-            return true;
-        }
-        return fp.write(q.getItem(), hp.getSize());
+        // TODO 最後の書き込みだけ真偽が逆で、書き込みに成功するとtrue(失敗)を返す
+        return !fp.write(blockByteData, 1)
+                || !fp.write(q.getUnique(), 8)
+                || fp.write(q.getItem(), hp.getSize());
     }
 
     /**
@@ -986,7 +983,7 @@ public class CobolFileSort {
         if (hp != null) {
             fnstatus = hp.getFnstatus();
         }
-        int ret = CobolFileSort.sortSubmit(f, f.record.getDataStorage());
+        int ret = sortSubmit(f, f.record.getDataStorage());
         switch (ret) {
             case 0:
                 f.saveStatus(CobolFile.COB_STATUS_00_SUCCESS, fnstatus);
@@ -996,7 +993,7 @@ public class CobolFileSort {
                     hp.getSortReturn().set(16);
                 }
                 f.saveStatus(CobolFile.COB_STATUS_30_PERMANENT_ERROR, fnstatus);
-                return;
+                break;
         }
     }
 
@@ -1014,12 +1011,12 @@ public class CobolFileSort {
             fnstatus = hp.getFnstatus();
         }
 
-        int ret = CobolFileSort.sortRetrieve(f, f.record.getDataStorage());
+        int ret = sortRetrieve(f, f.record.getDataStorage());
         switch (ret) {
             case 0:
                 f.saveStatus(CobolFile.COB_STATUS_00_SUCCESS, fnstatus);
                 return;
-            case CobolFileSort.COBSORTEND:
+            case COBSORTEND:
                 f.saveStatus(CobolFile.COB_STATUS_10_END_OF_FILE, fnstatus);
                 return;
             default:
@@ -1027,7 +1024,7 @@ public class CobolFileSort {
                     hp.getSortReturn().set(16);
                 }
                 f.saveStatus(CobolFile.COB_STATUS_30_PERMANENT_ERROR, fnstatus);
-                return;
+                break;
         }
     }
 

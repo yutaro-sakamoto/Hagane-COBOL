@@ -420,6 +420,8 @@ public class CobolDecimal {
      *
      * @param v 設定する倍精度浮動小数点数の値
      */
+    // BigDecimal.valueOf(double)は10進表記を経由するため、2進数の値を正確に変換するこのコンストラクタとは結果が異なる
+    @SuppressWarnings("PMD.AvoidDecimalLiteralsInBigDecimalConstructor")
     private void decimalSetDouble(double v) {
         this.setValue(new BigDecimal(v * 1.0e9));
         this.setScale(9);
@@ -446,7 +448,7 @@ public class CobolDecimal {
      * @throws CobolStopRunException 格納処理の途中で実行停止が発生した場合にスローされる
      */
     public int getField(AbstractCobolField f, int opt) throws CobolStopRunException {
-        if (this.getScale() == CobolDecimal.DECIMAL_NAN) {
+        if (this.getScale() == DECIMAL_NAN) {
             CobolRuntimeException.setException(CobolExceptionId.COB_EC_SIZE_OVERFLOW);
             return CobolRuntimeException.getExceptionCode();
         }
@@ -454,7 +456,7 @@ public class CobolDecimal {
         CobolDecimal d = new CobolDecimal(this);
 
         /* rounding */
-        if ((opt & CobolDecimal.COB_STORE_ROUND) != 0) {
+        if ((opt & COB_STORE_ROUND) != 0) {
             if (f.getAttribute().getScale() < d.getScale()) {
                 int sign = d.value.signum();
                 if (sign != 0) {
@@ -599,7 +601,7 @@ public class CobolDecimal {
 
         if (diff < 0) {
             CobolRuntimeException.setException(CobolExceptionId.COB_EC_SIZE_OVERFLOW);
-            if ((opt & CobolDecimal.COB_STORE_KEEP_ON_OVERFLOW) > 0) {
+            if ((opt & COB_STORE_KEEP_ON_OVERFLOW) > 0) {
                 return CobolRuntimeException.getExceptionCode();
             }
         }
@@ -647,7 +649,7 @@ public class CobolDecimal {
         int diff = digits - size;
         if (diff < 0) {
             CobolRuntimeException.setException(CobolExceptionId.COB_EC_SIZE_OVERFLOW);
-            if ((opt & CobolDecimal.COB_STORE_KEEP_ON_OVERFLOW) > 0) {
+            if ((opt & COB_STORE_KEEP_ON_OVERFLOW) > 0) {
                 return CobolRuntimeException.getExceptionCode();
             }
         }
@@ -714,7 +716,8 @@ public class CobolDecimal {
         int bitnum = f.getSize() * 8 - sign;
         outer:
         {
-            if (this.getValue().compareTo(new BigDecimal(2).pow(bitnum).subtract(BigDecimal.ONE))
+            if (this.getValue()
+                            .compareTo(BigDecimal.valueOf(2).pow(bitnum).subtract(BigDecimal.ONE))
                     > 0) {
                 if ((opt & COB_STORE_KEEP_ON_OVERFLOW) != 0) {
                     break outer;
@@ -724,7 +727,7 @@ public class CobolDecimal {
                     this.setValue(this.getValue().remainder(cobMpze10[digits]));
                 } else {
                     this.setValue(
-                            this.getValue().remainder(new BigDecimal(2).pow(f.getSize() * 8)));
+                            this.getValue().remainder(BigDecimal.valueOf(2).pow(f.getSize() * 8)));
                 }
             } else if ((opt != 0) && CobolModule.getCurrentModule().flag_binary_truncate != 0) {
                 if (this.getValue().abs().compareTo(cobMpze10[digits].abs()) >= 0) {
@@ -737,7 +740,8 @@ public class CobolDecimal {
                     } else {
                         this.setValue(
                                 this.getValue()
-                                        .remainder(new BigDecimal(2).pow(f.getFieldSize() * 8)));
+                                        .remainder(
+                                                BigDecimal.valueOf(2).pow(f.getFieldSize() * 8)));
                     }
                 }
             }

@@ -66,7 +66,7 @@ public class CobolCheck {
      */
     public static void checkSubscript(long i, int min, int max, byte[] name, int len)
             throws CobolStopRunException {
-        CobolCheck.checkSubscript((int) i, min, max, name, len);
+        checkSubscript((int) i, min, max, name, len);
     }
 
     /**
@@ -82,7 +82,7 @@ public class CobolCheck {
      */
     public static void checkSubscript(long i, int min, int max, CobolDataStorage name, int len)
             throws CobolStopRunException {
-        CobolCheck.checkSubscript((int) i, min, max, name.getByteArrayRef(0, len), len);
+        checkSubscript((int) i, min, max, name.getByteArrayRef(0, len), len);
     }
 
     /**
@@ -115,6 +115,6 @@ public class CobolCheck {
      * @throws CobolStopRunException 可変回数が範囲外で実行が中止された場合
      */
     public static void checkOdo(int i, int min, int max, byte[] name) throws CobolStopRunException {
-        CobolCheck.checkOdo(i, min, max, new String(name, AbstractCobolField.charSetSJIS));
+        checkOdo(i, min, max, new String(name, AbstractCobolField.charSetSJIS));
     }
 }

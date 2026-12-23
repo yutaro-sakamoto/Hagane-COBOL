@@ -38,10 +38,10 @@ public final class CobolPointerRegistry {
         final Map<Integer, byte[]> idToByteArray = new HashMap<>();
 
         /** バイト配列 → バイト配列IDの正引きマップ (registerで使用、IdentityHashMapで参照同一性を比較) */
-        final IdentityHashMap<byte[], Integer> byteArrayToId = new IdentityHashMap<>();
+        final Map<byte[], Integer> byteArrayToId = new IdentityHashMap<>();
 
         /** バイト配列 → (インデックス → CobolDataStorage) のキャッシュ。同じ配列・同じオフセットのインスタンスを再利用する */
-        final IdentityHashMap<byte[], Map<Integer, CobolDataStorage>> cobolDataStorageCache =
+        final Map<byte[], Map<Integer, CobolDataStorage>> cobolDataStorageCache =
                 new IdentityHashMap<>();
     }
 

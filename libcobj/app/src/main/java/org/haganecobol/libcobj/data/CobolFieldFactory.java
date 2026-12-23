@@ -34,7 +34,7 @@ public class CobolFieldFactory {
      */
     public static AbstractCobolField makeCobolField(
             int size, String str, CobolFieldAttribute attr) {
-        return CobolFieldFactory.makeCobolField(size, new CobolDataStorage(str), attr);
+        return makeCobolField(size, new CobolDataStorage(str), attr);
     }
 
     /**
@@ -48,7 +48,7 @@ public class CobolFieldFactory {
      */
     public static AbstractCobolField makeCobolField(
             int size, byte[] bytes, CobolFieldAttribute attr) {
-        return CobolFieldFactory.makeCobolField(size, new CobolDataStorage(bytes), attr);
+        return makeCobolField(size, new CobolDataStorage(bytes), attr);
     }
 
     /**
@@ -60,7 +60,7 @@ public class CobolFieldFactory {
      * @return attrの値に応じてインスタンス化されたAbstractCobolField型のデータ
      */
     public static AbstractCobolField makeCobolField(byte[] bytes, CobolFieldAttribute attr) {
-        return CobolFieldFactory.makeCobolField(bytes.length, new CobolDataStorage(bytes), attr);
+        return makeCobolField(bytes.length, new CobolDataStorage(bytes), attr);
     }
 
     /**
@@ -115,7 +115,7 @@ public class CobolFieldFactory {
      */
     public static AbstractCobolField makeCobolField(
             long size, CobolDataStorage data, CobolFieldAttribute attr) {
-        return CobolFieldFactory.makeCobolField((int) size, data, attr);
+        return makeCobolField((int) size, data, attr);
     }
 
     /**

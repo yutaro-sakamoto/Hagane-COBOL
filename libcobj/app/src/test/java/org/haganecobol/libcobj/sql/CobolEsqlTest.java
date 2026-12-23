@@ -139,7 +139,7 @@ class CobolEsqlTest {
     // ============================================================
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testConnect_Success() throws Exception {
         connectToPostgres();
         assertNotNull(backend().getDefaultConnection(), "Default connection should not be null");
@@ -171,7 +171,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testDisconnect_Success() throws Exception {
         connectToPostgres();
         CobolEsql.disconnect(sqlca);
@@ -211,7 +211,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testExec_CreateTable() throws Exception {
         // Use a fresh connection to avoid stale state from other tests
         Connection freshConn =
@@ -232,7 +232,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testExec_InsertAndCommit() throws Exception {
         Connection realConn = registerRealConnection();
         try (Statement stmt = realConn.createStatement()) {
@@ -298,7 +298,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testExecWithParams_Success() throws Exception {
         Connection realConn = registerRealConnection();
         try (Statement stmt = realConn.createStatement()) {
@@ -418,7 +418,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSelectInto_WithResults() throws Exception {
         Connection realConn = registerRealConnection();
         try (Statement stmt = realConn.createStatement()) {
@@ -444,7 +444,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSelectInto_WithInputParams() throws Exception {
         Connection realConn = registerRealConnection();
         try (Statement stmt = realConn.createStatement()) {
@@ -505,7 +505,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSelectInto_NullValueInResult() throws Exception {
         Connection realConn = registerRealConnection();
         try (Statement stmt = realConn.createStatement()) {
@@ -541,7 +541,7 @@ class CobolEsqlTest {
     // ============================================================
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testDeclareCursor_Success() {
         CobolEsql.declareCursor(sqlca, "c1", "SELECT * FROM t");
         assertEquals(0, getSqlCode(), "Declare cursor should succeed");
@@ -592,7 +592,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testDeclareCursor_ExistingClosed() {
         AbstractCobolEsqlBackend.Cursor cursor =
                 new AbstractCobolEsqlBackend.Cursor("c1", "SELECT 1", 0);
@@ -624,7 +624,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testCursorLifecycle_RealDB() throws Exception {
         Connection realConn = registerRealConnection();
         try (Statement stmt = realConn.createStatement()) {
@@ -746,7 +746,7 @@ class CobolEsqlTest {
     // ============================================================
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testDeclareCursorWithParams_Success() {
         AbstractCobolField param = makeNumericField(4, "0001".getBytes());
         CobolEsql.declareCursorWithParams(sqlca, "c1", "SELECT * FROM t WHERE id=?", param);
@@ -806,7 +806,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testDeclareCursorWithParams_NullParams() {
         CobolEsql.declareCursorWithParams(sqlca, "c1", "SELECT 1", (AbstractCobolField[]) null);
         assertEquals(0, getSqlCode(), "DeclareCursorWithParams with null params should succeed");
@@ -881,7 +881,7 @@ class CobolEsqlTest {
     // ============================================================
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testFetchCursor_BulkPrefetch() throws Exception {
         // 先読み 3 件。7 行を 3+3+1 で読み、単一行 FETCH と同じ順序・結果になること。
         BulkFetchConfig.setFetchRecords(3);
@@ -915,7 +915,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testWhereCurrentOf_BulkPrefetch() throws Exception {
         // 先読み 3 件で 2 行 FETCH 後、WHERE CURRENT OF で現在行(2 行目)のみ更新されること。
         BulkFetchConfig.setFetchRecords(3);
@@ -963,7 +963,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testWhereCurrentOf_OverFetchPastEnd() throws Exception {
         // 先読み件数 (5) > 全行数 (2) のため、1 回の先読みで結果末尾に到達し overFetch=true になる
         // （server カーソルは最終行の「さらに先」へ進む）。この状態でも WHERE CURRENT OF が +1 補正して
@@ -1013,7 +1013,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testWhereCurrentOf_ExactPrefetchBoundary() throws Exception {
         // 先読み件数 (2) == 全行数 (2)。ちょうど要求件数ぶん返るため overFetch=false で、server
         // カーソルは最終行の「上」に留まる（末尾の先ではない）。1 行だけ FETCH した後の WHERE CURRENT OF
@@ -1095,7 +1095,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testCommit_Success() throws Exception {
         registerRealConnection();
         backend().cursors.put("c1", new AbstractCobolEsqlBackend.Cursor("c1", "SELECT 1", 0));
@@ -1122,7 +1122,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testRollback_UndoesInsert() throws Exception {
         // Create the table OUTSIDE any transaction so it persists after rollback
         Connection setupConn =
@@ -1183,7 +1183,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testPrepare_Success_NoParams() {
         byte[] data = "SELECT * FROM t".getBytes();
         AbstractCobolField field = makeAlphaField(data.length, data);
@@ -1196,7 +1196,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testPrepare_Success_WithHostVars() {
         byte[] data = "SELECT * FROM t WHERE id=:id AND name=:name".getBytes();
         AbstractCobolField field = makeAlphaField(data.length, data);
@@ -1210,7 +1210,7 @@ class CobolEsqlTest {
 
     /** :name の直後が演算子 (区切り空白なし) でも、演算子以降のトークンを名前に飲み込まないこと。 */
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testPrepare_HostVarFollowedByOperator_NotSwallowed() {
         byte[] data = "SELECT :a+:b FROM t".getBytes();
         AbstractCobolField field = makeAlphaField(data.length, data);
@@ -1224,7 +1224,7 @@ class CobolEsqlTest {
 
     /** :name の直後が改行＋空白なしの語でも、続く語 (例 "AND") を名前に飲み込まないこと。 */
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testPrepare_HostVarFollowedByNewline_NotSwallowed() {
         byte[] data = "DELETE FROM t WHERE id=:v1\nAND k=:v2".getBytes();
         AbstractCobolField field = makeAlphaField(data.length, data);
@@ -1265,7 +1265,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testExecutePrepared_WithParams() throws Exception {
         Connection realConn = registerRealConnection();
         try (Statement stmt = realConn.createStatement()) {
@@ -1395,7 +1395,7 @@ class CobolEsqlTest {
     // ============================================================
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testFetchCursorOccurs_WithData() throws Exception {
         Connection realConn = registerRealConnection();
         try (Statement stmt = realConn.createStatement()) {
@@ -1425,7 +1425,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testFetchCursorOccurs_EmptyResult() throws Exception {
         Connection realConn = registerRealConnection();
         try (Statement stmt = realConn.createStatement()) {
@@ -1450,7 +1450,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testFetchCursorOccurs_EndOfDataResetsRowCount() throws Exception {
         // 全行数 (2) が occursMax (2) のちょうど整数倍。満杯バッチを取得した後の 2 回目の
         // FETCH は 0 行 (結果末尾) になる。このとき SQLCODE=0 を保ちつつ SQLERRD(3) が
@@ -1490,7 +1490,7 @@ class CobolEsqlTest {
     // ============================================================
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testOpenCursorWithParams_Success() throws Exception {
         Connection realConn = registerRealConnection();
         try (Statement stmt = realConn.createStatement()) {
@@ -1527,7 +1527,7 @@ class CobolEsqlTest {
     // ============================================================
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testPrepare_VaryingHostVariable() {
         // Proper VARYING host variable: 4-byte binary length header followed by the
         // data (mirrors a COBOL `PIC X(n) VARYING` field). The SQL text must be read
@@ -1569,7 +1569,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testPrepare_HostVarWithParenthesis() {
         byte[] data = "INSERT INTO t(id) VALUES(:id)".getBytes();
         AbstractCobolField field = makeAlphaField(data.length, data);
@@ -1582,7 +1582,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testPrepare_CastOperatorPreserved() {
         byte[] data = "SELECT col::text FROM t WHERE id = :id::integer".getBytes();
         AbstractCobolField field = makeAlphaField(data.length, data);
@@ -1596,7 +1596,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testPrepare_StringLiteralColonPreserved() {
         byte[] data = "INSERT INTO t (a, b) VALUES (:v, 'x:y')".getBytes();
         AbstractCobolField field = makeAlphaField(data.length, data);
@@ -1610,7 +1610,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testPrepare_DoubleQuotedIdentifierColon() {
         byte[] data = "SELECT \"co:l\" FROM t WHERE id = :id".getBytes();
         AbstractCobolField field = makeAlphaField(data.length, data);
@@ -1625,7 +1625,7 @@ class CobolEsqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testPrepare_EscapedQuoteInLiteral() {
         byte[] data = "INSERT INTO t VALUES ('it''s :x')".getBytes();
         AbstractCobolField field = makeAlphaField(data.length, data);
@@ -1680,7 +1680,7 @@ class CobolEsqlTest {
     // ============================================================
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testFullLifecycle() throws Exception {
         connectToPostgres();
 
