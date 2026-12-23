@@ -75,7 +75,7 @@
     info_sample.jsonには、"LINKAGE SECTION"で定義された変数と、その型名が記述される。
     ```
     {
-      "opensourcecobol4j_version": "2.0.0",
+      "hagane_cobol_version": "2.0.0",
       "program_id": "sample",
       "procedure_division_using_parameters": [
         {

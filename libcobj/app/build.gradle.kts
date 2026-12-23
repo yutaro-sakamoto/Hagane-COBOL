@@ -12,7 +12,7 @@ plugins {
     id("java")
     id("com.vanniktech.maven.publish") version "0.37.0"
     pmd
-    id("com.github.spotbugs") version "6.5.13"
+    id("com.github.spotbugs") version "6.5.15"
     jacoco
     id("org.cyclonedx.bom") version "3.6.1"
 }
@@ -24,6 +24,24 @@ repositories {
 // The version of libcobj published to Maven Central and GitHub Packages.
 // The release workflow checks that it matches the pushed tag (v<version>).
 val libcobjVersion = "2.0.0"
+
+// The JDK that runs the unit tests. Gradle needs JDK 17 or later, but libcobj
+// supports Java 11, so the CI (test-all, unit:libcobj) runs the tests on Java 11
+// with `-PtestJavaHome=<Java 11 home>` (TEST_ALL_TEST_JAVA_HOME of test-all).
+// Without it, the tests run on the JDK that runs Gradle. A relative path is
+// resolved against libcobj/, where gradlew is. It expects the Unix layout
+// (bin/java); the Windows workflows do not set it.
+val testJavaHome = providers.gradleProperty("testJavaHome").filter { it.isNotBlank() }
+
+// JUnit 6 needs Java 17 or later. With testJavaHome, which is there to test
+// libcobj on Java 11, the unit tests are compiled for Java 11 and use JUnit 5,
+// the last version that runs on it. They can use only the API that both
+// versions have.
+// The versions of JUnit 5 are not written as "group:name:version", so that
+// Dependabot does not replace them with JUnit 6.
+val junitJupiter = "org.junit.jupiter:junit-jupiter"
+val junit5Version = "5.14.5"
+val testJavaRelease = if (testJavaHome.isPresent) 11 else 17
 
 // The Javadoc of libcobj is published in two languages.
 // The comments in the source code are written in Japanese, and `javadoc` builds
@@ -190,8 +208,6 @@ tasks {
     // The tests of the translation tool are checked by testJavadocI18n itself.
     named("pmdJavadocI18nTest") { enabled = false }
     named("spotbugsJavadocI18nTest") { enabled = false }
-    // Every source set, not only the main one: the tests also run on Java 11
-    // (see testJavaHome below).
     withType<JavaCompile>().configureEach {
         options.encoding = "UTF-8"
         // libcobj.jar runs on Java 11 and later. Gradle and its plugins need a
@@ -203,13 +219,21 @@ tasks {
         // JVM version required by the artifact published to Maven Central.
         options.release.set(11)
     }
+
+    // The tests are not part of libcobj.jar, and JUnit 6 needs Java 17.
+    compileTestJava { options.release.set(testJavaRelease) }
+    named<JavaCompile>("compileJavadocI18nTestJava") { options.release.set(17) }
 }
 
 dependencies {
     implementation("com.google.guava:guava:33.8.0-jre")
-    implementation("org.xerial:sqlite-jdbc:3.54.1.0")
+    implementation("org.xerial:sqlite-jdbc:3.55.0.0")
     implementation("commons-cli:commons-cli:1.11.0")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.14.4")
+    if (testJavaHome.isPresent) {
+        testImplementation("$junitJupiter:$junit5Version")
+    } else {
+        testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
+    }
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.testcontainers:testcontainers:2.0.5")
     testImplementation("org.testcontainers:junit-jupiter:1.21.4")
@@ -224,8 +248,23 @@ dependencies {
 
     // Only used by the tool that translates the Javadoc. Not part of libcobj.jar.
     "javadocI18nImplementation"("org.yaml:snakeyaml:2.7")
-    "javadocI18nTestImplementation"("org.junit.jupiter:junit-jupiter:5.14.4")
+    "javadocI18nTestImplementation"("org.junit.jupiter:junit-jupiter:6.1.3")
     "javadocI18nTestRuntimeOnly"("org.junit.platform:junit-platform-launcher")
+}
+
+// Nothing builds with this configuration. The gradle-seed job of the CI resolves
+// every configuration, without testJavaHome: this one makes it also download
+// JUnit 5, which the test-all jobs use.
+val junit5ForJava11: Configuration = configurations.create("junit5ForJava11") {
+    isCanBeConsumed = false
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+    }
+}
+
+dependencies {
+    "junit5ForJava11"("$junitJupiter:$junit5Version")
+    "junit5ForJava11"("org.junit.platform:junit-platform-launcher")
 }
 
 configurations {
@@ -391,14 +430,6 @@ tasks.test {
 		events("passed", "skipped", "failed")
 	}
 }
-
-// The JDK that runs the unit tests. Gradle needs JDK 17 or later, but libcobj
-// supports Java 11, so the CI (test-all, unit:libcobj) runs the tests on Java 11
-// with `-PtestJavaHome=<Java 11 home>` (TEST_ALL_TEST_JAVA_HOME of test-all).
-// Without it, the tests run on the JDK that runs Gradle. A relative path is
-// resolved against libcobj/, where gradlew is. It expects the Unix layout
-// (bin/java); the Windows workflows do not set it.
-val testJavaHome = providers.gradleProperty("testJavaHome").filter { it.isNotBlank() }
 
 tasks.named<Test>("test") {
     // Use JUnit Platform for unit tests.

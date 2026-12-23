@@ -5085,7 +5085,7 @@ static void write_json_info(struct cb_program *prog) {
   }
 
   fprintf(fp, "{\n");
-  fprintf(fp, "  \"opensourcecobol4j_version\": \"%s\",\n", PACKAGE_VERSION);
+  fprintf(fp, "  \"hagane_cobol_version\": \"%s\",\n", PACKAGE_VERSION);
   fprintf(fp, "  \"program_id\": \"%s\",\n", prog->program_id);
   fprintf(fp, "  \"procedure_division_using_parameters\": [\n");
 

@@ -12,7 +12,7 @@ It is tested by building with OpenJDK 21 and running the translated programs on 
 
 ## 2. Build cobj.exe
 
-1. Open `win/opensourcecobol4j.sln` with Visual Studio.
+1. Open `win/hagane-cobol.sln` with Visual Studio.
 2. Select the **Release** configuration.
 3. Click **Build** → **Build Solution**.
 
