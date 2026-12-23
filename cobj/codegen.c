@@ -3082,6 +3082,8 @@ static void joutput_call(struct cb_call *p) {
   size_t retptr;
   int dynamic_link = 1;
   int sizes;
+  int close_on_exception = 0;
+  const char *resolve_func = p->stmt1 ? "resolveOrNull" : "resolve";
 
   retptr = 0;
   if (p->returning && CB_TREE_CLASS(p->returning) == CB_CLASS_POINTER) {
@@ -3286,18 +3288,18 @@ static void joutput_call(struct cb_call *p) {
       callp = cb_encode_program_id((char *)(CB_LITERAL(p->name)->data));
       lookup_call(callp);
       if (cb_java_package_name) {
-        joutput_line("call_%s = CobolResolve.resolve(\"%s\", \"%s\", call_%s);",
-                     callp, cb_java_package_name,
+        joutput_line("call_%s = CobolResolve.%s(\"%s\", \"%s\", call_%s);",
+                     callp, resolve_func, cb_java_package_name,
                      (char *)(CB_LITERAL(p->name)->data), callp);
       } else {
-        joutput_line("call_%s = CobolResolve.resolve(null, \"%s\", call_%s);",
-                     callp, (char *)(CB_LITERAL(p->name)->data), callp);
+        joutput_line("call_%s = CobolResolve.%s(null, \"%s\", call_%s);", callp,
+                     resolve_func, (char *)(CB_LITERAL(p->name)->data), callp);
       }
     } else {
       callp = NULL;
       joutput_prefix();
       joutput("  cob_unifunc = ");
-      joutput("CobolResolve.resolve(");
+      joutput("CobolResolve.%s(", resolve_func);
       if (cb_java_package_name) {
         joutput("\"%s\", ", cb_java_package_name);
       } else {
@@ -3305,6 +3307,17 @@ static void joutput_call(struct cb_call *p) {
       }
       joutput_param(p->name, -1);
       joutput(");\n");
+    }
+    if (p->stmt1) {
+      /* ON EXCEPTION: the program could not be found */
+      joutput_line("if (%s%s == null) {", callp ? "call_" : "cob_unifunc",
+                   callp ? callp : "");
+      joutput_indent_level += 2;
+      joutput_stmt(p->stmt1, JOUTPUT_STMT_DEFAULT);
+      joutput_indent_level -= 2;
+      joutput_line("} else {");
+      joutput_indent_level += 2;
+      close_on_exception = 1;
     }
     joutput_prefix();
     if (retptr) {
@@ -3510,6 +3523,10 @@ static void joutput_call(struct cb_call *p) {
   }
   if (p->stmt2) {
     joutput_stmt(p->stmt2, JOUTPUT_STMT_DEFAULT);
+  }
+  if (close_on_exception) {
+    joutput_indent_level -= 2;
+    joutput_line("}");
   }
 }
 

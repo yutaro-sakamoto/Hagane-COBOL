@@ -35,7 +35,7 @@ import org.haganecobol.libcobj.data.CobolDataStorage;
 import org.haganecobol.libcobj.data.CobolFieldAttribute;
 import org.haganecobol.libcobj.data.CobolFieldFactory;
 import org.haganecobol.libcobj.exceptions.CobolExceptionId;
-import org.haganecobol.libcobj.exceptions.CobolExceptionInfo;
+import org.haganecobol.libcobj.exceptions.CobolRuntimeException;
 
 /** DISPLAY文やACCEPT文に関するメソッドを実装するクラス */
 public class CobolTerminal {
@@ -271,7 +271,7 @@ public class CobolTerminal {
     public static void displayEnvValue(AbstractCobolField f) {
         String localEnv = CobolUtil.getLocalEnvName();
         if (localEnv == null || localEnv.isEmpty()) {
-            CobolExceptionInfo.setException(CobolExceptionId.COB_EC_IMP_DISPLAY);
+            CobolRuntimeException.setException(CobolExceptionId.COB_EC_IMP_DISPLAY);
             return;
         }
         CobolUtil.setEnv(localEnv, f.getString());
@@ -293,7 +293,7 @@ public class CobolTerminal {
 
         if (p == null) {
             // TODO setExceptionは暫定実装
-            CobolExceptionInfo.setException(CobolExceptionId.COB_EC_IMP_ACCEPT);
+            CobolRuntimeException.setException(CobolExceptionId.COB_EC_IMP_ACCEPT);
             p = " ";
         }
 
@@ -349,7 +349,7 @@ public class CobolTerminal {
         temp.moveFrom(f);
         int n = ByteBuffer.wrap(data).getInt();
         if (n < 0 || n > CobolUtil.commandLineArgs.length) {
-            CobolExceptionInfo.setException(CobolExceptionId.COB_EC_IMP_DISPLAY);
+            CobolRuntimeException.setException(CobolExceptionId.COB_EC_IMP_DISPLAY);
             return;
         }
         CobolUtil.setCurrentArgIndex(n);
@@ -380,7 +380,7 @@ public class CobolTerminal {
     public static void acceptArgValue(AbstractCobolField f) {
         int argIndex = CobolUtil.getCurrentArgIndex();
         if (argIndex > CobolUtil.commandLineArgs.length) {
-            CobolExceptionInfo.setException(CobolExceptionId.COB_EC_IMP_ACCEPT);
+            CobolRuntimeException.setException(CobolExceptionId.COB_EC_IMP_ACCEPT);
             return;
         }
         f.memcpy(CobolUtil.commandLineArgs[argIndex - 1]);
