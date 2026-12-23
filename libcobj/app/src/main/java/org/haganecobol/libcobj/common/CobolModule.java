@@ -98,7 +98,7 @@ public class CobolModule {
      *     呼び出し元のプログラムIDがnullの場合は-1
      */
     public static int calledBy(CobolDataStorage data) {
-        AbstractCobolField param = CobolModule.getCurrentModule().cob_procedure_parameters.get(0);
+        AbstractCobolField param = getCurrentModule().cob_procedure_parameters.get(0);
         if (param != null) {
             List<CobolModule> stack = moduleStack.get();
             if (stack.size() >= 2) {

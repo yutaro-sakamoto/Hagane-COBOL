@@ -153,7 +153,7 @@ class EsqlRunUnitEndTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void endRunUnitRollsBackAndClosesOpenConnections() {
         StubBackend backend = new StubBackend();
         backend.addConnection("c1", stubConnection(backend.events, false, false));
@@ -200,7 +200,7 @@ class EsqlRunUnitEndTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void resetThreadStateEndsTheRunUnitOfTheThread() throws Exception {
         CobolEsql.resetThreadState();
 

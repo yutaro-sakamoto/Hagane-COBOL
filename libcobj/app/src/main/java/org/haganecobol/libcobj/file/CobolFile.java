@@ -927,7 +927,8 @@ public class CobolFile {
                 rt = null;
             }
             if (flagQuoted && siz > 2) {
-                rt[0] = rt[siz - 2] = (byte) '\'';
+                rt[0] = (byte) '\'';
+                rt[siz - 2] = (byte) '\'';
                 p = 1;
             } else {
                 p = 0;
@@ -1230,12 +1231,11 @@ public class CobolFile {
                     return;
                 default:
                     saveStatus(COB_STATUS_30_PERMANENT_ERROR, fnstatus);
-                    return;
+                    break;
             }
         } catch (IOException e) {
             this.releaseLockLease(this.file.detachChannel());
             saveStatus(COB_STATUS_30_PERMANENT_ERROR, fnstatus);
-            return;
         }
     }
 
@@ -2310,7 +2310,6 @@ public class CobolFile {
         try {
             saveStatus(COB_STATUS_00_SUCCESS, fnstatus);
             Files.delete(filePath);
-            return;
         } catch (IOException e) {
             int mode = (int) this.last_open_mode;
             try {
@@ -2341,13 +2340,12 @@ public class CobolFile {
                         return;
                     default:
                         saveStatus(COB_STATUS_30_PERMANENT_ERROR, fnstatus);
-                        return;
+                        break;
                 }
             } catch (IOException e1) {
                 // ロックを取得した後で例外が発生した場合も、取得したロックとチャネルを手放す
                 this.releaseLockLease(this.file.detachChannel());
                 saveStatus(COB_STATUS_30_PERMANENT_ERROR, fnstatus);
-                return;
             }
         }
     }

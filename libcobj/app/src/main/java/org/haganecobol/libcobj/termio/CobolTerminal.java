@@ -355,7 +355,7 @@ public class CobolTerminal {
      */
     public static void displayEnvValue(AbstractCobolField f) {
         String localEnv = CobolUtil.getLocalEnvName();
-        if (localEnv == null || localEnv.equals("")) {
+        if (localEnv == null || localEnv.isEmpty()) {
             CobolRuntimeException.setException(CobolExceptionId.COB_EC_IMP_DISPLAY);
             return;
         }

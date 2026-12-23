@@ -1106,7 +1106,7 @@ public abstract class AbstractCobolField {
      * @param size 代入元として使用するバイト数
      */
     public void memcpy(String src, int size) {
-        byte[] bytes = src.getBytes(AbstractCobolField.charSetSJIS);
+        byte[] bytes = src.getBytes(charSetSJIS);
         this.memcpy(bytes, size);
     }
 
@@ -1116,7 +1116,7 @@ public abstract class AbstractCobolField {
      * @param src 代入元の文字列
      */
     public void memcpy(String src) {
-        this.memcpy(src.getBytes(AbstractCobolField.charSetSJIS));
+        this.memcpy(src.getBytes(charSetSJIS));
     }
 
     /**
@@ -1246,7 +1246,7 @@ public abstract class AbstractCobolField {
      */
     public int cmpChar(byte c) {
         int sign = this.getSign();
-        int ret = AbstractCobolField.commonCmpc(this.getDataStorage(), c, this.getSize());
+        int ret = commonCmpc(this.getDataStorage(), c, this.getSize());
         if (this.getAttribute().getType() != CobolFieldAttribute.COB_TYPE_NUMERIC_PACKED) {
             this.putSign(sign);
         }
@@ -1360,12 +1360,12 @@ public abstract class AbstractCobolField {
             if (lf.getSize() > sf.getSize()) {
                 if ((lf.getAttribute().getType() & CobolFieldAttribute.COB_TYPE_NATIONAL) != 0) {
                     int cmpResult =
-                            AbstractCobolField.isNationalPadding(
+                            isNationalPadding(
                                     sf.getSize(), lf.getDataStorage(), lf.getSize() - sf.getSize());
                     return cmpResult == 0 ? 1 : 0;
                 } else {
                     ret =
-                            AbstractCobolField.commonCmpc(
+                            commonCmpc(
                                     lf.getDataStorage().getSubDataStorage(sf.getSize()),
                                     (byte) ' ',
                                     lf.getSize() - sf.getSize());
@@ -1436,7 +1436,7 @@ public abstract class AbstractCobolField {
                         return 1;
                     }
                     if (CobolModule.getCurrentModule().display_sign != 0) {
-                        return AbstractCobolField.getSignEbcdic(p);
+                        return getSignEbcdic(p);
                     } else {
                         // TODO マクロの分岐に関して調査
                         // #ifdef COB_EBCDIC_MACHINE
@@ -1480,7 +1480,7 @@ public abstract class AbstractCobolField {
                         p.setByte(0, (byte) c);
                     }
                 } else if (CobolModule.getCurrentModule().display_sign != 0) {
-                    AbstractCobolField.putSignEbcdic(p, sign);
+                    putSignEbcdic(p, sign);
                 } else if (sign < 0) {
                     p.setByte(0, (byte) (b + 0x40));
                 }
@@ -1494,7 +1494,7 @@ public abstract class AbstractCobolField {
                 }
                 return;
             default:
-                return;
+                break;
         }
     }
 
@@ -1693,7 +1693,7 @@ public abstract class AbstractCobolField {
             default:
                 /* What to do here */
                 p.setByte(0, (byte) '{');
-                return;
+                break;
         }
     }
 

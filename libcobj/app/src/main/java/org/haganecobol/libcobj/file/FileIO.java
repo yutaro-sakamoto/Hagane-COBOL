@@ -463,8 +463,8 @@ class FileIO {
                 destroyWriteBuffer();
                 destroyReadBuffer();
                 this.fc.close();
-            } catch (IOException e) {
-                return;
+            } catch (IOException ignored) {
+                // 失敗は呼び出し元に報告しない
             }
         }
     }
@@ -498,8 +498,8 @@ class FileIO {
             try {
                 outputWriteBuffer();
                 this.fc.force(false);
-            } catch (IOException e) {
-                return;
+            } catch (IOException ignored) {
+                // 失敗は呼び出し元に報告しない
             }
         }
     }
@@ -527,10 +527,10 @@ class FileIO {
         if (!useStdOut && !useStdIn) {
             try {
                 switch (origin) {
-                    case FileIO.SEEK_SET:
+                    case SEEK_SET:
                         this.fc.position(offset);
                         break;
-                    case FileIO.SEEK_CUR:
+                    case SEEK_CUR:
                         this.fc.position(this.fc.position() + offset);
                         break;
                     default:
@@ -561,8 +561,8 @@ class FileIO {
         if (!useStdOut && !useStdIn) {
             try {
                 this.fc.position(0L);
-            } catch (IOException e) {
-                return;
+            } catch (IOException ignored) {
+                // 失敗は呼び出し元に報告しない
             }
         }
     }

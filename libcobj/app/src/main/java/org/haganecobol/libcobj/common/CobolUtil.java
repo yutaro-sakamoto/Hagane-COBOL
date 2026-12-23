@@ -200,7 +200,7 @@ public class CobolUtil {
             return 0;
         }
 
-        String s = CobolUtil.getEnv(name);
+        String s = getEnv(name);
         if (s != null) {
             if (s.contentEquals(value)) {
                 return 1;
@@ -230,7 +230,7 @@ public class CobolUtil {
      */
     public static void cobCheckRefModNational(int offset, long length, int size, byte[] name)
             throws CobolStopRunException {
-        CobolUtil.cobCheckRefMod((offset + 1) / 2, length / 2, size / 2, name);
+        cobCheckRefMod((offset + 1) / 2, length / 2, size / 2, name);
     }
 
     /**
@@ -245,7 +245,7 @@ public class CobolUtil {
      */
     public static void cobCheckRefModNational(int offset, long length, int size, String name)
             throws CobolStopRunException {
-        CobolUtil.cobCheckRefMod((offset + 1) / 2, length / 2, size / 2, name);
+        cobCheckRefMod((offset + 1) / 2, length / 2, size / 2, name);
     }
 
     /**
@@ -290,8 +290,7 @@ public class CobolUtil {
      */
     public static void cobCheckRefMod(int offset, long length, int size, byte[] name)
             throws CobolStopRunException {
-        CobolUtil.cobCheckRefMod(
-                offset, length, size, new String(name, AbstractCobolField.charSetSJIS));
+        cobCheckRefMod(offset, length, size, new String(name, AbstractCobolField.charSetSJIS));
     }
 
     /**
@@ -324,14 +323,14 @@ public class CobolUtil {
         /* check the offset */
         if (offset < 1 || offset > size) {
             CobolRuntimeException.setException(CobolExceptionId.COB_EC_BOUND_REF_MOD);
-            CobolUtil.runtimeError(String.format("Offset of '%s' out of bounds: %d", name, offset));
+            runtimeError(String.format("Offset of '%s' out of bounds: %d", name, offset));
             CobolStopRunException.stopRunAndThrow(1);
         }
 
         /* check the length */
         if (length < 1 || offset + length - 1 > size) {
             CobolRuntimeException.setException(CobolExceptionId.COB_EC_BOUND_REF_MOD);
-            CobolUtil.runtimeError(String.format("Length of '%s' out of bounds: %d", name, length));
+            runtimeError(String.format("Length of '%s' out of bounds: %d", name, length));
             CobolStopRunException.stopRunAndThrow(1);
         }
     }
@@ -346,7 +345,7 @@ public class CobolUtil {
      */
     public static void cobCheckBased(CobolDataStorage x, byte[] name) throws CobolStopRunException {
         if (x == null) {
-            CobolUtil.runtimeError(String.format("BASED/LINKAGE item '%s' has NULL address", name));
+            runtimeError(String.format("BASED/LINKAGE item '%s' has NULL address", name));
             CobolStopRunException.stopRunAndThrow(1);
         }
     }
@@ -360,7 +359,7 @@ public class CobolUtil {
      * @return バッファサイズ(レコード数)
      */
     private static int bufferSizeFromEnv(String envVariableName, int defaultValue) {
-        String s = CobolUtil.getEnv(envVariableName);
+        String s = getEnv(envVariableName);
         if (s == null) {
             return defaultValue;
         }
@@ -387,9 +386,9 @@ public class CobolUtil {
      * @param envVariableName 環境変数名
      */
     private static void readFileIdxCommitInterval(String envVariableName) {
-        String s = CobolUtil.getEnv(envVariableName);
+        String s = getEnv(envVariableName);
         if (s == null || "INF".equalsIgnoreCase(s.trim())) {
-            CobolUtil.fileIdxCommitIntervalIsInf = true;
+            fileIdxCommitIntervalIsInf = true;
             return;
         }
         int interval;
@@ -400,11 +399,11 @@ public class CobolUtil {
         }
         if (interval < 0) {
             System.err.println("Warning: " + envVariableName + " format invalid, ignored.");
-            CobolUtil.fileIdxCommitIntervalIsInf = true;
+            fileIdxCommitIntervalIsInf = true;
             return;
         }
-        CobolUtil.fileIdxCommitIntervalIsInf = false;
-        CobolUtil.fileIdxCommitInterval = interval == 0 ? 1 : interval;
+        fileIdxCommitIntervalIsInf = false;
+        fileIdxCommitInterval = interval == 0 ? 1 : interval;
     }
 
     /**
@@ -426,11 +425,11 @@ public class CobolUtil {
 
     private static void cobInitInternal(String[] argv, boolean cobInitialized) {
         if (!cobInitialized) {
-            CobolUtil.commandLineArgs = argv == null ? new String[0] : argv;
+            commandLineArgs = argv == null ? new String[0] : argv;
             CobolFile.cob_init_fileio();
         }
 
-        String s = CobolUtil.getEnv("COB_DATE");
+        String s = getEnv("COB_DATE");
         if (s != null) {
             Pattern p = Pattern.compile("([0-9]{4})/([0-9]{2})/([0-9]{2})");
             Matcher m = p.matcher(s);
@@ -462,24 +461,24 @@ public class CobolUtil {
             }
         }
 
-        s = CobolUtil.getEnv("COB_VERBOSE");
+        s = getEnv("COB_VERBOSE");
         if (s != null && s.length() > 0 && (s.charAt(0) == 'y' || s.charAt(0) == 'Y')) {
-            CobolUtil.cob_verbose = true;
+            cob_verbose = true;
         }
 
-        s = CobolUtil.getEnv("COB_IO_ASSUME_REWRITE");
+        s = getEnv("COB_IO_ASSUME_REWRITE");
         if (s != null && s.length() > 0 && (s.charAt(0) == 'y' || s.charAt(0) == 'Y')) {
-            CobolUtil.cob_io_assume_rewrite = true;
+            cob_io_assume_rewrite = true;
         }
 
-        s = CobolUtil.getEnv("COB_NIBBLE_C_UNSIGNED");
+        s = getEnv("COB_NIBBLE_C_UNSIGNED");
         if (s != null && s.length() > 0 && (s.charAt(0) == 'y' || s.charAt(0) == 'Y')) {
-            CobolUtil.nibbleCForUnsigned = true;
+            nibbleCForUnsigned = true;
         }
 
-        CobolUtil.fileSeqWriteBufferSize =
+        fileSeqWriteBufferSize =
                 bufferSizeFromEnv("COB_FILE_SEQ_WRITE_BUFFER_SIZE", DEFAULT_FILE_SEQ_BUFFER_SIZE);
-        CobolUtil.fileSeqReadBufferSize =
+        fileSeqReadBufferSize =
                 bufferSizeFromEnv("COB_FILE_SEQ_READ_BUFFER_SIZE", DEFAULT_FILE_SEQ_BUFFER_SIZE);
         readFileIdxCommitInterval("COB_FILE_IDX_COMMIT_INTERVAL");
 
@@ -493,7 +492,7 @@ public class CobolUtil {
                 encoding = CobolEncoding.UTF8;
             }
         }
-        CobolUtil.terminalEncoding = encoding;
+        terminalEncoding = encoding;
         // 設定値をすべて読み込んでから初期化済みにする(他のスレッドが途中の値を観測しないように)
         initialized.set(true);
     }
@@ -622,11 +621,10 @@ public class CobolUtil {
      */
     static OffsetDateTime localtime() {
         OffsetDateTime now = OffsetDateTime.now();
-        if (CobolUtil.cobLocalTm == null) {
+        if (cobLocalTm == null) {
             return now;
         }
-        return OffsetDateTime.of(
-                CobolUtil.cobLocalTm.toLocalDate(), now.toLocalTime(), now.getOffset());
+        return OffsetDateTime.of(cobLocalTm.toLocalDate(), now.toLocalTime(), now.getOffset());
     }
 
     // libcob/cob_verbose_outputの実装
@@ -674,7 +672,7 @@ public class CobolUtil {
             return;
         }
         int saved = BehaviorTrace.beginAccept();
-        String p = CobolUtil.getEnv(envname.fieldToString());
+        String p = getEnv(envname.fieldToString());
         if (p == null) {
             CobolRuntimeException.setException(CobolExceptionId.COB_EC_IMP_ACCEPT);
             p = " ";
@@ -796,20 +794,20 @@ public class CobolUtil {
      */
     public static void fatalError(int fatalError) throws CobolStopRunException {
         switch (fatalError) {
-            case CobolUtil.FERROR_INITIALIZED:
-                CobolUtil.runtimeError("cob_init() has not been called");
+            case FERROR_INITIALIZED:
+                runtimeError("cob_init() has not been called");
                 break;
-            case CobolUtil.FERROR_CODEGEN:
-                CobolUtil.runtimeError("Codegen error - Please report this");
+            case FERROR_CODEGEN:
+                runtimeError("Codegen error - Please report this");
                 break;
-            case CobolUtil.FERROR_CHAINING:
-                CobolUtil.runtimeError("ERROR - Recursive call of chained program");
+            case FERROR_CHAINING:
+                runtimeError("ERROR - Recursive call of chained program");
                 break;
-            case CobolUtil.FERROR_STACK:
-                CobolUtil.runtimeError("Stack overflow, possible PERFORM depth exceeded");
+            case FERROR_STACK:
+                runtimeError("Stack overflow, possible PERFORM depth exceeded");
                 break;
             default:
-                CobolUtil.runtimeError(String.format("Unknown failure : %d", fatalError));
+                runtimeError(String.format("Unknown failure : %d", fatalError));
                 break;
         }
         CobolStopRunException.stopRunAndThrow(1);
@@ -964,9 +962,8 @@ public class CobolUtil {
         // C版ではcob_argvのインデックス0にプログラム名が含まれるため、cob_argv[parm]で引数を取得する。
         // Javaではcommand_lineArgsにプログラム名が含まれないため、parm - 1を使用する。
         int index = parm - 1;
-        if (CobolUtil.commandLineArgs != null && index < CobolUtil.commandLineArgs.length) {
-            byte[] argBytes =
-                    CobolUtil.commandLineArgs[index].getBytes(AbstractCobolField.charSetSJIS);
+        if (commandLineArgs != null && index < commandLineArgs.length) {
+            byte[] argBytes = commandLineArgs[index].getBytes(AbstractCobolField.charSetSJIS);
             int len = argBytes.length;
             if (len <= size) {
                 data.memcpy(argBytes, len);
@@ -976,7 +973,6 @@ public class CobolUtil {
         }
         // C版ではcob_call_params = cob_argc - 1 (プログラム名を除外)。
         // JavaではcommandLineArgs.lengthが既にプログラム名を除外した値になっている。
-        CobolCallParams.set(
-                (CobolUtil.commandLineArgs != null) ? CobolUtil.commandLineArgs.length : 0);
+        CobolCallParams.set((commandLineArgs != null) ? commandLineArgs.length : 0);
     }
 }

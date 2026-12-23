@@ -69,7 +69,7 @@ public class CobolNumericEditedField extends AbstractCobolField {
 
         switch (src1.getAttribute().getType()) {
             case CobolFieldAttribute.COB_TYPE_NUMERIC_DISPLAY:
-                CobolNumericEditedField.moveDisplayToEdited(this, src1);
+                moveDisplayToEdited(this, src1);
                 break;
             case CobolFieldAttribute.COB_TYPE_NUMERIC_PACKED:
             case CobolFieldAttribute.COB_TYPE_NUMERIC_BINARY:
@@ -92,7 +92,7 @@ public class CobolNumericEditedField extends AbstractCobolField {
         int sign = src.getSign();
         src.putSign(+1);
         boolean neg = sign < 0;
-        byte[] picBytes = dst.getAttribute().getPic().getBytes(AbstractCobolField.charSetSJIS);
+        byte[] picBytes = dst.getAttribute().getPic().getBytes(charSetSJIS);
         int count = 0;
         int countSign = 1;
         int countCurr = 1;
@@ -190,7 +190,7 @@ public class CobolNumericEditedField extends AbstractCobolField {
                             dstBytes[dstp] = '0';
                         }
                         if (dstBytes[dstp] != '0') {
-                            isZero = suppressZero = false;
+                            isZero = false;
                         }
                         suppressZero = false;
                         trailingSign = true;
@@ -235,11 +235,13 @@ public class CobolNumericEditedField extends AbstractCobolField {
                         x = (min <= srcp && srcp < max) ? srcBytes[srcp] : (byte) '0';
                         srcp++;
                         if (x != '0') {
-                            isZero = suppressZero = false;
+                            isZero = false;
+                            suppressZero = false;
                         }
                         pad = (byte) ((c == '*') ? '*' : ' ');
                         dstBytes[dstp] = suppressZero ? pad : x;
-                        trailingSign = trailingCurr = true;
+                        trailingSign = true;
+                        trailingCurr = true;
                         break;
 
                     case '+':
@@ -247,7 +249,8 @@ public class CobolNumericEditedField extends AbstractCobolField {
                         x = (min <= srcp && srcp < max) ? srcBytes[srcp] : (byte) '0';
                         srcp++;
                         if (x != '0') {
-                            isZero = suppressZero = false;
+                            isZero = false;
+                            suppressZero = false;
                         }
                         if (trailingSign) {
                             dstBytes[dstp] = (byte) (neg ? '-' : (c == '+') ? '+' : ' ');
@@ -268,7 +271,8 @@ public class CobolNumericEditedField extends AbstractCobolField {
                             x = (byte) ((min <= srcp && srcp < max) ? srcBytes[srcp] : '0');
                             srcp++;
                             if (x != '0') {
-                                isZero = suppressZero = false;
+                                isZero = false;
+                                suppressZero = false;
                             }
                             if (trailingCurr) {
                                 dstBytes[dstp] =
