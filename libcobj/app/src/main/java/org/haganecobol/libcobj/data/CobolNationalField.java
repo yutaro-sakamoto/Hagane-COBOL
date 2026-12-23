@@ -44,7 +44,7 @@ public class CobolNationalField extends AbstractCobolField {
 
     @Override
     public String getString() {
-        return new String(dataStorage.getData(), AbstractCobolField.charSetSJIS);
+        return new String(dataStorage.getData(), charSetSJIS);
     }
 
     @Override
@@ -1041,7 +1041,7 @@ public class CobolNationalField extends AbstractCobolField {
 
     @Override
     public void moveFrom(String string) {
-        byte[] bytes = string.getBytes(AbstractCobolField.charSetSJIS);
+        byte[] bytes = string.getBytes(charSetSJIS);
         CobolDataStorage data = new CobolDataStorage(bytes);
         CobolFieldAttribute a =
                 new CobolFieldAttribute(CobolFieldAttribute.COB_TYPE_ALPHANUMERIC, 0, 0, 0, null);

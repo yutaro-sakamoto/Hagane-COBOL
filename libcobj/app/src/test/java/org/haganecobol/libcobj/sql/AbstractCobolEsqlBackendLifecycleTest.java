@@ -253,7 +253,7 @@ class AbstractCobolEsqlBackendLifecycleTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testCommit_NotifiesCursorInvalidation() {
         registerConnection();
         registerOpenedCursor("c1");
@@ -264,7 +264,7 @@ class AbstractCobolEsqlBackendLifecycleTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testRollback_NotifiesCursorInvalidation() {
         registerConnection();
         registerOpenedCursor("c1");
@@ -274,7 +274,7 @@ class AbstractCobolEsqlBackendLifecycleTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testDisconnect_NotifiesCursorInvalidationBeforeConnectionClose() {
         registerConnection();
         registerOpenedCursor("c1");
@@ -291,7 +291,7 @@ class AbstractCobolEsqlBackendLifecycleTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testDisconnect_UsesCommitBeforeCloseHookWhenOverridden() {
         SeparateCloseCommitBackend b = new SeparateCloseCommitBackend(events);
         b.addConnection(CONN_ID, stubConnection());
@@ -304,7 +304,7 @@ class AbstractCobolEsqlBackendLifecycleTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testCommit_DoesNotUseCommitBeforeCloseHook() {
         SeparateCloseCommitBackend b = new SeparateCloseCommitBackend(events);
         b.addConnection(CONN_ID, stubConnection());
@@ -316,7 +316,7 @@ class AbstractCobolEsqlBackendLifecycleTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testCloseCursor_DoesNotNotifyInvalidation() {
         registerConnection();
         registerOpenedCursor("c1");
@@ -330,7 +330,7 @@ class AbstractCobolEsqlBackendLifecycleTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testCommit_NoConnection_DoesNotNotify() {
         backend.commit(sqlca);
         assertEquals(SqlCA.ECPG_NO_CONN, sqlCode(), "commit without connection should fail");
@@ -355,7 +355,7 @@ class AbstractCobolEsqlBackendLifecycleTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testResourceBackend_CloseCursorReleasesResource() {
         ResourceOwningBackend rb = openResourceCursors("c1");
         RecordingResource resource = rb.openResources.get("c1");
@@ -367,7 +367,7 @@ class AbstractCobolEsqlBackendLifecycleTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testResourceBackend_CommitReleasesAllResources() {
         ResourceOwningBackend rb = openResourceCursors("c1", "c2");
         RecordingResource r1 = rb.openResources.get("c1");
@@ -380,7 +380,7 @@ class AbstractCobolEsqlBackendLifecycleTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testResourceBackend_RollbackReleasesAllResources() {
         ResourceOwningBackend rb = openResourceCursors("c1");
         RecordingResource resource = rb.openResources.get("c1");
@@ -391,7 +391,7 @@ class AbstractCobolEsqlBackendLifecycleTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testResourceBackend_DisconnectReleasesResourcesBeforeConnectionClose() {
         ResourceOwningBackend rb = openResourceCursors("c1");
         rb.disconnect(sqlca);
@@ -405,7 +405,7 @@ class AbstractCobolEsqlBackendLifecycleTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testResourceBackend_CloseFailureDoesNotStopOthers() {
         ResourceOwningBackend rb = openResourceCursors("c1", "c2");
         rb.openResources.get("c1").failOnClose = true;

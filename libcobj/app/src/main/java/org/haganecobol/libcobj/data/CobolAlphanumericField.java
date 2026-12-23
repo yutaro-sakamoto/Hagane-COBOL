@@ -43,8 +43,7 @@ public class CobolAlphanumericField extends AbstractCobolField {
 
     @Override
     public String getString() {
-        return new String(
-                dataStorage.getByteArray(0, this.getSize()), AbstractCobolField.charSetSJIS);
+        return new String(dataStorage.getByteArray(0, this.getSize()), charSetSJIS);
     }
 
     @Override
@@ -129,7 +128,7 @@ public class CobolAlphanumericField extends AbstractCobolField {
      * @param field 転記元のCobolNumericDisplay型のフィールド
      */
     public void moveAlphanumToAlphanum(AbstractCobolField field) {
-        CobolAlphanumericField.moveAlphanumToAlphanum(this, field);
+        moveAlphanumToAlphanum(this, field);
     }
 
     /**
@@ -179,7 +178,7 @@ public class CobolAlphanumericField extends AbstractCobolField {
 
     @Override
     public void moveFrom(String string) {
-        byte[] bytes = string.getBytes(AbstractCobolField.charSetSJIS);
+        byte[] bytes = string.getBytes(charSetSJIS);
         int length = Math.min(bytes.length, this.getSize());
         CobolDataStorage data = this.getDataStorage();
         // ' '埋め

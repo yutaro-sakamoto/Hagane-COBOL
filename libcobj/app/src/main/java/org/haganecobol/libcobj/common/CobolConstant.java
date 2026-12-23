@@ -86,7 +86,7 @@ public class CobolConstant {
 
     /** 形象定数HIGH-VALUE(0xFF)を表すフィールド */
     public static final AbstractCobolField high =
-            CobolFieldFactory.makeCobolField(1, CobolConstant.get0xFFStorage(), allAttr);
+            CobolFieldFactory.makeCobolField(1, get0xFFStorage(), allAttr);
 
     /** 形象定数LOW-VALUE(0x00)を表すフィールド */
     public static final AbstractCobolField low = CobolFieldFactory.makeCobolField(1, "\0", allAttr);
