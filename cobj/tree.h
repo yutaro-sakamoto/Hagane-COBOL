@@ -365,15 +365,36 @@ extern void cb_init_constants(void);
  * Integer
  */
 
+/*
+ * Kind of option flags carried by an integer node.
+ * An integer node with a kind other than CB_INT_FLAG_NONE is emitted
+ * as an expression of named libcobj constants (e.g.
+ * "CobolDecimal.COB_STORE_ROUND | CobolDecimal.COB_STORE_TRUNC_ON_OVERFLOW")
+ * instead of a bare number, to make the generated Java code readable.
+ */
+enum cb_int_flag_kind {
+  CB_INT_FLAG_NONE = 0, /* plain integer */
+  CB_INT_FLAG_STORE,    /* CobolDecimal.COB_STORE_* (bit mask) */
+  CB_INT_FLAG_READ,     /* CobolFile.COB_READ_* (bit mask) */
+  CB_INT_FLAG_WRITE,    /* CobolFile.COB_WRITE_* (bit mask + line/channel) */
+  CB_INT_FLAG_OPEN,     /* CobolFile.COB_OPEN_* (single value) */
+  CB_INT_FLAG_CLOSE,    /* CobolFile.COB_CLOSE_* (single value) */
+  CB_INT_FLAG_START,    /* CobolFile.COB_EQ etc. (single value) */
+  CB_INT_FLAG_SORT_DIR, /* CobolFileSort.COB_ASCENDING/DESCENDING */
+  CB_INT_FLAG_BOOLEAN   /* true (non-zero) or false (zero) */
+};
+
 struct cb_integer {
   struct cb_tree_common common;
   int val;
+  enum cb_int_flag_kind flag_kind;
 };
 
 #define CB_INTEGER(x) (CB_TREE_CAST(CB_TAG_INTEGER, struct cb_integer, x))
 #define CB_INTEGER_P(x) (CB_TREE_TAG(x) == CB_TAG_INTEGER)
 
 extern cb_tree cb_int(int n);
+extern cb_tree cb_int_flag(int n, enum cb_int_flag_kind kind);
 
 /*
  * String
@@ -1460,6 +1481,7 @@ struct cb_program {
   const char *program_id;          /* Demangled PROGRAM-ID */
   char *source_name;               /* Source name */
   char *orig_source_name;
+  char *written_program_id; /* PROGRAM-ID as written in the source */
   FILE *local_storage_file;
   char *local_storage_name;
   cb_tree entry_list;
@@ -1538,6 +1560,13 @@ extern void cb_list_map(cb_tree (*func)(cb_tree x), cb_tree l);
 /* error.c */
 extern void cb_warning_x(cb_tree x, const char *fmt, ...) COB_A_FORMAT23;
 extern void cb_error_x(cb_tree x, const char *fmt, ...) COB_A_FORMAT23;
+extern void cb_warning_x_id(enum cb_diag_id id, cb_tree x, const char *fmt,
+                            ...) COB_A_FORMAT34;
+extern void cb_error_x_id(enum cb_diag_id id, cb_tree x, const char *fmt,
+                          ...) COB_A_FORMAT34;
+extern void cb_warning_x_related(cb_tree x, const char *fmt,
+                                 ...) COB_A_FORMAT23;
+extern void cb_error_x_related(cb_tree x, const char *fmt, ...) COB_A_FORMAT23;
 
 extern char *check_filler_name(char *name);
 extern void redefinition_error(cb_tree x);

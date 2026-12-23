@@ -19,7 +19,7 @@
 
 AC_PREREQ(2.59)
 
-AC_INIT([Hagane COBOL],[1.0.0],[ws-opensource-cobol-contact@osscons.jp],[opensource-cobol-4j-1.0.0])
+AC_INIT([Hagane COBOL],[2.0.0],[https://github.com/yutaro-sakamoto/Hagane-COBOL/issues],[hagane-cobol-2.0.0])
 AC_CONFIG_SRCDIR([libcobj.h])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_TESTDIR([tests])
@@ -87,11 +87,11 @@ AC_PROG_EGREP
 
 COB_CC=""
 AC_ARG_WITH(cc,
-  [  --with-cc=<cc>          (OpenCOBOL) specify the C compiler used by cobc],
+  [  --with-cc=<cc>          (Hagane COBOL) specify the C compiler used by cobc],
   [ COB_CC=$withval ], [ COB_CC=$CC] )
 
 AC_ARG_WITH(seqra-extfh,
-  [  --with-seqra-extfh      (OpenCOBOL) Use external SEQ/RAN file handler],
+  [  --with-seqra-extfh      (Hagane COBOL) Use external SEQ/RAN file handler],
   [ if test "$with_seqra_extfh" = "yes"
     then
 	AC_DEFINE(WITH_SEQRA_EXTFH)
@@ -99,7 +99,7 @@ AC_ARG_WITH(seqra-extfh,
 
 
 #AC_ARG_WITH(lfs64,
-#  [  --with-lfs64            (OpenCOBOL) use large file system for file I/O (default)],
+#  [  --with-lfs64            (Hagane COBOL) use large file system for file I/O (default)],
 #  [ if test "$with_lfs64" = "yes"
 #    then
 #	AC_DEFINE(WITH_LFS64)
@@ -108,21 +108,21 @@ AC_ARG_WITH(seqra-extfh,
 
 GEN_DEBUG_OPT="no"
 AC_ARG_ENABLE(debug,
-  [  --enable-debug          (OpenCOBOL) enable -g C compiler debug option],
+  [  --enable-debug          (Hagane COBOL) enable -g C compiler debug option],
   [if test "$enable_debug" = "yes"
    then
 	GEN_DEBUG_OPT="yes"
    fi])
 
 AC_ARG_ENABLE(param-check,
-  [  --enable-param-check    (OpenCOBOL) enable CALL parameter checking],
+  [  --enable-param-check    (Hagane COBOL) enable CALL parameter checking],
   [if test "$enable_param_check" = "yes"
    then
 	AC_DEFINE(COB_PARAM_CHECK)
    fi])
 
 AC_ARG_ENABLE(utf8,
-  [  --enable-utf8           (OpenCOBOL) enable UTF-8 support.],
+  [  --enable-utf8           (Hagane COBOL) enable UTF-8 support.],
   [if test "$enable_utf8" = "yes"
    then
 	AC_DEFINE(I18N_UTF8)
@@ -131,7 +131,7 @@ AC_ARG_ENABLE(utf8,
 AM_CONDITIONAL(I18N_UTF8, test x$COB_M4_FLAGS = x-DM4.I18N_UTF8)
 
 WITH_VARSEQ=0
-AC_ARG_WITH(varseq, [  --with-varseq           (OpenCOBOL) define variable sequential format (default 0)],
+AC_ARG_WITH(varseq, [  --with-varseq           (Hagane COBOL) define variable sequential format (default 0)],
 [case $with_varseq in  
     yes)	AC_MSG_ERROR(["You must give --with-varseq an argument."])
 		;;
@@ -187,6 +187,16 @@ AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#include <time.h>]], [[timezone = 3600;]])]
 
 # Checks for internationalization stuff
 AM_ICONV
+
+# The Shift_JIS build converts COBOL source text from CP932 to UTF-8 for
+# the SARIF diagnostics output, which needs a working iconv.  The UTF-8
+# build does not.
+if test "$enable_utf8" != "yes" && test "$am_func_iconv" != "yes"; then
+  AC_MSG_WARN([no working iconv was found.
+Japanese text in the SARIF diagnostics output (-fdiagnostics-format=sarif)
+cannot be converted from Shift_JIS to UTF-8.  On RHEL 9 family systems,
+install the glibc-gconv-extra package and run configure again.])
+fi
 
 # Checks for getopt_long.
 # Cygwin has getopt_long_only prototype in kpathsea/getopt.h
@@ -252,7 +262,7 @@ AC_RUN_IFELSE([AC_LANG_PROGRAM([[]], [[
 	[],
 	[])
 
-# OpenCOBOL Configuration
+# Hagane COBOL Configuration
 
 if test "x$prefix" = "xNONE"
 then
@@ -462,7 +472,7 @@ AC_CONFIG_COMMANDS([chmod3], [chmod +x tests/atlocal])
 AC_OUTPUT
 
 echo ""
-echo "OpenCOBOL Configuration:"
+echo "Hagane COBOL Configuration:"
 echo ""
 echo "  CC                   ${CC}"
 echo "  COB_CC               ${COB_CC}"

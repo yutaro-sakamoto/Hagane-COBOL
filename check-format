@@ -4,3 +4,4 @@ cd libcobj
 ./gradlew spotlessCheck
 cd ../cobj
 ./check-format
+./check-diagnostics

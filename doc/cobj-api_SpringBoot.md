@@ -73,7 +73,7 @@ The project will be created according to the above steps.
     info_sample.json describes the variables defined in the "LINKAGE SECTION" and their type names.
     ```
     {
-      "opensourcecobol4j_version": "1.0.0",
+      "hagane_cobol_version": "2.0.0",
       "program_id": "sample",
       "procedure_division_using_parameters": [
         {
@@ -153,7 +153,7 @@ In this procedure, they will be placed in "src/main/java/com/example/cobj_api_te
     │   └── test
     └── target
     ```
-    * libcobj.jar is a jar file that is generated under "libcobj/app/build/libs/" in the source tree of Hagane COBOL when Hagane COBOL is built. It is also installed as /usr/lib/opensourcecobol4j/libcobj.jar.
+    * libcobj.jar is a jar file that is generated under "libcobj/app/build/libs/" in the source tree of Hagane COBOL when Hagane COBOL is built. It is also installed as /usr/lib/hagane-cobol/libcobj.jar.
 
 6. 依存関係の追加
 * For Gradle   
@@ -174,11 +174,15 @@ In this procedure, they will be placed in "src/main/java/com/example/cobj_api_te
     <dependency>
         	<groupId>libcobj</groupId>
 			<artifactId>libcobj</artifactId>
-			<version>1.0.0(version of cobj)</version>
+			<version>2.0.0(version of cobj)</version>
         	<scope>system</scope>
         	<systemPath>${basedir}/lib/libcobj.jar</systemPath>
     </dependency>
     ```
+    * Instead of placing libcobj.jar in the project (step 5), you can also get libcobj from Maven Central as `org.haganecobol:libcobj`. Use the same version as cobj.
+      * For Gradle, use `implementation 'org.haganecobol:libcobj:<version of cobj>'` instead of `implementation files('lib/libcobj.jar')`.
+      * For Maven, use `<groupId>org.haganecobol</groupId>` and remove `<scope>` and `<systemPath>`.
+      * Excluding "spring-boot-starter-logging" is still required, because slf4j-simple comes in as a dependency of libcobj.
 7. Build and launch the Spring Boot project.   
    Run the following command in the root directory of the project.
 * For Gradle
@@ -215,7 +219,7 @@ Two points to keep in mind:
   Only the `main` method of a generated program calls `System.exit`.
 * A program that leaves files open, or that uses `EXTERNAL` items or `SWITCH`,
   leaves that state on the pooled thread. Call
-  `jp.osscons.opensourcecobol.libcobj.common.CobolRunUnit.end()` at the end of
+  `org.haganecobol.libcobj.common.CobolRunUnit.end()` at the end of
   the request to close the files and discard the run unit of the thread.
 
 `samples/spring-boot-smoke/` in this repository is a working example, and

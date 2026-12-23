@@ -1,0 +1,373 @@
+# Translations of the Javadoc comments. Generated and updated by
+# `./gradlew syncJavadocTranslations` in libcobj/.
+# Fill in `en` for each `ja`. Do not edit `ja` by hand:
+# it must match the Japanese text in the source file.
+- ja: |-
+    {@code SORT}文・{@code MERGE}文と、{@code RELEASE}文・{@code RETURN}文の実行時処理を提供するクラス。<br>
+    整列ファイルを使う整列・併合のほか、表（{@code OCCURS}項目）の整列も扱う。
+  en: |-
+    Provides the runtime processing of the {@code SORT}, {@code MERGE}, {@code RELEASE} and {@code RETURN}
+    statements.<br>
+    Besides sorting and merging with sort files, it also handles sorting tables ({@code OCCURS} items).
+- ja: |-
+    整列処理の戻り値：取り出すレコードが残っていない。
+  en: |-
+    Return value of the sort processing: no records are left to retrieve.
+- ja: |-
+    整列処理の戻り値：レコードの取り出しを始めた後にレコードを投入しようとした。
+  en: |-
+    Return value of the sort processing: a record was submitted after retrieval of records had started.
+- ja: |-
+    整列処理の戻り値：一時ファイルの入出力に失敗した。
+  en: |-
+    Return value of the sort processing: an I/O operation on a temporary file failed.
+- ja: |-
+    整列処理の戻り値：整列ファイルが初期化されていない。
+  en: |-
+    Return value of the sort processing: the sort file has not been initialized.
+- ja: |-
+    整列キーの順序：昇順（{@code ASCENDING KEY}）。
+  en: |-
+    Order of a sort key: ascending ({@code ASCENDING KEY}).
+- ja: |-
+    整列キーの順序：降順（{@code DESCENDING KEY}）。
+  en: |-
+    Order of a sort key: descending ({@code DESCENDING KEY}).
+- ja: |-
+    整列処理がメモリ上に保持するレコードの合計サイズの目安（バイト数）。現在はJavaの標準ライブラリで整列するため使用していない。
+  en: |-
+    The approximate total size in bytes of the records the sort keeps in memory. Not used currently,
+    because the sort uses the Java standard library.
+- ja: |-
+    実行単位(スレッド)ごとに保持する作業状態。<br>
+    文の処理は複数のメソッド呼び出しにまたがって状態を共有するため、スレッドごとに独立させる。
+  en: |-
+    Working state held per run unit (thread).<br>
+    Since the processing of a statement shares state across multiple method calls, the state is kept
+    independent per thread.
+- ja: |-
+    現在のスレッドの作業状態。実行単位はスレッドごとに独立しているため、スレッドごとに保持する。
+  en: |-
+    Working state of the current thread. Since each run unit is independent per thread, it is held per
+    thread.
+- ja: |-
+    現在のスレッドに紐づく作業状態を破棄する。実行単位の終了時に呼び出す。
+  en: |-
+    Discards the working state bound to the current thread. Called when the run unit terminates.
+- ja: |-
+    libcob/fileio.cのsort_cmpsの実装
+  en: |-
+    Implementation of sort_cmps in libcob/fileio.c.
+- ja: |-
+    比較するデータの一方
+  en: |-
+    one of the data to compare
+- ja: |-
+    比較するデータの他方
+  en: |-
+    the other data to compare
+- ja: |-
+    比較するバイト数
+  en: |-
+    the number of bytes to compare
+- ja: |-
+    照合順序の変換表。nullならバイト値のまま比較する
+  en: |-
+    translation table of the collating sequence; if null, the byte values are compared as they are
+- ja: |-
+    {@code s1}が小さければ負、等しければ0、大きければ正の値
+  en: |-
+    a negative value if {@code s1} is smaller, 0 if they are equal, or a positive value if it is larger
+- ja: |-
+    libcob/fileio.cのcob_file_sort_compareの実装
+  en: |-
+    Implementation of cob_file_sort_compare in libcob/fileio.c.
+- ja: |-
+    比較するレコードの一方
+  en: |-
+    one of the records to compare
+- ja: |-
+    比較するレコードの他方
+  en: |-
+    the other record to compare
+- ja: |-
+    整列キーと照合順序を持つ整列ファイル
+  en: |-
+    sort file that holds the sort keys and the collating sequence
+- ja: |-
+    {@code k1}を先に並べるなら負、後に並べるなら正の値。キーが等しければ通し番号の順
+  en: |-
+    a negative value if {@code k1} comes first, or a positive value if it comes later; if the keys are equal,
+    the order of the sequence numbers
+- ja: |-
+    libcob/fileio.cのcob_free_listの実装
+  en: |-
+    Implementation of cob_free_list in libcob/fileio.c.
+- ja: |-
+    解放するリストの先頭（Javaでは何もしない）
+  en: |-
+    head of the list to free (nothing is done in Java)
+- ja: |-
+    libcob/fileio.cのcob_new_itemの実装
+  en: |-
+    Implementation of cob_new_item in libcob/fileio.c.
+- ja: |-
+    整列の作業状態
+  en: |-
+    working state of the sort
+- ja: |-
+    空きリストから取り出した要素。空きが無ければ新しく作った要素
+  en: |-
+    an element taken from the free list, or a newly created element if the free list is empty
+- ja: |-
+    libcob/fileio.cのcob_tmpfileの実装
+  en: |-
+    Implementation of cob_tmpfile in libcob/fileio.c.
+- ja: |-
+    作成した一時ファイル。作成に失敗した場合はnull
+  en: |-
+    the created temporary file, or null if the creation failed
+- ja: |-
+    libcob/fileio.cのcob_get_temp_fileの実装
+  en: |-
+    Implementation of cob_get_temp_file in libcob/fileio.c.
+- ja: |-
+    一時ファイルの番号（0から3）
+  en: |-
+    number of the temporary file (0 to 3)
+- ja: |-
+    一時ファイルを用意できなければtrue
+  en: |-
+    true if the temporary file could not be prepared
+- ja: |-
+    libcob/fileio.cのcob_sort_queuesの実装
+  en: |-
+    Implementation of cob_sort_queues in libcob/fileio.c.
+- ja: |-
+    併合した結果が入ったキューの組の先頭の番号（0または2）
+  en: |-
+    number of the first queue of the pair that holds the merged result (0 or 2)
+- ja: |-
+    libcob/fileio.cのcob_read_itemの実装
+  en: |-
+    Implementation of cob_read_item in libcob/fileio.c.
+- ja: |-
+    読み込む一時ファイルとキューの番号
+  en: |-
+    number of the temporary file and queue to read
+- ja: |-
+    成功すれば0、読み込みに失敗すれば1
+  en: |-
+    0 on success, or 1 if reading failed
+- ja: |-
+    writeBlock内で使う補助メソッド
+  en: |-
+    Helper method used in writeBlock.
+- ja: |-
+    書き込み先の一時ファイル
+  en: |-
+    temporary file to write to
+- ja: |-
+    書き込むレコード要素
+  en: |-
+    record element to write
+- ja: |-
+    書き込み失敗時true,それ以外はfalse
+  en: |-
+    true if writing fails, false otherwise
+- ja: |-
+    libcob/fileio.cのcob_write_blockの実装
+  en: |-
+    Implementation of cob_write_block in libcob/fileio.c.
+- ja: |-
+    書き出すキューの番号
+  en: |-
+    number of the queue to write out
+- ja: |-
+    成功すれば0、書き込みに失敗すれば1
+  en: |-
+    0 on success, or 1 if writing failed
+- ja: |-
+    libcob/fileio.cのcob_copy_checkの実装
+  en: |-
+    Implementation of cob_copy_check in libcob/fileio.c.
+- ja: |-
+    複写元のファイル
+  en: |-
+    file to copy from
+- ja: |-
+    libcob/fileio.cのcob_file_sort_processの実装
+  en: |-
+    Implementation of cob_file_sort_process in libcob/fileio.c.
+- ja: |-
+    成功すれば0、一時ファイルの入出力に失敗すれば{@link #COBSORTFILEERR}
+  en: |-
+    0 on success, or {@link #COBSORTFILEERR} if an I/O operation on a temporary file failed
+- ja: |-
+    libcob/fileio.cのcob_file_sort_submitの実装
+  en: |-
+    Implementation of cob_file_sort_submit in libcob/fileio.c.
+- ja: |-
+    投入するレコードのデータ
+  en: |-
+    data of the record to submit
+- ja: |-
+    成功すれば0、失敗すれば{@link #COBSORTNOTOPEN}などの戻り値
+  en: |-
+    0 on success, or a return value such as {@link #COBSORTNOTOPEN} on failure
+- ja: |-
+    libcob/fileio.cのcob_file_sort_retrieveの実装
+  en: |-
+    Implementation of cob_file_sort_retrieve in libcob/fileio.c.
+- ja: |-
+    取り出したレコードの格納先
+  en: |-
+    destination of the retrieved record
+- ja: |-
+    成功すれば0、レコードが残っていなければ{@link #COBSORTEND}、それ以外の失敗は{@link #COBSORTNOTOPEN}などの戻り値
+  en: |-
+    0 on success, {@link #COBSORTEND} if no records are left, or a return value such as
+    {@link #COBSORTNOTOPEN} on other failures
+- ja: |-
+    整列ファイルの整列・併合を始めるために作業状態を初期化する。<br>
+    {@code SORT}文・{@code MERGE}文の開始時に呼び出され、続けて{@link #sortInitKey}で整列キーを登録する。
+  en: |-
+    Initializes the working state to start sorting or merging with a sort file.<br>
+    Called at the start of a {@code SORT} or {@code MERGE} statement; the sort keys are then registered with
+    {@link #sortInitKey}.
+- ja: |-
+    整列ファイル
+  en: |-
+    sort file
+- ja: |-
+    整列キーの個数
+  en: |-
+    number of sort keys
+- ja: |-
+    照合順序の変換表。nullなら現在のモジュールのプログラムの照合順序を使う
+  en: |-
+    translation table of the collating sequence; if null, the program collating sequence of the current
+    module is used
+- ja: |-
+    特殊レジスタ{@code SORT-RETURN}の格納領域。0に初期化する
+  en: |-
+    storage of the special register {@code SORT-RETURN}; it is initialized to 0
+- ja: |-
+    整列ファイルのファイル状態を格納するデータ項目
+  en: |-
+    data item that stores the file status of the sort file
+- ja: |-
+    整列ファイルの整列・併合を始めるために作業状態を初期化する。<br>
+    照合順序の引数は使わず、現在のモジュールのプログラムの照合順序を使う。
+  en: |-
+    Initializes the working state to start sorting or merging with a sort file.<br>
+    The collating sequence argument is not used; the program collating sequence of the current module is
+    used instead.
+- ja: |-
+    使用しない
+  en: |-
+    not used
+- ja: |-
+    整列ファイルに整列キーを1つ追加する。キーは追加した順に優先される。
+  en: |-
+    Adds one sort key to the sort file. Keys take precedence in the order they are added.
+- ja: |-
+    キーの順序（{@link #COB_ASCENDING}または{@link #COB_DESCENDING}）
+  en: |-
+    order of the key ({@link #COB_ASCENDING} or {@link #COB_DESCENDING})
+- ja: |-
+    キーのデータ項目
+  en: |-
+    data item of the key
+- ja: |-
+    レコードの先頭からキーまでのオフセット
+  en: |-
+    offset of the key from the start of the record
+- ja: |-
+    {@code USING}指定のファイルを開いて全レコードを読み込み、整列ファイルに投入して閉じる。
+  en: |-
+    Opens a file specified in {@code USING}, reads all its records, submits them to the sort file, and
+    closes it.
+- ja: |-
+    {@code USING}に指定した入力ファイル
+  en: |-
+    input file specified in {@code USING}
+- ja: |-
+    整列した全レコードを{@code GIVING}指定の各ファイルに書き出す。<br>
+    出力ファイルは開いてから書き込み、最後に閉じる。全件を書き出すと整列ファイルのファイル状態を{@code 10}にする。
+  en: |-
+    Writes all sorted records to each file specified in {@code GIVING}.<br>
+    The output files are opened before writing and closed at the end. After all records are written, the
+    file status of the sort file is set to {@code 10}.
+- ja: |-
+    出力ファイルの個数
+  en: |-
+    number of output files
+- ja: |-
+    {@code GIVING}に指定した出力ファイル
+  en: |-
+    output files specified in {@code GIVING}
+- ja: |-
+    出力ファイルへの書き込みでランタイムを停止する場合
+  en: |-
+    if writing to an output file stops the runtime
+- ja: |-
+    整列ファイルの整列・併合を終了し、一時ファイルを閉じて作業状態を破棄する。<br>
+    {@code SORT}文・{@code MERGE}文の終了時に呼び出される。
+  en: |-
+    Finishes sorting or merging with the sort file, closes the temporary files, and discards the working
+    state.<br>
+    Called at the end of a {@code SORT} or {@code MERGE} statement.
+- ja: |-
+    {@code RELEASE}文を実行する。整列ファイルのレコード領域の内容を整列対象として投入する。<br>
+    失敗した場合は{@code SORT-RETURN}を16にし、ファイル状態を{@code 30}にする。
+  en: |-
+    Executes the {@code RELEASE} statement. Submits the contents of the record area of the sort file to be
+    sorted.<br>
+    On failure, sets {@code SORT-RETURN} to 16 and the file status to {@code 30}.
+- ja: |-
+    {@code RETURN}文を実行する。整列済みのレコードを1件取り出して整列ファイルのレコード領域に格納する。<br>
+    レコードが残っていなければファイル状態を{@code 10}にする。それ以外で失敗した場合は{@code SORT-RETURN}を16にし、ファイル状態を{@code 30}にする。
+  en: |-
+    Executes the {@code RETURN} statement. Retrieves one sorted record and stores it in the record area of
+    the sort file.<br>
+    If no records are left, sets the file status to {@code 10}. On other failures, sets {@code SORT-RETURN} to
+    16 and the file status to {@code 30}.
+- ja: |-
+    表の整列を始めるために整列キーの登録先を初期化する。<br>
+    照合順序の引数は使わず、現在のモジュールのプログラムの照合順序を使う。
+  en: |-
+    Initializes the registry of sort keys to start sorting a table.<br>
+    The collating sequence argument is not used; the program collating sequence of the current module is
+    used instead.
+- ja: |-
+    表の整列を始めるために整列キーの登録先と照合順序を初期化する。<br>
+    整列ファイルではなく表を対象とする{@code SORT}文で呼び出され、続けて{@link #sortTableInitKey}でキーを登録し、{@link #sortTable}で整列する。
+  en: |-
+    Initializes the registry of sort keys and the collating sequence to start sorting a table.<br>
+    Called by a {@code SORT} statement whose target is a table rather than a sort file; the keys are then
+    registered with {@link #sortTableInitKey}, and the table is sorted with {@link #sortTable}.
+- ja: |-
+    表の整列キーを1つ追加する。キーは追加した順に優先される。
+  en: |-
+    Adds one sort key for a table. Keys take precedence in the order they are added.
+- ja: |-
+    キーのデータ項目。長さと属性だけを使う
+  en: |-
+    data item of the key; only its length and attributes are used
+- ja: |-
+    表の要素の先頭からキーまでのオフセット
+  en: |-
+    offset of the key from the start of a table element
+- ja: |-
+    登録した整列キーで表の要素を並べ替える。
+  en: |-
+    Sorts the elements of the table by the registered sort keys.
+- ja: |-
+    表の要素（先頭の要素を指すデータ項目）
+  en: |-
+    table elements (a data item that points to the first element)
+- ja: |-
+    整列する要素の個数
+  en: |-
+    number of elements to sort

@@ -75,7 +75,7 @@
     info_sample.jsonには、"LINKAGE SECTION"で定義された変数と、その型名が記述される。
     ```
     {
-      "opensourcecobol4j_version": "1.0.0",
+      "hagane_cobol_version": "2.0.0",
       "program_id": "sample",
       "procedure_division_using_parameters": [
         {
@@ -154,7 +154,7 @@
     │   └── test
     └── target
     ```
-    * libcobj.jarは、Hagane COBOLをビルドすると、Hagane COBOLのソースツリーの"libcobj/app/build/libs/"配下に生成されるjarファイルである。インストール後は/usr/lib/opensourcecobol4j/libcobj.jarにも配置される。
+    * libcobj.jarは、Hagane COBOLをビルドすると、Hagane COBOLのソースツリーの"libcobj/app/build/libs/"配下に生成されるjarファイルである。インストール後は/usr/lib/hagane-cobol/libcobj.jarにも配置される。
 
 6. 依存関係の追加
 * Gradleの場合  
@@ -175,11 +175,15 @@ pom.xmlに以下の依存関係を追加する。
     <dependency>
         	<groupId>libcobj</groupId>
 			<artifactId>libcobj</artifactId>
-			<version>1.0.0(cobjのバージョン)</version>
+			<version>2.0.0(cobjのバージョン)</version>
         	<scope>system</scope>
         	<systemPath>${basedir}/lib/libcobj.jar</systemPath>
     	</dependency>
     ```
+    * プロジェクトにlibcobj.jarを配置する(手順5)代わりに、Maven Centralから`org.haganecobol:libcobj`としてlibcobjを取得することもできる。バージョンはcobjと揃えること。
+      * Gradleの場合は、`implementation files('lib/libcobj.jar')`の代わりに`implementation 'org.haganecobol:libcobj:<cobjのバージョン>'`と書く。
+      * Mavenの場合は、`<groupId>`を`org.haganecobol`にし、`<scope>`と`<systemPath>`を削除する。
+      * slf4j-simpleがlibcobjの依存ライブラリとして取り込まれるため、"spring-boot-starter-logging"の除外はこの場合も必要である。
 7. Spring Bootプロジェクトをビルド及び起動する。
    プロジェクトのルートディレクトリで、以下のコマンドを実行する。
 * Gradleの場合
@@ -218,7 +222,7 @@ Spring Bootは各リクエストをスレッドプールのスレッドで処理
 * ファイルを開いたままにするプログラムや、`EXTERNAL`項目・`SWITCH`を使用するプログラムは、
   その状態をプールされたスレッドに残す。
   リクエストの処理の最後に
-  `jp.osscons.opensourcecobol.libcobj.common.CobolRunUnit.end()`を呼び出し、
+  `org.haganecobol.libcobj.common.CobolRunUnit.end()`を呼び出し、
   ファイルをクローズしてスレッドの実行単位を破棄すること。
 
 本リポジトリの`samples/spring-boot-smoke/`が動作するサンプルである。

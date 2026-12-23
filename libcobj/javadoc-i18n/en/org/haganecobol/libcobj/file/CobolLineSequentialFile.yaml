@@ -1,0 +1,123 @@
+# Translations of the Javadoc comments. Generated and updated by
+# `./gradlew syncJavadocTranslations` in libcobj/.
+# Fill in `en` for each `ja`. Do not edit `ja` by hand:
+# it must match the Japanese text in the source file.
+- ja: |-
+    行順編成のファイル（{@code ORGANIZATION LINE SEQUENTIAL}）を扱う{@link CobolFile}の具象実装。
+
+    <p>1レコードを1行として読み書きする。書き込み時はレコード末尾の空白を取り除く（環境変数{@code COB_LS_FIXED}を設定した場合は取り除かない）。読み込み時は{@code CR}を無視して改行までをレコード領域に格納し、残りを空白で埋める。
+  en: |-
+    Concrete implementation of {@link CobolFile} for line sequential files
+    ({@code ORGANIZATION LINE SEQUENTIAL}).
+
+    <p>Each record is read and written as one line. On write, trailing spaces of the record are removed
+    (they are kept if the environment variable {@code COB_LS_FIXED} is set). On read, {@code CR} is
+    ignored, the characters up to the newline are stored in the record area, and the rest is filled with
+    spaces.
+- ja: |-
+    行順編成のファイルのインスタンスを構築する。通常このコンストラクタは、生成されたJavaコードから{@link
+    CobolFileFactory#makeCobolFileInstance}を介して呼び出される。
+  en: |-
+    Constructs an instance of a line sequential file. This constructor is normally invoked from generated Java code through
+    {@link CobolFileFactory#makeCobolFileInstance}.
+- ja: |-
+    {@code SELECT}句で指定された名前
+  en: |-
+    the name specified in the {@code SELECT} clause
+- ja: |-
+    COBOLの{@code FILE STATUS}用ストレージ（2バイトのバッファ）
+  en: |-
+    the storage for the COBOL {@code FILE STATUS} (a 2-byte buffer)
+- ja: |-
+    割り当て名（ファイルパス）を保持するフィールド。特殊ファイルではnull
+  en: |-
+    the field holding the assignment name (file path), or null for a special file
+- ja: |-
+    レコード領域を表すフィールド
+  en: |-
+    the field representing the record area
+- ja: |-
+    可変長レコードの長さを保持するフィールド（{@code DEPENDING ON}の指定が無い場合はnull）
+  en: |-
+    the field holding the length of a variable-length record (null if {@code DEPENDING ON} is not
+    specified)
+- ja: |-
+    最小レコード長
+  en: |-
+    the minimum record length
+- ja: |-
+    最大レコード長
+  en: |-
+    the maximum record length
+- ja: |-
+    キーの数（このクラスでは{@code 0}）
+  en: |-
+    the number of keys ({@code 0} for this class)
+- ja: |-
+    キー記述子の配列（このクラスではnull）
+  en: |-
+    the array of key descriptors (null for this class)
+- ja: |-
+    ファイル編成（このクラスでは{@code COB_ORG_LINE_SEQUENTIAL}）
+  en: |-
+    the file organization ({@code COB_ORG_LINE_SEQUENTIAL} for this class)
+- ja: |-
+    アクセスモード（{@code COB_ACCESS_*}）
+  en: |-
+    the access mode ({@code COB_ACCESS_*})
+- ja: |-
+    ロックモード（{@code COB_LOCK_*}）
+  en: |-
+    the lock mode ({@code COB_LOCK_*})
+- ja: |-
+    初期オープンモード（生成コードは{@code COB_OPEN_CLOSED}を渡す）
+  en: |-
+    the initial open mode (generated code passes {@code COB_OPEN_CLOSED})
+- ja: |-
+    ファイルが{@code OPTIONAL}と宣言されているか
+  en: |-
+    whether the file is declared {@code OPTIONAL}
+- ja: |-
+    直近のオープンモード（{@link CobolFile}のコンストラクタでは使用しない）
+  en: |-
+    the most recent open mode (not used by the {@link CobolFile} constructor)
+- ja: |-
+    特殊ファイルの種類（{@code COB_SPECIAL_*}）
+  en: |-
+    the kind of special file ({@code COB_SPECIAL_*})
+- ja: |-
+    ファイルが現在存在しないと判明しているか
+  en: |-
+    whether the file is known not to exist currently
+- ja: |-
+    ファイル終端に達しているか
+  en: |-
+    whether the end of the file has been reached
+- ja: |-
+    ファイル先頭に位置しているか
+  en: |-
+    whether the position is at the beginning of the file
+- ja: |-
+    次の読み込みが最初の読み込みか
+  en: |-
+    whether the next read is the first read
+- ja: |-
+    直前の読み込みが成功したか
+  en: |-
+    whether the last read succeeded
+- ja: |-
+    {@code SELECT}句の機能フラグの論理和（{@code COB_SELECT_*}）
+  en: |-
+    the bitwise OR of the feature flags of the {@code SELECT} clause ({@code COB_SELECT_*})
+- ja: |-
+    末尾の改行の出力が必要か
+  en: |-
+    whether a trailing newline needs to be written
+- ja: |-
+    {@code LINAGE}の上部余白の出力が必要か
+  en: |-
+    whether the top margin of {@code LINAGE} needs to be written
+- ja: |-
+    ファイル形式のバージョン（生成コードは{@code COB_FILE_VERSION}を渡す）
+  en: |-
+    the version of the file format (generated code passes {@code COB_FILE_VERSION})

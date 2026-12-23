@@ -7,28 +7,24 @@ permissions:
   contents: read
 
 jobs:
-  hadolint:
+  # The Dockerfile is linted while the dev container is built from it
+  check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
 
-      - name: Run hadolint
-        uses: hadolint/hadolint-action@v3.4.0
-        with:
-          dockerfile: .devcontainer/Dockerfile
+      - parallel:
+          - name: Run hadolint
+            uses: hadolint/hadolint-action@v3.5.0
+            with:
+              dockerfile: .devcontainer/Dockerfile
 
-  build:
-    runs-on: ubuntu-latest
-    needs: hadolint
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Build and run dev container task
-        uses: devcontainers/ci@v0.3
-        with:
-          runCmd: |
-            ./configure
-            make
-            make install
-            cobj --version
-          push: never
+          - name: Build and run dev container task
+            uses: devcontainers/ci@v0.3
+            with:
+              runCmd: |
+                ./configure
+                make
+                make install
+                cobj --version
+              push: never

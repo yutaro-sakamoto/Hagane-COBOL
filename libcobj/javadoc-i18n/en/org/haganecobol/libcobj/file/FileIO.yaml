@@ -1,0 +1,277 @@
+# Translations of the Javadoc comments. Generated and updated by
+# `./gradlew syncJavadocTranslations` in libcobj/.
+# Fill in `en` for each `ja`. Do not edit `ja` by hand:
+# it must match the Japanese text in the source file.
+- ja: |-
+    ファイルの読み書きを行うクラス。<br>
+    {@link FileChannel}を介してファイルを読み書きする。読み込みと書き込みのそれぞれでバッファを使うこともできる。
+  en: |-
+    Reads and writes a file.<br>
+    It reads and writes the file through a {@link FileChannel}, and can optionally buffer reads and writes separately.
+- ja: |-
+    標準入出力を使う状態でインスタンスを作成する。
+  en: |-
+    Creates an instance that uses standard input and output.
+- ja: |-
+    直前の{@link #read(byte[], int)}がファイル終端に達したかを返す。
+  en: |-
+    Returns whether the last {@link #read(byte[], int)} reached the end of the file.
+- ja: |-
+    ファイル終端に達した場合はtrue
+  en: |-
+    true if the end of the file was reached
+- ja: |-
+    読み書きに使うファイルチャネルを設定する。<br>
+    標準入出力は使わない状態になり、ファイル終端の状態と読み込みバッファは初期化する。
+  en: |-
+    Sets the file channel used for reading and writing.<br>
+    Standard input and output are no longer used, and the end-of-file state and the read buffer are reset.
+- ja: |-
+    読み書きに使うファイルチャネル
+  en: |-
+    the file channel used for reading and writing
+- ja: |-
+    読み書きに使うファイルを設定する。<br>
+    指定したファイルのチャネルを使い、標準入出力は使わない状態になる。ファイル終端の状態と読み込みバッファは初期化する。
+  en: |-
+    Sets the file used for reading and writing.<br>
+    The channel of the given file is used and standard input and output are no longer used. The end-of-file state and the read buffer are reset.
+- ja: |-
+    読み書きに使うファイル
+  en: |-
+    the file used for reading and writing
+- ja: |-
+    標準出力を使う状態にする。
+  en: |-
+    Switches to using standard output.
+- ja: |-
+    出力先のストリーム(未使用)
+  en: |-
+    the output stream (unused)
+- ja: |-
+    標準入力を使う状態にする。
+  en: |-
+    Switches to using standard input.
+- ja: |-
+    入力元のストリーム(未使用)
+  en: |-
+    the input stream (unused)
+- ja: |-
+    書き込みバッファを有効にする。<br>
+    以降のwrite/putcは、書き込むデータをバッファに溜め、バッファに収まらなくなったときやflush/closeのときにまとめてファイルに書き込む。
+  en: |-
+    Enables the write buffer.<br>
+    Subsequent write/putc calls accumulate data in the buffer and write it to the file at once when it no longer fits in the buffer or on flush/close.
+- ja: |-
+    書き込みバッファのバイト数。0以下の場合はバッファを有効にしない
+  en: |-
+    the size of the write buffer in bytes; the buffer is not enabled if it is 0 or less
+- ja: |-
+    読み込みバッファを有効にする。<br>
+    以降のread/getcは、ファイルからbufferSizeバイトずつまとめて読み込んだ内容を返す。
+  en: |-
+    Enables the read buffer.<br>
+    Subsequent read/getc calls return data read from the file in chunks of bufferSize bytes.
+- ja: |-
+    読み込みバッファのバイト数。0以下の場合はバッファを有効にしない
+  en: |-
+    the size of the read buffer in bytes; the buffer is not enabled if it is 0 or less
+- ja: |-
+    読み込みバッファ内の未読バイト数を返す。
+  en: |-
+    Returns the number of unread bytes in the read buffer.
+- ja: |-
+    読み込みバッファに未読データがあることを保証する。<br>
+    未読データが残っていない場合はファイルからまとめて読み込む。
+  en: |-
+    Ensures that the read buffer has unread data.<br>
+    If no unread data remains, reads a chunk from the file.
+- ja: |-
+    読み込みバッファ内の未読バイト数。ファイル終端またはエラーの場合は0
+  en: |-
+    the number of unread bytes in the read buffer, or 0 at end of file or on error
+- ja: |-
+    読み込みバッファ経由で最大sizeバイトを読み込む。<br>
+    bytesとstorageはどちらか一方のみを指定する。
+  en: |-
+    Reads up to size bytes through the read buffer.<br>
+    Exactly one of bytes and storage must be specified.
+- ja: |-
+    読み込み先のバイト配列(未使用の場合はnull)
+  en: |-
+    the destination byte array (null if unused)
+- ja: |-
+    読み込み先のデータストレージ(未使用の場合はnull)
+  en: |-
+    the destination data storage (null if unused)
+- ja: |-
+    読み込むバイト数
+  en: |-
+    the number of bytes to read
+- ja: |-
+    実際に読み込んだバイト数
+  en: |-
+    the number of bytes actually read
+- ja: |-
+    ファイルから最大sizeバイトをバイト配列に読み込む。
+  en: |-
+    Reads up to size bytes from the file into a byte array.
+- ja: |-
+    読み込み先のバイト配列
+  en: |-
+    the destination byte array
+- ja: |-
+    読み込めた場合は1。ファイル終端に達した場合、読み込みエラーの場合、標準入力を使っている場合は0
+  en: |-
+    1 if data was read; 0 at the end of the file, on a read error, or when standard input is used
+- ja: |-
+    ファイルから最大sizeバイトをデータストレージに読み込む。
+  en: |-
+    Reads up to size bytes from the file into a data storage.
+- ja: |-
+    読み込み先のデータストレージ
+  en: |-
+    the destination data storage
+- ja: |-
+    実際に読み込んだバイト数。標準入力を使っている場合は0
+  en: |-
+    the number of bytes actually read; 0 when standard input is used
+- ja: |-
+    ファイルチャネルが設定されていない場合、または読み込みエラーが発生した場合
+  en: |-
+    if no file channel is set or a read error occurs
+- ja: |-
+    バイト配列の先頭sizeバイトをファイルに書き込む。<br>
+    書き込みバッファが有効な場合は、バッファに収まる限りバッファに溜める。
+  en: |-
+    Writes the first size bytes of a byte array to the file.<br>
+    If the write buffer is enabled, the data is stored in the buffer as long as it fits.
+- ja: |-
+    書き込むデータのバイト配列
+  en: |-
+    the byte array holding the data to write
+- ja: |-
+    書き込むバイト数
+  en: |-
+    the number of bytes to write
+- ja: |-
+    成功した場合はtrue。ファイルチャネルが設定されていない場合や書き込みエラーの場合はfalse
+  en: |-
+    true on success; false if no file channel is set or a write error occurs
+- ja: |-
+    データストレージの先頭sizeバイトをファイルに書き込む。<br>
+    書き込みバッファが有効な場合は、バッファに収まる限りバッファに溜める。
+  en: |-
+    Writes the first size bytes of a data storage to the file.<br>
+    If the write buffer is enabled, the data is stored in the buffer as long as it fits.
+- ja: |-
+    書き込むデータのデータストレージ
+  en: |-
+    the data storage holding the data to write
+- ja: |-
+    ファイルに1バイトを書き込む。<br>
+    書き込みバッファが有効な場合は、バッファに収まる限りバッファに溜める。
+  en: |-
+    Writes one byte to the file.<br>
+    If the write buffer is enabled, the byte is stored in the buffer as long as it fits.
+- ja: |-
+    書き込むバイト
+  en: |-
+    the byte to write
+- ja: |-
+    成功した場合は書き込んだバイト（値が0xFFのバイトでは-1となり、書き込みエラーと区別できない）。ファイルチャネルが設定されていない場合は0、書き込みエラーの場合は-1
+  en: |-
+    the byte written on success (-1 for a byte with the value 0xFF, which cannot be told apart
+    from a write error), 0 if no file channel is set, or -1 on a write error
+- ja: |-
+    ファイルから1バイトを読み込む。
+  en: |-
+    Reads one byte from the file.
+- ja: |-
+    読み込んだバイトの符号付きの値（-128〜127）。ファイル終端または読み込みエラーの場合は-1（値が0xFFのバイトと区別できない）、ファイルチャネルが設定されていない場合は0
+  en: |-
+    the byte read as a signed value (-128 to 127), -1 at end of file or on a read error (which
+    cannot be told apart from a byte with the value 0xFF), or 0 if no file channel is set
+- ja: |-
+    書き込みバッファの内容を出力し、読み書きのバッファを破棄してから、ファイルチャネルを閉じる。<br>
+    標準入出力を使っている場合は何もしない。
+  en: |-
+    Writes out the contents of the write buffer, discards the read and write buffers, and then closes the file channel.<br>
+    Does nothing when standard input or output is used.
+- ja: |-
+    書き込みバッファを出力し、ファイルのチャネルを閉じずにこのインスタンスから切り離して返す。<br>
+    チャネルを閉じるとOSのファイルロックが失われる場合があるため、閉じる判断は
+    {@link JvmFileLockRegistry}に委ねる。標準入出力を使っている場合はnullを返す。
+  en: |-
+    Flushes the write buffer, and detaches the file's channel from this instance without closing it,
+    and returns it.<br>
+    Since closing the channel may cause the OS file lock to be lost, the decision to close it is left to
+    {@link JvmFileLockRegistry}. Returns null if standard input/output is being used.
+- ja: |-
+    切り離したチャネル。チャネルがない場合はnull
+  en: |-
+    the detached channel, or null if there is no channel
+- ja: |-
+    書き込みバッファの内容を出力し、ファイルへの変更を記憶装置に書き込む。<br>
+    標準出力を使っている場合は何もしない。
+  en: |-
+    Writes out the contents of the write buffer and forces the changes to the file onto the storage device.<br>
+    Does nothing when standard output is used.
+- ja: |-
+    {@link #seek(long, int)}の基準位置：ファイルの先頭（Cの{@code SEEK_SET}）。
+  en: |-
+    Origin for {@link #seek(long, int)}: the beginning of the file ({@code SEEK_SET} in C).
+- ja: |-
+    {@link #seek(long, int)}の基準位置：現在の位置（Cの{@code SEEK_CUR}）。
+  en: |-
+    Origin for {@link #seek(long, int)}: the current position ({@code SEEK_CUR} in C).
+- ja: |-
+    ファイルの読み書きの位置を変更する。<br>
+    標準入出力を使っている場合は何もしない。
+
+    <p>現状このメソッドの呼び出し元はREWRITE(OPEN I-O)だけであり、読み込みバッファはOPEN INPUTのときしか<br>
+    有効にならないため、読み込みバッファを考慮していない。将来OPEN I-Oでも読み込みバッファを使うようにする<br>
+    場合は、SEEK_CURの基準となるファイルチャネルの位置がバッファ内の未読データの分だけ論理的な現在位置より<br>
+    先に進んでいることと、位置の変更後はバッファ内の未読データが無効になることに注意が必要。
+  en: |-
+    Changes the read/write position of the file.<br>
+    Does nothing when standard input or output is used.
+
+    <p>Currently the only caller of this method is REWRITE (OPEN I-O), and the read buffer is enabled<br>
+    only for OPEN INPUT, so this method does not take the read buffer into account. If the read buffer<br>
+    is used for OPEN I-O in the future, note that the position of the file channel, which is the base of<br>
+    SEEK_CUR, is ahead of the logical current position by the amount of unread data in the buffer, and
+    that the unread data in the buffer becomes invalid after the position is changed.
+- ja: |-
+    基準位置からのバイト数
+  en: |-
+    the number of bytes from the origin
+- ja: |-
+    基準位置（{@link #SEEK_SET}または{@link #SEEK_CUR}）
+  en: |-
+    the origin ({@link #SEEK_SET} or {@link #SEEK_CUR})
+- ja: |-
+    成功した場合、および標準入出力を使っている場合はtrue。基準位置が不正な場合やエラーの場合はfalse
+  en: |-
+    true on success or when standard input or output is used; false if the origin is invalid or an error occurs
+- ja: |-
+    何もしない。<br>
+    順編成ファイルのREADとWRITEの前に呼び出されるが、現在は空の実装である。
+  en: |-
+    Does nothing.<br>
+    It is called before READ and WRITE on a sequential file, but currently has an empty implementation.
+- ja: |-
+    ファイルの読み書きの位置を先頭に戻す。<br>
+    標準入出力を使っている場合は何もしない。
+
+    <p>現状このメソッドの呼び出し元はCobolFileSortの作業ファイルだけであり、そこでは読み込みバッファを<br>
+    有効にしないため、読み込みバッファを考慮していない。将来これらのファイルでも読み込みバッファを使う<br>
+    ようにする場合は、位置の変更後はバッファ内の未読データが無効になることに注意が必要。
+  en: |-
+    Moves the read/write position back to the beginning of the file.<br>
+    Does nothing when standard input or output is used.
+
+    <p>Currently the only callers of this method are the work files of CobolFileSort, which do not<br>
+    enable the read buffer, so this method does not take the read buffer into account. If the read<br>
+    buffer is used for these files in the future, note that the unread data in the buffer becomes
+    invalid after the position is changed.

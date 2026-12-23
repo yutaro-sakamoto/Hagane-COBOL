@@ -1,4 +1,9 @@
-# Hagane COBOL
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="website/public/brand/logo-dark.svg">
+    <img src="website/public/brand/logo.svg" alt="Hagane COBOL" height="64">
+  </picture>
+</h1>
 
 [English version README](./README.md)
 
@@ -8,7 +13,7 @@
 
 変更履歴は[CHANGELOG.md](./CHANGELOG.md)をご覧ください。
 
-インストール方法や使い方のガイド、`libcobj.jar`のAPIリファレンスは、Hagane COBOLのWebサイト<https://yutaro-sakamoto.github.io/Hagane-COBOL/ja/>で公開しています。
+インストール方法や使い方のガイド、`libcobj.jar`のAPIリファレンスは、Hagane COBOLのWebサイト<https://haganecobol.org/ja/>で公開しています。
 
 ## opensource COBOL 4JからHagane COBOLへの名称変更
 
@@ -18,20 +23,47 @@ Hagane COBOLは、これまで[opensource COBOL 4J](https://github.com/opensourc
 
 * バージョン番号は1.0.0から数え直します。Hagane COBOL 1.0.0はopensource COBOL 4J 2.1.0をもとにしています。
   opensource COBOL 4J 2.1.0からの変更点は[ReleaseNote.md](./ReleaseNote.md)をご覧ください。
-* コマンド名(`cobj`、`cobj-idx`、`cobj-api`)、ランタイムライブラリ`libcobj.jar`、Javaパッケージ`jp.osscons.opensourcecobol`、
-  インストール先(`/usr/lib/opensourcecobol4j/libcobj.jar`、`C:\opensourcecobol4j`)は変わりません。
-  既存のビルドスクリプトや`CLASSPATH`の設定はそのまま使えます。
+* 1.0.0では、コマンド名(`cobj`、`cobj-idx`、`cobj-api`)、ランタイムライブラリ`libcobj.jar`、
+  Javaパッケージ`jp.osscons.opensourcecobol.libcobj`、
+  インストール先(`/usr/lib/opensourcecobol4j/libcobj.jar`、`C:\opensourcecobol4j`)は変わりませんでした。
 * DockerイメージはDocker Hubではなく、GitHub Container Registry(`ghcr.io/yutaro-sakamoto/hagane-cobol`)で配布します。
+
+### 2.0.0での変更
+
+2.0.0では、opensource COBOL 4Jから引き継いでいた名前をHagane COBOLのものに変更しました。
+コマンド名と`libcobj.jar`は変わりません。
+
+* libcobjのJavaパッケージは`jp.osscons.opensourcecobol.libcobj`から`org.haganecobol.libcobj`に変わりました
+  (MavenのgroupIdも`jp.osscons.opensourcecobol`から`org.haganecobol`に変わりました)。
+* インストール先が変わりました。`libcobj.jar`は`/usr/lib/hagane-cobol/libcobj.jar`
+  (以前は`/usr/lib/opensourcecobol4j/libcobj.jar`)に、Windowsのインストール先は
+  `C:\hagane-cobol`(以前は`C:\opensourcecobol4j`)になります。
+* `configure`のパッケージ名(tarballや`share/`配下のディレクトリ名)は`hagane-cobol-2.0.0`になりました。
+
+1.0.0から移行する場合は、次の点に注意してください。
+
+* COBOLプログラムの変換とコンパイルをやり直してください。libcobjや生成されたプログラムを
+  Javaから直接利用しているコードは`import`文の書き換えが必要です。
+* 古いインストール先を参照している`CLASSPATH`、`PATH`やスクリプトを更新してください。
+* `make install`は1.0.0でインストールしたファイルを削除しません。不要であれば手動で削除してください。
+
+詳しくは[CHANGELOG.md](./CHANGELOG.md)をご覧ください。
 
 ## ライセンス
 ランタイムライブラリであるlibcobjはLGPL 3、それ以外のソフトウェアやライブラリはGPL 3の下で配布されています。
+[website/public/brand/](./website/public/brand/)にあるロゴとアイコンの画像は[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)の下で提供しています。[利用ルール](./website/public/brand/README.md#hagane-cobolのロゴとアイコン日本語)も参照してください。
 
 ## 動作環境
-Hagane COBOLは、下記の環境でテストされています：
+* `libcobj.jar`と、`cobj`で変換したプログラムの実行には、Java 11以降が必要です。
+* Hagane COBOLをソースコードからビルドするには、JDK 17以降が必要です。`make`の中で`libcobj.jar`をビルドするGradleの実行に必要なためです。
 
-* Ubuntu 26.04 と OpenJDK 21
-* AlmaLinux 9 と OpenJDK 11
-* Windows と OpenJDK 21
+Hagane COBOLは、下記の環境でテストされています。いずれの環境でも、`libcobj.jar`はJDK 21でビルドし、変換したプログラムはJava 11で実行しています。Ubuntu 26.04とAlmaLinux 9では、libcobjの単体テストもJava 11で実行しています。
+
+| OS | JDK (ビルド) | Java (実行) |
+| -- | -- | -- |
+| Ubuntu 26.04 | OpenJDK 21 | 11 |
+| AlmaLinux 9 | OpenJDK 21 | 11 |
+| Windows | OpenJDK 21 | 11 |
 
 古いバージョンの動作環境については、[doc/requirements-all.md](./doc/requirements-all.md)をご覧ください。
 
@@ -50,14 +82,14 @@ sudo apt-get install -y default-jdk build-essential bison flex gettext texinfo l
 #### AlmaLinux 9
 ```
 dnf -y update
-dnf install -y java-11-openjdk-devel gcc make bison flex automake autoconf diffutils gettext
+dnf install -y java-21-openjdk-devel gcc make bison flex automake autoconf diffutils gettext glibc-gconv-extra
 ```
 
 ### Hagane COBOLのインストール
 ```
-curl -L -o hagane-cobol-v1.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v1.0.0.tar.gz
-tar zxvf hagane-cobol-v1.0.0.tar.gz
-cd Hagane-COBOL-1.0.0
+curl -L -o hagane-cobol-v2.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v2.0.0.tar.gz
+tar zxvf hagane-cobol-v2.0.0.tar.gz
+cd Hagane-COBOL-2.0.0
 ./configure --prefix=/usr/
 make
 sudo make install
@@ -66,9 +98,9 @@ sudo make install
 UTF-8のCOBOLソースコード対応版コンパイラをインストールする場合は、下記のコマンドを実行する。
 
 ```
-curl -L -o hagane-cobol-v1.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v1.0.0.tar.gz
-tar zxvf hagane-cobol-v1.0.0.tar.gz
-cd Hagane-COBOL-1.0.0
+curl -L -o hagane-cobol-v2.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v2.0.0.tar.gz
+tar zxvf hagane-cobol-v2.0.0.tar.gz
+cd Hagane-COBOL-2.0.0
 ./configure --prefix=/usr/ --enable-utf8
 touch cobj/*.m4
 make
@@ -76,11 +108,11 @@ sudo make install
 ```
 
 ### $CLASSPATHの設定
-/usr/lib/opensourcecobol4j/libcobj.jarを環境変数$CLASSPATHに追加します。
+/usr/lib/hagane-cobol/libcobj.jarを環境変数$CLASSPATHに追加します。
 例えば、Unix系システムで次のコードを実行します。
 
 ```bash
-export CLASSPATH="$CLASSPATH:/usr/lib/opensourcecobol4j/libcobj.jar"
+export CLASSPATH="$CLASSPATH:/usr/lib/hagane-cobol/libcobj.jar"
 ```
 
 Hagane COBOLの前身であるopensource COBOL 4Jのインストール方法は、[opensource COBOL 4Jのリポジトリ](https://github.com/opensourcecobol/opensourcecobol4j)をご覧ください。
@@ -92,7 +124,7 @@ Windows版のHagane COBOLはVisual Studioに含まれるCLコンパイラを使�
 
 ### ソリューションファイルのビルド
 1. Hagane COBOLのファイル一式をダウンロードする。
-2. Visual Studioでwin/opensourcecobol4j.slnを開く。
+2. Visual Studioでwin/hagane-cobol.slnを開く。
 3. ”Debug”または”Release”モードを選択する。
     ![alt text](image/readme1.png)
 4. ”ビルド” -> ”ソリューションのビルド” を選択する。
@@ -100,8 +132,7 @@ Windows版のHagane COBOLはVisual Studioに含まれるCLコンパイラを使�
     ビルドが完了すると、`win/x64/Debug`または`win/x64/Release`に"cobj.exe"が作成される。
 
 ### Javaファイルのビルド
-1. JDKをインストールする。
-    https://www.oracle.com/java/technologies/downloads/?er=221886#java8-windows
+1. JDK 17以降(たとえば[Eclipse Temurin](https://adoptium.net/))をインストールする。
 2. PowerShellを開く。
 3. "libcobj"ディレクトリに移動し、`.\gradlew shadowJar`を実行する。
     ```
@@ -121,26 +152,26 @@ Windows版のHagane COBOLはVisual Studioに含まれるCLコンパイラを使�
 * 各ファイルは以下の場所に配置されます。
     | ファイル名 | 配置場所 |
     |---|---|
-    | cobj.exe | C:\opensourcecobol4j\bin |
-    | libcobj.jar | C:\opensourcecobol4j\lib |
-    | configファイル | C:\opensourcecobol4j\config |
-    | copyファイル | C:\opensourcecobol4j\copy |
+    | cobj.exe | C:\hagane-cobol\bin |
+    | libcobj.jar | C:\hagane-cobol\lib |
+    | configファイル | C:\hagane-cobol\config |
+    | copyファイル | C:\hagane-cobol\copy |
 
 * ファイルの配置場所を変更したい場合は、`make-install.ps1`に記載してあるパスを編集してください。
 
 ### 環境変数の設定
-1. `C:\opensourcecobol4j\bin`を環境変数PATHに追加する。
-2. 環境変数CLASSPATHを`.;C:\opensourcecobol4j\lib\libcobj.jar`にする(カレントディレクトリのプログラムを実行するため、先頭の`.`が必要)。
+1. `C:\hagane-cobol\bin`を環境変数PATHに追加する。
+2. 環境変数CLASSPATHを`.;C:\hagane-cobol\lib\libcobj.jar`にする(カレントディレクトリのプログラムを実行するため、先頭の`.`が必要)。
 
 ## Dockerを使ったインストール
 Hagane COBOLのDockerコンテナをGitHub Container Registryで配布しています。
 
 ```bash
-docker pull ghcr.io/yutaro-sakamoto/hagane-cobol:1.0.0
-docker run -it --rm ghcr.io/yutaro-sakamoto/hagane-cobol:1.0.0
+docker pull ghcr.io/yutaro-sakamoto/hagane-cobol:2.0.0
+docker run -it --rm ghcr.io/yutaro-sakamoto/hagane-cobol:2.0.0
 ```
 
-UTF-8のCOBOLソースコード向けのコンパイラは、イメージ`ghcr.io/yutaro-sakamoto/hagane-cobol:1.0.0-utf8`に入っています。
+UTF-8のCOBOLソースコード向けのコンパイラは、イメージ`ghcr.io/yutaro-sakamoto/hagane-cobol:2.0.0-utf8`に入っています。
 
 以下のコマンドを実行して、"Hello World"のCOBOLプログラムを実行します。
 
@@ -155,6 +186,34 @@ $ cobj HELLO.cbl
 $ java HELLO
 HELLO WORLD!
 ```
+
+## Maven Centralからlibcobj.jarを利用する
+
+ランタイムライブラリ`libcobj.jar`は、リリースのたびに`org.haganecobol:libcobj`として[Maven Central](https://central.sonatype.com/artifact/org.haganecobol/libcobj)に公開しています。
+MavenやGradleでビルドするJavaプロジェクトは、Hagane COBOLをインストールしなくても、これを依存関係に加えることで、`cobj`が生成したJavaプログラムをコンパイル・実行したり、Javaから呼び出したりできます。
+libcobjの実行にはJava 11以降が必要です。
+
+Maven (`pom.xml`):
+
+```xml
+<dependency>
+  <groupId>org.haganecobol</groupId>
+  <artifactId>libcobj</artifactId>
+  <version>2.0.0</version>
+</dependency>
+```
+
+Gradle (`build.gradle.kts`):
+
+```kotlin
+dependencies {
+    implementation("org.haganecobol:libcobj:2.0.0")
+}
+```
+
+libcobjのバージョンは、COBOLプログラムを変換した`cobj`のバージョンと揃えてください。
+Maven Centralにあるのは、Maven Centralへの公開を始めた後のリリースだけです。公開済みのバージョンは[バージョン一覧](https://central.sonatype.com/artifact/org.haganecobol/libcobj/versions)で確認できます。
+`make install`でインストールされる`libcobj.jar`やGitHubのリリースに添付される`libcobj.jar`は依存ライブラリを同梱していますが、Maven Centralのものはlibcobj本体だけを含みます。依存ライブラリ(PostgreSQLのJDBCドライバやSQLite JDBCなど)はMavenやGradleが自動的にダウンロードします。
 
 ## 使い方
 コンパイルします。
@@ -193,7 +252,7 @@ Hagane COBOLは、PostgreSQL向けのEmbedded SQL (`EXEC SQL`) をサポート�
 
 ## ドキュメント
 
-* [ランタイムライブラリ`libcobj.jar`のAPIリファレンス](https://yutaro-sakamoto.github.io/Hagane-COBOL/javadoc/libcobj/index.html)
+* [ランタイムライブラリ`libcobj.jar`のAPIリファレンス](https://haganecobol.org/ja/javadoc/libcobj/index.html)
 * [Hagane COBOL: Java変換解説](./doc/converted_Java_file_JP.md)
 * [configuration-params-JP](./doc/configuration-params-JP.md)
 * [INDEXEDファイルのロックの仕様](./doc/specification-locking-indexed-file_JP.md)

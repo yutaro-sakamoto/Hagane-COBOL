@@ -1,49 +1,157 @@
-name: windows-test
+name: Windows tests
+
+# Runs a group of tests on Windows with win/run-tests.sh: autotest suites,
+# NIST COBOL85 modules (nist:MODULE) and ESQL suites. The callers split the
+# tests into a few groups, one job each, instead of one job per suite.
 
 on:
   workflow_call:
     inputs:
-      test-name:
+      group:
+        description: "Name of the group, used for the artifact name"
         required: true
         type: string
+      tests:
+        description: "Items for win/run-tests.sh, separated by spaces"
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: windows-latest
-
+    timeout-minutes: 60
+    env:
+      CLASSPATH: ".;C:/hagane-cobol/lib/libcobj.jar"
+      PG_LOG: "postgresql.log"
     steps:
-    - uses: actions/checkout@v7
+    # m.at extracts the generated jar with unzip, which the Windows runner
+    # images no longer provide.
+    - name: Install unzip
+      id: unzip
+      background: true
+      shell: bash
+      run: |
+        if ! command -v unzip > /dev/null; then
+          choco install unzip -y --no-progress
+        fi
+        command -v unzip
+        unzip -v > /dev/null
 
-    - name: Download libcobj.jar
-      uses: actions/download-artifact@v8
-      with:
-        name: libcobj.jar
-        path: libcobj/app/build/libs/
-    
-    - name: Download cobj.exe
-      uses: actions/download-artifact@v8
-      with:
-        name: cobj.exe
-        path: win/x64/Release/
-      
     - name: Install Java
-      uses: actions/setup-java@v5
+      id: java
+      background: true
+      uses: actions/setup-java@v6
       with:
         distribution: 'temurin'
         java-version: '11'
-    
-    - name: Install Hagane COBOL
-      run: |
-        cd win
-        ./make-install.ps1
 
-    - name: Run tests ${{ inputs.test-name }}
-      shell: bash
+    # The artifacts are downloaded out of the workspace, which
+    # actions/checkout empties, so that they need not wait for it
+    - name: Download test scripts
+      id: test-scripts
+      background: true
+      uses: actions/download-artifact@v8
+      with:
+        name: windows-test-scripts
+        path: ${{ runner.temp }}/test-scripts
+
+    - name: Download libcobj.jar
+      id: libcobj
+      background: true
+      uses: actions/download-artifact@v8
+      with:
+        name: libcobj.jar
+        path: ${{ runner.temp }}/artifacts
+
+    - name: Download cobj.exe
+      id: cobj
+      background: true
+      uses: actions/download-artifact@v8
+      with:
+        name: cobj.exe
+        path: ${{ runner.temp }}/artifacts
+
+    - uses: actions/checkout@v7
+
+    # Only the groups with ESQL suites need PostgreSQL
+    - name: Start PostgreSQL
+      id: postgresql
+      background: true
+      shell: pwsh
+      env:
+        TESTS: ${{ inputs.tests }}
       run: |
-        export CLASSPATH='C:\opensourcecobol4j\lib\libcobj.jar'
-        export PATH="$PATH:/c/opensourcecobol4j/bin:/c/opensourcecobol4j/config"
-        cd tests/cobol85/${{ inputs.test-name }}
-        sh ../report.sh
-        cat report.txt
-        grep "Successfully executed:" report.txt > result-check
-        grep "100.00%" result-check
+        if ($env:TESTS -match 'esql') {
+          ./win/start-test-postgresql.ps1 -LogFile "$env:RUNNER_TEMP/$env:PG_LOG"
+        }
+
+    - wait: [test-scripts, libcobj, cobj]
+
+    - parallel:
+      - name: Install Hagane COBOL
+        run: |
+          New-Item -ItemType Directory -Force win/x64/Release, libcobj/app/build/libs > $null
+          Move-Item "$env:RUNNER_TEMP/artifacts/cobj.exe" win/x64/Release/
+          Move-Item "$env:RUNNER_TEMP/artifacts/libcobj.jar" libcobj/app/build/libs/
+          cd win
+          ./make-install.ps1
+
+      - name: Set up test environment
+        shell: bash
+        run: |
+          cp -r "$(cygpath -u "$RUNNER_TEMP")/test-scripts/." tests/
+          cd tests
+          cp atlocal-win.env atlocal
+          WORKSPACE=$(cd .. && pwd)
+          sed -i "s|abs_builddir=.*|abs_builddir='${WORKSPACE}/tests'|" atconfig
+          sed -i "s|abs_srcdir=.*|abs_srcdir='${WORKSPACE}/tests'|" atconfig
+          sed -i "s|abs_top_srcdir=.*|abs_top_srcdir='${WORKSPACE}'|" atconfig
+          sed -i "s|abs_top_builddir=.*|abs_top_builddir='${WORKSPACE}'|" atconfig
+          sed -i "s|SHELL=.*|SHELL='$(which bash)'|" atconfig
+          # ${EMBED_DB_INFO} substitutes these connection settings into every
+          # COBOL source of the ESQL tests before it is compiled.
+          cp ../.github/workflows/db-settings/embed_db_info_windows.sh embed_db_info.sh
+
+    - wait: [unzip, java, postgresql]
+
+    - name: Run tests
+      shell: bash
+      env:
+        TESTS: ${{ inputs.tests }}
+      run: |
+        # The runners have 4 cores: four items at a time, each autotest suite
+        # without -j. With -j, autotest hands the tests out through a FIFO,
+        # and the MSYS runtime of Git Bash at times dies in it ("fatal
+        # error - WFMO failed, Win32 error 6") and the suite hangs: 7 times
+        # in about 130 jobs with -j 4, never in 45 with -j 1, which takes
+        # about as long with -P 4. An item stops after 15 minutes (the
+        # longest take about 7), or 2 minutes after such a fatal error shows
+        # in its output, and after the fatal error runs once more: still
+        # well before timeout-minutes. These are the defaults of the script.
+        read -r -a items <<< "$TESTS"
+        win/run-tests.sh -P 4 -j 1 -t 900 -s 120 -r 1 "${items[@]}"
+
+    # cancelled() as well: a job that hits timeout-minutes is cancelled, and
+    # that is when the logs are needed most. Not in a parallel group: the
+    # steps of one do not run when the job is cancelled.
+    - name: Show the PostgreSQL log if tests fail
+      if: (failure() || cancelled()) && contains(inputs.tests, 'esql')
+      shell: pwsh
+      run: |
+        $log = "$env:RUNNER_TEMP/$env:PG_LOG"
+        if (Test-Path $log) { Get-Content $log }
+
+    - name: Upload log files if tests fail
+      if: failure() || cancelled()
+      uses: actions/upload-artifact@v7
+      with:
+        name: windows-test-${{ inputs.group }}-log
+        path: |
+          tests/win-logs/*.log
+          tests/*.dir/
+          tests/*.p[0-9]*/*.dir/
+          tests/cobol85/*/report.txt
+        if-no-files-found: warn

@@ -1,4 +1,9 @@
-# Hagane COBOL
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="website/public/brand/logo-dark.svg">
+    <img src="website/public/brand/logo.svg" alt="Hagane COBOL" height="64">
+  </picture>
+</h1>
 
 [日本語版README](./README_JP.md)
 
@@ -8,7 +13,7 @@ This compiler is deeply inspired by ["opensource COBOL"](https://github.com/open
 
 [CHANGELOG.md](./CHANGELOG.md) contains all notable changes.
 
-The website of Hagane COBOL, with installation and usage guides and the API reference of `libcobj.jar`, is at <https://yutaro-sakamoto.github.io/Hagane-COBOL/>.
+The website of Hagane COBOL, with installation and usage guides and the API reference of `libcobj.jar`, is at <https://haganecobol.org/>.
 
 ## Renamed from opensource COBOL 4J
 
@@ -20,25 +25,51 @@ and the repository has moved from `yutaro-sakamoto/opensourcecobol4j` to
 
 * Version numbers restart at 1.0.0. Hagane COBOL 1.0.0 is based on opensource COBOL 4J 2.1.0.
   See [ReleaseNote.md](./ReleaseNote.md) for the changes from opensource COBOL 4J 2.1.0.
-* The command names (`cobj`, `cobj-idx`, `cobj-api`), the runtime library `libcobj.jar`,
-  the Java package `jp.osscons.opensourcecobol`, and the install paths
-  (`/usr/lib/opensourcecobol4j/libcobj.jar` and `C:\opensourcecobol4j`) are unchanged,
-  so existing build scripts and `CLASSPATH` settings keep working.
+* In 1.0.0, the command names (`cobj`, `cobj-idx`, `cobj-api`), the runtime library `libcobj.jar`,
+  the Java package `jp.osscons.opensourcecobol.libcobj`, and the install paths
+  (`/usr/lib/opensourcecobol4j/libcobj.jar` and `C:\opensourcecobol4j`) were unchanged.
 * Docker images are now published to GitHub Container Registry (`ghcr.io/yutaro-sakamoto/hagane-cobol`)
   instead of Docker Hub.
+
+### Changes in 2.0.0
+
+In 2.0.0, the names inherited from opensource COBOL 4J were replaced by Hagane COBOL ones.
+The command names and `libcobj.jar` are unchanged.
+
+* The Java package of libcobj has changed from `jp.osscons.opensourcecobol.libcobj` to
+  `org.haganecobol.libcobj` (and the Maven groupId from `jp.osscons.opensourcecobol` to `org.haganecobol`).
+* The install paths have changed: `libcobj.jar` is installed as `/usr/lib/hagane-cobol/libcobj.jar`
+  (formerly `/usr/lib/opensourcecobol4j/libcobj.jar`), and the Windows install directory is
+  `C:\hagane-cobol` (formerly `C:\opensourcecobol4j`).
+* The package name used by `configure` (the tarball and `share/` directory name) is now `hagane-cobol-2.0.0`.
+
+If you upgrade from 1.0.0:
+
+* Translate and compile your COBOL programs again. Java code that uses libcobj or generated programs
+  directly must update its `import` statements.
+* Update `CLASSPATH`, `PATH` and scripts that refer to the old install paths.
+* `make install` does not remove the files installed by 1.0.0. Delete them by hand if they are no longer needed.
+
+See [CHANGELOG.md](./CHANGELOG.md) for details.
 
 ## LICENSE
 
 libcobj, the runtime libraries, are distributed under the the GNU Lesser General Public License Version 3.
 Other software and libraries are distributed under the GNU GENERAL PUBLIC LICENSE Version 3.
+The logo and icon images in [website/public/brand/](./website/public/brand/) are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); see the [usage guidelines](./website/public/brand/README.md).
 
 ## Requirements
 
-Hagane COBOL is tested with the following platforms and dependencies:
+* Running `libcobj.jar` and the programs translated by `cobj` requires Java 11 or later.
+* Building Hagane COBOL from source requires JDK 17 or later, because Gradle, which builds `libcobj.jar` during `make`, needs it to run.
 
-* Ubuntu 26.04 and OpenJDK 21
-* AlmaLinux 9 and OpenJDK 11
-* Windows and OpenJDK 21
+Hagane COBOL is tested with the following platforms. On each of them, `libcobj.jar` is built with JDK 21 and the translated programs are run on Java 11. On Ubuntu 26.04 and AlmaLinux 9, the unit tests of libcobj are also run on Java 11.
+
+| OS | JDK (build) | Java (run) |
+| -- | -- | -- |
+| Ubuntu 26.04 | OpenJDK 21 | 11 |
+| AlmaLinux 9 | OpenJDK 21 | 11 |
+| Windows | OpenJDK 21 | 11 |
 
 If you want to check requirements of older versions, see [doc/requirements-all.md](./doc/requirements-all.md).
 
@@ -59,14 +90,14 @@ sudo apt-get install -y default-jdk build-essential bison flex gettext texinfo l
 
 ```
 dnf -y update
-dnf install -y java-11-openjdk-devel gcc make bison flex automake autoconf diffutils gettext
+dnf install -y java-21-openjdk-devel gcc make bison flex automake autoconf diffutils gettext glibc-gconv-extra
 ```
 
 ### Install Hagane COBOL
 ```
-curl -L -o hagane-cobol-v1.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v1.0.0.tar.gz
-tar zxvf hagane-cobol-v1.0.0.tar.gz
-cd Hagane-COBOL-1.0.0
+curl -L -o hagane-cobol-v2.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v2.0.0.tar.gz
+tar zxvf hagane-cobol-v2.0.0.tar.gz
+cd Hagane-COBOL-2.0.0
 ./configure --prefix=/usr/
 make
 sudo make install
@@ -75,9 +106,9 @@ sudo make install
 In order to install a compiler for UTF-8 encoded COBOL source code, run the following commands.
 
 ```
-curl -L -o hagane-cobol-v1.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v1.0.0.tar.gz
-tar zxvf hagane-cobol-v1.0.0.tar.gz
-cd Hagane-COBOL-1.0.0
+curl -L -o hagane-cobol-v2.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v2.0.0.tar.gz
+tar zxvf hagane-cobol-v2.0.0.tar.gz
+cd Hagane-COBOL-2.0.0
 ./configure --prefix=/usr/ --enable-utf8
 touch cobj/*.m4
 make
@@ -85,11 +116,11 @@ sudo make install
 ```
 
 ### Set $CLASSPATH
-Add /usr/lib/opensourcecobol4j/libcobj.jar to the environment variable $CLASSPATH.
+Add /usr/lib/hagane-cobol/libcobj.jar to the environment variable $CLASSPATH.
 For instance, run the following code in Unix-like systems.
 
 ```bash
-export CLASSPATH="$CLASSPATH:/usr/lib/opensourcecobol4j/libcobj.jar"
+export CLASSPATH="$CLASSPATH:/usr/lib/hagane-cobol/libcobj.jar"
 ```
 
 If you want to check installations of opensource COBOL 4J, the predecessor of Hagane COBOL, see [its repository](https://github.com/opensourcecobol/opensourcecobol4j).
@@ -102,7 +133,7 @@ The Windows version of Hagane COBOL uses the CL compiler included in Visual Stud
 
 ### Build a solution file
 1. Download the complete set of files for Hagane COBOL.
-2.  Open win/opensourcecobol4j.sln with Visual Studio.
+2.  Open win/hagane-cobol.sln with Visual Studio.
 3. Select "Debug" or "Release" mode.
 ![alt text](image/readme1_en.png)
 4. Click "Build" -> "Build Solution".
@@ -110,8 +141,7 @@ The Windows version of Hagane COBOL uses the CL compiler included in Visual Stud
 After the build is completed, "cobj.exe" will be created in `win/x64/Debug` or `win/x64/Release`.
 
 ### Build Java Files
-1. Install JDK.
-https://www.oracle.com/java/technologies/downloads/?er=221886#java8-windows
+1. Install JDK 17 or later (for example, [Eclipse Temurin](https://adoptium.net/)).
 2. Open PowerShell.
 3. Move to "libcobj" directory and execute `.\gradlew shadowJar`
     ```
@@ -133,16 +163,16 @@ https://www.oracle.com/java/technologies/downloads/?er=221886#java8-windows
 
     | File name | Location |
     |---|---|
-    | cobj.exe | C:\opensourcecobol4j\bin |
-    | libcobj.jar | C:\opensourcecobol4j\lib |
-    | config files | C:\opensourcecobol4j\config |
-    | copy files | C:\opensourcecobol4j\copy |
+    | cobj.exe | C:\hagane-cobol\bin |
+    | libcobj.jar | C:\hagane-cobol\lib |
+    | config files | C:\hagane-cobol\config |
+    | copy files | C:\hagane-cobol\copy |
 
 *  If you want to change the location of the files, modify make-install.ps1.
 
 ### Set the environment variables
-1. Add C:\opensourcecobol4j\bin to the PATH environment variable.
-2. Set the CLASSPATH environment variable to `.;C:\opensourcecobol4j\lib\libcobj.jar` (the leading `.` is needed to run the programs in the current directory).
+1. Add C:\hagane-cobol\bin to the PATH environment variable.
+2. Set the CLASSPATH environment variable to `.;C:\hagane-cobol\lib\libcobj.jar` (the leading `.` is needed to run the programs in the current directory).
 
 
 ## Install with Docker
@@ -150,11 +180,11 @@ https://www.oracle.com/java/technologies/downloads/?er=221886#java8-windows
 The docker container for Hagane COBOL is available on GitHub Container Registry.
 
 ```bash
-docker pull ghcr.io/yutaro-sakamoto/hagane-cobol:1.0.0
-docker run -it --rm ghcr.io/yutaro-sakamoto/hagane-cobol:1.0.0
+docker pull ghcr.io/yutaro-sakamoto/hagane-cobol:2.0.0
+docker run -it --rm ghcr.io/yutaro-sakamoto/hagane-cobol:2.0.0
 ```
 
-The image `ghcr.io/yutaro-sakamoto/hagane-cobol:1.0.0-utf8` contains the compiler for UTF-8 encoded COBOL source code.
+The image `ghcr.io/yutaro-sakamoto/hagane-cobol:2.0.0-utf8` contains the compiler for UTF-8 encoded COBOL source code.
 
 Execute the following commands in order to run the "Hello World" COBOL program.
 
@@ -169,6 +199,39 @@ $ cobj HELLO.cbl
 $ java HELLO
 HELLO WORLD!
 ```
+
+## Use libcobj.jar from Maven Central
+
+The runtime library `libcobj.jar` is published to [Maven Central](https://central.sonatype.com/artifact/org.haganecobol/libcobj)
+as `org.haganecobol:libcobj` on every release.
+Java projects built with Maven or Gradle can depend on it to compile and run the Java programs generated by `cobj`,
+or to call them from Java, without installing Hagane COBOL.
+libcobj requires Java 11 or later.
+
+Maven (`pom.xml`):
+
+```xml
+<dependency>
+  <groupId>org.haganecobol</groupId>
+  <artifactId>libcobj</artifactId>
+  <version>2.0.0</version>
+</dependency>
+```
+
+Gradle (`build.gradle.kts`):
+
+```kotlin
+dependencies {
+    implementation("org.haganecobol:libcobj:2.0.0")
+}
+```
+
+Use the same version of libcobj as the `cobj` that translated your COBOL programs.
+Only the releases made after publishing to Maven Central was introduced are available there;
+see [the list of versions](https://central.sonatype.com/artifact/org.haganecobol/libcobj/versions).
+Unlike the `libcobj.jar` installed by `make install` or attached to the GitHub releases, which bundles the libraries it depends on,
+the artifact on Maven Central contains only libcobj itself. Maven and Gradle download its dependencies (such as the PostgreSQL JDBC driver and SQLite JDBC) automatically.
+
 ## Usage
 
 Compile.
@@ -207,7 +270,7 @@ Hagane COBOL supports Embedded SQL (`EXEC SQL`) for PostgreSQL, allowing COBOL p
 
 ## Documentation
 
-* [The API reference of the runtime library `libcobj.jar`](https://yutaro-sakamoto.github.io/Hagane-COBOL/javadoc/libcobj/index.html)
+* [The API reference of the runtime library `libcobj.jar`](https://haganecobol.org/javadoc/libcobj/index.html)
 * [Hagane COBOL: Java変換解説](./doc/converted_Java_file_JP.md)
 * [configuration-params-JP](./doc/configuration-params-JP.md)
 * [The specification of locking for INDEXED files in Hagane COBOL](./doc/specification-locking-indexed-file.md)

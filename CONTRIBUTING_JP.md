@@ -29,6 +29,27 @@ Pull Request提出時には、./formatを実行してリポジトリ内のコー
 1. （オプション）[gitの認証情報を設定](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials)します。
 
 
+## テストの実行
+
+CIはトップディレクトリの[`./test-all`](test-all)でLinux向けのテストを実行しています。手元のLinux環境でも同じテストを実行できます。
+作業ツリーの内容(未コミットの変更を含む)を`.test-all/`以下に複製し、そこでShift_JIS版とUTF-8版のコンパイラをビルドして、選択したタスクを並列に実行します。そのため作業ツリーや`local/`には影響しません。
+
+```
+./test-all -l                            # タスクの一覧
+./test-all 'test:sjis:run.*' 'nist:*:NC' # パターンに一致するタスクを実行
+./test-all -x 'esql:*' -x 'pg:*'         # ESQLのテスト以外の全タスクを実行
+./test-all -f 'test:sjis:*'              # 最初に失敗したタスクで止める
+```
+
+全タスクの実行には時間がかかるので、変更に関係するタスクを実行し、全体はCIに任せてください。オプションの一覧は`./test-all -h`を参照してください。
+ログは`.test-all/logs/`に出力されます。ESQLのテストにはPostgreSQLのサーバーバイナリ(`initdb`、`pg_ctl`)が、`unit:libcobj`にはDockerが必要で、無い場合はスキップされます。
+test-allは、`JAVA_HOME`(または`PATH`)のJDKでHagane COBOLのビルドとGradleの実行を行うため、このJDKは17以降である必要があります。CIがJava 11で実行しているように別のJavaでテストを実行するには、`TEST_ALL_TEST_JAVA_HOME`にそのホームディレクトリを指定してください。切り替わるのはテストを実行するJVMだけで(`unit:libcobj`の単体テストを含む)、Gradle自体はJDK 17以降のまま動きます。単体テストは通常JUnit 6(Java 17以降が必要)を使いますが、この変数を指定するとJava 11向けにJUnit 5でコンパイルされるため、Java 11のAPIと、JUnitの両方のバージョンにあるAPIだけを使って書いてください。
+
+LinuxのCIジョブは[`ci/images/`](ci/images)から作るコンテナイメージの中で動きます。パッケージを追加するときはそこの`install-deps.sh`を変更してください。詳細は[ci/images/README.md](ci/images/README.md)を参照してください。
+Windowsでは[`win/run-tests.sh`](win/run-tests.sh)でテストを実行します。[tests/README_JP.md](tests/README_JP.md#windowsでテストを実行する)を参照してください。
+
+`test-all`か`win/run-tests.sh`を変更したときは、`bash ci-tests/test-all.test.sh`と`bash ci-tests/run-tests.test.sh`を実行し、変更した振る舞いのテストを追加してください。
+
 ## 静的解析の実行
 
 > [!CAUTION]
@@ -48,7 +69,7 @@ Hagane COBOLのlibcobj/ディレクトリで下記のコマンドを実行して
 
 ## Webサイト
 
-[Webサイト](https://yutaro-sakamoto.github.io/Hagane-COBOL/ja/)のソースは`website/`にあり、[VitePress](https://vitepress.dev/)でビルドします(英語版は`website/`直下、日本語版は`website/ja/`)。
+[Webサイト](https://haganecobol.org/ja/)のソースは`website/`にあり、[VitePress](https://vitepress.dev/)でビルドします(英語版は`website/`直下、日本語版は`website/ja/`)。
 CIがPull Requestとpushのたびにビルドし、`main`が更新されるとGitHub Pagesに公開します。
 ローカルで確認するには、Node.jsをインストールした環境(CIではNode.js 22を使用)で下記のコマンドを実行してください。
 ```
@@ -58,4 +79,31 @@ npm run dev
 ```
 
 `npm run build`を実行すると`website/.vitepress/dist/`に静的サイトが生成され、`npm run preview`でビルド結果を確認できます。
-libcobjのJavadoc(`/javadoc/libcobj/`以下で公開)はCIでのみサイトに追加されるため、ローカルのビルドには含まれません。
+libcobjのJavadocはCIでのみサイトに追加されるため、ローカルのビルドには含まれません。
+英語版は`/javadoc/libcobj/`以下、日本語版は`/ja/javadoc/libcobj/`以下で公開されます。
+
+言語の扱いは、WebサイトとJavadocの両方が読み込む`website/public/language.js`が担います。
+訪問者が切り替えた言語を記憶します(`localStorage`のキー`hagane-cobol-language`)。サイトの外から英語版のトップページ(`/`または`/javadoc/libcobj/`)に来た訪問者は、以前に日本語を選んでいた場合、または選んでいなくてもブラウザが日本語を優先している場合に、日本語のトップページへ移動します。それ以外のページは移動させません。検索結果や共有されたリンクから開いたページはその言語のまま表示し、検索エンジンが両方の言語を登録できるようにするためです(VitePressのページは`hreflang`でも互いを示しています)。
+もう一方の言語のページは、パスの先頭の`/ja`を付け外しして求めます(`/x`と`/ja/x`)。そのため、すべてのページを両方の言語で、対応するパスに置く必要があります。
+`website/`のページを追加・移動・削除したときは、`website/ja/`でも同じようにしてください。
+
+ロゴとアイコン(favicon、ロゴ、SNS用の画像)は`website/public/brand/`にあります。リポジトリの他の部分とは異なりCC BY 4.0でライセンスされています。ファイルの一覧、配色、利用ガイドラインは`website/public/brand/README.md`を参照してください。
+`website/public/`以下のファイルはページとしてビルドされず、そのまま配信されます。VitePressのデフォルトテーマに追加したスタイルは`website/.vitepress/theme/custom.css`にあります。
+
+## libcobjのJavadoc
+
+libcobjのソースのJavadocコメントは日本語で書きます。
+英語版のJavadocは、日本語の原文をキーとする`libcobj/javadoc-i18n/en/`以下の翻訳から生成されます。
+Hagane COBOLのlibcobj/ディレクトリで下記のコマンドを実行してください。
+```
+./gradlew javadoc                   # 日本語版Javadoc (app/build/docs/javadoc/)
+./gradlew javadocEn                 # 英語版Javadoc (app/build/docs/javadoc-en/)
+./gradlew syncJavadocTranslations   # 追加・変更されたJavadocの文言を翻訳ファイルに反映
+./gradlew checkJavadocTranslations  # 未翻訳の文言と、ソースと食い違っている翻訳ファイルを一覧表示
+./gradlew testJavadocI18n           # 翻訳ツールの単体テストを実行
+```
+
+Javadocコメントを追加・変更したときは、`./gradlew syncJavadocTranslations`を実行して空の`en`を埋め、もう一度`./gradlew syncJavadocTranslations`を実行してください。
+Javadocの日本語に英訳が無いものが1つでもあるか、翻訳ファイルがソースと食い違っていると、CIは失敗します。
+同じ検査をローカルで行うには`./gradlew checkJavadocTranslations -PfailOnMissingTranslation`を実行してください。
+詳細は[libcobj/javadoc-i18n/README.md](./libcobj/javadoc-i18n/README.md)を参照してください。

@@ -13,6 +13,11 @@ on:
         required: false
         type: string
         default: ""
+      gradle-deps:
+        description: "Build libcobj with the Gradle dependencies of the artifact gradle-deps of this run (gradle-seed.yml), if there is one"
+        required: false
+        type: boolean
+        default: false
   # Mirror the workflow_call inputs so a failed release push can be retried
   # manually without re-running the whole release workflow.
   workflow_dispatch:
@@ -88,42 +93,69 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # The dependencies that the job gradle-seed collected. Without them
+      # (another caller, or the job did not upload them), Gradle downloads
+      # them in the build.
+      - name: Download the dependencies of the Gradle builds
+        if: inputs.gradle-deps
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: gradle-deps
+          path: ${{ runner.temp }}/gradle-deps
+
       - name: Build a docker image
+        env:
+          GRADLE_DEPS: ${{ runner.temp }}/gradle-deps
         run: |
+          # The Dockerfile reads the dependencies from the build context
+          # gradle-deps (GRADLE_RO_DEP_CACHE), an empty stage unless given
+          deps=()
+          if [ -d "$GRADLE_DEPS/modules-2" ]; then
+            echo "Gradle dependencies: $GRADLE_DEPS"
+            deps=(--build-context "gradle-deps=$GRADLE_DEPS")
+          else
+            echo "Gradle dependencies: none, Gradle downloads them"
+          fi
           docker build -f docker/Dockerfile \
             -t "$IMAGE_NAME:$IMAGE_TAG" \
             --build-arg configure_args="${{ matrix.configure-args }}" \
+            "${deps[@]}" \
             .
 
-      - name: Show the docker image size
-        run: |
-          docker images "$IMAGE_NAME:$IMAGE_TAG" --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}"
+      # The checks run the image each in a container of its own, and the
+      # image is saved meanwhile
+      - parallel:
+          - name: Show the docker image size
+            run: |
+              docker images "$IMAGE_NAME:$IMAGE_TAG" --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}"
 
-      - name: Check the version of the installed compiler
-        run: |
-          docker run --rm "$IMAGE_NAME:$IMAGE_TAG" cobj --version
+          - name: Check the version of the installed compiler
+            run: |
+              docker run --rm "$IMAGE_NAME:$IMAGE_TAG" cobj --version
 
-      - name: Check unicode/utf-8 support
-        if: matrix.variant == 'utf8'
-        run: |
-          docker run --rm "$IMAGE_NAME:$IMAGE_TAG" sh -c "cobj --version | grep 'unicode/utf-8 support'"
+          - name: Check unicode/utf-8 support
+            if: matrix.variant == 'utf8'
+            run: |
+              docker run --rm "$IMAGE_NAME:$IMAGE_TAG" sh -c "cobj --version | grep 'unicode/utf-8 support'"
 
-      - name: Run the Hello World sample inside the container
-        run: |
-          output="$(docker run --rm "$IMAGE_NAME:$IMAGE_TAG" \
-            bash -lc 'cd /root/cobol_sample && cobj HELLO.cbl && java HELLO')"
-          echo "$output"
-          echo "$output" | grep -q "HELLO WORLD!"
+          - name: Run the Hello World sample inside the container
+            run: |
+              output="$(docker run --rm "$IMAGE_NAME:$IMAGE_TAG" \
+                bash -lc 'cd /root/cobol_sample && cobj HELLO.cbl && java HELLO')"
+              echo "$output"
+              echo "$output" | grep -q "HELLO WORLD!"
 
-      # The push job needs both images at once to control the push order, so
-      # hand them over as artifacts instead of pushing from the build jobs.
-      # "docker save" embeds the image tag in the tarball, so the push job
-      # derives every tag to push from the artifacts themselves. The tarball
-      # is uploaded uncompressed: upload-artifact compresses it anyway.
-      - name: Save the docker image
-        if: inputs.push-image
-        run: |
-          docker save "$IMAGE_NAME:$IMAGE_TAG" -o "image-${{ matrix.variant }}.tar"
+          # The push job needs both images at once to control the push order,
+          # so hand them over as artifacts instead of pushing from the build
+          # jobs. "docker save" embeds the image tag in the tarball, so the
+          # push job derives every tag to push from the artifacts themselves.
+          # The tarball is uploaded uncompressed: upload-artifact compresses it
+          # anyway.
+          - name: Save the docker image
+            if: inputs.push-image
+            run: |
+              docker save "$IMAGE_NAME:$IMAGE_TAG" -o "image-${{ matrix.variant }}.tar"
 
       - name: Upload the docker image
         if: inputs.push-image
@@ -150,19 +182,19 @@ jobs:
       IMAGE_VERSION: ${{ needs.resolve-version.outputs.version }}
 
     steps:
-      # Login first so that bad credentials fail the job before the large
-      # artifact download.
-      - name: Login to GitHub Container Registry
-        uses: docker/login-action@v4
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+      # Bad credentials still fail the job before anything is pushed
+      - parallel:
+          - name: Login to GitHub Container Registry
+            uses: docker/login-action@v4
+            with:
+              registry: ghcr.io
+              username: ${{ github.actor }}
+              password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Download the docker images
-        uses: actions/download-artifact@v8
-        with:
-          pattern: docker-image-*
+          - name: Download the docker images
+            uses: actions/download-artifact@v8
+            with:
+              pattern: docker-image-*
 
       - name: Load the docker images
         run: |

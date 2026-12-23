@@ -263,7 +263,7 @@ X\'[^\'\n]*\' |
 X\"[^\"\n]*\" {
 	/* X string literal */
 	if (cb_warn_compat) {
-		cb_warning (_("X Binary literal found."));
+		cb_warning_id (CB_DIAG_COMPAT_BINARY_LITERAL, _("X Binary literal found."));
 	}
 	cb_force_pid_literal = 0;
 	return scan_x (yytext + 2);
@@ -273,7 +273,7 @@ NX\'[^\'\n]*\' |
 NX\"[^\"\n]*\" {
 	/* NX string literal */
 	if (cb_warn_compat) {
-		cb_warning (_("NX Binary literal found."));
+		cb_warning_id (CB_DIAG_COMPAT_BINARY_LITERAL, _("NX Binary literal found."));
 	}
 	cb_force_pid_literal = 0;
 	return scan_x (yytext + 3);
@@ -664,7 +664,7 @@ ifdef(M4.I18N_UTF8,>>>>>
 
 	/* Check word length */
 	if (cobc_strlen ((unsigned char*)yytext) > 31) {
-		cb_error (_("User defined name must be less than 32 characters"));
+		cb_error_id (CB_DIAG_USER_WORD_TOO_LONG, _("User defined name must be less than 32 characters"));
 	}
         
         yytext = cb_get_hexword (yytext); 
@@ -727,7 +727,7 @@ ifdef(M4.I18N_UTF8,>>>>>
 	for (p78 = lev78ptr; p78; p78 = p78->next) {
 		if (cobc_casecmp (yytext, p78->fld78->name) == 0) {
 			if (non_const_word) {
-				cb_error (_("CONSTANT (78 level) may not be used here - '%s'"), yytext);
+				cb_error_id (CB_DIAG_CONSTANT_NOT_ALLOWED, _("CONSTANT (78 level) may not be used here - '%s'"), yytext);
 				yylval = cb_error_node;
 				return WORD;
 			}
@@ -740,7 +740,7 @@ ifdef(M4.I18N_UTF8,>>>>>
 		/* Force PROGRAM-ID / END PROGRAM */
 		cb_force_pid_literal = 0;
 		if ((cb_c89_identifier_length_check) && (strlen (yytext) > 31)) {
-			cb_warning (_("PROGRAM-ID length exceeds C89 function name limit"));
+			cb_warning_id (CB_DIAG_PROGRAM_ID_TOO_LONG, _("PROGRAM-ID length exceeds C89 function name limit"));
 		}
 		yylval = cb_build_alphanumeric_literal ((unsigned char *)yytext,
 							 strlen (yytext));
@@ -904,7 +904,7 @@ read_literal (int mark, enum cb_category category)
 	while ((c = input ()) != EOF) {
 #if EOF != 0
 		if (unlikely (c == 0)){ 
-			cb_error(_("The literal is not properly closed by %c."), mark);
+			cb_error_id(CB_DIAG_UNTERMINATED_LITERAL, _("The literal is not properly closed by %c."), mark);
 			break;
 		}
 #endif
@@ -920,8 +920,8 @@ read_literal (int mark, enum cb_category category)
 		}
 	}
 	if (!i) {
-		cb_warning (_("Alphanumeric literal has zero length"));
-		cb_warning (_("A SPACE will be assumed"));
+		cb_warning_id (CB_DIAG_ZERO_LENGTH_LITERAL, _("Alphanumeric literal has zero length"));
+		cb_warning_related (_("A SPACE will be assumed"));
 		i = 1;
 		plexbuff[0] = ' ';
 	}
@@ -1010,7 +1010,7 @@ scan_x (char *text)
 	}
 	/* Fall through */
 error:
-	cb_error (_("Invalid X literal: %s"), text);
+	cb_error_id (CB_DIAG_INVALID_LITERAL, _("Invalid X literal: %s"), text);
 	yylval = cb_error_node;
 	return LITERAL;
 }
@@ -1046,7 +1046,7 @@ scan_h (char *text)
 	return LITERAL;
 
 error:
-	cb_error (_("Invalid H literal: %s"), text);
+	cb_error_id (CB_DIAG_INVALID_LITERAL, _("Invalid H literal: %s"), text);
 	yylval = cb_error_node;
 	return LITERAL;
 }
@@ -1071,10 +1071,10 @@ scan_numeric (char *text)
 		memmove (s, s + 1, (size_t)(scale + 1));
 	}
 	if (strchr (text, '.')) {
-		cb_error (_("Invalid numeric literal"));
+		cb_error_id (CB_DIAG_INVALID_LITERAL, _("Invalid numeric literal"));
 	}
 	if (strchr (text, ',')) {
-		cb_error (_("Invalid numeric literal"));
+		cb_error_id (CB_DIAG_INVALID_LITERAL, _("Invalid numeric literal"));
 	}
 
 	yylval = cb_build_numeric_literal (sign, (unsigned char *)text, scale);
@@ -1224,7 +1224,7 @@ void cb_unget_token (int tok, YYSTYPE lval)
 		unget_buffer = cobc_malloc (sizeof (struct cb_unget_buffer));
 	}
 	if (unget_buffer->count >= UNGET_BUFFER_SIZE) {
-		cb_error (_("Scanner unget buffer overflow"));
+		cb_error_id (CB_DIAG_SCANNER_BUFFER_OVERFLOW, _("Scanner unget buffer overflow"));
 	} else {
 		unget_buffer->token[unget_buffer->count] = tok;
 		unget_buffer->lvalue[unget_buffer->count] = lval;

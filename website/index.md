@@ -4,6 +4,9 @@ layout: home
 hero:
   name: Hagane COBOL
   text: COBOL to Java compiler
+  image:
+    src: /brand/icon.svg
+    alt: Hagane COBOL
   tagline: Translate COBOL programs into Java programs and run them on the JVM.
   actions:
     - theme: brand
@@ -56,8 +59,6 @@ java HELLO
 
 See [Usage](./guide/usage) for more.
 
-## Formerly opensource COBOL 4J
+---
 
-Hagane COBOL was formerly developed as a fork of [opensource COBOL 4J](https://github.com/opensourcecobol/opensourcecobol4j).
-Version 1.0.0 is based on opensource COBOL 4J 2.1.0. The command names (`cobj`, `cobj-idx`, `cobj-api`), the runtime library
-`libcobj.jar`, and the install paths are unchanged.
+<small>Hagane COBOL was developed as a fork of [opensource COBOL 4J](https://github.com/opensourcecobol/opensourcecobol4j).</small>
