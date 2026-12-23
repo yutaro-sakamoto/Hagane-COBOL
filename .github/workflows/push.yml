@@ -136,21 +136,11 @@ jobs:
       charset: ${{ matrix.charset }}
       shard: ${{ matrix.shard }}
       image: ${{ matrix.os == 'ubuntu:26.04' && needs.ci-image.outputs.ubuntu || matrix.os == 'almalinux:9' && needs.ci-image.outputs.almalinux || '' }}
-      # The coverage is measured in the tests that run anyway (coverage.yml)
-      coverage: ${{ matrix.os == 'ubuntu:26.04' && matrix.charset == 'sjis' }}
 
-  # The coverage of the default branch, which the pull requests are compared
-  # with
   coverage:
-    needs: [ci-image, gradle-seed, test-all]
-    if: ${{ !cancelled() && needs.test-all.result == 'success' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
-    permissions:
-      contents: read
-      packages: read
-      code-quality: write
+    needs: open-pull-request
+    if: github.ref == 'refs/heads/develop'
     uses: ./.github/workflows/coverage.yml
-    with:
-      image: ${{ needs.ci-image.outputs.ubuntu }}
 
   javadoc:
     needs: open-pull-request

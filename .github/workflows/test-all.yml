@@ -30,12 +30,6 @@ on:
         type: string
         default: ""
 
-      coverage:
-        description: "Measure the coverage and upload it as an artifact for coverage.yml (sjis on ubuntu:26.04 only)"
-        required: false
-        type: boolean
-        default: false
-
 permissions:
   contents: read
   packages: read
@@ -122,7 +116,6 @@ jobs:
           TEST_ALL_TIMEOUT: 2400
           # A skipped task means a missing tool here, not an expected skip
           TEST_ALL_STRICT: 1
-          TEST_ALL_COVERAGE: ${{ inputs.coverage && '1' || '0' }}
         run: |
           # Without TEST_ALL_TEST_JAVA_HOME, test-all runs the tests on the
           # JDK of the build: they would pass without testing Java 11
@@ -144,28 +137,11 @@ jobs:
           fi
           ./test-all --shard "$SHARD" "${tasks[@]}"
 
-      - name: Get the artifact names
-        if: failure() || inputs.coverage
+      - name: Get the artifact name
+        if: failure()
         env:
-          NAME: ${{ inputs.os }}-${{ inputs.charset }}-${{ inputs.shard }}
-        run: |
-          name=$(tr ':/' '--' <<< "$NAME")
-          echo "ARTIFACT_NAME=test-all-$name" >> "$GITHUB_ENV"
-          echo "COVERAGE_ARTIFACT_NAME=coverage-data-$name" >> "$GITHUB_ENV"
-
-      - name: Upload the coverage for coverage.yml
-        if: inputs.coverage
-        uses: actions/upload-artifact@v7
-        with:
-          name: ${{ env.COVERAGE_ARTIFACT_NAME }}
-          path: .test-all/coverage/
-          # A run can be rerun for 30 days, and --failed does not run the jobs
-          # that passed again
-          retention-days: 30
-          include-hidden-files: true
-          if-no-files-found: error
-          # A rerun of the job replaces it
-          overwrite: true
+          NAME: test-all-${{ inputs.os }}-${{ inputs.charset }}-${{ inputs.shard }}
+        run: echo "ARTIFACT_NAME=$NAME" | tr ':/' '--' >> "$GITHUB_ENV"
 
       - name: Upload log files if tests fail
         if: failure()

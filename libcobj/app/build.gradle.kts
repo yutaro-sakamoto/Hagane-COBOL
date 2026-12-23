@@ -450,7 +450,18 @@ tasks.jacocoTestReport {
 
 tasks.jacocoTestCoverageVerification {
     dependsOn(tasks.jacocoTestReport)
+    // The CI runs this task in the job unit-test, which the required check
+    // pr-checks needs: a pull request below these limits cannot be merged.
     violationRules {
+        // All of libcobj, by the unit tests alone (20.23% in December 2026).
+        // Raise it when the coverage has grown.
+        rule {
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = "0.20".toBigDecimal()
+            }
+        }
         rule {
             element = "PACKAGE"
             includes = listOf("org.haganecobol.libcobj.sql")
@@ -465,80 +476,5 @@ tasks.jacocoTestCoverageVerification {
 
 tasks.named("check") {
     dependsOn(tasks.jacocoTestCoverageVerification)
-}
-
-// Coverage of libcobj by the tests of the compiler (test-all with
-// TEST_ALL_COVERAGE=1, see ci/coverage/README.md). Those tests start thousands
-// of JVMs, and compare what they print. The JaCoCo agent cannot be given to them
-// in JAVA_TOOL_OPTIONS, because the JVM then prints "Picked up ...". Instead,
-// the classes of libcobj are instrumented beforehand, and the jar contains
-// the JaCoCo runtime and its settings.
-//   ./gradlew coverageJar -PcoverageExecFile=<absolute path>  -> build/libs/coverage/libcobj.jar
-//   ./gradlew coverageReport -PcoverageExecDir=<absolute path>
-//     -> build/reports/jacoco/coverageReport/, from all the *.exec in the directory
-val instrumentForCoverage = tasks.register("instrumentForCoverage") {
-    description = "Instruments the classes of libcobj with JaCoCo."
-    val classes = sourceSets.main.get().output.classesDirs
-    val jacocoAnt = configurations.jacocoAnt
-    val destination = layout.buildDirectory.dir("coverage/classes")
-    inputs.files(classes, jacocoAnt)
-    outputs.dir(destination)
-    doLast {
-        val dir = destination.get().asFile
-        dir.deleteRecursively()
-        ant.withGroovyBuilder {
-            "taskdef"(
-                "name" to "instrument",
-                "classname" to "org.jacoco.ant.InstrumentTask",
-                "classpath" to jacocoAnt.get().asPath)
-            "instrument"("destdir" to dir) {
-                classes.forEach { "fileset"("dir" to it, "includes" to "**/*.class") }
-            }
-        }
-    }
-}
-
-val coverageProperties = tasks.register<WriteProperties>("coverageProperties") {
-    val execFile = providers.gradleProperty("coverageExecFile")
-    destinationFile.set(layout.buildDirectory.file("coverage/jacoco-agent.properties"))
-    // All the JVMs append to one file (JaCoCo locks it). The path must be
-    // absolute, as they run in different directories.
-    property("destfile", execFile.orElse(""))
-    doFirst {
-        if (!File(execFile.getOrElse("")).isAbsolute) {
-            throw GradleException("coverageJar needs -PcoverageExecFile=<absolute path>")
-        }
-    }
-}
-
-tasks.register<Jar>("coverageJar") {
-    description = "Builds libcobj.jar that records the coverage of libcobj when it runs."
-    destinationDirectory.set(layout.buildDirectory.dir("libs/coverage"))
-    // As in the shadow jar: some of the libraries in it have classes for newer Java versions
-    manifest.attributes("Multi-Release" to "true")
-    // The first of duplicates wins: the instrumented classes, not those of the shadow jar
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from(instrumentForCoverage)
-    from(coverageProperties)
-    from(tasks.shadowJar.flatMap { it.archiveFile }.map { zipTree(it) }) { exclude("META-INF/MANIFEST.MF") }
-    // org.jacoco.agent.jar contains the runtime as jacocoagent.jar
-    from({
-        zipTree(zipTree(configurations.jacocoAgent.get().singleFile)
-            .matching { include("jacocoagent.jar") }.singleFile)
-    }) {
-        exclude("META-INF/**")
-    }
-}
-
-tasks.register<JacocoReport>("coverageReport") {
-    description = "Reports the coverage of libcobj from the *.exec files in coverageExecDir."
-    providers.gradleProperty("coverageExecDir").orNull?.let {
-        executionData(fileTree(it) { include("**/*.exec") })
-    }
-    sourceSets(sourceSets.main.get())
-    reports {
-        xml.required.set(true)
-        html.required.set(true)
-    }
 }
 

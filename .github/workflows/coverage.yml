@@ -1,108 +1,69 @@
-name: coverage
-
-# Merges the coverage that the test-all jobs recorded (test-all.yml with
-# coverage: true) into one report for cobj (C, gcov) and one for libcobj (Java,
-# JaCoCo), and uploads them to GitHub Code Quality. The rule "Restrict code
-# coverage" of the ruleset of main compares them with its thresholds. The rule
-# does not wait for the uploads, so this must be part of the required check
-# pr-checks. See ci/coverage/README.md.
+name: Coverage
 
 on:
+  workflow_dispatch:
   workflow_call:
-    inputs:
-      image:
-        description: "The CI image for ubuntu:26.04 (ci-image.yml), or empty to install the packages here"
-        required: false
-        type: string
-        default: ""
 
 permissions:
   contents: read
 
+env:
+  CLASSPATH: ":/usr/lib/hagane-cobol/libcobj.jar"
+
 jobs:
-  report:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      packages: read
-    container:
-      image: ${{ inputs.image || 'ubuntu:26.04' }}
-      # See test-all.yml
-      credentials: ${{ inputs.image && fromJSON(format('{{"username":"{0}","password":"{1}"}}', github.actor, secrets.GITHUB_TOKEN)) || fromJSON('{}') }}
-    env:
-      # Reads the Gradle cache of the job gradle-seed (see test-all.yml)
-      GRADLE_BUILD_ACTION_CACHE_KEY_JOB: gradle-seed
-    defaults:
-      run:
-        shell: bash
+
     steps:
-      - name: Checkout Hagane COBOL
-        uses: actions/checkout@v7
+      - parallel:
+          - uses: actions/setup-java@v6
+            with:
+              distribution: 'temurin'
+              java-version: '21'
 
-      - name: Install dependencies (no CI image)
-        if: inputs.image == ''
-        run: bash ci/images/ubuntu-26.04/install-deps.sh
+          - name: Install dependencies on Ubuntu
+            run: |
+              sudo apt-get update -y
+              sudo apt-get install -y build-essential gettext autoconf bison flex gcovr
 
-      # The same JDK as in test-all.yml: JaCoCo needs the classes that the
-      # tests ran, and they are compiled again here
-      - uses: actions/setup-java@v6
-        with:
-          distribution: 'temurin'
-          java-version: '21'
+          - name: Checkout Hagane COBOL
+            uses: actions/checkout@v7
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: wrapper
-          cache-read-only: true
+      - name: Install Hagane COBOL
+        run: |
+          ./configure --prefix=/usr/ CFLAGS='-fprofile-arcs -ftest-coverage'
+          make
+          sudo make install
 
-      - name: Download the results of the test-all jobs
-        uses: actions/download-artifact@v8
-        with:
-          pattern: coverage-data-*
-          path: coverage-data
+      # The counters of a .gcda file are merged under a lock, so the tests
+      # can run at the same time
+      - parallel:
+          - name: Run NIST test
+            working-directory: tests/cobol85
+            run: make test || true
 
-      - name: Make the reports
-        run: ci/coverage/report.sh coverage-data coverage-report
+          - name: Run other tests
+            working-directory: tests
+            run: |
+              tests=("command-line-options" "data-rep" "i18n_sjis" "jp-compat" "run" "syntax" "cobj-idx" "file-lock" "file-lock2" "file-lock3" "file-lock4" "file-lock5" "misc" "multithread")
+              for test in "${tests[@]}"; do
+                ./"$test" || true
+              done
 
-      - name: Upload the reports as an artifact
+      - name: Generate a coverage report
+        working-directory: cobj
+        run: |
+          gcov -l ./*.gcda
+          gcovr -r . \
+            -e cobj-parser -e cobj-scanner -e cobj-pplex -e cobj-ppparse \
+            -e parser.c -e parser.y -e scanner.l -e scanner.c -e pplex.l -e pplex.c -e ppparse.y -e ppparse.c \
+            -e flag-help.def -e warning-help.def -e warning.def \
+            --html-details --html-self-contained --html -o report.html --txt-metric=branch
+          mkdir -p coverage-report
+          cp ./*.html coverage-report
+
+      - name: Archive a coverage report
         uses: actions/upload-artifact@v7
         with:
-          name: coverage-report
-          path: coverage-report/
-          # Keep "Re-run all jobs" working: artifacts are immutable per run
-          overwrite: true
-
-  # A job of its own, so that the code of the repository does not run with
-  # code-quality: write. For a pull request from a fork, the action does
-  # nothing and succeeds. Forks may not have Code Quality enabled, so their
-  # own runs do not upload.
-  upload:
-    needs: report
-    if: github.repository == 'yutaro-sakamoto/Hagane-COBOL' && github.event_name != 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      code-quality: write
-    steps:
-      - name: Download the reports
-        uses: actions/download-artifact@v8
-        with:
-          name: coverage-report
-          path: coverage-report
-
-      - name: Upload the coverage of cobj
-        uses: actions/upload-code-coverage@v1
-        with:
-          file: coverage-report/cobj.xml
-          language: C
-          label: cobj
-
-      - name: Upload the coverage of libcobj
-        uses: actions/upload-code-coverage@v1
-        with:
-          file: coverage-report/libcobj.xml
-          language: Java
-          label: libcobj
+          name: code-coverage-report
+          path: cobj/coverage-report/

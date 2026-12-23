@@ -32,6 +32,33 @@ jobs:
         working-directory: libcobj
         run: ./gradlew test jacocoTestCoverageVerification
 
+      # The limits are in jacocoTestCoverageVerification of
+      # libcobj/app/build.gradle.kts
+      - name: Show the line coverage in the summary
+        if: always()
+        run: |
+          python3 - libcobj/app/build/reports/jacoco/test/jacocoTestReport.xml << 'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import os, sys
+          import xml.etree.ElementTree as ET
+
+          if not os.path.exists(sys.argv[1]):
+              sys.exit("no coverage report (did a test fail?)")
+
+          def row(name, element):
+              for c in element.findall("counter"):
+                  if c.get("type") == "LINE":
+                      covered = int(c.get("covered"))
+                      valid = covered + int(c.get("missed"))
+                      print(f"| {name} | {covered} | {valid} | {100 * covered / valid:.2f}% |")
+
+          report = ET.parse(sys.argv[1]).getroot()
+          print("### Line coverage of the libcobj unit tests\n")
+          print("| Package | Covered | Lines | Coverage |\n|---|---:|---:|---:|")
+          row("**Total**", report)
+          for package in report.findall("package"):
+              row(package.get("name").replace("/", "."), package)
+          EOF
+
       - name: Upload JaCoCo coverage report
         if: always()
         uses: actions/upload-artifact@v7
