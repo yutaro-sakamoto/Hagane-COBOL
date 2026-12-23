@@ -1,7 +1,9 @@
 // Init script of the gradle-seed job (.github/workflows/gradle-seed.yml):
 // adds the task resolveAllDependencies, which downloads the files of every
 // configuration that can be resolved, in every project, so that the Gradle
-// cache has all that the builds of the CI use.
+// cache has what the builds of the CI use. The files that a task resolves only
+// when it runs are not among them: the job runs those tasks as well
+// (spotlessJava and cyclonedxDirectBom).
 //
 //   libcobj/gradlew -p libcobj -I ci/gradle/resolve-dependencies.gradle resolveAllDependencies
 //

@@ -23,6 +23,9 @@ jobs:
       # setup-gradle runs java
       - wait: java
 
+      - name: Use the Gradle dependencies of gradle-seed
+        uses: ./.github/actions/gradle-deps
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:

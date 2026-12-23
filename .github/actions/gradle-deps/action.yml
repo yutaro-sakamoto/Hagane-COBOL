@@ -1,0 +1,52 @@
+name: Use the Gradle dependencies of gradle-seed
+description: >-
+  Gives the Gradle builds of the job the dependencies that the job gradle-seed
+  of this run collected (artifact gradle-deps), as a read-only dependency cache
+
+# Maven Central answers 429 (Too Many Requests) when many jobs download from
+# it. Gradle looks in GRADLE_RO_DEP_CACHE first and downloads only what is
+# missing there. Unlike the cache of setup-gradle, which GitHub restores only
+# for the same paths and compression, the artifact works in every job: in a
+# container or not, on Linux and on Windows.
+#
+# The job must need gradle-seed, called with upload-artifact: true
+# (.github/workflows/gradle-seed.yml), and check out the repository first.
+# Without the artifact, this action does not fail: Gradle downloads the
+# dependencies.
+
+inputs:
+  path:
+    description: "Directory to download the dependencies to. Default: gradle-deps in RUNNER_TEMP"
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # RUNNER_TEMP and not runner.temp, which is the path on the host in a
+    # container job
+    - name: Choose the directory of the dependencies
+      id: dir
+      shell: bash
+      env:
+        DEPS: ${{ inputs.path }}
+      run: echo "path=${DEPS:-$RUNNER_TEMP/gradle-deps}" >> "$GITHUB_OUTPUT"
+
+    - name: Download the dependencies of the Gradle builds
+      continue-on-error: true
+      uses: actions/download-artifact@v8
+      with:
+        name: gradle-deps
+        path: ${{ steps.dir.outputs.path }}
+
+    - name: Set GRADLE_RO_DEP_CACHE
+      shell: bash
+      env:
+        DEPS: ${{ steps.dir.outputs.path }}
+      run: |
+        if [ -d "$DEPS/modules-2" ]; then
+          echo "Gradle dependencies: $DEPS"
+          echo "GRADLE_RO_DEP_CACHE=$DEPS" >> "$GITHUB_ENV"
+        else
+          echo "Gradle dependencies: none, Gradle downloads them"
+        fi
