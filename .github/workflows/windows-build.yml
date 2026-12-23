@@ -41,7 +41,7 @@ jobs:
         run: |
           nuget restore ./win/
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          msbuild /p:Configuration=Release /p:AdditionalIncludePaths=./:./cobj/:./win:./lib win/opensourcecobol4j.sln
+          msbuild /p:Configuration=Release /p:AdditionalIncludePaths=./:./cobj/:./win:./lib win/hagane-cobol.sln
 
       # setup-gradle runs java
       - wait: java

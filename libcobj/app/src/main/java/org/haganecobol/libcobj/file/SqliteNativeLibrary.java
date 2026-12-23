@@ -143,7 +143,7 @@ public final class SqliteNativeLibrary {
                 // 名前にバージョンとプラットフォームを含める。sqlite-jdbcを更新したときに
                 // 古いライブラリを使い続けてしまわないようにするためと、
                 // 一時ディレクトリが複数の環境から共有される場合に取り違えないようにするため。
-                // 例: "opensourcecobol4j-sqlitejdbc-3.51.0.0-Linux-x86_64"
+                // 例: "hagane-cobol-sqlitejdbc-3.51.0.0-Linux-x86_64"
                 Path directory =
                         cacheDirectory(
                                 SQLiteJDBCLoader.getVersion()
@@ -218,7 +218,7 @@ public final class SqliteNativeLibrary {
         // 無ければjava.io.tmpdirを使う。ここで食い違うと、読み込めない場所へ置くことになりかねない。
         String base =
                 System.getProperty(SQLITE_TMPDIR_PROPERTY, System.getProperty("java.io.tmpdir"));
-        Path directory = Paths.get(base).resolve("opensourcecobol4j-sqlitejdbc-" + tag);
+        Path directory = Paths.get(base).resolve("hagane-cobol-sqlitejdbc-" + tag);
 
         // 許可属性の考え方はOSによって異なる。POSIXの許可属性を扱えるかどうかで処理を分ける。
         // Windowsの一時ディレクトリは利用者ごとに分かれているため、この確認は行わない。
