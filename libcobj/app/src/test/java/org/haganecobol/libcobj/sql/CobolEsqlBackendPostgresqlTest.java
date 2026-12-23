@@ -135,7 +135,7 @@ class CobolEsqlBackendPostgresqlTest {
     // ---------- mapSqlException が (コード, SQLSTATE) を一貫して返すこと ----------
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testMapSqlException_CarriesSqlState() {
         SqlErrorMapping m = pg.mapSqlException(new SQLException("dup", "23505"));
         assertEquals(SqlCA.ECPG_DUPLICATE_KEY, m.sqlCode, "code mapped from 23505");
@@ -144,7 +144,7 @@ class CobolEsqlBackendPostgresqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testMapSqlException_NullSqlState() {
         SqlErrorMapping m = pg.mapSqlException(new SQLException("err", (String) null));
         assertEquals(SqlCA.ECPG_UNKNOWN_ERROR, m.sqlCode, "null state -> ECPG_UNKNOWN_ERROR");
@@ -154,7 +154,7 @@ class CobolEsqlBackendPostgresqlTest {
     // ---------- setResultFromException（旧 SqlCATest から移植。共通フローを backend で検証）----------
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetResultFromException() {
         pg.setResultFromException(sqlca, new SQLException("connection refused", "08001"));
         assertEquals(SqlCA.ECPG_CONNECT, SqlCA.getCode(sqlca), "SQLCODE should be ECPG_CONNECT");
@@ -186,7 +186,7 @@ class CobolEsqlBackendPostgresqlTest {
     // ---------- SqlCA.setNotFound（NOT_FOUND 集約ヘルパ）----------
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetNotFound() {
         SqlCA.setNotFound(sqlca);
         assertEquals(
@@ -252,7 +252,7 @@ class CobolEsqlBackendPostgresqlTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testBuildSpec_StripsTrailingSpaces() {
         DbSpec spec = pg.buildSpec("user  ", "pass  ", "mydb@myhost  ");
         assertEquals("user", spec.user, "trailing spaces stripped from user");

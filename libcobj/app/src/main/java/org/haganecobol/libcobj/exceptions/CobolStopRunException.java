@@ -88,7 +88,7 @@ public final class CobolStopRunException extends Exception {
         // 実行単位の終了処理は、例外が実行単位のルートのプログラムまで巻き戻されたときに
         // handleAtFrameが行う。ここで行うとモジュールスタックが空になり、CALL先で発生した
         // STOP RUNがルートと誤判定されて呼び出し元へ復帰してしまう。
-        CobolStopRunException.throwException(status);
+        throwException(status);
     }
 
     /**

@@ -695,6 +695,8 @@ public abstract class AbstractCobolEsqlBackend implements CobolEsqlBackendInterf
      * @param sqlca SQLCA データストレージ
      * @throws SQLException データベースアクセスエラー
      */
+    // rs.next()の戻り値はdo-whileの条件で確認しているが、PMDはこの形を認識しない
+    @SuppressWarnings("PMD.CheckResultSet")
     protected final void writeOccursRows(
             ResultSet rs,
             AbstractCobolField[] resultParams,
