@@ -39,6 +39,7 @@ import org.haganecobol.libcobj.data.CobolDataStorage;
 import org.haganecobol.libcobj.exceptions.CobolExceptionId;
 import org.haganecobol.libcobj.exceptions.CobolRuntimeException;
 import org.haganecobol.libcobj.exceptions.CobolStopRunException;
+import org.haganecobol.libcobj.trace.BehaviorTrace;
 
 /** INDEXED, RELATIVE, SEQUENTIAL, LINE SEQUENTIAL等のCOBOLの ファイルを実装するための基底クラス */
 public class CobolFile {
@@ -1011,6 +1012,11 @@ public class CobolFile {
      * @param fnstatus ファイル状態を格納する{@code FILE STATUS}のデータ項目。nullでもよい
      */
     public void open(int mode, int sharing, AbstractCobolField fnstatus) {
+        openBody(mode, sharing, fnstatus);
+        BehaviorTrace.file("open", this.select_name, this.assign, mode, this.file_status, null);
+    }
+
+    private void openBody(int mode, int sharing, AbstractCobolField fnstatus) {
         String openMode = openModeToString(mode);
         if (invokeFun(COB_IO_OPEN, this, null, null, fnstatus, openMode, null, null) != 0) {
             this.last_open_mode = (char) Integer.parseInt(openMode);
@@ -1364,6 +1370,11 @@ public class CobolFile {
      * @param fnstatus ファイル状態を格納する{@code FILE STATUS}のデータ項目。nullでもよい
      */
     public void close(int opt, AbstractCobolField fnstatus) {
+        closeBody(opt, fnstatus);
+        BehaviorTrace.file("close", this.select_name, this.assign, opt, this.file_status, null);
+    }
+
+    private void closeBody(int opt, AbstractCobolField fnstatus) {
         String openMode = openModeToString(this.last_open_mode);
         if (invokeFun(COB_IO_CLOSE, this, null, null, fnstatus, openMode, null, null) != 0) {
             this.last_open_mode = (char) Integer.parseInt(openMode);
@@ -1447,6 +1458,12 @@ public class CobolFile {
      * @param fnstatus ファイル状態を格納する{@code FILE STATUS}のデータ項目。nullでもよい
      */
     public void start(int cond, AbstractCobolField key, AbstractCobolField fnstatus) {
+        startBody(cond, key, fnstatus);
+        BehaviorTrace.file(
+                "start", this.select_name, this.assign, cond, this.file_status, this.record);
+    }
+
+    private void startBody(int cond, AbstractCobolField key, AbstractCobolField fnstatus) {
         String openMode = openModeToString(this.last_open_mode);
         String startCond = String.format("%01d", cond);
         if (invokeFun(COB_IO_START, this, null, null, fnstatus, openMode, startCond, null) != 0) {
@@ -1510,6 +1527,26 @@ public class CobolFile {
      * @param readOpts {@code READ}のオプション（{@code COB_READ_*}の論理和）
      */
     public void read(AbstractCobolField key, AbstractCobolField fnstatus, int readOpts) {
+        readBody(key, fnstatus, readOpts);
+        BehaviorTrace.file(
+                "read",
+                this.select_name,
+                this.assign,
+                readOpts,
+                this.file_status,
+                successfulRecord());
+    }
+
+    /**
+     * 直前の操作が成功していればレコード領域を返す。振る舞いの記録で、READに失敗したときのレコード領域を記録しないために使う。
+     *
+     * @return 直前の操作が成功していればレコード領域、失敗していればnull
+     */
+    private AbstractCobolField successfulRecord() {
+        return this.file_status[0] == '0' ? this.record : null;
+    }
+
+    private void readBody(AbstractCobolField key, AbstractCobolField fnstatus, int readOpts) {
         byte[] sbuff = new byte[3];
         String openMode = openModeToString(this.last_open_mode);
         String readOptStr = readOptsToString(readOpts);
@@ -1662,10 +1699,23 @@ public class CobolFile {
      */
     public void write(AbstractCobolField rec, int opt, AbstractCobolField fnstatus)
             throws CobolStopRunException {
+        writeBody(rec, opt, fnstatus);
+        BehaviorTrace.file(
+                "write",
+                this.select_name,
+                this.assign,
+                opt,
+                this.file_status,
+                rec != null ? rec : this.record);
+    }
+
+    private void writeBody(AbstractCobolField rec, int opt, AbstractCobolField fnstatus)
+            throws CobolStopRunException {
         if (this.access_mode == COB_ACCESS_SEQUENTIAL
                 && this.last_open_mode == COB_OPEN_I_O
                 && CobolUtil.cob_io_rewwrite_assumed()) {
-            this.rewrite(rec, opt, fnstatus);
+            // 公開メソッドのrewriteを呼ぶと振る舞いの記録が二重になるため、本体を直接呼ぶ
+            this.rewriteBody(rec, opt, fnstatus);
             return;
         }
 
@@ -1780,6 +1830,17 @@ public class CobolFile {
      * @param fnstatus ファイル状態を格納する{@code FILE STATUS}のデータ項目。nullでもよい
      */
     public void rewrite(AbstractCobolField rec, int opt, AbstractCobolField fnstatus) {
+        rewriteBody(rec, opt, fnstatus);
+        BehaviorTrace.file(
+                "rewrite",
+                this.select_name,
+                this.assign,
+                opt,
+                this.file_status,
+                rec != null ? rec : this.record);
+    }
+
+    private void rewriteBody(AbstractCobolField rec, int opt, AbstractCobolField fnstatus) {
         String openMode = openModeToString(this.last_open_mode);
         if (invokeFun(COB_IO_REWRITE, this, null, null, fnstatus, openMode, null, null) != 0) {
             this.last_open_mode = (char) Integer.parseInt(openMode);
@@ -1849,6 +1910,12 @@ public class CobolFile {
      * @param fnstatus ファイル状態を格納する{@code FILE STATUS}のデータ項目。nullでもよい
      */
     public void delete(AbstractCobolField fnstatus) {
+        deleteBody(fnstatus);
+        BehaviorTrace.file(
+                "delete", this.select_name, this.assign, 0, this.file_status, this.record);
+    }
+
+    private void deleteBody(AbstractCobolField fnstatus) {
         String openMode = openModeToString(this.last_open_mode);
         if (invokeFun(COB_IO_DELETE, this, null, null, fnstatus, openMode, null, null) != 0) {
             return;

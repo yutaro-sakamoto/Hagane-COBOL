@@ -159,6 +159,64 @@
   en: |-
     thrown if no class corresponding to the specified program name is found
 - ja: |-
+    ON EXCEPTION指定のあるCALL文のために、プログラムを動的に読み込む。 {@link #resolve(String, String,
+    CobolRunnable)}と同じ方法で検索するが、プログラムが見つからないときは例外をスローせず、
+    例外コードEC-PROGRAM-NOT-FOUNDを設定してnullを返す。
+  en: |-
+    Dynamically loads a program for a CALL statement with an ON EXCEPTION phrase. Searches the same way as {@link #resolve(String, String,
+    CobolRunnable)}, but when the program is not found, sets the exception code EC-PROGRAM-NOT-FOUND and returns null
+    instead of throwing an exception.
+- ja: |-
+    前回読み込んだCobolRunnable。nullでもよい。
+  en: |-
+    the CobolRunnable loaded last time. May be null.
+- ja: |-
+    runnerがnullでない場合はrunnerを返し、そうでないときは検索して見つかったものを返す。見つからなければnullを返す。
+  en: |-
+    runner if it is not null; otherwise the one found by the search, or null if none is found.
+- ja: |-
+    ON EXCEPTION指定のあるCALL文のために、データ項目の値をプログラム名としてプログラムを動的に読み込む。
+    プログラムが見つからないときは例外をスローせず、例外コードEC-PROGRAM-NOT-FOUNDを設定してnullを返す。
+  en: |-
+    Dynamically loads a program, whose name is the value of a data item, for a CALL statement with an ON EXCEPTION phrase.
+    When the program is not found, sets the exception code EC-PROGRAM-NOT-FOUND and returns null instead of throwing an exception.
+- ja: |-
+    読み込むクラスの名前を格納したデータ項目
+  en: |-
+    the data item holding the name of the class to load
+- ja: |-
+    検索して見つかったCobolRunnable。見つからなければnullを返す。
+  en: |-
+    the CobolRunnable found by the search, or null if none is found.
+- ja: |-
+    プログラム名をJavaのクラス名に変換する。
+  en: |-
+    Converts a program name to a Java class name.
+- ja: |-
+    プログラム名
+  en: |-
+    the program name
+- ja: |-
+    変換後のクラス名
+  en: |-
+    the converted class name
+- ja: |-
+    環境変数COB_LOAD_CASEの指定に従って、クラス名を大文字または小文字に変換する。
+  en: |-
+    Converts a class name to upper or lower case as the environment variable COB_LOAD_CASE specifies.
+- ja: |-
+    クラス名
+  en: |-
+    the class name
+- ja: |-
+    プログラム名に対応するCobolRunnableを検索する。
+  en: |-
+    Searches for the CobolRunnable that corresponds to a program name.
+- ja: |-
+    見つかったCobolRunnable。見つからなければnull
+  en: |-
+    the CobolRunnable found, or null if none is found
+- ja: |-
     リフレクション機能を用いて動的にクラスファイルを読み込んでCobolRunnableのインスタンスを生成する
   en: |-
     Dynamically loads a class file using reflection and creates a CobolRunnable instance.
@@ -182,10 +240,6 @@
     委譲先の {@link #cancel(String)} でプログラム名がnullの場合にスローされる
   en: |-
     thrown if the program name is null in the delegated {@link #cancel(String)}
-- ja: |-
-    プログラム名
-  en: |-
-    the program name
 - ja: |-
     プログラム名がnullの場合にスローされる
   en: |-

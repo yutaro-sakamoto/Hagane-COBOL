@@ -58,4 +58,5 @@ dependencies {
 - [環境変数](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/doc/environment_variables_JP.md)
 - [マルチスレッドのJavaアプリケーションから生成プログラムを呼び出す](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/doc/multithreading_JP.md)
 - [cobj-apiを使ったSpring Bootアプリケーションの作成](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/doc/cobj-api_SpringBoot_JP.md)
+- [振る舞いトレース: 生成されたJavaと書き換えた実装の比較](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/doc/behavior-trace_JP.md)
 - [CHANGELOG](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/CHANGELOG.md)

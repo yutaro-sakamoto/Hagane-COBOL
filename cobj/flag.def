@@ -81,6 +81,9 @@ CB_FLAG (cb_flag_serial_variable, "serial-variable",
 CB_FLAG (cb_flag_short_variable, "short-variable",
 	 N_("Use short variable names in Java source code. This feature may cause compilation errors"))
 
+CB_FLAG (cb_flag_behavior_trace, "behavior-trace",
+	 N_("Generate code that records WORKING-STORAGE at program exit when the COB_BEHAVIOR_TRACE environment variable is set"))
+
 CB_FLAG (cb_diagnostics_show_caret, "diagnostics-show-caret",
 	 N_("Display the source context of a warning/error diagnostic (use -fno-diagnostics-show-caret to suppress it)"))
 

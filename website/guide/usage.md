@@ -59,4 +59,5 @@ Unlike `libcobj.jar` installed by `make install`, the artifact on Maven Central 
 - [Environment variables](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/doc/environment_variables.md)
 - [Calling generated programs from multi-threaded Java applications](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/doc/multithreading.md)
 - [Creating a Spring Boot application with cobj-api](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/doc/cobj-api_SpringBoot.md)
+- [Behavior trace: comparing the generated Java with a rewritten implementation](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/doc/behavior-trace.md)
 - [CHANGELOG](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/CHANGELOG.md)
