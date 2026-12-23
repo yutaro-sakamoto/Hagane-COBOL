@@ -5,7 +5,7 @@ images that have their packages already installed:
 
 | Directory | Base | Image | Used by |
 |---|---|---|---|
-| `ubuntu-26.04/` | `ubuntu:26.04` | `ghcr.io/<owner>/hagane-cobol-ci:ubuntu-26.04-<hash>` | `test-all.yml`, `windows-generate-test-scripts.yml` |
+| `ubuntu-26.04/` | `ubuntu:26.04` | `ghcr.io/<owner>/hagane-cobol-ci:ubuntu-26.04-<hash>` | `test-all.yml`, `coverage.yml`, `windows-generate-test-scripts.yml` |
 | `almalinux-9/` | `almalinux:9` | `ghcr.io/<owner>/hagane-cobol-ci:almalinux-9-<hash>` | `test-all.yml` |
 | `static-analysis/` | `almalinux:9` | `ghcr.io/<owner>/hagane-cobol-ci:static-analysis-<hash>` | `static-analysis.yml` |
 
@@ -34,7 +34,7 @@ CIのLinuxのテストジョブと静的解析のジョブは、パッケージ�
 
 | ディレクトリ | ベース | イメージ | 使うジョブ |
 |---|---|---|---|
-| `ubuntu-26.04/` | `ubuntu:26.04` | `ghcr.io/<owner>/hagane-cobol-ci:ubuntu-26.04-<hash>` | `test-all.yml`、`windows-generate-test-scripts.yml` |
+| `ubuntu-26.04/` | `ubuntu:26.04` | `ghcr.io/<owner>/hagane-cobol-ci:ubuntu-26.04-<hash>` | `test-all.yml`、`coverage.yml`、`windows-generate-test-scripts.yml` |
 | `almalinux-9/` | `almalinux:9` | `ghcr.io/<owner>/hagane-cobol-ci:almalinux-9-<hash>` | `test-all.yml` |
 | `static-analysis/` | `almalinux:9` | `ghcr.io/<owner>/hagane-cobol-ci:static-analysis-<hash>` | `static-analysis.yml` |
 

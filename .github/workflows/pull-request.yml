@@ -64,6 +64,21 @@ jobs:
       charset: ${{ matrix.charset }}
       shard: ${{ matrix.shard }}
       image: ${{ matrix.os == 'ubuntu:26.04' && needs.ci-image.outputs.ubuntu || matrix.os == 'almalinux:9' && needs.ci-image.outputs.almalinux || '' }}
+      # The coverage is measured in the tests that run anyway (coverage.yml)
+      coverage: ${{ matrix.os == 'ubuntu:26.04' && matrix.charset == 'sjis' }}
+
+  # Reports the coverage of the sjis jobs of test-all on ubuntu:26.04, and
+  # uploads it for the coverage rule of the ruleset of main
+  coverage:
+    needs: [ci-image, gradle-seed, test-all]
+    if: ${{ !cancelled() && needs.test-all.result == 'success' }}
+    permissions:
+      contents: read
+      packages: read
+      code-quality: write
+    uses: ./.github/workflows/coverage.yml
+    with:
+      image: ${{ needs.ci-image.outputs.ubuntu }}
 
   javadoc:
     uses: ./.github/workflows/javadoc.yml
@@ -156,6 +171,7 @@ jobs:
       - ci-image
       - gradle-seed
       - test-all
+      - coverage
       - javadoc
       - check-missing-javadoc
       - windows-build

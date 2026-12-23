@@ -368,6 +368,123 @@ l_ci_gradle_seed_runs_before_the_gradle_jobs() {
   assert_contains "$(wf_job test-all.yml test)" "cache-read-only: true" "test of test-all.yml"
 }
 
+# The coverage is measured in every shard of one OS and character set, in the
+# workflows whose results GitHub compares: pull requests and the default branch.
+# GitHub's coverage rule does not wait for the uploads, so pr-checks must
+# (l_ci_pr_checks_needs_every_job checks that it needs the job coverage).
+l_ci_coverage_is_measured_and_uploaded() {
+  local wf
+  for wf in pull-request.yml push.yml; do
+    assert_contains "$(wf_job "$wf" test-all)" \
+      "coverage: \${{ matrix.os == 'ubuntu:26.04' && matrix.charset == 'sjis' }}" "test-all of $wf"
+    assert_contains "$(wf_job "$wf" coverage)" "uses: ./.github/workflows/coverage.yml" "coverage of $wf"
+    assert_contains "$(wf_job "$wf" coverage)" "code-quality: write" "coverage of $wf"
+    assert_needs "$wf" coverage test-all
+    assert_needs "$wf" coverage gradle-seed
+  done
+  assert_contains "$(wf_job test-all.yml test)" "TEST_ALL_COVERAGE: \${{ inputs.coverage && '1' || '0' }}"
+  assert_contains "$(wf_job test-all.yml test)" "COVERAGE_ARTIFACT_NAME=coverage-data-"
+  assert_contains "$(wf_job coverage.yml report)" "pattern: coverage-data-*"
+  # Only the job that runs nothing of the repository can write
+  assert_not_contains "$(wf_job coverage.yml report)" "      code-quality:" "report of coverage.yml"
+  assert_not_contains "$(wf_job coverage.yml upload)" "checkout" "upload of coverage.yml"
+}
+
+# fake_gcovr RC: puts a gcovr that writes its --json file first in PATH
+fake_gcovr() {
+  mkdir -p "$T_TMP/bin"
+  cat > "$T_TMP/bin/gcovr" << EOF2
+#!/bin/bash
+while [ \$# -gt 0 ]; do
+  [ "\$1" = --json ] && echo "from \$PWD" > "\$2"
+  shift
+done
+exit $1
+EOF2
+  chmod +x "$T_TMP/bin/gcovr"
+}
+
+l_coverage_is_collected() {
+  make_repo
+  defs << 'EOF'
+unit() {
+  mkdir -p "$(tree_dir unit)/libcobj/app/build/jacoco"
+  echo unit > "$(tree_dir unit)/libcobj/app/build/jacoco/test.exec"
+}
+add_task build:sjis "" fake build:sjis 0 0
+add_task unit:libcobj "" unit
+EOF
+  fake_gcovr 0
+  mkdir -p "$WORK/coverage/jacoco"
+  echo old > "$WORK/coverage/jacoco/old.exec"
+  run TEST_ALL_COVERAGE=1 "PATH=$T_TMP/bin:$PATH" --
+  assert_eq "$RC" 0 "exit status"
+  assert_eq "$(cat "$WORK/coverage/gcovr.json")" "from $WORK/tree-sjis" "gcovr.json"
+  assert_eq "$(cat "$WORK/coverage/jacoco/unit.exec")" unit "unit.exec"
+  assert_no_file "$WORK/coverage/jacoco/old.exec" "the result of the previous run"
+}
+
+l_coverage_is_off_by_default() {
+  make_repo
+  defs <<< 'add_task build:sjis "" fake build:sjis 0 0'
+  fake_gcovr 1
+  run "PATH=$T_TMP/bin:$PATH" --
+  assert_eq "$RC" 0 "exit status"
+  assert_no_file "$WORK/coverage"
+}
+
+# Without its coverage, a shard would lower the total of the pull request
+l_coverage_failure_fails_the_run() {
+  make_repo
+  defs <<< 'add_task build:sjis "" fake build:sjis 0 0'
+  fake_gcovr 1
+  run TEST_ALL_COVERAGE=1 "PATH=$T_TMP/bin:$PATH" --
+  assert_eq "$RC" 1 "exit status"
+  assert_contains "$OUT" "failed to collect the coverage"
+}
+
+# A missing shard would make the coverage too low, and block the pull request
+l_coverage_report_needs_every_shard() {
+  local k out
+  for k in 1 2 3; do
+    mkdir -p "$T_TMP/data/coverage-data-ubuntu-26.04-sjis-$k-3/jacoco"
+    echo x > "$T_TMP/data/coverage-data-ubuntu-26.04-sjis-$k-3/gcovr.json"
+    echo x > "$T_TMP/data/coverage-data-ubuntu-26.04-sjis-$k-3/jacoco/tests.exec"
+  done
+  # A gcovr that fails ends the script after the check
+  fake_gcovr 1
+  out=$(PATH="$T_TMP/bin:$PATH" "$REPO_ROOT/ci/coverage/report.sh" "$T_TMP/data" "$T_TMP/out" 2>&1)
+  assert_not_contains "$out" "of shard" "output with all the shards"
+  assert_file "$T_TMP/out"
+  rm -r "$T_TMP/data/coverage-data-ubuntu-26.04-sjis-2-3" "$T_TMP/out"
+  out=$(PATH="$T_TMP/bin:$PATH" "$REPO_ROOT/ci/coverage/report.sh" "$T_TMP/data" "$T_TMP/out" 2>&1) &&
+    fail "a missing shard is accepted"
+  assert_contains "$out" "no gcovr.json of shard 2/3"
+  assert_no_file "$T_TMP/out"
+}
+
+l_jacoco_to_cobertura() {
+  local converter=$REPO_ROOT/ci/coverage/jacoco-to-cobertura.py xml
+  xml=$(python3 "$converter" src/main/java << 'EOF'
+<?xml version="1.0"?>
+<!DOCTYPE report PUBLIC "-//JACOCO//DTD Report 1.1//EN" "report.dtd">
+<report name="app"><package name="org/x">
+<class name="org/x/A" sourcefilename="A.java"/>
+<sourcefile name="A.java"><line nr="3" mi="0" ci="2" mb="0" cb="0"/><line nr="4" mi="2" ci="0" mb="0" cb="0"/>
+<line nr="7" mi="1" ci="1" mb="1" cb="1"/><line nr="9" mi="1" ci="0" mb="0" cb="0"/></sourcefile>
+<sourcefile name="Empty.java"/></package></report>
+EOF
+  )
+  assert_contains "$xml" 'filename="src/main/java/org/x/A.java"'
+  assert_contains "$xml" 'lines-covered="2" lines-valid="4"'
+  assert_contains "$xml" 'line-rate="0.5000"'
+  assert_contains "$xml" '<line number="7" hits="1"'
+  assert_contains "$xml" '<line number="9" hits="0"'
+  assert_not_contains "$xml" "Empty.java"
+  # An empty report would be uploaded as if there were no code
+  ! python3 "$converter" src <<< '<report name="app"/>' > /dev/null 2>&1 || fail "an empty report is accepted"
+}
+
 l_unknown_dependency() {
   make_repo
   defs <<< 'add_task a "nonexistent" fake a 0 0'

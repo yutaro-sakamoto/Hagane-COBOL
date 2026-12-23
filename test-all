@@ -41,6 +41,10 @@
 #   TEST_ALL_TEST_JAVA_HOME  テスト(test/nist/esql/unit)だけを別のJDKで動かす。
 #                       CIはテストをJava 11で動かしている。unitでもGradle自体は
 #                       JAVA_HOMEのJDK(17以降)で動き、テストのJVMだけが替わる
+#   TEST_ALL_COVERAGE   1にすると、Shift_JIS版のcobj(gcov)とlibcobj(JaCoCo)のカバレッジを
+#                       測りながらテストし、<作業ディレクトリ>/coverage/ に結果を残す
+#                       (gcovrが必要)。レポートは ci/coverage/report.sh で作る。
+#                       詳細は ci/coverage/README.md
 #   TEST_ALL_TASK_DEFS  タスク定義を差し替えるファイル。define_tasksの代わりにこれを読み込む
 #                       (ci-tests/のテストで、スケジューラを本物のビルドなしに動かすためのもの)
 
@@ -176,18 +180,48 @@ use_test_java() {
 }
 
 do_build() {
-  local kind=$1 tree
+  local kind=$1 tree cflags=-Werror
   tree=$(tree_dir "$kind")
   cd "$tree" || return 1
   if [ "$kind" = utf8 ]; then
     ./configure --prefix="$tree/inst" CFLAGS=-Werror --enable-utf8 || return 1
   else
-    ./configure --prefix="$tree/inst" CFLAGS=-Werror || return 1
+    [ "$COVERAGE" = 1 ] && cflags="-Werror --coverage"
+    ./configure --prefix="$tree/inst" CFLAGS="$cflags" || return 1
   fi
   # scanner.l/pplex.lはm4生成物だがgitに入っている。作業ツリーで最後に
   # ビルドした文字コード版のまま残っていることがあるので、必ず作り直す
   touch cobj/*.m4
-  make -j"$JOBS" && make install
+  make -j"$JOBS" || return 1
+  if [ "$COVERAGE" = 1 ] && [ "$kind" = sjis ]; then
+    # ビルドの中でcobjを動かした分は数えない
+    find . -name '*.gcda' -delete
+    # テストはapp/build/libs/のjarもインストールしたjarも使うので、
+    # make installの前に差し替える
+    (cd libcobj &&
+      ./gradlew coverageJar -PcoverageExecFile="$WORK/coverage/jacoco/tests.exec" &&
+      cp app/build/libs/coverage/libcobj.jar app/build/libs/libcobj.jar) || return 1
+  fi
+  make install
+}
+
+# TEST_ALL_COVERAGE=1: テストの後に、カバレッジの結果を$WORK/coverage/に集める
+#   gcovr.json         cobj (gcovrの中間形式。複数のrunの分をまとめられる)
+#   jacoco/tests.exec  libcobj。テストのJVMが直接書き込む
+#   jacoco/unit.exec   libcobjの単体テスト
+collect_coverage() {
+  local dir=$WORK/coverage tree unit
+  unit=$(tree_dir unit)/libcobj/app/build/jacoco/test.exec
+  if [ -f "$unit" ]; then
+    cp "$unit" "$dir/jacoco/unit.exec" || return 1
+  fi
+  [ "${STATE[build:sjis]:-}" = pass ] || return 0
+  tree=$(tree_dir sjis)
+  # flexとbisonの生成物(.c、.h)は数えず、元の.lと.yを#lineの行番号で数える
+  (cd "$tree" && gcovr -r . -j "$JOBS" --filter 'cobj/' --filter 'bin/' \
+    --exclude 'cobj/(esql-)?(parser|scanner)\.[ch]' --exclude 'cobj/(ppparse|pplex)\.[ch]' \
+    --exclude 'cobj/.*\.def' \
+    --json "$dir/gcovr.json" cobj bin) > "$LOGDIR/coverage.log" 2>&1
 }
 
 do_unit_test() {
@@ -889,6 +923,13 @@ flock -n 9 || {
   exit 1
 }
 
+COVERAGE=${TEST_ALL_COVERAGE:-0}
+if [ "$COVERAGE" = 1 ]; then
+  command -v gcovr > /dev/null || die "TEST_ALL_COVERAGE=1 needs gcovr"
+  rm -rf "$WORK/coverage"
+  mkdir -p "$WORK/coverage/jacoco"
+fi
+
 PG_BIN=$(find_pg_bin)
 stop_leftover_pg
 
@@ -919,6 +960,7 @@ PG_PORT=$PG_PORT
 PG_SOCK=$(printf '%q' "$PG_SOCK")
 SPRING_PORT=$SPRING_PORT
 TEST_JAVA_HOME=$(printf '%q' "${TEST_ALL_TEST_JAVA_HOME:-}")
+COVERAGE=$COVERAGE
 EOF
 
 trap on_interrupt INT TERM HUP
@@ -935,4 +977,13 @@ ORDER=$(by_duration "${!STATE[@]}")
 echo "[$(stamp)] running $(wc -w <<< "$ORDER") tasks (-j $JOBS, autotest -j $AT_JOBS)"
 
 run_scheduler
-print_summary
+COVERAGE_RC=0
+if [ "$COVERAGE" = 1 ]; then
+  if collect_coverage; then
+    echo "coverage: $WORK/coverage"
+  else
+    COVERAGE_RC=1
+    echo "failed to collect the coverage (see $LOGDIR/coverage.log)" >&2
+  fi
+fi
+print_summary && [ "$COVERAGE_RC" -eq 0 ]

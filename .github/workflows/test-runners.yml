@@ -23,7 +23,7 @@ jobs:
       # Each test works in its own temporary directory.
       - parallel:
           - name: Run shellcheck
-            run: shellcheck --severity=error test-all win/run-tests.sh ci-tests/*.sh
+            run: shellcheck --severity=error test-all win/run-tests.sh ci-tests/*.sh ci/coverage/*.sh
 
           - name: Test test-all
             run: ci-tests/test-all.test.sh
