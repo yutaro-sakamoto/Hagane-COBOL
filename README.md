@@ -133,7 +133,7 @@ The Windows version of Hagane COBOL uses the CL compiler included in Visual Stud
 
 ### Build a solution file
 1. Download the complete set of files for Hagane COBOL.
-2.  Open win/opensourcecobol4j.sln with Visual Studio.
+2.  Open win/hagane-cobol.sln with Visual Studio.
 3. Select "Debug" or "Release" mode.
 ![alt text](image/readme1_en.png)
 4. Click "Build" -> "Build Solution".
