@@ -37,6 +37,7 @@ color: yellow
   - `gradle-seed`のステップ`Resolve the dependencies of the Gradle builds`のログ(またはジョブのSummary)の`Gradle dependencies: ...`: `all in the cache (offline)`、`downloaded (online, attempt N)`、`could not be resolved`のどれか。最後のものは警告だけでジョブは成功するので、ジョブが緑でも見落とさない。このときは`--failed`ではシードジョブが再実行されないので、`gh run rerun <run-id>`(全体)を提案する。なお、キャッシュに無い依存があるとまず`--offline`の解決が失敗し、setup-gradleのジョブサマリーにも失敗したビルドとして出るが、オンラインで取り直していれば想定どおりで、回帰ではない。
   - `test-all`のステップ`Setup Gradle`の「Restore Gradle state from cache」で、`gradle-seed`のキーのキャッシュを復元したか(別のキーへのフォールバックや未復元なら、依存の欠けたキャッシュを使った可能性がある)。実際に復元したエントリは`Cache hit for restore-key: …`の行で見る。`Restored cache entry with key …`の行は要求したキーを出すだけなので、フォールバックしても`gradle-seed`のキーが出る。
   - `docker-image`のステップ`Build a docker image`の`Gradle dependencies: ...`: ディレクトリのパスなら依存を受け取っている。`none, Gradle downloads them`ならアーティファクトを受け取れていない。
+- **アクションの起動時の`SyntaxError: Unexpected end of JSON input`**: 次のステップの開始と重なり、書き換え中のイベントのJSONをアクションが読んだレース。タイミング次第なので`gh run rerun <run-id> --failed`で通りうるが、落ちたアクションがワークフローで`background: true`か`parallel:`の最後以外に置かれていないかを確認し、置かれていれば修正を提案する(ci-testsの`l_ci_event_readers_start_alone`が検査する)。
 - **1ジョブ内の複数タスクの失敗を混同しない**: `test-all`のmatrixは`fail-fast: false`なので他のジョブはcancelされないが、1つのジョブの中で複数のタスクが同時に落ちることがある。ビルドタスク(`build:sjis`/`build:utf8`)が落ちると依存するタスクは全て`SKIP`になる(DB起動の`pg:start`が落ちたときのESQLタスクも同様)ので、まずビルドの失敗を見る。**本当に失敗したタスクを特定して報告する。**
 - **PMDの`EmptyCatchBlock`**: static-analysisジョブ。`catch (E e) { /* コメント */ }` はコメントがあっても違反になる。
 - **UTF-8ビルドのsyntax error大量発生**: `touch cobj/*.m4`漏れによる混成ビルドが原因のことがある。CIのビルド手順を確認する。

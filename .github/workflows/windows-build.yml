@@ -64,10 +64,10 @@ jobs:
         working-directory: libcobj
         run: ./gradlew cyclonedxDirectBom
 
-      # libcobj.jar and its SBOM are uploaded while cobj.exe is still built
+      # libcobj.jar and its SBOM are uploaded while cobj.exe is still built,
+      # but one after the other, see l_ci_event_readers_start_alone in
+      # ci-tests/test-all.test.sh
       - name: Upload libcobj.jar
-        id: upload-jar
-        background: true
         if: ${{inputs.upload-artifacts}}
         uses: actions/upload-artifact@v7
         with:
@@ -75,8 +75,6 @@ jobs:
           path: libcobj/app/build/libs/libcobj.jar
 
       - name: Upload libcobj-sbom.json
-        id: upload-sbom-json
-        background: true
         if: ${{inputs.upload-artifacts}}
         uses: actions/upload-artifact@v7
         with:
@@ -84,8 +82,6 @@ jobs:
           path: libcobj/app/build/reports/libcobj-sbom.json
 
       - name: Upload libcobj-sbom.xml
-        id: upload-sbom-xml
-        background: true
         if: ${{inputs.upload-artifacts}}
         uses: actions/upload-artifact@v7
         with:
@@ -100,5 +96,3 @@ jobs:
         with:
           name: cobj.exe
           path: win/x64/Release/cobj.exe
-
-      - wait: [upload-jar, upload-sbom-json, upload-sbom-xml]

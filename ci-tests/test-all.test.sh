@@ -368,6 +368,73 @@ l_ci_gradle_seed_runs_before_the_gradle_jobs() {
   assert_contains "$(wf_job test-all.yml test)" "cache-read-only: true" "test of test-all.yml"
 }
 
+# wf_event_races FILE...: the actions in the workflow FILEs that another step
+# can start next to: in the background, or before the last step of a parallel
+# group. Without the actions that do not read the event.
+wf_event_races() {
+  awk '
+    function report() {
+      if (action != "" && action !~ /^(actions\/setup-java|microsoft\/setup-msbuild|hadolint\/hadolint-action)@/)
+        print file ": " action
+    }
+    function end_step() { if (background) report(); action = ""; background = 0 }
+    FNR == 1 { end_step(); group = 0; step = -1; file = FILENAME; sub(/.*\//, "", file) }
+    /^ *(#|$)/ { next }
+    {
+      match($0, /^ */); indent = RLENGTH
+      if ($1 == "steps:") { end_step(); group = 0; step = -1 }
+      if (group && indent <= group) { group = 0; step = indent }
+      # A "-" that is indented deeper than the steps is a list inside a step
+      if ($1 == "-" && (step < 0 || indent <= step)) {
+        # The next step of the group: the one before was not the last
+        if (group && step >= 0 && !background) report()
+        end_step()
+        step = indent
+        if ($0 ~ /^ *- parallel:/) { group = indent; step = -1 }
+      }
+      line = $0; sub(/^ *(- )?/, "", line)
+      if (line ~ /^uses: /) { action = line; sub(/^uses: */, "", action) }
+      if (line ~ /^background: true/) background = 1
+    }
+    END { end_step() }
+  ' "$@"
+}
+
+# The runner writes the event of the workflow (GITHUB_EVENT_PATH) anew when a
+# step starts, and most actions (all that use @actions/github) parse it while
+# they start. If a step starts at that moment, the action reads an empty or
+# cut file and fails with "SyntaxError: Unexpected end of JSON input". So
+# such an action must not run in the background, and must be the last step of
+# a parallel group.
+l_ci_event_readers_start_alone() {
+  local wf=$T_TMP/wf.yml
+  assert_eq "$(wf_event_races "$REPO_ROOT"/.github/workflows/*.yml)" "" "the actions that other steps start next to"
+  # The check finds them
+  cat > "$wf" << 'EOF'
+    steps:
+    - name: In the background
+      id: a
+      background: true
+      uses: x/background@v1
+    - uses: actions/setup-java@v6
+      background: true
+    - uses: x/alone@v1
+    - parallel:
+      - uses: x/first@v1
+        with:
+          a: |
+            - b
+
+      - name: A command
+        run: echo
+      - name: Second
+        uses: x/second@v1
+      - uses: x/last@v1
+    - uses: x/after@v1
+EOF
+  assert_eq "$(wf_event_races "$wf")" "$(printf 'wf.yml: x/%s@v1\n' background first second)" "the races found"
+}
+
 l_unknown_dependency() {
   make_repo
   defs <<< 'add_task a "nonexistent" fake a 0 0'

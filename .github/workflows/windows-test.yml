@@ -49,26 +49,23 @@ jobs:
         java-version: '11'
 
     # The artifacts are downloaded out of the workspace, which
-    # actions/checkout empties, so that they need not wait for it
+    # actions/checkout empties, so that they need not wait for it. One after
+    # the other, not in the background: an action that is still starting
+    # crashes at times when the next step starts ("Unexpected end of JSON
+    # input"), see l_ci_event_readers_start_alone in ci-tests/test-all.test.sh
     - name: Download test scripts
-      id: test-scripts
-      background: true
       uses: actions/download-artifact@v8
       with:
         name: windows-test-scripts
         path: ${{ runner.temp }}/test-scripts
 
     - name: Download libcobj.jar
-      id: libcobj
-      background: true
       uses: actions/download-artifact@v8
       with:
         name: libcobj.jar
         path: ${{ runner.temp }}/artifacts
 
     - name: Download cobj.exe
-      id: cobj
-      background: true
       uses: actions/download-artifact@v8
       with:
         name: cobj.exe
@@ -87,8 +84,6 @@ jobs:
         if ($env:TESTS -match 'esql') {
           ./win/start-test-postgresql.ps1 -LogFile "$env:RUNNER_TEMP/$env:PG_LOG"
         }
-
-    - wait: [test-scripts, libcobj, cobj]
 
     - parallel:
       - name: Install Hagane COBOL
