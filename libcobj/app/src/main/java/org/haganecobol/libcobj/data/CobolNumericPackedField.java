@@ -185,7 +185,7 @@ public class CobolNumericPackedField extends AbstractCobolField {
 
     @Override
     public void setDecimal(BigDecimal decimal) {
-        byte[] decimalBytes = decimal.toPlainString().getBytes(AbstractCobolField.charSetSJIS);
+        byte[] decimalBytes = decimal.toPlainString().getBytes(charSetSJIS);
         int length = Math.min(this.size, decimalBytes.length);
 
         for (int i = 0; i < length; ++i) {
@@ -307,7 +307,7 @@ public class CobolNumericPackedField extends AbstractCobolField {
 
     @Override
     public void moveFrom(String string) {
-        this.dataStorage.setData(string.getBytes(AbstractCobolField.charSetSJIS));
+        this.dataStorage.setData(string.getBytes(charSetSJIS));
     }
 
     @Override

@@ -794,7 +794,8 @@ public class CobolSystemRoutine {
             if (nsecs > 0) {
                 try {
                     TimeUnit.NANOSECONDS.sleep(nsecs);
-                } catch (InterruptedException e) {
+                } catch (InterruptedException ignored) {
+                    // 割り込まれた場合は、待機を打ち切って処理を続ける
                 }
             }
         }
@@ -809,7 +810,7 @@ public class CobolSystemRoutine {
      * @return 0
      */
     public static int CBL_OC_NANOSLEEP(AbstractCobolField field) {
-        CobolSystemRoutine.CBL_OC_NANOSLEEP(field.getDataStorage());
+        CBL_OC_NANOSLEEP(field.getDataStorage());
         return 0;
     }
 

@@ -427,7 +427,7 @@ class CobolDataConverterTest {
     // ============================================================
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testRoundTrip_UnsignedNumeric() throws Exception {
         byte[] original = "0042".getBytes();
         AbstractCobolField field =
@@ -468,7 +468,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testRoundTrip_SignedTrailingCombined() throws Exception {
         byte[] original = new byte[] {'0', '1', '2', (byte) 0x73};
         AbstractCobolField field =
@@ -516,7 +516,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testRoundTrip_Alphanumeric() throws Exception {
         byte[] original = "Hello     ".getBytes();
         AbstractCobolField field =
@@ -563,7 +563,7 @@ class CobolDataConverterTest {
     // ============================================================
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetParam_IntegerType() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS param_test");
@@ -599,7 +599,7 @@ class CobolDataConverterTest {
      * 異常終了しない。
      */
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetParam_ConversionError_ThrowsSqlException() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS param_test");
@@ -632,7 +632,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetParam_VarcharType() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS param_test");
@@ -661,7 +661,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetParam_NullMetadata() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS param_test");
@@ -690,7 +690,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetParam_DecimalType() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS param_test");
@@ -723,7 +723,7 @@ class CobolDataConverterTest {
     // ============================================================
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_VarcharColumn() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -746,7 +746,7 @@ class CobolDataConverterTest {
 
     /** 列値取得の失敗は SQL NULL (null 返却) と区別し、SQLException として呼び出し元へ伝播すること。 */
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_ErrorPropagatesAsSqlException() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -770,7 +770,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_IntegerColumn() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -792,7 +792,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_DecimalColumn() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -814,7 +814,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_NullValue() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -835,7 +835,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_BigIntColumn() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -857,7 +857,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_BooleanColumn() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -882,7 +882,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_DoubleColumn() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -908,7 +908,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_DateColumn() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -930,7 +930,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_TimestampColumn() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -954,7 +954,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_SmallIntColumn() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -1351,7 +1351,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testCobolToString_National() {
         byte[] data = new byte[] {(byte) 0x82, (byte) 0xA0}; // Shift-JIS char for hiragana 'a'
         AbstractCobolField field =
@@ -1396,7 +1396,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testCobolToString_SignedTrailingCombined_WithScale() {
         byte[] data = new byte[] {'1', '2', '3', (byte) 0x74};
         AbstractCobolField field =
@@ -1415,7 +1415,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testCobolToString_SignedTrailingSeparate_WithScale() {
         byte[] data = "1234-".getBytes();
         AbstractCobolField field =
@@ -1453,7 +1453,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testCobolToString_SignedLeadingCombined_WithScale() {
         byte[] data = new byte[] {(byte) 0x71, '2', '3', '4'};
         AbstractCobolField field =
@@ -1552,7 +1552,7 @@ class CobolDataConverterTest {
     // ============================================================
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_TimeColumn() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -1574,7 +1574,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_NullDecimal() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -1595,7 +1595,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_NullTimestamp() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -1616,7 +1616,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_NullDate() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -1637,7 +1637,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_NullTime() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -1658,7 +1658,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_CharColumn() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -1681,7 +1681,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testGetValueFromResultSet_RealColumn() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS rs_test");
@@ -1708,7 +1708,7 @@ class CobolDataConverterTest {
     // ============================================================
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetParam_BooleanType() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS param_test");
@@ -1739,7 +1739,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetParam_BigintType() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS param_test");
@@ -1768,7 +1768,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetParam_DoubleType() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS param_test");
@@ -1798,7 +1798,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetParam_RealType() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS param_test");
@@ -1828,7 +1828,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetParam_DateType() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS param_test");
@@ -1858,7 +1858,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetParam_TimestampType() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS param_test");
@@ -1891,7 +1891,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetParam_SmallintType() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS param_test");
@@ -1920,7 +1920,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestsShouldIncludeAssert")
+    @SuppressWarnings("PMD.UnitTestShouldIncludeAssert")
     void testSetParam_NumericType() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS param_test");
@@ -1943,7 +1943,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testSetParam_TimeType() throws Exception {
         try (Statement stmt = conn.createStatement()) {
             stmt.execute("DROP TABLE IF EXISTS param_test");
@@ -2154,7 +2154,7 @@ class CobolDataConverterTest {
     }
 
     @Test
-    @SuppressWarnings("PMD.JUnitTestContainsTooManyAsserts")
+    @SuppressWarnings("PMD.UnitTestContainsTooManyAsserts")
     void testCobolToString_SignedPacked_ScaleExceedsLength() {
         // PIC S9V9999 COMP-3 (scale = 4, digits = 5, 5 digits stored)
         // This exercises the -scale > length branch

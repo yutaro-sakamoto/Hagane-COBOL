@@ -65,8 +65,8 @@ public class FileSeqRecordReader implements RecordReader {
     public void close() {
         try {
             this.reader.close();
-        } catch (IOException e) {
-            return;
+        } catch (IOException ignored) {
+            // クローズの失敗は無視する
         }
     }
 }

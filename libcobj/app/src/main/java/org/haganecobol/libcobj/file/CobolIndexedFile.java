@@ -723,13 +723,8 @@ public class CobolIndexedFile extends CobolFile {
         if (this.open_mode != COB_OPEN_I_O) {
             return false;
         }
-        if ((readOpts & CobolFile.COB_READ_LOCK) != 0) {
-            return true;
-        } else if ((readOpts & CobolFile.COB_READ_NO_LOCK) != 0) {
-            return false;
-        } else {
-            return this.lock_mode != CobolFile.COB_LOCK_MANUAL;
-        }
+        return (readOpts & COB_READ_LOCK) != 0
+                || ((readOpts & COB_READ_NO_LOCK) == 0 && this.lock_mode != COB_LOCK_MANUAL);
     }
 
     private boolean checkOtherProcessLockedRecord(byte[] key) throws SQLException {
@@ -918,8 +913,7 @@ public class CobolIndexedFile extends CobolFile {
             this.indexedFirstRead = false;
             // If this statement is READ NEXT RECORD and
             // the START statement was like `START ~~ KEY IS <=`
-            if ((readOpts & CobolFile.COB_READ_NEXT) != 0
-                    && cursor.get().getComparator() == COB_LE) {
+            if ((readOpts & COB_READ_NEXT) != 0 && cursor.get().getComparator() == COB_LE) {
                 AbstractCobolField specifiedKey = this.keys[p.key_index].getField();
                 int specifiedKeySize = specifiedKey.getSize();
                 int readKeySize = p.key.length;

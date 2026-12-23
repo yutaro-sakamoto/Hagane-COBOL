@@ -308,7 +308,7 @@ class IndexedFileUtilMain {
      */
     private static List<CobolFileKeyInfo> parseKeyOptions(CommandLine cmd) throws Exception {
         if (cmd.hasOption("k")) {
-            ArrayList<CobolFileKeyInfo> keyInfoList = new ArrayList<>();
+            List<CobolFileKeyInfo> keyInfoList = new ArrayList<>();
 
             String keyOption = cmd.getOptionValue("k");
             Pattern pattern =
