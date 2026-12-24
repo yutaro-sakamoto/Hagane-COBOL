@@ -108,6 +108,7 @@ T_FILTER='l_shard*' bash ci-tests/test-all.test.sh   # テスト関数名のパ�
   - 対策として、シードジョブ`gradle-seed`(`.github/workflows/gradle-seed.yml`、`pull-request.yml`と`push.yml`の両方から毎回呼ぶ)が全ての依存を集めてGradleのキャッシュを保存する。`test-all`のジョブはそれを読むだけ(`GRADLE_BUILD_ACTION_CACHE_KEY_JOB: gradle-seed`、`cache-read-only: true`)。PRでは集めた依存をアーティファクト`gradle-deps`で`docker-image`のDockerビルドにも渡す(`GRADLE_RO_DEP_CACHE`)。依存の解決は`ci/gradle/resolve-dependencies.gradle`の`resolveAllDependencies`。
   - シードジョブは依存が揃わなくても警告(`::warning::`)を出すだけで成功する。429が出たら、シードジョブのログかSummaryの`Gradle dependencies: ...`(`all in the cache (offline)`/`downloaded (online, attempt N)`/`could not be resolved`)と、`test-all`のステップ「Setup Gradle」の「Restore Gradle state from cache」で`gradle-seed`のキーを復元したかを見て切り分ける。実際に復元したエントリは`Cache hit for restore-key: …`の行に出る(`Restored cache entry with key …`の行は要求したキーを出すだけで、別のエントリにフォールバックしても`gradle-seed`のキーが出る)。`docker-image`はステップ`Build a docker image`の`Gradle dependencies: ...`で依存を受け取ったかが分かる。シードジョブが`could not be resolved`なら、`--failed`ではシードジョブが再実行されないので、`gh run rerun <run-id>`で全体を再実行する(キーにrunのattemptが入るので、取り直したキャッシュが新しいエントリとして保存される)。
 - `pull-request.yml`の全ジョブが`pr-checks`の`needs`にあることと、トリガにパスの絞り込みが無いこと、Gradleを使うジョブが`gradle-seed`を`needs`に持つことは、ci-testsの`l_ci_pr_checks_needs_every_job`と`l_ci_pull_request_runs_for_every_change`、`l_ci_gradle_seed_runs_before_the_gradle_jobs`が検査する。
+- libcobjのmutationテスト(`mutation-test.yml`、`./gradlew mutationTest`)は1日1回の定期実行と手動実行だけで、PRでは走らない。定期実行で全ジョブが成功したときだけ、検出されなかったミュータントをラベル`mutation-testing`のIssueに書き込む(ジョブの失敗はミュータントの検出漏れを意味しない)。シャード数を変えるときは`--expect`も変える(ci-testsの`l_ci_mutation_test_reports_only_findings`が検査する)。詳細は`ci/mutation/README.md`。
 
 ## コード変更終了後
 
@@ -172,6 +173,7 @@ ClaudeがIssueやPull Requestを作成・更新するときは、以下に従う
 - test-all - CIのLinuxテスト一式をローカルで並列実行するスクリプト。CIのテストジョブもこれを使う。「test-all: CIのテスト一式を手元で回す」の節を参照
 - win/run-tests.sh - WindowsのCIがテストの項目を並列に実行するスクリプト(Git Bash用)。使い方はスクリプト冒頭のコメントと`tests/README.md`の「Running tests on Windows」
 - ci-tests/ - `test-all`と`win/run-tests.sh`自体のテスト。「テストランナー自体のテスト(ci-tests/)」の節を参照
+- ci/mutation/ - libcobjのmutationテストのクラスの分割と、結果のサマリ・Issueへの書き込みを行うスクリプト。変更したら`python3 -m unittest discover ci/mutation`を実行する。詳細は同ディレクトリのREADME.md
 - .claude-work/ - Claudeの作業用ディレクトリ(git管理外)。「作業用ディレクトリ」の節を参照
 - .test-all/ - `./test-all`の作業ディレクトリ(git管理外)。複製したソースツリー、ログ、PostgreSQLのデータが入る。実行中でなければ`rm -rf .test-all`で消してよい
 - local/ - `make install`のインストール先(git管理外)
