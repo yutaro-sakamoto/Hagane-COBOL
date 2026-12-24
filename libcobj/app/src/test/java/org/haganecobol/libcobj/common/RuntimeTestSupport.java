@@ -94,7 +94,8 @@ public final class RuntimeTestSupport {
         byte[] bytes = sjis(digits.toString());
         if (value.signum() < 0) {
             // The sign of a trailing overpunched item is bit 0x40 of the last digit.
-            bytes[bytes.length - 1] += 0x40;
+            int last = bytes.length - 1;
+            bytes[last] = (byte) (bytes[last] | 0x40);
         }
         return CobolFieldFactory.makeCobolField(
                 bytes.length,
