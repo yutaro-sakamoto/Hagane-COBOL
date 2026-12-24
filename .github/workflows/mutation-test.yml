@@ -1,0 +1,112 @@
+name: mutation tests of libcobj
+
+# Changes the code of libcobj a little at a time with PIT and checks that the
+# unit tests notice each change (the task mutationTest of
+# libcobj/app/build.gradle.kts). It takes too long for pull requests, so it
+# runs once a day, or by hand.
+#
+# - The job issues creates one issue for each run that finds undetected
+#   changes, with the label mutation-testing (ci/mutation/README.md). It runs only for the schedule;
+#   a run by hand shows the result in its summary.
+# - Undetected changes do not fail a job. Whatever fails a job (the network, a
+#   unit test that fails without any change, a timeout) says nothing about
+#   them: the job issues then does not run, because it needs all the others.
+# - The schedule runs only in the repository named below, not in its forks.
+#   github.event.repository.fork cannot tell them apart: that repository is
+#   itself a fork for GitHub.
+
+on:
+  schedule:
+    # 04:43 in Japan
+    - cron: "43 19 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+
+permissions:
+  contents: read
+
+jobs:
+  mutation-test:
+    if: github.event_name != 'schedule' || github.repository == 'yutaro-sakamoto/Hagane-COBOL'
+    strategy:
+      # The other results are still shown as artifacts
+      fail-fast: false
+      matrix:
+        # Also change --expect below
+        shard: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout Hagane COBOL
+        uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: wrapper
+
+      - name: Run the mutation tests
+        run: |
+          classes=$(python3 ci/mutation/mutation.py shard '${{ matrix.shard }}/${{ strategy.job-total }}')
+          cd libcobj
+          ./gradlew mutationTest -PmutationClasses="$classes"
+
+      - name: Upload the report
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutation-report-${{ matrix.shard }}
+          path: libcobj/app/build/reports/mutation/
+          if-no-files-found: error
+          # Keep "Re-run all jobs" working: artifacts are immutable per run
+          overwrite: true
+
+  summary:
+    needs: mutation-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Hagane COBOL
+        uses: actions/checkout@v7
+
+      - name: Download the reports
+        uses: actions/download-artifact@v8
+        with:
+          pattern: mutation-report-*
+          path: reports
+
+      - name: Show the result in the summary
+        run: python3 ci/mutation/mutation.py summary --expect 4 reports >> "$GITHUB_STEP_SUMMARY"
+
+  # Without always() or !cancelled(), so that it is skipped unless all the
+  # jobs before it passed
+  issues:
+    needs: [mutation-test, summary]
+    if: github.event_name == 'schedule' && github.repository == 'yutaro-sakamoto/Hagane-COBOL'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+      # To see whether a newer run succeeded, when an old one is run again
+      actions: read
+    steps:
+      - name: Checkout Hagane COBOL
+        uses: actions/checkout@v7
+
+      - name: Download the reports
+        uses: actions/download-artifact@v8
+        with:
+          pattern: mutation-report-*
+          path: reports
+
+      - name: Update the issues
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 ci/mutation/mutation.py sync --expect 4 reports

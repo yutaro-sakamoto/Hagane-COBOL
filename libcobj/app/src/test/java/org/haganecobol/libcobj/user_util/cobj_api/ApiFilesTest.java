@@ -7,11 +7,28 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class ApiFilesTest {
+    // Not the current directory: the mutation tests run this test in several
+    // JVMs at the same time, which would read the files of each other.
+    @TempDir Path directory;
+
+    @BeforeEach
+    void setOutputDirectory() {
+        ApiFilesOptions.outputDir = directory.toString();
+    }
+
+    @AfterEach
+    void resetOutputDirectory() {
+        ApiFilesOptions.outputDir = null;
+    }
 
     boolean compOutputFiles(String fileName) {
         ApiFiles.javaCreate(fileName);
@@ -20,12 +37,12 @@ class ApiFilesTest {
                             Files.readAllBytes(
                                     Paths.get(
                                             "src/test/java/org/haganecobol/libcobj/user_util/cobj_api/testController.txt")),
-                            Files.readAllBytes(Paths.get("testController.java")))
+                            Files.readAllBytes(directory.resolve("testController.java")))
                     && Arrays.equals(
                             Files.readAllBytes(
                                     Paths.get(
                                             "src/test/java/org/haganecobol/libcobj/user_util/cobj_api/testRecord.txt")),
-                            Files.readAllBytes(Paths.get("testRecord.java")));
+                            Files.readAllBytes(directory.resolve("testRecord.java")));
         } catch (IOException e) {
             e.printStackTrace();
             return false;

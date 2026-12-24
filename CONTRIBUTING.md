@@ -46,9 +46,11 @@ test-all builds Hagane COBOL and runs Gradle with the JDK of `JAVA_HOME` (or `PA
 
 The Linux CI jobs run in container images built from [`ci/images/`](ci/images). To add a package, change `install-deps.sh` there; see [ci/images/README.md](ci/images/README.md).
 CI also fails if the coverage of libcobj by its unit tests is below 80% of the lines (C0) or 70% of the branches (C1), or below the limit of a package: see `jacocoTestCoverageVerification` of [`libcobj/app/build.gradle.kts`](libcobj/app/build.gradle.kts). To check it locally, run `./gradlew test jacocoTestCoverageVerification` in `libcobj/` (it needs Docker); the report is `app/build/reports/jacoco/test/html/index.html`.
+Mutation tests of libcobj run once a day, not for pull requests, and write what the unit tests do not detect to issues; see [ci/mutation/README.md](ci/mutation/README.md), also for how to run them locally.
 On Windows, the tests run with [`win/run-tests.sh`](win/run-tests.sh); see [tests/README.md](tests/README.md#running-tests-on-windows).
 
 If you change `test-all` or `win/run-tests.sh`, run `bash ci-tests/test-all.test.sh` and `bash ci-tests/run-tests.test.sh`, and add tests for the behavior you changed.
+If you change `ci/mutation/`, run `python3 -m unittest discover ci/mutation`.
 
 ## Run static analysis
 
