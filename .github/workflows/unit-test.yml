@@ -34,7 +34,7 @@ jobs:
 
       # The limits are in jacocoTestCoverageVerification of
       # libcobj/app/build.gradle.kts
-      - name: Show the line coverage in the summary
+      - name: Show the coverage in the summary
         if: always()
         run: |
           python3 - libcobj/app/build/reports/jacoco/test/jacocoTestReport.xml << 'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
@@ -44,16 +44,20 @@ jobs:
           if not os.path.exists(sys.argv[1]):
               sys.exit("no coverage report (did a test fail?)")
 
-          def row(name, element):
+          def cell(element, counter):
               for c in element.findall("counter"):
-                  if c.get("type") == "LINE":
+                  if c.get("type") == counter:
                       covered = int(c.get("covered"))
                       valid = covered + int(c.get("missed"))
-                      print(f"| {name} | {covered} | {valid} | {100 * covered / valid:.2f}% |")
+                      return f"{100 * covered / valid:.2f}% ({covered}/{valid})"
+              return "-"
+
+          def row(name, element):
+              print(f"| {name} | {cell(element, 'LINE')} | {cell(element, 'BRANCH')} |")
 
           report = ET.parse(sys.argv[1]).getroot()
-          print("### Line coverage of the libcobj unit tests\n")
-          print("| Package | Covered | Lines | Coverage |\n|---|---:|---:|---:|")
+          print("### Coverage of the libcobj unit tests\n")
+          print("| Package | Lines | Branches |\n|---|---:|---:|")
           row("**Total**", report)
           for package in report.findall("package"):
               row(package.get("name").replace("/", "."), package)
