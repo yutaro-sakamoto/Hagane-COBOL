@@ -450,7 +450,24 @@ tasks.jacocoTestReport {
 
 tasks.jacocoTestCoverageVerification {
     dependsOn(tasks.jacocoTestReport)
+    // The CI runs this task in the job unit-test, which the required check
+    // pr-checks needs: a pull request below these limits cannot be merged.
     violationRules {
+        // All of libcobj, by the unit tests alone (20.23% of the lines and
+        // 16.49% of the branches in December 2026). Raise them when the
+        // coverage has grown.
+        rule {
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = "0.20".toBigDecimal()
+            }
+            limit {
+                counter = "BRANCH"
+                value = "COVEREDRATIO"
+                minimum = "0.16".toBigDecimal()
+            }
+        }
         rule {
             element = "PACKAGE"
             includes = listOf("org.haganecobol.libcobj.sql")
