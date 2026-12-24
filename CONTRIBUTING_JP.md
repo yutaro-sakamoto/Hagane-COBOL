@@ -46,7 +46,7 @@ CIはトップディレクトリの[`./test-all`](test-all)でLinux向けのテ�
 test-allは、`JAVA_HOME`(または`PATH`)のJDKでHagane COBOLのビルドとGradleの実行を行うため、このJDKは17以降である必要があります。CIがJava 11で実行しているように別のJavaでテストを実行するには、`TEST_ALL_TEST_JAVA_HOME`にそのホームディレクトリを指定してください。切り替わるのはテストを実行するJVMだけで(`unit:libcobj`の単体テストを含む)、Gradle自体はJDK 17以降のまま動きます。単体テストは通常JUnit 6(Java 17以降が必要)を使いますが、この変数を指定するとJava 11向けにJUnit 5でコンパイルされるため、Java 11のAPIと、JUnitの両方のバージョンにあるAPIだけを使って書いてください。
 
 LinuxのCIジョブは[`ci/images/`](ci/images)から作るコンテナイメージの中で動きます。パッケージを追加するときはそこの`install-deps.sh`を変更してください。詳細は[ci/images/README.md](ci/images/README.md)を参照してください。
-CIは、libcobjの単体テストのカバレッジが[`libcobj/app/build.gradle.kts`](libcobj/app/build.gradle.kts)の`jacocoTestCoverageVerification`の下限を下回った場合も失敗します。手元で確認するには、`libcobj/`で`./gradlew test jacocoTestCoverageVerification`を実行してください(Dockerが必要です)。レポートは`app/build/reports/jacoco/test/html/index.html`です。
+CIは、libcobjの単体テストのカバレッジが行(C0)の80%、分岐(C1)の70%、またはパッケージごとの下限を下回った場合も失敗します。下限は[`libcobj/app/build.gradle.kts`](libcobj/app/build.gradle.kts)の`jacocoTestCoverageVerification`にあります。手元で確認するには、`libcobj/`で`./gradlew test jacocoTestCoverageVerification`を実行してください(Dockerが必要です)。レポートは`app/build/reports/jacoco/test/html/index.html`です。
 Windowsでは[`win/run-tests.sh`](win/run-tests.sh)でテストを実行します。[tests/README_JP.md](tests/README_JP.md#windowsでテストを実行する)を参照してください。
 
 `test-all`か`win/run-tests.sh`を変更したときは、`bash ci-tests/test-all.test.sh`と`bash ci-tests/run-tests.test.sh`を実行し、変更した振る舞いのテストを追加してください。
