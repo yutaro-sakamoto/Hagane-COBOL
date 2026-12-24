@@ -342,30 +342,100 @@ l_ci_pull_request_runs_for_every_change() {
   assert_not_contains "$on" "branches-ignore" "the triggers of pull-request.yml"
 }
 
-# The job gradle-seed (gradle-seed.yml) fills the Gradle cache that the
-# test-all jobs read, and gives the dependencies to the Docker build: both
-# must run after it, in every workflow that runs them, or they would download
-# the dependencies from Maven Central each, which answers 429 then
+# wf_gradle_jobs FILE: the jobs of the workflow FILE that run Gradle, in their
+# own steps or in the workflow they call, one per line. A new way to run
+# Gradle must be added to the pattern.
+wf_gradle_jobs() {
+  local job called body
+  for job in $(wf_jobs "$1"); do
+    [ "$job" != gradle-seed ] || continue
+    body=$(wf_job "$1" "$job")
+    called=$(sed -n 's|^    uses: \./\.github/workflows/||p' <<< "$body")
+    [ -z "$called" ] || body=$(cat "$REPO_ROOT/.github/workflows/$called")
+    # make builds libcobj with Gradle (but not in tests/), and so does the
+    # Dockerfile
+    if grep -v '^ *#' <<< "$body" |
+      grep -qE 'gradlew|setup-gradle|make install|docker/Dockerfile|\./test-all'; then
+      echo "$job"
+    fi
+  done
+}
+
+# The job gradle-seed (gradle-seed.yml) collects the dependencies of the
+# Gradle builds: every job that runs Gradle must run after it, or it would
+# download the dependencies from Maven Central itself, which answers 429 then
 l_ci_gradle_seed_runs_before_the_gradle_jobs() {
-  local wf
-  for wf in pull-request.yml push.yml; do
+  local wf job jobs
+  for wf in pull-request.yml push.yml create-release.yml; do
     assert_contains "$(wf_job "$wf" gradle-seed)" "uses: ./.github/workflows/gradle-seed.yml" "gradle-seed of $wf"
-    assert_needs "$wf" test-all gradle-seed
+    assert_contains "$(wf_job "$wf" gradle-seed)" "upload-artifact: true" "gradle-seed of $wf"
+    jobs=$(wf_gradle_jobs "$wf")
+    [ -n "$jobs" ] || fail "no job of $wf runs Gradle"
+    for job in $jobs; do
+      assert_needs "$wf" "$job" gradle-seed
+    done
   done
-  assert_needs pull-request.yml docker-image gradle-seed
-  # ... and run when it fails
+  # The jobs are found, whichever way they run Gradle
+  jobs=$(wf_gradle_jobs pull-request.yml | sort | tr '\n' ' ')
+  assert_eq "$jobs" "check-dev-container check-missing-javadoc docker-image javadoc static-analysis test-all unit-test website windows-build " "the Gradle jobs of pull-request.yml"
+}
+
+# wf_needs_seed FILE JOB: JOB of FILE needs gradle-seed, itself or through
+# another job
+wf_needs_seed() {
+  local need
+  for need in $(wf_needs "$1" "$2"); do
+    if [ "$need" = gradle-seed ] || wf_needs_seed "$1" "$need"; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+# A job whose condition has no status function is skipped when any job before
+# it failed, also one that it needs only through others: if gradle-seed
+# fails, everything after it must still run
+l_ci_a_failed_gradle_seed_skips_no_job() {
+  local wf job
   for wf in pull-request.yml push.yml; do
-    assert_contains "$(wf_job "$wf" test-all)" '!cancelled()' "test-all of $wf"
+    for job in $(wf_jobs "$wf"); do
+      if wf_needs_seed "$wf" "$job"; then
+        grep -qE '^    if:.*(!cancelled|always)\(\)' <<< "$(wf_job "$wf" "$job")" ||
+          fail "$job of $wf is skipped if gradle-seed fails"
+      fi
+    done
   done
-  assert_contains "$(wf_job pull-request.yml docker-image)" '!cancelled()' "docker-image of pull-request.yml"
-  assert_contains "$(wf_job pull-request.yml docker-image)" "gradle-deps: true" "docker-image of pull-request.yml"
-  assert_contains "$(wf_job pull-request.yml gradle-seed)" "upload-artifact: true" "gradle-seed of pull-request.yml"
+}
+
+# ... and must use what gradle-seed collected
+l_ci_gradle_jobs_use_the_seed() {
+  local wf job body called first
   # setup-gradle names the cache after the job ID: test-all reads the cache
   # of the job gradle-seed, and only that job saves it
   [ -n "$(wf_job gradle-seed.yml gradle-seed)" ] || fail "gradle-seed.yml has no job gradle-seed"
   assert_contains "$(wf_job gradle-seed.yml gradle-seed)" "cache-read-only: false" "gradle-seed of gradle-seed.yml"
   assert_contains "$(wf_job test-all.yml test)" "GRADLE_BUILD_ACTION_CACHE_KEY_JOB: gradle-seed" "test of test-all.yml"
   assert_contains "$(wf_job test-all.yml test)" "cache-read-only: true" "test of test-all.yml"
+  # The others take the artifact gradle-deps: docker-image.yml for its Docker
+  # build, the rest with the action
+  for wf in pull-request.yml push.yml create-release.yml; do
+    for job in $(wf_gradle_jobs "$wf"); do
+      body=$(wf_job "$wf" "$job")
+      called=$(sed -n 's|^    uses: \./\.github/workflows/||p' <<< "$body")
+      case $called in
+      test-all.yml) continue ;;
+      docker-image.yml)
+        assert_contains "$body" "gradle-deps: true" "$job of $wf"
+        continue
+        ;;
+      esac
+      [ -z "$called" ] || body=$(cat "$REPO_ROOT/.github/workflows/$called")
+      # The action must come before the first step that runs Gradle
+      first=$(grep -v '^ *#' <<< "$body" |
+        grep -m 1 -oE 'uses: \./\.github/actions/gradle-deps|gradlew|setup-gradle|make install' || true)
+      assert_eq "$first" "uses: ./.github/actions/gradle-deps" "the first use of Gradle in $job of $wf"
+    done
+  done
 }
 
 l_unknown_dependency() {

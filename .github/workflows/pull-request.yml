@@ -14,6 +14,8 @@ permissions:
 
 jobs:
   unit-test:
+    needs: gradle-seed
+    if: ${{ !cancelled() }}
     uses: ./.github/workflows/unit-test.yml
 
   # Tests of test-all and win/run-tests.sh, which run the tests below
@@ -21,6 +23,8 @@ jobs:
     uses: ./.github/workflows/test-runners.yml
 
   website:
+    needs: gradle-seed
+    if: ${{ !cancelled() }}
     uses: ./.github/workflows/website.yml
 
   # Images with the packages the Linux test jobs and static-analysis need
@@ -31,10 +35,10 @@ jobs:
       packages: write
     uses: ./.github/workflows/ci-image.yml
 
-  # Fills the Gradle cache that test-all reads, and hands the dependencies
-  # to the Docker build of docker-image (gradle-seed.yml), so that they are
-  # not downloaded from Maven Central by each job. It does not fail because
-  # of them.
+  # Fills the Gradle cache that test-all reads, and hands the dependencies to
+  # the other jobs that run Gradle as an artifact (gradle-seed.yml), so that
+  # they are not downloaded from Maven Central by each job. It does not fail
+  # because of them. Every job that runs Gradle must need it.
   gradle-seed:
     uses: ./.github/workflows/gradle-seed.yml
     with:
@@ -66,12 +70,18 @@ jobs:
       image: ${{ matrix.os == 'ubuntu:26.04' && needs.ci-image.outputs.ubuntu || matrix.os == 'almalinux:9' && needs.ci-image.outputs.almalinux || '' }}
 
   javadoc:
+    needs: gradle-seed
+    if: ${{ !cancelled() }}
     uses: ./.github/workflows/javadoc.yml
 
   check-missing-javadoc:
+    needs: gradle-seed
+    if: ${{ !cancelled() }}
     uses: ./.github/workflows/check-missing-javadoc.yml
 
   windows-build:
+    needs: gradle-seed
+    if: ${{ !cancelled() }}
     uses: ./.github/workflows/windows-build.yml
     with:
       upload-artifacts: true
@@ -96,6 +106,9 @@ jobs:
   # and the Windows build is Shift_JIS only.
   windows-test:
     needs: [windows-build, windows-generate-test-scripts]
+    # Without !cancelled(), a failure of gradle-seed, which windows-build
+    # needs, would skip this job even if windows-build passes
+    if: ${{ !cancelled() && needs.windows-build.result == 'success' && needs.windows-generate-test-scripts.result == 'success' }}
     strategy:
       fail-fast: false
       matrix:
@@ -118,7 +131,7 @@ jobs:
   # If ci-image fails, its output is empty and the job installs the packages
   # itself
   static-analysis:
-    needs: ci-image
+    needs: [ci-image, gradle-seed]
     if: ${{ !cancelled() }}
     permissions:
       contents: read
@@ -128,6 +141,8 @@ jobs:
       image: ${{ needs.ci-image.outputs.static-analysis }}
 
   check-dev-container:
+    needs: gradle-seed
+    if: ${{ !cancelled() }}
     uses: ./.github/workflows/check-dev-container.yml
 
   docker-image:
