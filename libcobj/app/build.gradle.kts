@@ -453,19 +453,19 @@ tasks.jacocoTestCoverageVerification {
     // The CI runs this task in the job unit-test, which the required check
     // pr-checks needs: a pull request below these limits cannot be merged.
     violationRules {
-        // All of libcobj, by the unit tests alone (20.23% of the lines and
-        // 16.49% of the branches in December 2026). Raise them when the
-        // coverage has grown.
+        // All of libcobj, by the unit tests alone: 80% of the lines (C0) and
+        // 70% of the branches (C1), which are common targets for Java
+        // projects. Add unit tests for new code instead of lowering them.
         rule {
             limit {
                 counter = "LINE"
                 value = "COVEREDRATIO"
-                minimum = "0.20".toBigDecimal()
+                minimum = "0.80".toBigDecimal()
             }
             limit {
                 counter = "BRANCH"
                 value = "COVEREDRATIO"
-                minimum = "0.16".toBigDecimal()
+                minimum = "0.70".toBigDecimal()
             }
         }
         rule {
