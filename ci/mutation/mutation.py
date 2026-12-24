@@ -8,8 +8,9 @@
       Prints the result of the N reports (mutations.xml of PIT) under DIR in
       Markdown.
   mutation.py sync --expect N [--dry-run] DIR
-      Makes the issues of the repository match the reports. Needs the
-      environment variables GITHUB_TOKEN, GITHUB_REPOSITORY and GITHUB_SHA.
+      Reports the undetected mutants in one issue for the run. Needs the
+      environment variables GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_SHA and
+      GITHUB_RUN_ID.
       Does nothing if a scheduled run newer than GITHUB_RUN_ID succeeded.
       With --dry-run, only prints what it would do.
 
@@ -19,7 +20,7 @@ standard library of Python is used.
 
 import argparse
 import collections
-import hashlib
+import datetime
 import json
 import os
 import pathlib
@@ -39,12 +40,8 @@ LABEL = "mutation-testing"
 LABEL_COLOR = "5319e7"
 LABEL_DESCRIPTION = "Found by the daily mutation tests of libcobj"
 
-# Issues of classes created in one run. The epics show the numbers of every
-# class from the first run on; the issues follow, the worst classes first.
-MAX_NEW_CLASS_ISSUES = 10
-
 # GitHub accepts 65536 characters in the body of an issue.
-MAX_LIST_LENGTH = 50000
+MAX_LIST_LENGTH = 55000
 
 UNDETECTED = {"SURVIVED", "NO_COVERAGE"}
 DETECTED = {"KILLED", "TIMED_OUT", "NON_VIABLE", "MEMORY_ERROR", "RUN_ERROR"}
@@ -211,54 +208,63 @@ def summary(classes):
     return "\n\n".join(parts)
 
 
-def mutant_list(result, blob_url):
-    """The undetected mutants grouped by method."""
-    methods = collections.defaultdict(list)
-    for m in result.undetected:
-        methods[m.method].append(m)
-    lines = []
+def mutant_list(classes, blob_url):
+    """The undetected mutants of each class, the worst classes first.
+
+    The classes that do not fit in the issue are listed with their numbers.
+    """
+    parts = []
+    rest = []
     length = 0
-    shown = 0
-    for method, mutants in methods.items():
-        heading = [f"\n**`{method}`**\n"]
-        for m in mutants:
-            url = f"{blob_url}/{result.path}#L{m.line}"
+    for c in worst_first(classes):
+        if not c.undetected:
+            continue
+        name = f"{short_package(c.package)}.{c.name}"
+        lines = [f"[{c.name}.java]({blob_url}/{c.path})\n"]
+        for m in c.undetected:
             note = "" if m.covered else " (not covered)"
-            new = heading + [f"- [L{m.line}]({url}): `{m.description}`{note}"]
-            length += sum(len(line) + 1 for line in new)
-            if length > MAX_LIST_LENGTH:
-                rest = len(result.undetected) - shown
-                lines.append(f"\n... and {rest} more: see the report of the workflow run.")
-                return "\n".join(lines)
-            lines += new
-            heading = []
-            shown += 1
-    return "\n".join(lines)
+            lines.append(f"- L{m.line} `{m.method}`: `{m.description}`{note}")
+        text = "\n".join(lines)
+        if length + len(text) > MAX_LIST_LENGTH:
+            rest.append(f"- `{name}`: {len(c.undetected)}")
+            continue
+        length += len(text)
+        parts.append(
+            f"<details><summary>{name} ({len(c.undetected)})</summary>\n\n{text}\n\n</details>"
+        )
+    if rest:
+        parts.append("Too long for this issue, see the reports of the workflow run:")
+        parts.append("\n".join(rest))
+    return "\n\n".join(parts)
 
 
-def class_body(result, blob_url):
-    counts = table("Class", [(f"`{result.name}`", [result])])
-    command = f"./gradlew mutationTest -PmutationClasses='{result.package}.{result.name}*'"
+def run_body(classes, repository, sha, run_id):
+    run_url = f"https://github.com/{repository}/actions/runs/{run_id}"
+    blob_url = f"https://github.com/{repository}/blob/{sha}"
+    readme = f"https://github.com/{repository}/blob/main/ci/mutation/README.md"
+    packages = package_rows(by_package(classes))
     return f"""## Summary
 
-The daily mutation tests changed `{result.name}` in small ways (mutants), and the unit tests of libcobj did not notice the changes below: the tests do not check these behaviors.
+The [daily mutation tests]({run_url}) changed libcobj in small ways (mutants), and its unit tests did not notice the changes below: the tests do not check these behaviors.
 
-{counts}
+{table("Package", packages + [("**Total**", list(classes.values()))])}
 
 ## How to fix
 
 - Add or strengthen unit tests so that they fail with each change. If the original code turns out to be wrong, fix it.
 - "not covered" means that no unit test runs the line. The others are run, but no test checks the result.
-- Run the mutation tests of the class in `libcobj/` (needs Docker). The report is `app/build/reports/mutation/index.html`.
+- Some changes have no effect and cannot be detected.
+- To test one class, run this in `libcobj/` (needs Docker). The report is `app/build/reports/mutation/index.html`.
 
 ```bash
-{command}
+./gradlew mutationTest -PmutationClasses='{BASE_PACKAGE}.data.CobolDecimal*'
 ```
 
-- The workflow updates the text of this issue and closes it when no undetected mutant is left, so write your notes in comments. If the rest cannot or need not be detected (a change without any effect), close the issue as "not planned": the workflow will not reopen it.
+- The next scheduled run closes this issue, and creates a new one if undetected mutants are left. See [ci/mutation/README.md]({readme}).
 
 ## Undetected mutants
-{mutant_list(result, blob_url)}
+
+{mutant_list(classes.values(), blob_url)}
 
 ---
 
@@ -266,28 +272,22 @@ The daily mutation tests changed `{result.name}` in small ways (mutants), and th
 
 ## 概要
 
-毎日のmutationテストで`{result.name}`を少しずつ書き換えたところ(ミュータント)、上の「Undetected mutants」の変更にlibcobjの単体テストが気付かなかった。これらの挙動はテストで確認されていない。件数は上の表のとおり。
+[毎日のmutationテスト]({run_url})でlibcobjを少しずつ書き換えたところ(ミュータント)、上の「Undetected mutants」の変更に単体テストが気付かなかった。これらの挙動はテストで確認されていない。件数は上の表のとおり。
 
 ## 直し方
 
 - それぞれの変更で失敗するように、単体テストを追加・強化する。元のコードのほうが誤っていた場合は、コードを直す。
 - 「not covered」は、その行を実行する単体テストが無いことを表す。それ以外は、実行されているが結果を確認するテストが無い。
-- 上のコマンドを`libcobj/`で実行すると、このクラスのmutationテストだけを実行できる(Dockerが必要)。レポートは`app/build/reports/mutation/index.html`。
-- このIssueの本文はワークフローが更新し、検出されないミュータントが無くなると閉じる。メモはコメントに書くこと。残りが検出できない、または検出する必要がない場合(挙動が変わらない変更など)は「not planned」で閉じれば、ワークフローは再び開かない。
+- 挙動が変わらず、検出できない変更もある。
+- 1つのクラスだけを調べるには、上のコマンドを`libcobj/`で実行する(Dockerが必要)。レポートは`app/build/reports/mutation/index.html`。
+- 次の定期実行がこのIssueを閉じ、検出されないミュータントが残っていれば新しいIssueを作る。詳細は[ci/mutation/README.md]({readme})を参照。
 """
 
 
-def package_body(package, results):
+def epic_body(month):
     return f"""## Goal
 
-Detect the mutants of `{package}` with the unit tests of libcobj.
-
-{table("Class", class_rows(results))}
-
-## Notes
-
-- The daily mutation tests update this text, so write your notes in comments.
-- Each class gets a sub-issue with its mutants, at most {MAX_NEW_CLASS_ISSUES} new ones a day in all of libcobj, the classes with the most undetected mutants first.
+Collects the issues of the daily mutation tests of libcobj in {month}: one sub-issue for each run that found undetected mutants. Only the newest one is open.
 
 ---
 
@@ -295,44 +295,13 @@ Detect the mutants of `{package}` with the unit tests of libcobj.
 
 ## 目的
 
-`{package}`のミュータントを、libcobjの単体テストで検出できるようにする。クラスごとの件数は上の表のとおり。
-
-## 補足
-
-- 本文は毎日のmutationテストが更新する。メモはコメントに書くこと。
-- クラスごとに、ミュータントの一覧を載せたSub-issueを作る。検出されないミュータントが多いクラスから順に、libcobj全体で1日に最大{MAX_NEW_CLASS_ISSUES}件ずつ作る。
-"""
-
-
-def root_body(packages, repository):
-    readme = f"https://github.com/{repository}/blob/main/ci/mutation/README.md"
-    return f"""## Goal
-
-Strengthen the unit tests of libcobj where the daily mutation tests show that they do not check a behavior.
-
-{table("Package", package_rows(packages))}
-
-## Structure
-
-This issue has one epic per package as sub-issues, and each epic has one issue per class. All of them have the label `{LABEL}`. See [ci/mutation/README.md]({readme}) for how the workflow manages them. It updates this text, so write your notes in comments.
-
----
-
-## 日本語
-
-## 目的
-
-毎日のmutationテストで、挙動が確認されていないと分かった箇所の単体テストを強化する。パッケージごとの件数は上の表のとおり。
-
-## 構成
-
-パッケージごとのEpicをSub-issueとして持ち、各EpicがクラスごとのIssueを持つ。全てにラベル`{LABEL}`が付く。ワークフローによる管理の詳細は[ci/mutation/README.md]({readme})を参照。本文はワークフローが更新するので、メモはコメントに書くこと。
+{month}に行われたlibcobjの毎日のmutationテストのIssueをまとめる。検出されないミュータントが見つかった実行ごとに、Sub-issueが1つある。開いているのは最新のものだけである。
 """
 
 
 # --- Issues ---------------------------------------------------------------
 
-MARKER = re.compile(r"<!-- mutation-testing key=(\S+) digest=(\S+) -->")
+MARKER = re.compile(r"<!-- mutation-testing key=(\S+) -->")
 
 
 class GitHub:
@@ -424,129 +393,74 @@ class GitHub:
         self.request("POST", f"/issues/{parent['number']}/sub_issues", {"sub_issue_id": issue["id"]})
 
 
-def muted(issue):
-    """Whether a person closed the issue to say that nothing is to be done."""
-    return issue["state"] == "closed" and issue.get("state_reason") in ("not_planned", "duplicate")
-
-
 class Synchronizer:
-    def __init__(self, github, repository, sha):
+    """Keeps one issue for each run that found undetected mutants.
+
+    It is a sub-issue of the epic of the month: GitHub allows 100 sub-issues.
+    """
+
+    def __init__(self, github, repository, sha, run_id, today):
         self.github = github
         self.repository = repository
-        self.blob_url = f"https://github.com/{repository}/blob/{sha}"
         self.sha = sha
+        self.run_id = run_id
+        self.today = today
         self.existing = {}
-        self.new_classes = 0
 
     def sync(self, classes):
         self.github.ensure_label()
         for issue in self.github.issues():
             match = MARKER.search(issue["body"] or "")
             if match:
-                issue["digest"] = match.group(2)
                 self.existing.setdefault(match.group(1), issue)
 
-        # The classes that need work: not those a person gave up on, or their
-        # epics would never be closed
-        bad = {
-            k: c
-            for k, c in classes.items()
-            if c.undetected and not (k in self.existing and muted(self.existing[k]))
-        }
-        if bad:
-            self.report(classes, bad)
-        self.close_fixed(classes, bad)
-
-    def report(self, classes, bad):
-        packages = by_package(classes)
-        root = self.put(
-            "root",
-            "[Epic] Mutation testing of libcobj",
-            root_body(packages, self.repository),
-            ["epic", "component:runtime"],
-        )
-        if muted(root):
-            print("the epic of all of libcobj is closed as not planned: nothing to do")
+        keep = set()
+        undetected = sum(len(c.undetected) for c in classes.values())
+        if undetected:
+            keep = self.report(classes, undetected)
+        elif any(c.uncertain for c in classes.values()):
+            # The JVM broke down in a mutant, so it may still be undetected
+            print("no undetected mutants, but some could not be tested")
             return
-        parents = {}
-        for package in by_package(bad):
-            parents[package] = self.put(
-                f"package:{package}",
-                f"[Epic] Mutation testing of the package {short_package(package)} of libcobj",
-                package_body(package, packages[package]),
-                ["epic", self.component(package)],
-                root,
-            )
-        for result in worst_first(bad.values()):
-            parent = parents[result.package]
-            if result.key not in self.existing:
-                if muted(parent) or self.new_classes >= MAX_NEW_CLASS_ISSUES:
-                    continue
-                self.new_classes += 1
-            self.put(
-                result.key,
-                f"Mutation testing: strengthen the unit tests of {result.name}",
-                class_body(result, self.blob_url),
-                [self.component(result.package)],
-                parent,
-            )
+        for key, issue in self.existing.items():
+            if key not in keep and issue["state"] == "open":
+                # Replaced by the issue of this run, or nothing is left to do
+                reason = "not_planned" if undetected and key.startswith("run:") else "completed"
+                self.github.update(issue["number"], {"state": "closed", "state_reason": reason})
+                print(f"closed #{issue['number']}")
 
-    @staticmethod
-    def component(package):
-        tooling = package.startswith(f"{BASE_PACKAGE}.user_util")
-        return "component:tooling" if tooling else "component:runtime"
+    def report(self, classes, undetected):
+        """Creates the issue of the run, and returns the keys of it and its epic."""
+        month = f"{self.today:%Y-%m}"
+        epic = self.put(
+            f"month:{month}",
+            f"[Epic] Mutation tests of libcobj in {month}",
+            epic_body(month),
+            ["epic"],
+        )
+        issue = self.put(
+            f"run:{self.run_id}",
+            f"Mutation tests of libcobj: {undetected} undetected mutants ({self.today})",
+            run_body(classes, self.repository, self.sha, self.run_id),
+            [],
+        )
+        # A run that failed halfway and is run again finds its issue without it
+        if not issue.get("parent_issue_url"):
+            self.github.add_sub_issue(epic, issue)
+        return {f"month:{month}", f"run:{self.run_id}"}
 
-    def put(self, key, title, body, labels, parent=None):
-        """Creates, updates or reopens the issue of the key, and returns it."""
-        # Not of the commit, or every issue would change every day
-        digest = hashlib.sha256(body.replace(self.sha, "").encode()).hexdigest()[:16]
-        body = f"<!-- mutation-testing key={key} digest={digest} -->\n{body}"
+    def put(self, key, title, body, labels):
+        """Returns the issue of the key, open, and creates it if there is none."""
         issue = self.existing.get(key)
         if issue is None:
-            issue = self.github.create(title, body, [LABEL, "area:testing"] + labels)
-            issue.setdefault("state", "open")
+            body = f"<!-- mutation-testing key={key} -->\n{body}"
+            labels = [LABEL, "area:testing", "component:runtime"] + labels
+            issue = self.github.create(title, body, labels)
             print(f"created #{issue['number']}: {title}")
-        elif not muted(issue):
-            data = {}
-            if issue["digest"] != digest:
-                data["body"] = body
-            if issue["state"] == "closed":
-                data.update(state="open", state_reason="reopened")
-            if data:
-                self.github.update(issue["number"], data)
-                issue["state"] = "open"
-                print(f"updated #{issue['number']}: {', '.join(data)}")
-        # A person may have moved it to another parent: leave it there. A run
-        # that failed after creating the issue left it without one.
-        if parent and not issue.get("parent_issue_url") and not muted(issue):
-            self.github.add_sub_issue(parent, issue)
+        elif issue["state"] == "closed":
+            self.github.update(issue["number"], {"state": "open", "state_reason": "reopened"})
+            print(f"reopened #{issue['number']}")
         return issue
-
-    def close_fixed(self, classes, bad):
-        # The JVM broke down in a mutant: the class may still need work
-        unsure = {
-            k: c
-            for k, c in classes.items()
-            if c.uncertain and self.existing.get(k, {}).get("state") == "open"
-        }
-        pending = {**bad, **unsure}
-        packages = {c.package for c in pending.values()}
-        for key, issue in self.existing.items():
-            if issue["state"] != "open":
-                continue
-            kind, _, name = key.partition(":")
-            if kind == "class":
-                # A class that is gone from the reports has no code to mutate
-                fixed = key not in pending
-            elif kind == "package":
-                fixed = name not in packages
-            else:
-                fixed = not pending
-            if fixed:
-                self.github.update(
-                    issue["number"], {"state": "closed", "state_reason": "completed"}
-                )
-                print(f"closed #{issue['number']}")
 
 
 # --- Command line ---------------------------------------------------------
@@ -586,12 +500,14 @@ def main(argv=None):
         return 0
     repository = os.environ["GITHUB_REPOSITORY"]
     github = GitHub(repository, os.environ.get("GITHUB_TOKEN"), args.dry_run)
-    run_id = os.environ.get("GITHUB_RUN_ID")
-    if run_id and github.has_newer_result(int(run_id)):
+    run_id = int(os.environ["GITHUB_RUN_ID"])
+    if github.has_newer_result(run_id):
         # An old run was run again: its commit is out of date
         print("a newer scheduled run succeeded: nothing to do")
         return 0
-    Synchronizer(github, repository, os.environ["GITHUB_SHA"]).sync(classes)
+    # In Japan, where the schedule of the workflow is early in the morning
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).date()
+    Synchronizer(github, repository, os.environ["GITHUB_SHA"], run_id, today).sync(classes)
     return 0
 
 

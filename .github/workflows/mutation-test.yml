@@ -5,8 +5,8 @@ name: mutation tests of libcobj
 # libcobj/app/build.gradle.kts). It takes too long for pull requests, so it
 # runs once a day, or by hand.
 #
-# - The job issues keeps the undetected changes in issues with the label
-#   mutation-testing (ci/mutation/README.md). It runs only for the schedule;
+# - The job issues creates one issue for each run that finds undetected
+#   changes, with the label mutation-testing (ci/mutation/README.md). It runs only for the schedule;
 #   a run by hand shows the result in its summary.
 # - Undetected changes do not fail a job. Whatever fails a job (the network, a
 #   unit test that fails without any change, a timeout) says nothing about

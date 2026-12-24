@@ -1,6 +1,7 @@
 """Tests of mutation.py: python3 -m unittest discover ci/mutation"""
 
 import contextlib
+import datetime
 import io
 import pathlib
 import tempfile
@@ -91,10 +92,16 @@ class ReportTest(unittest.TestCase):
                 read(*reports, expect=expect)
 
     def test_body_fits_in_an_issue(self):
-        c = results(*(mutant("A", "SURVIVED", i, description="d" * 80) for i in range(2000)))
-        body = mutation.class_body(c[f"class:{P}.data.A"], "https://example.com/blob/" + SHA)
+        mutants = [
+            mutant(f"C{c}", "SURVIVED", i, description="d" * 80)
+            for c in range(40) for i in range(100)
+        ]
+        body = mutation.run_body(results(*mutants), "yutaro-sakamoto/Hagane-COBOL", SHA, 1)
         self.assertLess(len(body), 65000)
-        self.assertIn("more: see the report", body)
+        self.assertIn("Too long for this issue", body)
+        for c in range(40):
+            self.assertIn(f"data.C{c}", body)
+        self.assertEqual(body.count("<details>"), body.count("</details>"))
         self.assertIn("## 日本語", body)
 
 
@@ -128,73 +135,62 @@ class SyncTest(unittest.TestCase):
     def setUp(self):
         self.github = FakeGitHub()
 
-    def sync(self, classes, sha=SHA):
+    def sync(self, classes, run_id=1, today=datetime.date(2027, 1, 5)):
         with contextlib.redirect_stdout(io.StringIO()):
-            mutation.Synchronizer(self.github, "o/r", sha).sync(classes)
+            mutation.Synchronizer(self.github, "o/r", SHA, run_id, today).sync(classes)
 
-    def test_issues_are_labeled_and_nested(self):
-        self.sync(results(mutant("A", "SURVIVED"), mutant("B", "KILLED")))
-        root = self.github.find("testing of libcobj")
-        package = self.github.find("package data")
-        issue = self.github.find("unit tests of A")
-        self.assertEqual(len(self.github.all), 3)
-        self.assertEqual(package["parent_issue_url"], root["number"])
-        self.assertEqual(issue["parent_issue_url"], package["number"])
-        for i in (root, package, issue):
+    def runs(self):
+        return [i for i in self.github.all.values() if "epic" not in i["labels"]]
+
+    def states(self):
+        return [(i["state"], i["state_reason"]) for i in self.runs()]
+
+    def test_one_issue_for_a_run(self):
+        self.sync(results(
+            mutant("A", "SURVIVED", 3), mutant("B", "NO_COVERAGE", 4),
+            mutant("C", "SURVIVED", 5, package="file"),
+        ))
+        (issue,) = self.runs()
+        self.assertIn("3 undetected mutants (2027-01-05)", issue["title"])
+        for text in ("/data/A.java)\n\n- L3 ", "/data/B.java)\n\n- L4 ", "/file/C.java)\n\n- L5 "):
+            self.assertIn(text, issue["body"])
+        epic = self.github.find("[Epic]")
+        self.assertEqual(issue["parent_issue_url"], epic["number"])
+        for i in (issue, epic):
             self.assertIn(mutation.LABEL, i["labels"])
-        self.assertIn("epic", root["labels"])
-        self.assertNotIn("epic", issue["labels"])
 
-    def test_nothing_is_written_when_nothing_changed(self):
+    def test_every_run_replaces_the_issue_of_the_one_before(self):
+        for run_id in (1, 2, 3):
+            self.sync(results(mutant("A", "SURVIVED")), run_id)
+        self.assertEqual(
+            self.states(), [("closed", "not_planned"), ("closed", "not_planned"), ("open", None)]
+        )
+        self.assertEqual(self.github.find("[Epic]")["state"], "open")
+
+    def test_a_run_that_is_run_again_creates_nothing(self):
         self.sync(results(mutant("A", "SURVIVED")))
         writes = self.github.writes
-        self.sync(results(mutant("A", "SURVIVED")), sha="2" * 40)
+        self.sync(results(mutant("A", "SURVIVED")))
         self.assertEqual(self.github.writes, writes)
 
-    def test_changed_mutants_update_the_issue(self):
-        self.sync(results(mutant("A", "SURVIVED", 1)))
-        self.sync(results(mutant("A", "SURVIVED", 77)))
-        self.assertEqual(len(self.github.all), 3)
-        self.assertIn("#L77", self.github.find("unit tests of A")["body"])
-
-    def test_fixed_classes_are_closed_and_reopened(self):
-        self.sync(results(mutant("A", "SURVIVED")))
+    def test_nothing_undetected_closes_the_issues(self):
         self.sync(results(mutant("A", "KILLED")))
-        self.assertEqual({i["state"] for i in self.github.all.values()}, {"closed"})
+        self.assertEqual(self.github.all, {})
         self.sync(results(mutant("A", "SURVIVED")))
-        self.assertEqual({i["state"] for i in self.github.all.values()}, {"open"})
-        self.assertEqual(len(self.github.all), 3)
+        self.sync(results(mutant("A", "KILLED")), 2)
+        self.assertEqual({i["state_reason"] for i in self.github.all.values()}, {"completed"})
+        self.assertEqual(len(self.runs()), 1)
 
     def test_broken_jvm_does_not_close_the_issue(self):
         self.sync(results(mutant("A", "SURVIVED")))
-        self.sync(results(mutant("A", "RUN_ERROR")))
+        self.sync(results(mutant("A", "RUN_ERROR")), 2)
         self.assertEqual({i["state"] for i in self.github.all.values()}, {"open"})
 
-    def test_not_planned_is_left_alone(self):
+    def test_each_month_has_an_epic(self):
         self.sync(results(mutant("A", "SURVIVED")))
-        self.github.find("unit tests of A").update(state="closed", state_reason="not_planned")
-        self.sync(results(mutant("A", "SURVIVED", 5)))
-        self.assertEqual({i["state"] for i in self.github.all.values()}, {"closed"})
-        self.assertNotIn("#L5", self.github.find("unit tests of A")["body"])
-
-    def test_new_class_issues_are_limited_the_worst_first(self):
-        n = mutation.MAX_NEW_CLASS_ISSUES
-        classes = results(
-            *(mutant(f"C{i:02}", "SURVIVED", line) for i in range(n + 3) for line in range(i + 1))
-        )
-        self.sync(classes)
-        self.assertEqual(len(self.github.all), 2 + n)
-        self.github.find(f"unit tests of C{n + 2:02}")
-        self.assertNotIn("C00", " ".join(i["title"] for i in self.github.all.values()))
-        self.assertIn("`C00`", self.github.find("package data")["body"])
-        self.sync(classes)
-        self.assertEqual(len(self.github.all), 2 + n + 3)
-
-    def test_issue_moved_by_a_person_stays(self):
-        self.sync(results(mutant("A", "SURVIVED")))
-        self.github.find("unit tests of A")["parent_issue_url"] = 99
-        self.sync(results(mutant("A", "SURVIVED", 2)))
-        self.assertEqual(self.github.find("unit tests of A")["parent_issue_url"], 99)
+        self.sync(results(mutant("A", "SURVIVED")), 2, datetime.date(2027, 2, 1))
+        self.assertEqual(self.github.find("in 2027-01")["state"], "closed")
+        self.assertEqual(self.github.find("in 2027-02")["state"], "open")
 
 
 if __name__ == "__main__":
