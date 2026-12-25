@@ -380,10 +380,11 @@ COBOLプログラムを同時に実行できる。
 }
 ```
 
-プロセスを終了させるのは、変換後のプログラムの`main`メソッドが呼び出す
-`CobolStopRunException.exitMain`だけである。
-`STOP RUN`で終了していた場合はその返り値で`System.exit`し、
-それ以外の場合はSystem.exitを呼ばずに復帰する。
+プロセスを終了させるのは、変換後のプログラムの`main`メソッドだけである。
+`main`は`CobolStopRunException.exitMain`を呼び出し、
+`STOP RUN`で終了していた場合は、`exitMain`がその返り値で`System.exit`する。
+それ以外の場合(`GOBACK`、`EXIT PROGRAM`、プログラムの末尾への到達)は、`exitMain`から復帰した`main`が
+`RETURN-CODE`の値で`System.exit`する。
 
 Javaアプリケーションから変換後のプログラムを呼び出す場合の詳細は、
 [マルチスレッドのJavaアプリケーションから変換後のプログラムを呼び出す](./multithreading_JP.md)を参照。
