@@ -271,6 +271,16 @@ class CobolNumericFieldTest {
         "2, 0, 7, +12, 2, 0, 3, 13+, -1",
         "2, 0, 3, 13+, 2, 0, 7, +12, 1",
         "2, 0, 1, 0q, 2, 0, 0, 00, -1",
+        // minus zero is equal to zero, whatever the scale and the position of the sign
+        "2, 0, 1, 0p, 2, 0, 0, 00, 0",
+        "2, 0, 1, 0p, 2, 0, 1, 00, 0",
+        "2, 0, 1, 0p, 2, 0, 1, 0p, 0",
+        "4, 2, 1, 000p, 3, 1, 1, 000, 0",
+        "2, 0, 3, 00-, 2, 0, 3, 00+, 0",
+        "2, 0, 5, p0, 2, 0, 0, 00, 0",
+        "2, 0, 7, -00, 2, 0, 7, +00, 0",
+        "2, 0, 1, 0p, 2, 0, 0, 01, -1",
+        "2, 0, 1, 0p, 2, 0, 1, 0q, 1",
     })
     void displayFieldsAreComparedByTheirNumericValues(
             int digits1,
