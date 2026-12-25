@@ -116,3 +116,100 @@ AT_CHECK([${COMPILE}  prog.cob])
 AT_CHECK([java prog], [0], [+000000001+000000001+000000002])
 
 AT_CLEANUP
+
+AT_SETUP([RETURN-CODE as the exit code of the main program])
+
+# STOP RUN
+AT_DATA([stoprun.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      stoprun.
+       PROCEDURE        DIVISION.
+           MOVE 4 TO RETURN-CODE.
+           STOP RUN.
+])
+
+# GOBACK
+AT_DATA([gobackrc.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      gobackrc.
+       PROCEDURE        DIVISION.
+           MOVE 4 TO RETURN-CODE.
+           GOBACK.
+])
+
+# EXIT PROGRAM
+AT_DATA([exitprog.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      exitprog.
+       PROCEDURE        DIVISION.
+           MOVE 4 TO RETURN-CODE.
+           EXIT PROGRAM.
+])
+
+# The end of the program
+AT_DATA([progend.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      progend.
+       PROCEDURE        DIVISION.
+           MOVE 4 TO RETURN-CODE.
+])
+
+# RETURN-CODE is not set
+AT_DATA([norc.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      norc.
+       PROCEDURE        DIVISION.
+           GOBACK.
+])
+
+# STOP RUN in a called program
+AT_DATA([callstop.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      callstop.
+       PROCEDURE        DIVISION.
+           CALL "stoprun".
+           MOVE 5 TO RETURN-CODE.
+           GOBACK.
+])
+
+# RETURN-CODE set by a called program
+AT_DATA([subrc.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      subrc.
+       PROCEDURE        DIVISION.
+           MOVE 3 TO RETURN-CODE.
+           GOBACK.
+])
+
+AT_DATA([callrc.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      callrc.
+       PROCEDURE        DIVISION.
+           CALL "subrc".
+           GOBACK.
+])
+
+AT_CHECK([${COMPILE} stoprun.cob])
+AT_CHECK([${COMPILE} gobackrc.cob])
+AT_CHECK([${COMPILE} exitprog.cob])
+AT_CHECK([${COMPILE} progend.cob])
+AT_CHECK([${COMPILE} norc.cob])
+AT_CHECK([${COMPILE} callstop.cob])
+AT_CHECK([${COMPILE_MODULE} subrc.cob])
+AT_CHECK([${COMPILE} callrc.cob])
+
+AT_CHECK([java stoprun], [4])
+AT_CHECK([java gobackrc], [4])
+AT_CHECK([java exitprog], [4])
+AT_CHECK([java progend], [4])
+AT_CHECK([java norc], [0])
+AT_CHECK([java callstop], [4])
+AT_CHECK([java callrc], [3])
+
+# The names of the Java variables do not matter
+AT_CHECK([${COMPILE} -fserial-variable gobackrc.cob])
+AT_CHECK([java gobackrc], [4])
+AT_CHECK([${COMPILE} -fshort-variable gobackrc.cob])
+AT_CHECK([java gobackrc], [4])
+
+AT_CLEANUP
