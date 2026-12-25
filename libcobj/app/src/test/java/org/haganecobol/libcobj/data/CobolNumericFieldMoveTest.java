@@ -117,6 +117,45 @@ class CobolNumericFieldMoveTest {
 
     @ParameterizedTest
     @CsvSource({
+        // size, digits, scale, flags, value of the source; digits, scale, flags, result
+        "2, 4, 0, 1, -5, 3, 0, 0, 005",
+        "4, 6, 2, 1, -123456, 6, 2, 0, 123456",
+        "8, 18, 0, 1, -123456789012345678, 18, 0, 0, 123456789012345678",
+        "8, 18, 0, 1, -9223372036854775808, 19, 0, 0, 9223372036854775808",
+        "8, 18, 0, 1, -9223372036854775808, 19, 0, 7, -9223372036854775808",
+    })
+    void signOfABinaryIsDroppedOnlyByAnUnsignedField(
+            int size,
+            int digits1,
+            int scale1,
+            int flags1,
+            long value,
+            int digits2,
+            int scale2,
+            int flags2,
+            String expected) {
+        CobolNumericField target = display(digits2, scale2, flags2, expected.replaceAll(".", "9"));
+        assertEquals(expected, text(move(binary(size, digits1, scale1, flags1, value), target)));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        // size and value of the source with the highest bit set, result
+        "1, 200, 200",
+        "2, 40000, 40000",
+        "4, 4000000000, 4000000000",
+        "8, -1, 18446744073709551615",
+    })
+    void unsignedBinaryWithTheHighestBitIsPositive(int size, long value, String expected) {
+        int digits = expected.length();
+        String nines = expected.replaceAll(".", "9");
+        AbstractCobolField source = binary(size, digits, 0, 0, value);
+        assertEquals(expected, text(move(source, display(nines))));
+        assertEquals("+" + expected, text(move(source, display(digits, 0, 7, "+" + nines))));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
         "123, 5, 0, 0, 00123",
         "'  123', 5, 0, 0, 00123",
         "'12 ', 5, 0, 0, 00012",
