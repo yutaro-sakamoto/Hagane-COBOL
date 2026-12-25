@@ -25,6 +25,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - Minus zero in a `USAGE DISPLAY` item is equal to zero when compared with another `DISPLAY` item or a literal, and as a key of `SORT`. Minus zero is stored, for example, when -0.004 is moved to an item with two decimals.
 - Comparing an alphanumeric item with a literal of the same length that contains `X'00'` no longer throws `ArrayIndexOutOfBoundsException`, also through a level 88 item. `cobj` cut the literal at its first `X'00'`. Translate the programs again to get this fix.
+- `MOVE` of a negative `COMP` or `COMP-5` item to an unsigned `USAGE DISPLAY` item stores the absolute value instead of zero. Moving an unsigned `COMP-5` item whose highest bit is set, such as 40000 in `PIC 9(4) COMP-5`, to a `DISPLAY` item is also correct now.
 
 ### Others
 

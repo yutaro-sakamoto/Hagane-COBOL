@@ -355,16 +355,22 @@ public class CobolNumericField extends AbstractCobolField {
         int sign = 1;
         long val = field.getLongValue();
 
-        if (this.getAttribute().isFlagHaveSign() && val < 0) {
-            sign = -1;
-            val = -val;
+        if (field.getAttribute().isFlagHaveSign()) {
+            if (val < 0) {
+                sign = -1;
+                val = -val;
+            }
+        } else if (field.getSize() < Long.BYTES) {
+            // getLongValueは符号拡張した値を返すので、符号なしの値に戻す
+            val &= (1L << (Byte.SIZE * field.getSize())) - 1;
         }
 
+        // 符号なし8バイトの値とLong.MIN_VALUEの絶対値はlongでは負になるため、符号なし整数として扱う
         int i = 20;
         byte[] buff = new byte[64];
-        while (val > 0) {
-            buff[--i] = (byte) (val % 10 + 0x30);
-            val /= 10;
+        while (val != 0) {
+            buff[--i] = (byte) (Long.remainderUnsigned(val, 10) + 0x30);
+            val = Long.divideUnsigned(val, 10);
         }
 
         this.storeCommonRegion(
