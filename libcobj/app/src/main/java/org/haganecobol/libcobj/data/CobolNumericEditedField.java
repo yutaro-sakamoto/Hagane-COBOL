@@ -94,10 +94,17 @@ public class CobolNumericEditedField extends AbstractCobolField {
         boolean neg = sign < 0;
         byte[] picBytes = dst.getAttribute().getPic().getBytes(charSetSJIS);
         int count = 0;
-        int countSign = 1;
-        int countCurr = 1;
         boolean pIsLeft = false;
 
+        // A sign or a currency symbol floats only if it is repeated. A single one is a fixed
+        // insertion character: it stays at its position and does not represent a digit.
+        final byte currencySymbol = (byte) CobolModule.getCurrentModule().currency_symbol;
+        final boolean floatingSign = countLeadingSymbols(picBytes, (byte) '+', (byte) '-') > 1;
+        final boolean floatingCurr =
+                countLeadingSymbols(picBytes, currencySymbol, currencySymbol) > 1;
+
+        // Count the digit positions of the integer part
+        boolean countSymbols = true;
         final int sizeOfInt = 4;
         for (int p = 0; p < picBytes.length; p += 5) {
             byte c = picBytes[p];
@@ -106,24 +113,30 @@ public class CobolNumericEditedField extends AbstractCobolField {
             int repeat = buf.getInt();
             if (c == '9' || c == 'Z' || c == '*') {
                 count += repeat;
-                countSign = 0;
-                countCurr = 0;
-            } else if (countCurr != 0 && c == CobolModule.getCurrentModule().currency_symbol) {
-                count += repeat;
-            } else if (countSign != 0 && (c == '+' || c == '-')) {
-                count += repeat;
+                countSymbols = false;
+            } else if (c == currencySymbol) {
+                if (countSymbols && floatingCurr) {
+                    count += repeat;
+                }
+            } else if (c == '+' || c == '-') {
+                if (countSymbols && floatingSign) {
+                    count += repeat;
+                }
             } else if (c == 'P') {
                 if (count == 0) {
                     pIsLeft = true;
                     break;
                 } else {
                     count += repeat;
-                    countSign = 0;
-                    countCurr = 0;
+                    countSymbols = false;
                 }
             } else if (c == 'V' || c == CobolModule.getCurrentModule().decimal_point) {
                 break;
             }
+        }
+        if (floatingSign || floatingCurr) {
+            // The first floating symbol does not represent a digit
+            --count;
         }
 
         // index
@@ -148,8 +161,8 @@ public class CobolNumericEditedField extends AbstractCobolField {
         // flag
         boolean suppressZero = true;
         boolean isZero = true;
-        boolean trailingSign = false;
-        boolean trailingCurr = false;
+        boolean digitSeen = false;
+        boolean floatingSeen = false;
 
         // characters
         byte pad = ' ';
@@ -193,8 +206,7 @@ public class CobolNumericEditedField extends AbstractCobolField {
                             isZero = false;
                         }
                         suppressZero = false;
-                        trailingSign = true;
-                        trailingCurr = true;
+                        digitSeen = true;
                         break;
 
                     case 'V':
@@ -240,50 +252,63 @@ public class CobolNumericEditedField extends AbstractCobolField {
                         }
                         pad = (byte) ((c == '*') ? '*' : ' ');
                         dstBytes[dstp] = suppressZero ? pad : x;
-                        trailingSign = true;
-                        trailingCurr = true;
+                        digitSeen = true;
                         break;
 
                     case '+':
                     case '-':
+                        x = (byte) (neg ? '-' : (c == '+') ? '+' : ' ');
+                        if (digitSeen || !floatingSign) {
+                            dstBytes[dstp] = x;
+                            if (digitSeen || floatingSeen) {
+                                --end;
+                            }
+                            break;
+                        }
+                        if (suppressZero) {
+                            signSymbol = x;
+                            if (currSymbol == 0) {
+                                ++signFirst;
+                            }
+                        }
+                        if (!floatingSeen) {
+                            floatingSeen = true;
+                            dstBytes[dstp] = pad;
+                            break;
+                        }
                         x = (min <= srcp && srcp < max) ? srcBytes[srcp] : (byte) '0';
                         srcp++;
                         if (x != '0') {
                             isZero = false;
                             suppressZero = false;
                         }
-                        if (trailingSign) {
-                            dstBytes[dstp] = (byte) (neg ? '-' : (c == '+') ? '+' : ' ');
-                            --end;
-                        } else if (dstp == dst.getDataStorage().getIndex() || suppressZero) {
-                            dstBytes[dstp] = pad;
-                            signSymbol = (byte) (neg ? '-' : (c == '+') ? '+' : ' ');
-                            if (currSymbol != 0) {
-                                ++signFirst;
-                            }
-                        } else {
-                            dstBytes[dstp] = x;
-                        }
+                        dstBytes[dstp] = suppressZero ? pad : x;
                         break;
 
                     default:
-                        if (c == CobolModule.getCurrentModule().currency_symbol) {
-                            x = (byte) ((min <= srcp && srcp < max) ? srcBytes[srcp] : '0');
+                        if (c == currencySymbol) {
+                            if (digitSeen || !floatingCurr) {
+                                dstBytes[dstp] = currencySymbol;
+                                if (digitSeen || floatingSeen) {
+                                    --end;
+                                }
+                                break;
+                            }
+                            if (suppressZero) {
+                                currSymbol = currencySymbol;
+                            }
+                            if (!floatingSeen) {
+                                floatingSeen = true;
+                                dstBytes[dstp] = pad;
+                                break;
+                            }
+                            x = (min <= srcp && srcp < max) ? srcBytes[srcp] : (byte) '0';
                             srcp++;
                             if (x != '0') {
                                 isZero = false;
                                 suppressZero = false;
                             }
-                            if (trailingCurr) {
-                                dstBytes[dstp] =
-                                        (byte) CobolModule.getCurrentModule().currency_symbol;
-                                --end;
-                            } else if (dstp == dst.getDataStorage().getIndex() || suppressZero) {
-                                dstBytes[dstp] = pad;
-                                currSymbol = (byte) CobolModule.getCurrentModule().currency_symbol;
-                            } else {
-                                dstBytes[dstp] = x;
-                            }
+                            dstBytes[dstp] = suppressZero ? pad : x;
                             break;
                         }
                         dstBytes[dstp] = '?';
@@ -350,6 +375,22 @@ public class CobolNumericEditedField extends AbstractCobolField {
         }
 
         src.putSign(sign);
+    }
+
+    // Counts the symbols (symbol1 or symbol2) that precede the first 9, Z or * of the PICTURE.
+    private static int countLeadingSymbols(byte[] picBytes, byte symbol1, byte symbol2) {
+        int count = 0;
+        for (int p = 0; p < picBytes.length; p += 5) {
+            byte c = picBytes[p];
+            if (c == '9' || c == 'Z' || c == '*') {
+                break;
+            }
+            if (c == symbol1 || c == symbol2) {
+                count +=
+                        ByteBuffer.wrap(picBytes, p + 1, 4).order(ByteOrder.LITTLE_ENDIAN).getInt();
+            }
+        }
+        return count;
     }
 
     @Override
