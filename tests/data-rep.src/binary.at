@@ -1559,3 +1559,52 @@ AT_DATA([prog.cbl], [
 AT_CHECK([${COMPILE} prog.cbl])
 
 AT_CLEANUP
+
+AT_SETUP([MOVE binary to DISPLAY])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 BIN-2         PIC S9(4)    COMP   VALUE -1234.
+       01 BIN-4         PIC S9(4)V99 COMP   VALUE -1234.56.
+       01 BIN-8         PIC S9(18)   COMP   VALUE -123456789012345678.
+       01 NATIVE-4      PIC S9(4)V99 COMP-5 VALUE -1234.56.
+       01 UNSIGNED-2    PIC 9(4)     COMP-5 VALUE 0.
+       01 DSP-U         PIC 9(4)V99.
+       01 DSP-S         PIC S9(4)V99 SIGN LEADING SEPARATE.
+       01 DSP-U18       PIC 9(18).
+       01 DSP-S18       PIC S9(18)   SIGN LEADING SEPARATE.
+       PROCEDURE        DIVISION.
+           MOVE BIN-2 TO DSP-U.
+           DISPLAY DSP-U.
+           MOVE BIN-4 TO DSP-U.
+           DISPLAY DSP-U.
+           MOVE NATIVE-4 TO DSP-U.
+           DISPLAY DSP-U.
+           MOVE BIN-8 TO DSP-U18.
+           DISPLAY DSP-U18.
+           MOVE BIN-4 TO DSP-S.
+           DISPLAY DSP-S.
+      *    The highest bit of an unsigned item is not a sign.
+           MOVE 40000 TO UNSIGNED-2.
+           MOVE UNSIGNED-2 TO DSP-U18.
+           DISPLAY DSP-U18.
+           MOVE UNSIGNED-2 TO DSP-S18.
+           DISPLAY DSP-S18.
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE} prog.cbl])
+AT_CHECK([java prog], [0],
+[1234.00
+1234.56
+1234.56
+123456789012345678
+-1234.56
+000000000000040000
++000000000000040000
+])
+
+AT_CLEANUP
