@@ -152,7 +152,7 @@ public class CobolNumericEditedField extends AbstractCobolField {
         int dstp = dst.getDataStorage().getIndex();
         int end = dstp + dst.getSize();
 
-        int signFirst = 0;
+        boolean signFirst = false;
 
         // byte array
         byte[] srcBytes = src.getDataStorage().getRefOfData();
@@ -268,7 +268,7 @@ public class CobolNumericEditedField extends AbstractCobolField {
                         if (suppressZero) {
                             signSymbol = x;
                             if (currSymbol == 0) {
-                                ++signFirst;
+                                signFirst = true;
                             }
                         }
                         if (!floatingSeen) {
@@ -344,7 +344,7 @@ public class CobolNumericEditedField extends AbstractCobolField {
                     }
                 }
                 if (signSymbol != 0 && currSymbol != 0) {
-                    if (signFirst != 0) {
+                    if (signFirst) {
                         dstBytes[dstp] = currSymbol;
                         --dstp;
                         if (dstp >= dst.getDataStorage().getIndex()) {
