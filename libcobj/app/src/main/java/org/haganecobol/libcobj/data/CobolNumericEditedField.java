@@ -98,13 +98,13 @@ public class CobolNumericEditedField extends AbstractCobolField {
 
         // A sign or a currency symbol floats only if it is repeated. A single one is a fixed
         // insertion character: it stays at its position and does not represent a digit.
+        // In a valid PICTURE, at most one of them floats.
         final byte currencySymbol = (byte) CobolModule.getCurrentModule().currency_symbol;
         final boolean floatingSign = countLeadingSymbols(picBytes, (byte) '+', (byte) '-') > 1;
         final boolean floatingCurr =
                 countLeadingSymbols(picBytes, currencySymbol, currencySymbol) > 1;
 
         // Count the digit positions of the integer part
-        boolean countSymbols = true;
         final int sizeOfInt = 4;
         for (int p = 0; p < picBytes.length; p += 5) {
             byte c = picBytes[p];
@@ -113,13 +113,12 @@ public class CobolNumericEditedField extends AbstractCobolField {
             int repeat = buf.getInt();
             if (c == '9' || c == 'Z' || c == '*') {
                 count += repeat;
-                countSymbols = false;
             } else if (c == currencySymbol) {
-                if (countSymbols && floatingCurr) {
+                if (floatingCurr) {
                     count += repeat;
                 }
             } else if (c == '+' || c == '-') {
-                if (countSymbols && floatingSign) {
+                if (floatingSign) {
                     count += repeat;
                 }
             } else if (c == 'P') {
@@ -128,7 +127,6 @@ public class CobolNumericEditedField extends AbstractCobolField {
                     break;
                 } else {
                     count += repeat;
-                    countSymbols = false;
                 }
             } else if (c == 'V' || c == CobolModule.getCurrentModule().decimal_point) {
                 break;
@@ -152,8 +150,6 @@ public class CobolNumericEditedField extends AbstractCobolField {
         int dstp = dst.getDataStorage().getIndex();
         int end = dstp + dst.getSize();
 
-        boolean signFirst = false;
-
         // byte array
         byte[] srcBytes = src.getDataStorage().getRefOfData();
         byte[] dstBytes = dst.getDataStorage().getRefOfData();
@@ -162,13 +158,10 @@ public class CobolNumericEditedField extends AbstractCobolField {
         boolean suppressZero = true;
         boolean isZero = true;
         boolean digitSeen = false;
-        boolean floatingSeen = false;
 
         // characters
         byte pad = ' ';
-        byte x;
-        byte signSymbol = 0;
-        byte currSymbol = 0;
+        byte floatingSymbol = 0; // inserted after the loop, 0 if no symbol floats
 
         for (int p = 0; p < picBytes.length; ) {
             byte c = picBytes[p++];
@@ -176,8 +169,34 @@ public class CobolNumericEditedField extends AbstractCobolField {
             buf.order(ByteOrder.LITTLE_ENDIAN);
             int n = buf.getInt();
             p += sizeOfInt;
+
+            byte symbol = 0;
+            boolean floating = false;
+            if (c == '+' || c == '-') {
+                symbol = (byte) (neg ? '-' : (c == '+') ? '+' : ' ');
+                floating = floatingSign;
+            } else if (c == currencySymbol) {
+                symbol = currencySymbol;
+                floating = floatingCurr;
+            }
+
             for (; n > 0; n--, ++dstp) {
-                switch (c) {
+                if (symbol != 0 && !floating) {
+                    dstBytes[dstp] = symbol;
+                    if (digitSeen) {
+                        // Exclude the trailing symbol from the number
+                        --end;
+                    }
+                    continue;
+                }
+                if (floating && floatingSymbol == 0) {
+                    // The first floating symbol only reserves a place for the symbol
+                    floatingSymbol = symbol;
+                    dstBytes[dstp] = pad;
+                    continue;
+                }
+                // The other floating symbols represent digits in the same way as Z
+                switch (floating ? 'Z' : c) {
                     case '0':
                     case '/':
                         dstBytes[dstp] = c;
@@ -244,7 +263,7 @@ public class CobolNumericEditedField extends AbstractCobolField {
 
                     case 'Z':
                     case '*':
-                        x = (min <= srcp && srcp < max) ? srcBytes[srcp] : (byte) '0';
+                        byte x = (min <= srcp && srcp < max) ? srcBytes[srcp] : (byte) '0';
                         srcp++;
                         if (x != '0') {
                             isZero = false;
@@ -255,62 +274,7 @@ public class CobolNumericEditedField extends AbstractCobolField {
                         digitSeen = true;
                         break;
 
-                    case '+':
-                    case '-':
-                        x = (byte) (neg ? '-' : (c == '+') ? '+' : ' ');
-                        if (digitSeen || !floatingSign) {
-                            dstBytes[dstp] = x;
-                            if (digitSeen || floatingSeen) {
-                                --end;
-                            }
-                            break;
-                        }
-                        if (suppressZero) {
-                            signSymbol = x;
-                            if (currSymbol == 0) {
-                                signFirst = true;
-                            }
-                        }
-                        if (!floatingSeen) {
-                            floatingSeen = true;
-                            dstBytes[dstp] = pad;
-                            break;
-                        }
-                        x = (min <= srcp && srcp < max) ? srcBytes[srcp] : (byte) '0';
-                        srcp++;
-                        if (x != '0') {
-                            isZero = false;
-                            suppressZero = false;
-                        }
-                        dstBytes[dstp] = suppressZero ? pad : x;
-                        break;
-
                     default:
-                        if (c == currencySymbol) {
-                            if (digitSeen || !floatingCurr) {
-                                dstBytes[dstp] = currencySymbol;
-                                if (digitSeen || floatingSeen) {
-                                    --end;
-                                }
-                                break;
-                            }
-                            if (suppressZero) {
-                                currSymbol = currencySymbol;
-                            }
-                            if (!floatingSeen) {
-                                floatingSeen = true;
-                                dstBytes[dstp] = pad;
-                                break;
-                            }
-                            x = (min <= srcp && srcp < max) ? srcBytes[srcp] : (byte) '0';
-                            srcp++;
-                            if (x != '0') {
-                                isZero = false;
-                                suppressZero = false;
-                            }
-                            dstBytes[dstp] = suppressZero ? pad : x;
-                            break;
-                        }
                         dstBytes[dstp] = '?';
                 }
             }
@@ -337,31 +301,13 @@ public class CobolNumericEditedField extends AbstractCobolField {
                 }
             }
 
-            if (signSymbol != 0 || currSymbol != 0) {
+            if (floatingSymbol != 0) {
                 for (dstp = end - 1; dstp > dst.getDataStorage().getIndex(); --dstp) {
                     if (dstBytes[dstp] == ' ') {
                         break;
                     }
                 }
-                if (signSymbol != 0 && currSymbol != 0) {
-                    if (signFirst) {
-                        dstBytes[dstp] = currSymbol;
-                        --dstp;
-                        if (dstp >= dst.getDataStorage().getIndex()) {
-                            dstBytes[dstp] = signSymbol;
-                        }
-                    } else {
-                        dstBytes[dstp] = signSymbol;
-                        --dstp;
-                        if (dstp >= dst.getDataStorage().getIndex()) {
-                            dstBytes[dstp] = currSymbol;
-                        }
-                    }
-                } else if (signSymbol > 0) {
-                    dstBytes[dstp] = signSymbol;
-                } else {
-                    dstBytes[dstp] = currSymbol;
-                }
+                dstBytes[dstp] = floatingSymbol;
             }
 
             count = 0;
