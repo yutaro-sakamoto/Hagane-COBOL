@@ -114,6 +114,46 @@ class CobolNumericEditedFieldTest {
         assertEquals("12s", text(source));
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        // picture, value in cents, positive, negative
+        "'+$99,999.99', 00000500, '+$00,005.00', '-$00,005.00'",
+        "'+$$$,$$9.99', 00000500, '+     $5.00', '-     $5.00'",
+        "'$++,++9.99', 00000500, '$    +5.00', '$    -5.00'",
+        "'$ZZ,ZZ9.99', 00000500, '$     5.00', '$     5.00'",
+        "'+ZZ,ZZ9.99', 00000500, '+     5.00', '-     5.00'",
+        "'-ZZ,ZZ9.99', 00000500, '      5.00', '-     5.00'",
+        "'+$ZZ,ZZ9.99', 00000500, '+$     5.00', '-$     5.00'",
+        "'+$**,**9.99', 00000500, '+$*****5.00', '-$*****5.00'",
+        "'$ZZ,ZZZ.ZZ', 00000005, '$      .05', '$      .05'",
+        "'$ZZ,ZZZ.ZZ', 00000000, '          ', '          '",
+        "$B99.99, 00000500, '$ 05.00', '$ 05.00'",
+        "'$ZZ,ZZ9.99-', 00000500, '$     5.00 ', '$     5.00-'",
+        "'$$$,$$$.$$-', 00000500, '     $5.00 ', '     $5.00-'",
+        "'$$$,$$$-', 00123400, ' $1,234 ', ' $1,234-'",
+        "'$ZZ,ZZ9.99CR', 00000500, '$     5.00  ', '$     5.00CR'",
+        // The digits that do not fit are truncated
+        "'+$99,999.99', 12345678, '+$23,456.78', '-$23,456.78'",
+        "'+$$$,$$9.99', 12345678, '+$23,456.78', '-$23,456.78'",
+        "'$ZZ,ZZ9.99', 10000000, '$     0.00', '$     0.00'",
+        "'$$$,$$9.99', 10000000, '     $0.00', '     $0.00'",
+    })
+    void singleSymbolsAreFixedAndRepeatedSymbolsFloat(
+            String picture, String cents, String positive, String negative) {
+        int separate = TRAILING_SEPARATE;
+        assertEquals(positive, text(move(display(8, 2, separate, cents + "+"), edited(picture))));
+        assertEquals(negative, text(move(display(8, 2, separate, cents + "-"), edited(picture))));
+    }
+
+    @Test
+    void fixedSymbolsFollowTheSpecialNamesAndBlankWhenZero() {
+        int blankZero = CobolFieldAttribute.COB_FLAG_BLANK_ZERO;
+        assertEquals("      ", text(move(display(2, 0, 0, "00"), edited("+$99.9", blankZero))));
+        assertEquals("+$05.0", text(move(display(2, 0, 0, "05"), edited("+$99.9", blankZero))));
+        pushModule(true, ',', '\\');
+        assertEquals("\\    5,00", text(move(display(6, 2, 0, "000500"), edited("\\Z.ZZ9,99"))));
+    }
+
     @Test
     void currencySignIsFixedOrFloating() {
         assertEquals("$123", text(move(display("123"), edited("$999"))));

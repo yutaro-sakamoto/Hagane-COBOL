@@ -1,0 +1,72 @@
+AT_SETUP([MOVE to numeric-edited items with fixed or floating symbols])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. prog.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 AMOUNT PIC S9(6)V99.
+       01 E1 PIC +$99,999.99.
+       01 E2 PIC +$$$,$$9.99.
+       01 E3 PIC $ZZ,ZZ9.99.
+       01 E4 PIC +ZZ,ZZ9.99.
+       01 E5 PIC -ZZ,ZZ9.99.
+       01 E6 PIC $++,++9.99.
+       01 E7 PIC +$ZZ,ZZ9.99.
+       01 E8 PIC $$$,$$$.$$-.
+       01 E9 PIC $$$,$$9.99.
+       01 E10 PIC +$99,999.99.
+       01 E11 PIC $ZZ,ZZ9.99.
+       PROCEDURE DIVISION.
+           MOVE 5 TO AMOUNT.
+           MOVE AMOUNT TO E1.
+           DISPLAY "<" E1 ">".
+           MOVE 5 TO AMOUNT.
+           MOVE AMOUNT TO E2.
+           DISPLAY "<" E2 ">".
+           MOVE 5 TO AMOUNT.
+           MOVE AMOUNT TO E3.
+           DISPLAY "<" E3 ">".
+           MOVE 5 TO AMOUNT.
+           MOVE AMOUNT TO E4.
+           DISPLAY "<" E4 ">".
+           MOVE -5 TO AMOUNT.
+           MOVE AMOUNT TO E5.
+           DISPLAY "<" E5 ">".
+           MOVE -5 TO AMOUNT.
+           MOVE AMOUNT TO E6.
+           DISPLAY "<" E6 ">".
+           MOVE 5 TO AMOUNT.
+           MOVE AMOUNT TO E7.
+           DISPLAY "<" E7 ">".
+           MOVE -5 TO AMOUNT.
+           MOVE AMOUNT TO E8.
+           DISPLAY "<" E8 ">".
+           MOVE 5 TO AMOUNT.
+           MOVE AMOUNT TO E9.
+           DISPLAY "<" E9 ">".
+           MOVE 123456.78 TO AMOUNT.
+           MOVE AMOUNT TO E10.
+           DISPLAY "<" E10 ">".
+           MOVE 100000 TO AMOUNT.
+           MOVE AMOUNT TO E11.
+           DISPLAY "<" E11 ">".
+           STOP RUN.
+])
+
+AT_CHECK([${COBJ} prog.cbl])
+AT_CHECK([java prog], [0],
+[<+$00,005.00>
+<+     $5.00>
+<$     5.00>
+<+     5.00>
+<-     5.00>
+<$    -5.00>
+<+$     5.00>
+<     $5.00->
+<     $5.00>
+<+$23,456.78>
+<$     0.00>
+])
+
+AT_CLEANUP
