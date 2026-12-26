@@ -7279,16 +7279,12 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
   //}
 
   joutput_line("CobolDecimal.cobInitNumeric();");
-  if (cb_enable_program_status_register) {
-    joutput_line("%s $module$ = new %s();", prog->program_id, prog->program_id);
-    joutput_line("$module$.%s_(0);", prog->program_id);
-    joutput_line("int $returnCode$ = $module$.b_RETURN_CODE.intValue();");
-    joutput_line("CobolStopRunException.exitMain();");
-    joutput_line("System.exit($returnCode$);");
-  } else {
-    joutput_line("new %s().%s_(0);", prog->program_id, prog->program_id);
-    joutput_line("CobolStopRunException.exitMain();");
-  }
+  // RETURN-CODEをプロセスの終了コードにする。STOP RUNで終了した場合は、
+  // exitMainがSTOP RUNの返り値でプロセスを終了するため復帰しない。
+  joutput_line("int $returnCode$ = new %s().%s_(0);", prog->program_id,
+               prog->program_id);
+  joutput_line("CobolStopRunException.exitMain();");
+  joutput_line("System.exit($returnCode$);");
 
   joutput_indent_level -= 2;
   joutput_line("}\n");

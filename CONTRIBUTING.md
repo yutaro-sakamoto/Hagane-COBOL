@@ -45,6 +45,7 @@ The logs are in `.test-all/logs/`. The ESQL tests need the PostgreSQL server bin
 test-all builds Hagane COBOL and runs Gradle with the JDK of `JAVA_HOME` (or `PATH`), which must be JDK 17 or later. To run the tests on another Java, as CI does with Java 11, set `TEST_ALL_TEST_JAVA_HOME` to its home directory: it only switches the JVM that runs the tests, including the unit tests of `unit:libcobj`, while Gradle itself keeps running on the JDK 17+. The unit tests use JUnit 6 (Java 17 or later) by default, but when this variable is set they are compiled for Java 11 with JUnit 5, so write them with only the Java 11 API and the JUnit API that both versions have.
 
 The Linux CI jobs run in container images built from [`ci/images/`](ci/images). To add a package, change `install-deps.sh` there; see [ci/images/README.md](ci/images/README.md).
+CI also fails if the coverage of libcobj by its unit tests is below 80% of the lines (C0) or 70% of the branches (C1), or below the limit of a package: see `jacocoTestCoverageVerification` of [`libcobj/app/build.gradle.kts`](libcobj/app/build.gradle.kts). To check it locally, run `./gradlew test jacocoTestCoverageVerification` in `libcobj/` (it needs Docker); the report is `app/build/reports/jacoco/test/html/index.html`.
 On Windows, the tests run with [`win/run-tests.sh`](win/run-tests.sh); see [tests/README.md](tests/README.md#running-tests-on-windows).
 
 If you change `test-all` or `win/run-tests.sh`, run `bash ci-tests/test-all.test.sh` and `bash ci-tests/run-tests.test.sh`, and add tests for the behavior you changed.

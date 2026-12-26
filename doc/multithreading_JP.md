@@ -126,6 +126,7 @@ Javaから呼び出されたプログラムの`STOP RUN`は、JVMを終了させ
 `System.exit`を呼び出すのは、変換後のプログラムの`main`メソッド、
 すなわち`java [PROGRAM-ID]`のようにコマンドラインから起動した場合だけである。
 このときプロセスは`STOP RUN`の返り値で終了する。
+`GOBACK`、`EXIT PROGRAM`、プログラムの末尾への到達で終了した場合は、`RETURN-CODE`の値で終了する。
 
 ## `DISPLAY`文と`ACCEPT`文
 

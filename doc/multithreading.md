@@ -131,7 +131,9 @@ program of the run unit, and only that program returns to Java.
 
 `System.exit` is called only by the `main` method of a generated program, that
 is, when the program is started from the command line with
-`java [PROGRAM-ID]`. The process then exits with the `STOP RUN` return code.
+`java [PROGRAM-ID]`. The process then exits with the `STOP RUN` return code, or,
+if the program ends with `GOBACK`, `EXIT PROGRAM` or by reaching its end, with
+the value of `RETURN-CODE`.
 
 ## `DISPLAY` and `ACCEPT`
 

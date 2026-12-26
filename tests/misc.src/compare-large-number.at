@@ -40,3 +40,94 @@ OK
 ])
 
 AT_CLEANUP
+
+AT_SETUP([Compare minus zero])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       ENVIRONMENT      DIVISION.
+       INPUT-OUTPUT     SECTION.
+       FILE-CONTROL.
+           SELECT SORT-FILE ASSIGN TO "sortwork".
+       DATA             DIVISION.
+       FILE             SECTION.
+       SD SORT-FILE.
+       01 SORT-REC.
+          03 SORT-KEY   PIC S9(3)V99.
+          03 SORT-ID    PIC 9.
+       WORKING-STORAGE  SECTION.
+       01 SMALL-N       PIC S9(5)V9(4) VALUE -0.0040.
+       01 MINUS-ZERO    PIC S9(10)V99.
+       01 ZERO-N        PIC S9(9)V99 VALUE 0.
+       01 LEADING-N     PIC S9(3)V99 SIGN LEADING SEPARATE.
+       01 MINUS-ONE     PIC S9(9)V99 VALUE -0.01.
+       01 TBL.
+          03 REC        OCCURS 4.
+             05 REC-KEY PIC S9(3)V99.
+             05 REC-ID  PIC 9.
+       01 I             PIC 9.
+       PROCEDURE        DIVISION.
+       MAIN-PROC.
+           MOVE SMALL-N TO MINUS-ZERO.
+           MOVE SMALL-N TO LEADING-N.
+           DISPLAY MINUS-ZERO.
+           DISPLAY LEADING-N.
+           IF MINUS-ZERO = ZERO-N
+              DISPLAY "OK 1" ELSE DISPLAY "NG 1" END-IF.
+           IF ZERO-N = MINUS-ZERO
+              DISPLAY "OK 2" ELSE DISPLAY "NG 2" END-IF.
+           IF MINUS-ZERO >= ZERO-N
+              DISPLAY "OK 3" ELSE DISPLAY "NG 3" END-IF.
+           IF MINUS-ZERO < ZERO-N
+              DISPLAY "NG 4" ELSE DISPLAY "OK 4" END-IF.
+           IF MINUS-ZERO = 0.00
+              DISPLAY "OK 5" ELSE DISPLAY "NG 5" END-IF.
+           IF LEADING-N = ZERO-N
+              DISPLAY "OK 6" ELSE DISPLAY "NG 6" END-IF.
+           IF MINUS-ZERO > MINUS-ONE
+              DISPLAY "OK 7" ELSE DISPLAY "NG 7" END-IF.
+
+      *    The first keys are all zero, so the second key decides.
+           MOVE 0       TO REC-KEY(1).
+           MOVE SMALL-N TO REC-KEY(2).
+           MOVE 0       TO REC-KEY(3).
+           MOVE SMALL-N TO REC-KEY(4).
+           MOVE 4 TO REC-ID(1).
+           MOVE 3 TO REC-ID(2).
+           MOVE 2 TO REC-ID(3).
+           MOVE 1 TO REC-ID(4).
+           SORT SORT-FILE
+              ON ASCENDING KEY SORT-KEY SORT-ID
+              INPUT PROCEDURE IS IN-PROC
+              OUTPUT PROCEDURE IS OUT-PROC.
+           STOP RUN.
+       IN-PROC.
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 4
+              RELEASE SORT-REC FROM REC(I)
+           END-PERFORM.
+       OUT-PROC.
+           PERFORM 4 TIMES
+              RETURN SORT-FILE AT END CONTINUE END-RETURN
+              DISPLAY "SORT " SORT-ID
+           END-PERFORM.
+])
+
+AT_CHECK([${COBJ} prog.cbl])
+AT_CHECK([java prog], [0],
+[-0000000000.00
+-000.00
+OK 1
+OK 2
+OK 3
+OK 4
+OK 5
+OK 6
+OK 7
+SORT 1
+SORT 2
+SORT 3
+SORT 4
+])
+
+AT_CLEANUP

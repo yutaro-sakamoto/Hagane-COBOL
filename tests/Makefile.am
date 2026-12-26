@@ -368,6 +368,8 @@ misc_DEPENDENCIES = \
 	misc.src/indexed-output-commit-interval.at \
 	misc.src/indexed-rewrite-delete-not-exists.at \
 	misc.src/add-subtract-truncate.at \
+	misc.src/move-to-edited-fixed-symbols.at \
+	misc.src/compare-literal-with-nul.at \
 	misc.src/exit-perform.at \
 	misc.src/comp-overflow.at \
 	misc.src/compare-9.at \

@@ -1,0 +1,56 @@
+AT_SETUP([Compare with a literal that contains X'00'])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 LOW-X         PIC X(4) VALUE LOW-VALUES.
+       01 MID-X         PIC X(4) VALUE X'41004243'.
+       01 LAST-X        PIC X(4) VALUE X'41424300'.
+       01 FEEDBACK      PIC X(8) VALUE LOW-VALUES.
+          88 FC-INVALID VALUE X'0000000000000000'.
+          88 FC-OTHER   VALUE X'0000000000000001'.
+       PROCEDURE        DIVISION.
+       MAIN-PROC.
+           IF LOW-X = X'00000000'
+              DISPLAY "OK 1" ELSE DISPLAY "NG 1" END-IF.
+           IF X'00000000' = LOW-X
+              DISPLAY "OK 2" ELSE DISPLAY "NG 2" END-IF.
+           IF MID-X = X'41004243'
+              DISPLAY "OK 3" ELSE DISPLAY "NG 3" END-IF.
+           IF MID-X = X'41004244'
+              DISPLAY "NG 4" ELSE DISPLAY "OK 4" END-IF.
+           IF MID-X < X'41004244'
+              DISPLAY "OK 5" ELSE DISPLAY "NG 5" END-IF.
+           IF X'41004244' > MID-X
+              DISPLAY "OK 6" ELSE DISPLAY "NG 6" END-IF.
+           IF LAST-X = "ABC" & X'00'
+              DISPLAY "OK 7" ELSE DISPLAY "NG 7" END-IF.
+           IF FC-INVALID
+              DISPLAY "OK 8" ELSE DISPLAY "NG 8" END-IF.
+           IF FC-OTHER
+              DISPLAY "NG 9" ELSE DISPLAY "OK 9" END-IF.
+           EVALUATE MID-X
+              WHEN X'41000000' DISPLAY "NG 10"
+              WHEN X'41004243' DISPLAY "OK 10"
+              WHEN OTHER       DISPLAY "NG 10"
+           END-EVALUATE.
+           STOP RUN.
+])
+
+AT_CHECK([${COBJ} prog.cbl])
+AT_CHECK([java prog], [0],
+[OK 1
+OK 2
+OK 3
+OK 4
+OK 5
+OK 6
+OK 7
+OK 8
+OK 9
+OK 10
+])
+
+AT_CLEANUP
