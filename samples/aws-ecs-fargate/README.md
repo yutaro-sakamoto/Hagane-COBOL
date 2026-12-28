@@ -22,8 +22,7 @@ EventBridge Scheduler --> Step Functions --> ECS task on Fargate
 | `EXEC PGM=ORDERJOB` | `java ... ORDERJOB` in [scripts/job-entrypoint.sh](scripts/job-entrypoint.sh) |
 | `//ORDERS DD DSN=...` | The environment variable `DD_ORDERS` |
 | Data sets | Objects in S3, copied to the task and back |
-| Db2, `EXEC SQL` | Aurora PostgreSQL. `cobj` compiles the embedded SQL: host variables, cursors, `SQLCODE`, `COMMIT` and `ROLLBACK` |
-| Db2 authorization | The user and the password in AWS Secrets Manager, passed as `OCDB_DB_USER` and `OCDB_DB_PASS` |
+| `EXEC SQL` | Aurora PostgreSQL. `cobj` compiles the embedded SQL: host variables, cursors, `SQLCODE`, `COMMIT` and `ROLLBACK` |
 | VSAM KSDS | Not used here: an `INDEXED` file |
 | `PARM`, the date card | The environment variable `ORDER_DATE` |
 | `COND`, abends | `JOB_OK_RCS`: return codes 0 and 4 count as success. An SQL error ends with 12, a runtime error with 1, and both fail the job |
@@ -33,7 +32,7 @@ EventBridge Scheduler --> Step Functions --> ECS task on Fargate
 
 The whole batch is one transaction. If a program or an SQL statement fails, nothing changes in the database. If the batch runs again for the same date, it replaces the orders of that date. So the recovery is to run it again, also when only the copy of the report to S3 failed.
 
-SQL that only Db2 has must be changed for PostgreSQL. The [ESQL guide](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/doc/esql-guide.md) lists what is supported. One difference matters in every migration: after an error, PostgreSQL accepts no more statements until `ROLLBACK`. [ORDLOAD.cbl](cobol/ORDLOAD.cbl) shows how to handle duplicate keys with `ON CONFLICT` instead of `SQLCODE -803`.
+The [ESQL guide](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/doc/esql-guide.md) lists the embedded SQL that `cobj` supports.
 
 ## Try it on your computer
 

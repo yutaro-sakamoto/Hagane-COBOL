@@ -70,7 +70,7 @@
                MOVE WS-REASON TO RJ-REASON
                WRITE REJECT-REC
            END-IF.
-      * PostgreSQL ends the transaction at an error, unlike Db2. So a
+      * PostgreSQL ends the transaction at an error. So a
       * duplicate is not caught as an error: ON CONFLICT skips the row,
       * and SQLERRD(3), the number of inserted rows, is 0.
        INSERT-ORDER.

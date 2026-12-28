@@ -22,8 +22,7 @@ EventBridge Scheduler --> Step Functions --> FargateのECSタスク
 | `EXEC PGM=ORDERJOB` | [scripts/job-entrypoint.sh](scripts/job-entrypoint.sh)の`java ... ORDERJOB` |
 | `//ORDERS DD DSN=...` | 環境変数`DD_ORDERS` |
 | データセット | S3のオブジェクト。タスクにコピーし、結果を書き戻す |
-| Db2、`EXEC SQL` | Aurora PostgreSQL。ホスト変数、カーソル、`SQLCODE`、`COMMIT`、`ROLLBACK`などの埋め込みSQLは`cobj`がコンパイルする |
-| Db2の認可 | AWS Secrets Managerのユーザーとパスワード。`OCDB_DB_USER`と`OCDB_DB_PASS`で渡す |
+| `EXEC SQL` | Aurora PostgreSQL。ホスト変数、カーソル、`SQLCODE`、`COMMIT`、`ROLLBACK`などの埋め込みSQLは`cobj`がコンパイルする |
 | VSAM KSDS | このサンプルでは使わないが、`INDEXED`ファイルになる |
 | `PARM`、日付カード | 環境変数`ORDER_DATE` |
 | `COND`、アベンド | `JOB_OK_RCS`。リターンコード0と4を正常終了とみなす。SQLエラーは12、実行時エラーは1で終わり、どちらもジョブは失敗になる |
@@ -33,7 +32,7 @@ EventBridge Scheduler --> Step Functions --> FargateのECSタスク
 
 バッチ全体が1つのトランザクションです。プログラムやSQL文が失敗したときは、データベースに何も残りません。同じ日付で再実行すると、その日の受注を置き換えます。そのため、帳票をS3にコピーする処理だけが失敗した場合も含めて、復旧は「もう一度実行する」だけです。
 
-Db2にしかないSQLは、PostgreSQL向けに書き換える必要があります。対応範囲は[ESQLガイド](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/doc/esql-guide_JP.md)にあります。どの移行でも問題になる違いが1つあります。PostgreSQLはエラーが起きると、`ROLLBACK`するまで次のSQL文を受け付けません。キーの重複を`SQLCODE -803`の代わりに`ON CONFLICT`で扱う例が[ORDLOAD.cbl](cobol/ORDLOAD.cbl)にあります。
+`cobj`が対応する埋め込みSQLは[ESQLガイド](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/doc/esql-guide_JP.md)にあります。
 
 ## 手元で試す
 
