@@ -46,7 +46,7 @@ CIやエディタなどのツールが、テキストを解析せずに診断を
 cobj -fdiagnostics-format=sarif PAYROLL.cbl
 
 # テキストの出力はそのままに、SARIFをファイルにも書き出す
-cobj -fdiagnostics-sarif-file=cobj.sarif PAYROLL.cbl
+cobj -fdiagnostics-sarif-file=PAYROLL.sarif PAYROLL.cbl
 ```
 
 たとえば、次の`PAYROLL.cbl`は、定義されていない`WS-GROS`を参照しています(正しくは`WS-GROSS`)。

@@ -261,7 +261,7 @@ CIやエディタなどのツールが、テキストを解析せずに診断を
 cobj -fdiagnostics-format=sarif PAYROLL.cbl
 
 # テキストの出力はそのままに、SARIFをファイルにも書き出す
-cobj -fdiagnostics-sarif-file=cobj.sarif PAYROLL.cbl
+cobj -fdiagnostics-sarif-file=PAYROLL.sarif PAYROLL.cbl
 ```
 
 診断の種類ごとに、`HGC4001`のような固定のIDが付きます。出力の例はWebサイトの[使い方](https://haganecobol.org/ja/guide/usage#機械可読な診断出力-sarif)をご覧ください。

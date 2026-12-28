@@ -47,7 +47,7 @@ which CI pipelines, editors and other tools can read without parsing text.
 cobj -fdiagnostics-format=sarif PAYROLL.cbl
 
 # Keep the text output and also write SARIF to a file
-cobj -fdiagnostics-sarif-file=cobj.sarif PAYROLL.cbl
+cobj -fdiagnostics-sarif-file=PAYROLL.sarif PAYROLL.cbl
 ```
 
 For example, the following `PAYROLL.cbl` refers to `WS-GROS`, which is not defined (the correct name is `WS-GROSS`):

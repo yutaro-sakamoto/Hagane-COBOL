@@ -279,7 +279,7 @@ which CI pipelines, editors and other tools can read without parsing text.
 cobj -fdiagnostics-format=sarif PAYROLL.cbl
 
 # Keep the text output and also write SARIF to a file
-cobj -fdiagnostics-sarif-file=cobj.sarif PAYROLL.cbl
+cobj -fdiagnostics-sarif-file=PAYROLL.sarif PAYROLL.cbl
 ```
 
 Each kind of diagnostic has a stable ID, such as `HGC4001`. See [Usage](https://haganecobol.org/guide/usage#machine-readable-diagnostics-sarif) on the website for an example of the output.
