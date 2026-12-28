@@ -8,6 +8,8 @@ Docker images with Hagane COBOL installed are published on
 | `ghcr.io/yutaro-sakamoto/hagane-cobol:3.0.0` | Shift_JIS |
 | `ghcr.io/yutaro-sakamoto/hagane-cobol:3.0.0-utf8` | UTF-8 |
 
+The tags `latest` (Shift_JIS) and `latest-utf8` (UTF-8) point to the images of the latest release.
+
 ## Try the sample program
 
 ```bash

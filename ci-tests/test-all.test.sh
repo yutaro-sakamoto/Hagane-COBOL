@@ -387,6 +387,35 @@ l_ci_dev_containers_are_checked() {
   done
 }
 
+# A release pushes a "latest" tag for each encoding, after the versioned
+# images: the playgrounds (.devcontainer/playground/Dockerfile) use them
+l_ci_release_pushes_the_latest_images() {
+  local push tag
+  push=$(sed -n '/^          listed_tags=/,$p' "$REPO_ROOT/.github/workflows/docker-image.yml")
+  [ -n "$push" ] || fail "no step that pushes the images in docker-image.yml"
+  mkdir -p "$T_TMP/bin"
+  cat > "$T_TMP/bin/docker" << 'EOF'
+#!/bin/sh
+case $1 in
+image) printf '%s\n' 9.8.7 9.8.7-utf8 ;;
+tag) echo "tag ${2##*:} ${3##*:}" >> "$T_LOG" ;;
+push) echo "push ${2##*:}" >> "$T_LOG" ;;
+esac
+EOF
+  chmod +x "$T_TMP/bin/docker"
+  T_LOG=$T_TMP/log IMAGE_NAME=ghcr.io/o/hagane-cobol IMAGE_VERSION=9.8.7 \
+    PATH="$T_TMP/bin:$PATH" bash -ec "$push" || fail "the push step fails"
+  assert_eq "$(cat "$T_TMP/log")" "push 9.8.7-utf8
+push 9.8.7
+tag 9.8.7-utf8 latest-utf8
+push latest-utf8
+tag 9.8.7 latest
+push latest" "the pushed tags"
+  while IFS= read -r tag; do
+    grep -qx "push $tag" "$T_TMP/log" || fail "the playground uses $tag, which a release does not push"
+  done <<< "$(sed -n 's/^FROM .*:\(.*\) AS .*/\1/p' "$REPO_ROOT/.devcontainer/playground/Dockerfile")"
+}
+
 l_unknown_dependency() {
   make_repo
   defs <<< 'add_task a "nonexistent" fake a 0 0'

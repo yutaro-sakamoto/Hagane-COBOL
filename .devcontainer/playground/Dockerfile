@@ -1,14 +1,15 @@
 # The dev containers to try Hagane COBOL, for example in GitHub Codespaces: the
-# released images, with the tools that VS Code and Codespaces need. Dependabot
-# updates the versions after a release (.github/dependabot.yml).
+# images of the latest release (docker-image.yml moves the tags latest and
+# latest-utf8), with the tools that VS Code and Codespaces need.
 #
 # Build arguments:
 #   CHARSET : sjis (.devcontainer/playground) or utf8
 #             (.devcontainer/playground-utf8), the encoding of the source code
 ARG CHARSET=sjis
 
-FROM ghcr.io/yutaro-sakamoto/hagane-cobol:3.0.0 AS sjis-base
-FROM ghcr.io/yutaro-sakamoto/hagane-cobol:3.0.0-utf8 AS utf8-base
+# hadolint ignore=DL3007
+FROM ghcr.io/yutaro-sakamoto/hagane-cobol:latest AS sjis-base
+FROM ghcr.io/yutaro-sakamoto/hagane-cobol:latest-utf8 AS utf8-base
 
 FROM ${CHARSET}-base
 

@@ -170,7 +170,8 @@ jobs:
           overwrite: true
 
   # Push the images to GitHub Container Registry in a fixed order: the variant images (e.g.
-  # UTF-8) first, then the versioned default image, and "latest" at the end.
+  # UTF-8) first, then the versioned default image, and the "latest" tags
+  # ("latest-utf8", "latest") at the end.
   push:
     if: inputs.push-image
     needs: [resolve-version, build]
@@ -221,7 +222,8 @@ jobs:
           # Push every tag loaded from the artifacts, so an image added to
           # the build matrix can never be silently left unpushed: variant
           # images first, the versioned default image next, and "latest" at
-          # the very end.
+          # the very end. Each variant has a "latest" tag of its own, such as
+          # latest-utf8, which .devcontainer/playground/Dockerfile uses.
           listed_tags="$(docker image ls "$IMAGE_NAME" --format '{{.Tag}}')"
           mapfile -t tags <<< "$listed_tags"
           if ! printf '%s\n' "${tags[@]}" | grep -Fqx "$IMAGE_VERSION"; then
@@ -234,5 +236,12 @@ jobs:
             fi
           done
           docker push "$IMAGE_NAME:$IMAGE_VERSION"
+          for tag in "${tags[@]}"; do
+            if [ "$tag" != "$IMAGE_VERSION" ]; then
+              latest="latest${tag#"$IMAGE_VERSION"}"
+              docker tag "$IMAGE_NAME:$tag" "$IMAGE_NAME:$latest"
+              docker push "$IMAGE_NAME:$latest"
+            fi
+          done
           docker tag "$IMAGE_NAME:$IMAGE_VERSION" "$IMAGE_NAME:latest"
           docker push "$IMAGE_NAME:latest"

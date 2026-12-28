@@ -12,8 +12,3 @@ updates:
     directory: "/website"
     schedule:
       interval: "weekly"
-  # The released images that the playgrounds are built from
-  - package-ecosystem: "docker"
-    directory: "/.devcontainer/playground"
-    schedule:
-      interval: "daily"
