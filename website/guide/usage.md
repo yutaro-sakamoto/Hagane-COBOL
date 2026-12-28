@@ -76,7 +76,7 @@ For example, the following `PAYROLL.cbl` refers to `WS-GROS`, which is not defin
         "driver": {
           "name": "cobj",
           "fullName": "Hagane COBOL compiler",
-          "version": "3.0.0",
+          "version": "3.1.0",
           "informationUri": "https://github.com/yutaro-sakamoto/Hagane-COBOL",
           "rules": [
             {

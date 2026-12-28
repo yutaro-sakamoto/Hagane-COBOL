@@ -75,7 +75,7 @@ cobj -fdiagnostics-sarif-file=PAYROLL.sarif PAYROLL.cbl
         "driver": {
           "name": "cobj",
           "fullName": "Hagane COBOL compiler",
-          "version": "3.0.0",
+          "version": "3.1.0",
           "informationUri": "https://github.com/yutaro-sakamoto/Hagane-COBOL",
           "rules": [
             {

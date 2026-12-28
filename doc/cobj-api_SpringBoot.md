@@ -73,7 +73,7 @@ The project will be created according to the above steps.
     info_sample.json describes the variables defined in the "LINKAGE SECTION" and their type names.
     ```
     {
-      "hagane_cobol_version": "3.0.0",
+      "hagane_cobol_version": "3.1.0",
       "program_id": "sample",
       "procedure_division_using_parameters": [
         {
@@ -174,7 +174,7 @@ In this procedure, they will be placed in "src/main/java/com/example/cobj_api_te
     <dependency>
         	<groupId>libcobj</groupId>
 			<artifactId>libcobj</artifactId>
-			<version>3.0.0(version of cobj)</version>
+			<version>3.1.0(version of cobj)</version>
         	<scope>system</scope>
         	<systemPath>${basedir}/lib/libcobj.jar</systemPath>
     </dependency>

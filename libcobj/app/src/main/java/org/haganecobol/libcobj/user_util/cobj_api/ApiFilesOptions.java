@@ -47,7 +47,7 @@ class ApiFilesOptions {
                             System.exit(0);
                             break;
                         case "v":
-                            System.out.println("3.0.0");
+                            System.out.println("3.1.0");
                             System.exit(0);
                             break;
                         case "java-package":

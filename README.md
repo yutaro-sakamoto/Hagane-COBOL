@@ -52,6 +52,14 @@ and the repository has moved from `yutaro-sakamoto/opensourcecobol4j` to
 * Docker images are now published to GitHub Container Registry (`ghcr.io/yutaro-sakamoto/hagane-cobol`)
   instead of Docker Hub.
 
+### Changes in 3.1.0
+
+* The environment variable [`COB_VARSEQ_FORMAT`](./doc/environment_variables.md#cob_varseq_format) makes the variable-length `SEQUENTIAL` files of
+  opensource COBOL and GnuCOBOL readable and writable.
+* Programs translated by 3.0.0 do not have to be translated again.
+
+See [CHANGELOG.md](./CHANGELOG.md) for details.
+
 ### Changes in 3.0.0
 
 * `cobj` can report errors and warnings in the SARIF format. See [Machine-readable diagnostics](#machine-readable-diagnostics-sarif).
@@ -125,9 +133,9 @@ dnf install -y java-21-openjdk-devel gcc make bison flex automake autoconf diffu
 
 ### Install Hagane COBOL
 ```
-curl -L -o hagane-cobol-v3.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.0.0.tar.gz
-tar zxvf hagane-cobol-v3.0.0.tar.gz
-cd Hagane-COBOL-3.0.0
+curl -L -o hagane-cobol-v3.1.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.1.0.tar.gz
+tar zxvf hagane-cobol-v3.1.0.tar.gz
+cd Hagane-COBOL-3.1.0
 ./configure --prefix=/usr/
 make
 sudo make install
@@ -136,9 +144,9 @@ sudo make install
 In order to install a compiler for UTF-8 encoded COBOL source code, run the following commands.
 
 ```
-curl -L -o hagane-cobol-v3.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.0.0.tar.gz
-tar zxvf hagane-cobol-v3.0.0.tar.gz
-cd Hagane-COBOL-3.0.0
+curl -L -o hagane-cobol-v3.1.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.1.0.tar.gz
+tar zxvf hagane-cobol-v3.1.0.tar.gz
+cd Hagane-COBOL-3.1.0
 ./configure --prefix=/usr/ --enable-utf8
 touch cobj/*.m4
 make
@@ -210,11 +218,11 @@ After the build is completed, "cobj.exe" will be created in `win/x64/Debug` or `
 The docker container for Hagane COBOL is available on GitHub Container Registry.
 
 ```bash
-docker pull ghcr.io/yutaro-sakamoto/hagane-cobol:3.0.0
-docker run -it --rm ghcr.io/yutaro-sakamoto/hagane-cobol:3.0.0
+docker pull ghcr.io/yutaro-sakamoto/hagane-cobol:3.1.0
+docker run -it --rm ghcr.io/yutaro-sakamoto/hagane-cobol:3.1.0
 ```
 
-The image `ghcr.io/yutaro-sakamoto/hagane-cobol:3.0.0-utf8` contains the compiler for UTF-8 encoded COBOL source code.
+The image `ghcr.io/yutaro-sakamoto/hagane-cobol:3.1.0-utf8` contains the compiler for UTF-8 encoded COBOL source code.
 
 Execute the following commands in order to run the "Hello World" COBOL program.
 
@@ -244,7 +252,7 @@ Maven (`pom.xml`):
 <dependency>
   <groupId>org.haganecobol</groupId>
   <artifactId>libcobj</artifactId>
-  <version>3.0.0</version>
+  <version>3.1.0</version>
 </dependency>
 ```
 
@@ -252,7 +260,7 @@ Gradle (`build.gradle.kts`):
 
 ```kotlin
 dependencies {
-    implementation("org.haganecobol:libcobj:3.0.0")
+    implementation("org.haganecobol:libcobj:3.1.0")
 }
 ```
 
