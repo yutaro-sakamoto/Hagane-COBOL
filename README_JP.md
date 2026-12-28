@@ -15,6 +15,27 @@
 
 インストール方法や使い方のガイド、`libcobj.jar`のAPIリファレンスは、Hagane COBOLのWebサイト<https://haganecobol.org/ja/>で公開しています。
 
+## ブラウザで試す
+
+GitHubのアカウントがあれば、[GitHub Codespaces](https://github.com/features/codespaces)を使って、何もインストールせずにブラウザ上でHagane COBOLを動かせます。
+
+| COBOLソースコードの文字コード | |
+| -- | -- |
+| Shift_JIS | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/yutaro-sakamoto/Hagane-COBOL?quickstart=1&devcontainer_path=.devcontainer%2Fplayground%2Fdevcontainer.json) |
+| UTF-8 | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/yutaro-sakamoto/Hagane-COBOL?quickstart=1&devcontainer_path=.devcontainer%2Fplayground-utf8%2Fdevcontainer.json) |
+
+使いたい文字コードのボタンをクリックして(サンプルを試すだけならどちらでも構いません)codespaceを作成し、エディタが開いたら、そのターミナルで次のコマンドを実行します。
+
+```bash
+cd samples/playground/sjis # UTF-8の場合は samples/playground/utf8
+cobj HELLO.cbl
+java HELLO
+```
+
+GitHubの個人アカウントには[毎月の無料枠](<https://docs.github.com/ja/billing/concepts/product-billing/github-codespaces>)があります。超えた分が請求されるのは、支払い方法を登録している場合だけです。登録していなければ、翌月まで利用が止まります。
+保存しているだけでもストレージの枠を使うため、不要になったcodespaceは[削除](https://github.com/codespaces)してください。
+詳しくは[Webサイト](https://haganecobol.org/ja/guide/codespaces)をご覧ください。
+
 ## opensource COBOL 4JからHagane COBOLへの名称変更
 
 Hagane COBOLは、これまで[opensource COBOL 4J](https://github.com/opensourcecobol/opensourcecobol4j)のフォークとしてこのリポジトリで開発されてきました。

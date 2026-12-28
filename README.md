@@ -15,6 +15,27 @@ This compiler is deeply inspired by ["opensource COBOL"](https://github.com/open
 
 The website of Hagane COBOL, with installation and usage guides and the API reference of `libcobj.jar`, is at <https://haganecobol.org/>.
 
+## Try it in your browser
+
+With a GitHub account, you can run Hagane COBOL in your browser with [GitHub Codespaces](https://github.com/features/codespaces), without installing anything.
+
+| Encoding of the COBOL source code | |
+| -- | -- |
+| Shift_JIS | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/yutaro-sakamoto/Hagane-COBOL?quickstart=1&devcontainer_path=.devcontainer%2Fplayground%2Fdevcontainer.json) |
+| UTF-8 | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/yutaro-sakamoto/Hagane-COBOL?quickstart=1&devcontainer_path=.devcontainer%2Fplayground-utf8%2Fdevcontainer.json) |
+
+Click the button for the encoding of your COBOL source code (either one is fine if you only want to try the sample), create a codespace and wait until the editor opens. Then run the following commands in its terminal.
+
+```bash
+cd samples/playground/sjis # or samples/playground/utf8
+cobj HELLO.cbl
+java HELLO
+```
+
+GitHub provides personal accounts with [a monthly quota of free use](<https://docs.github.com/en/billing/concepts/product-billing/github-codespaces>). Usage beyond it is billed only if your account has a payment method; otherwise Codespaces stops until the next month.
+[Delete the codespace](https://github.com/codespaces) when you no longer need it, because its storage also counts.
+See [the website](https://haganecobol.org/guide/codespaces) for details.
+
 ## Renamed from opensource COBOL 4J
 
 Hagane COBOL was formerly developed in this repository as a fork of

@@ -368,6 +368,58 @@ l_ci_gradle_seed_runs_before_the_gradle_jobs() {
   assert_contains "$(wf_job test-all.yml test)" "cache-read-only: true" "test of test-all.yml"
 }
 
+# Every dev container of .devcontainer/ is built in CI, and the links to
+# GitHub Codespaces in the documents open one that exists
+l_ci_dev_containers_are_checked() {
+  local config path links
+  for config in "$REPO_ROOT"/.devcontainer/devcontainer.json "$REPO_ROOT"/.devcontainer/*/devcontainer.json; do
+    path=${config#"$REPO_ROOT"/}
+    grep -qxE " *(configFile|config): $path" "$REPO_ROOT/.github/workflows/check-dev-container.yml" ||
+      fail "check-dev-container.yml does not check $path"
+  done
+  for path in README.md README_JP.md website/guide/codespaces.md website/ja/guide/codespaces.md; do
+    links=$(grep -oE 'devcontainer_path=[A-Za-z0-9._%-]+' "$REPO_ROOT/$path")
+    [ -n "$links" ] || fail "no link to a codespace in $path"
+    while IFS= read -r config; do
+      config=${config#devcontainer_path=}
+      [ -f "$REPO_ROOT/${config//%2F//}" ] || fail "$path links to a dev container that does not exist: $config"
+    done <<< "$links"
+  done
+}
+
+# A release pushes a "latest" tag for each encoding, after the versioned
+# images: the playgrounds (.devcontainer/playground/Dockerfile) use them. The
+# order does not depend on the one in which docker lists the images.
+l_ci_release_pushes_the_latest_images() {
+  local push tag
+  push=$(sed -n '/^          listed_tags=/,$p' "$REPO_ROOT/.github/workflows/docker-image.yml")
+  [ -n "$push" ] || fail "no step that pushes the images in docker-image.yml"
+  mkdir -p "$T_TMP/bin"
+  cat > "$T_TMP/bin/docker" << 'EOF'
+#!/bin/sh
+case $1 in
+image) printf '%s\n' 9.8.7-utf8 9.8.7 9.8.7-abc ;;
+tag) echo "tag ${2##*:} ${3##*:}" >> "$T_LOG" ;;
+push) echo "push ${2##*:}" >> "$T_LOG" ;;
+esac
+EOF
+  chmod +x "$T_TMP/bin/docker"
+  T_LOG=$T_TMP/log IMAGE_NAME=ghcr.io/o/hagane-cobol IMAGE_VERSION=9.8.7 \
+    PATH="$T_TMP/bin:$PATH" bash -ec "$push" || fail "the push step fails"
+  assert_eq "$(cat "$T_TMP/log")" "push 9.8.7-abc
+push 9.8.7-utf8
+push 9.8.7
+tag 9.8.7-abc latest-abc
+push latest-abc
+tag 9.8.7-utf8 latest-utf8
+push latest-utf8
+tag 9.8.7 latest
+push latest" "the pushed tags"
+  while IFS= read -r tag; do
+    grep -qx "push $tag" "$T_TMP/log" || fail "the playground uses $tag, which a release does not push"
+  done <<< "$(sed -n 's/^FROM .*:\(.*\) AS .*/\1/p' "$REPO_ROOT/.devcontainer/playground/Dockerfile")"
+}
+
 l_unknown_dependency() {
   make_repo
   defs <<< 'add_task a "nonexistent" fake a 0 0'

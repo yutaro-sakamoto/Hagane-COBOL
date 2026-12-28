@@ -75,6 +75,10 @@ export default defineConfig({
         ],
         sidebar: [
           {
+            text: 'Try It',
+            items: [{ text: 'In your browser', link: '/guide/codespaces' }],
+          },
+          {
             text: 'Installation',
             items: [
               { text: 'Linux', link: '/guide/linux' },
@@ -101,6 +105,10 @@ export default defineConfig({
           { text: 'リリース', link: `${repo}/releases` },
         ],
         sidebar: [
+          {
+            text: '試す',
+            items: [{ text: 'ブラウザで試す', link: '/ja/guide/codespaces' }],
+          },
           {
             text: 'インストール',
             items: [

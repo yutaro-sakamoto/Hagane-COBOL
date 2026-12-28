@@ -10,6 +10,9 @@ hero:
   tagline: COBOLプログラムをJavaプログラムに変換し、JVMの上で動かします。
   actions:
     - theme: brand
+      text: ブラウザで試す
+      link: /ja/guide/codespaces
+    - theme: alt
       text: Linux
       link: /ja/guide/linux
     - theme: alt
@@ -24,6 +27,11 @@ hero:
       target: _self
 
 features:
+  - icon: 🌐
+    title: GitHub Codespaces
+    details: GitHubのアカウントがあれば、何もインストールせずにブラウザ上で動かせます。
+    link: /ja/guide/codespaces
+    linkText: ブラウザで試す
   - icon: 🐧
     title: Linux
     details: UbuntuやAlmaLinuxでリリースのソースコードをビルドし、cobjとlibcobj.jarをインストールします。
@@ -39,6 +47,11 @@ features:
     details: GitHub Container Registryのイメージを取得して、すぐに試せます。
     link: /ja/guide/docker
     linkText: Dockerで動かす
+  - icon: 📖
+    title: 使い方
+    details: COBOLプログラムのコンパイルと実行、MavenやGradleからのlibcobjの利用を説明します。
+    link: /ja/guide/usage
+    linkText: ガイドを読む
   - icon: 📚
     title: APIリファレンス
     details: 生成されたJavaプログラムが使うランタイムライブラリlibcobj.jarのJavadocです。

@@ -7,7 +7,9 @@ permissions:
   contents: read
 
 jobs:
-  # The Dockerfile is linted while the dev container is built from it
+  # The Dockerfiles are linted while the dev containers are built from them
+
+  # The dev container to develop Hagane COBOL
   check:
     runs-on: ubuntu-latest
     steps:
@@ -22,9 +24,57 @@ jobs:
           - name: Build and run dev container task
             uses: devcontainers/ci@v0.3
             with:
+              configFile: .devcontainer/devcontainer.json
               runCmd: |
+                set -e
                 ./configure
                 make
                 make install
                 cobj --version
+                # CLASSPATH must find the installed libcobj.jar
+                cd docker/cobol_sample
+                cobj HELLO.cbl
+                java HELLO | grep "HELLO WORLD!"
+                # The tools of ./format, ./check-format and ./test-all
+                clang-format --version
+                cppcheck --version
+                nkf --version
+                initdb --version
+                java -version 2>&1 | grep 'version "21\.'
+                "$TEST_ALL_TEST_JAVA_HOME/bin/java" -version 2>&1 | grep 'version "11\.'
+              push: never
+
+  # The dev containers to try Hagane COBOL in GitHub Codespaces
+  playground:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - charset: sjis
+            config: .devcontainer/playground/devcontainer.json
+          - charset: utf8
+            config: .devcontainer/playground-utf8/devcontainer.json
+    steps:
+      - uses: actions/checkout@v7
+
+      - parallel:
+          - name: Run hadolint
+            uses: hadolint/hadolint-action@v3.5.0
+            with:
+              dockerfile: .devcontainer/playground/Dockerfile
+
+          - name: Run the sample program in the playground
+            uses: devcontainers/ci@v0.3
+            with:
+              configFile: ${{ matrix.config }}
+              # The commands of samples/playground/README.md
+              runCmd: |
+                set -e
+                git --version
+                cd samples/playground/${{ matrix.charset }}
+                cobj HELLO.cbl
+                java HELLO | tee output.txt
+                grep "HELLO WORLD!" output.txt
+                grep "こんにちは、Hagane COBOL!" output.txt
               push: never
