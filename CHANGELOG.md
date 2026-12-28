@@ -10,7 +10,7 @@ Hagane COBOL 3.0.0 introduces machine-readable compiler diagnostics: `cobj` can 
 
 ### Highlight: SARIF diagnostics
 
-CI pipelines, editors and other tools can now read the diagnostics of `cobj` without parsing text. See [Usage](https://haganecobol.org/guide/usage#machine-readable-diagnostics-sarif) for an example.
+CI pipelines, editors and other tools can now read the diagnostics of `cobj` without parsing text. See [Usage](https://haganecobol.org/guide/usage#machine-readable-diagnostics-sarif) for an example. (#131, #133, #137)
 
 - `-fdiagnostics-format=sarif` writes a SARIF document to the standard error instead of the text output.
 - `-fdiagnostics-sarif-file=<file>` writes the document to a file and leaves the output on the standard error as it is.
@@ -33,6 +33,7 @@ Translate and compile your programs again after upgrading. The changes to `RETUR
 ### Added
 
 - libcobj is published to [Maven Central](https://central.sonatype.com/artifact/org.haganecobol/libcobj) as `org.haganecobol:libcobj`, so Maven and Gradle projects can use it without installing Hagane COBOL. (#124)
+- The generated Java is easier to read: options passed to libcobj are written as named constants, such as `CobolFile.COB_ORG_INDEXED`, instead of numbers. (#118, #127)
 
 ### Bug Fixes
 
@@ -47,10 +48,11 @@ Translate and compile your programs again after upgrading. The changes to `RETUR
 
 ### Others
 
-- The Javadoc of libcobj is available in English and Japanese. (#116)
+- The Javadoc of libcobj is available in English and Japanese, and the members that had only a placeholder are documented. (#116, #117, #154)
 - [SECURITY.md](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/SECURITY.md) explains how to report vulnerabilities privately. Thanks to [@LuisCastellanos-dev](https://github.com/LuisCastellanos-dev). (#130)
 - The Visual Studio solution is renamed to `win/hagane-cobol.sln`. (#156)
 - Dependencies of `libcobj` were updated, including sqlite-jdbc 3.55.0.0. (#132, #158, #159)
+- The CI and the tests run faster. (#67)
 
 ## [2.0.0] - 2026-11-21
 
