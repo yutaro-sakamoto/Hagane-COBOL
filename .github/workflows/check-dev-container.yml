@@ -77,4 +77,8 @@ jobs:
                 java HELLO | tee output.txt
                 grep "HELLO WORLD!" output.txt
                 grep "こんにちは、Hagane COBOL!" output.txt
+                # 3: the latest release cannot record traces yet
+                # (docker-image.yml runs the sample with the compiler of this commit)
+                cd ../telemetry
+                ./run.sh || [ $? = 3 ]
               push: never

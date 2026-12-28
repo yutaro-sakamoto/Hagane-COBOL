@@ -1,0 +1,6 @@
+/infra/target/
+/infra/cdk.out/
+/infra/cdk-outputs.json
+/cobol/*.java
+/cobol/*.class
+/cobol/*.jar

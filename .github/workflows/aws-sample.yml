@@ -1,0 +1,27 @@
+name: Check the AWS sample
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  # The checks that the pipeline of samples/aws-ecs-fargate runs, except for
+  # scripts/test.sh: docker-image.yml runs it with the compiler of this commit
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: "21"
+          cache: maven
+
+      - name: Check the scripts, the Dockerfile and the workflows
+        run: samples/aws-ecs-fargate/scripts/lint.sh
+
+      - name: Test and analyze the infrastructure code
+        run: samples/aws-ecs-fargate/scripts/check-infra.sh

@@ -88,7 +88,10 @@ export default defineConfig({
           },
           {
             text: 'Guide',
-            items: [{ text: 'Usage', link: '/guide/usage' }],
+            items: [
+              { text: 'Usage', link: '/guide/usage' },
+              { text: 'Run on AWS', link: '/guide/aws' },
+            ],
           },
         ],
       },
@@ -119,7 +122,10 @@ export default defineConfig({
           },
           {
             text: 'ガイド',
-            items: [{ text: '使い方', link: '/ja/guide/usage' }],
+            items: [
+              { text: '使い方', link: '/ja/guide/usage' },
+              { text: 'AWSで動かす', link: '/ja/guide/aws' },
+            ],
           },
         ],
         outline: { label: '目次' },

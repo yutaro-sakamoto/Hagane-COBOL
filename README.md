@@ -36,6 +36,10 @@ GitHub provides personal accounts with [a monthly quota of free use](<https://do
 [Delete the codespace](https://github.com/codespaces) when you no longer need it, because its storage also counts.
 See [the website](https://haganecobol.org/guide/codespaces) for details.
 
+## Run on AWS
+
+[samples/aws-ecs-fargate](samples/aws-ecs-fargate/README.md) runs a COBOL batch on Amazon ECS and AWS Fargate, with the infrastructure in Java (AWS CDK), a CI/CD pipeline on GitHub Actions, and traces with OpenTelemetry. You can see the traces of the same batch in the browser first: run `samples/playground/telemetry/run.sh` in the codespace. The traces need a version newer than 3.1.0.
+
 ## Renamed from opensource COBOL 4J
 
 Hagane COBOL was formerly developed in this repository as a fork of

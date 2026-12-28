@@ -130,6 +130,10 @@ jobs:
   check-dev-container:
     uses: ./.github/workflows/check-dev-container.yml
 
+  # The CDK app of samples/aws-ecs-fargate (docker-image runs its batch)
+  aws-sample:
+    uses: ./.github/workflows/aws-sample.yml
+
   docker-image:
     needs: gradle-seed
     if: ${{ !cancelled() }}
@@ -163,6 +167,7 @@ jobs:
       - windows-test
       - static-analysis
       - check-dev-container
+      - aws-sample
       - docker-image
     runs-on: ubuntu-latest
     steps:

@@ -34,7 +34,22 @@ java HELLO
 `cobj` translates `HELLO.cbl` into `HELLO.java` and compiles it into `HELLO.class`.
 Open `HELLO.java` to see the generated Java program.
 
-## 3. Write your own programs
+## 3. See a trace of a COBOL batch
+
+`samples/playground/telemetry` runs a small batch of four COBOL programs and records it with [OpenTelemetry](https://opentelemetry.io/).
+It needs a version of Hagane COBOL newer than 3.1.0.
+
+```bash
+cd samples/playground/telemetry # from the top directory of the repository
+./run.sh
+```
+
+Open the link that the script prints last. Jaeger, a trace viewer, shows which program called which, how long each one took, and how many records each file had.
+Then run `./run.sh --missing-file` to see how a failure looks.
+
+The same batch runs on AWS in [Run on AWS](./aws).
+
+## 4. Write your own programs
 
 Edit `HELLO.cbl`, or add your own COBOL files to the same directory, and compile them in the same way.
 You can also upload files by dragging them into the file explorer.

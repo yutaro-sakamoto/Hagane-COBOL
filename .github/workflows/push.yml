@@ -152,6 +152,12 @@ jobs:
     if: needs.open-pull-request.outputs.skip != 'true'
     uses: ./.github/workflows/check-missing-javadoc.yml
 
+  # The CDK app of samples/aws-ecs-fargate (docker-image runs its batch)
+  aws-sample:
+    needs: open-pull-request
+    if: needs.open-pull-request.outputs.skip != 'true'
+    uses: ./.github/workflows/aws-sample.yml
+
   windows-build:
     needs: open-pull-request
     if: needs.open-pull-request.outputs.skip != 'true'
