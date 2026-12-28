@@ -2552,3 +2552,139 @@ Result: 14/14 passed
 ])
 
 AT_CLEANUP
+
+AT_SETUP([CALL ON EXCEPTION with a program that does not exist])
+
+AT_DATA([callee.cbl], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      callee.
+       PROCEDURE        DIVISION.
+           DISPLAY "CALLEE".
+           EXIT PROGRAM.
+])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 PROG-NAME     PIC X(8) VALUE "NOTEXIST".
+       PROCEDURE        DIVISION.
+           CALL "NOTEXIST"
+               ON EXCEPTION DISPLAY "EXCEPTION 1" END-DISPLAY
+           END-CALL.
+           CALL "NOTEXIST"
+               ON OVERFLOW DISPLAY "OVERFLOW" END-DISPLAY
+           END-CALL.
+           CALL PROG-NAME
+               ON EXCEPTION DISPLAY "EXCEPTION 2" END-DISPLAY
+               NOT ON EXCEPTION DISPLAY "NG" END-DISPLAY
+           END-CALL.
+           CALL "callee"
+               ON EXCEPTION DISPLAY "NG" END-DISPLAY
+               NOT ON EXCEPTION DISPLAY "NOT ON EXCEPTION" END-DISPLAY
+           END-CALL.
+           MOVE "callee" TO PROG-NAME.
+           CALL PROG-NAME
+               ON EXCEPTION DISPLAY "NG" END-DISPLAY
+           END-CALL.
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE} prog.cbl])
+AT_CHECK([${COMPILE_MODULE} callee.cbl])
+AT_CHECK([java prog], [0],
+[EXCEPTION 1
+OVERFLOW
+EXCEPTION 2
+CALLEE
+NOT ON EXCEPTION
+CALLEE
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([Programs with the same data names in one source file])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 WK            PIC X(4) VALUE "MAIN".
+       PROCEDURE        DIVISION.
+           CALL "sub" USING WK.
+           DISPLAY "<" WK ">".
+           DISPLAY RETURN-CODE.
+           MOVE 0 TO RETURN-CODE.
+           STOP RUN.
+       END PROGRAM prog.
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      sub.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 WK            PIC X(6) VALUE "SUBWK".
+       LINKAGE          SECTION.
+       01 ARG           PIC X(4).
+       PROCEDURE        DIVISION USING ARG.
+           DISPLAY "<" WK ">".
+           MOVE "SUB" TO ARG.
+           MOVE 3 TO RETURN-CODE.
+           EXIT PROGRAM.
+       END PROGRAM sub.
+])
+
+AT_CHECK([${COMPILE} prog.cbl])
+AT_CHECK([java prog], [0],
+[<SUBWK >
+<SUB >
++000000003
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([Contained program with the same data names])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 WK            PIC X(5) VALUE "OUTER".
+       01 EXT           PIC X(5) EXTERNAL.
+       PROCEDURE        DIVISION.
+           MOVE "EXT-1" TO EXT.
+           CALL "inner".
+           DISPLAY "<" WK ">".
+           DISPLAY "<" EXT ">".
+           DISPLAY RETURN-CODE.
+           MOVE 0 TO RETURN-CODE.
+           STOP RUN.
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      inner.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 WK            PIC X(7) VALUE "INNERWK".
+       01 EXT           PIC X(5) EXTERNAL.
+       PROCEDURE        DIVISION.
+           DISPLAY "<" WK ">".
+           DISPLAY "<" EXT ">".
+           MOVE "EXT-2" TO EXT.
+           MOVE 7 TO RETURN-CODE.
+           EXIT PROGRAM.
+       END PROGRAM inner.
+       END PROGRAM prog.
+])
+
+AT_CHECK([${COMPILE} prog.cbl])
+AT_CHECK([java prog], [0],
+[<INNERWK>
+<EXT-1>
+<OUTER>
+<EXT-2>
++000000007
+])
+
+AT_CLEANUP

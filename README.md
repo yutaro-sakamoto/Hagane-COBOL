@@ -319,10 +319,10 @@ The result of NIST COBOL85 main test suites:
 ------ Directory Information -------   --- Total Tests Information ---
 Module Programs Executed Error Crash   Pass Fail Deleted Inspect Total
 ------ -------- -------- ----- -----  ----- ---- ------- ------- -----
-NC           90       90     0     0   4352    0       6      11  4369   COBOL nucleus tests
+NC           92       92     0     0   4363    0       6      11  4380   COBOL nucleus tests
 SM           15       15     0     0    290    0       3       1   294   COPY sentence tests
-IC           13       13     0     0     97    0       0       0    97   CALL sentence tests
-SQ           81       81     0     0    512    0       6      81   599   Sequential file I-O tests
+IC           21       21     0     0    240    0       4       0   244   CALL sentence tests
+SQ           82       82     0     0    512    0       6      89   607   Sequential file I-O tests
 IX           39       39     0     0    507    0       1       0   508   Indexed file I-O tests
 ST           39       39     0     0    278    0       0       0   278   SORT sentence tests
 SG            5        5     0     0    193    0       0       0   193   Segment tests
@@ -330,8 +330,10 @@ OB            5        5     0     0     16    0       0       0    16   Obsolet
 IF           42       42     0     0    732    0       0       0   732   Intrinsic Function tests
 RL           32       32     0     0   1827    0       5       0  1832   Relative file I-O tests
 ------ -------- -------- ----- -----  ----- ---- ------- ------- -----
-Total       361      361     0     0   8804    0      21      93  8918
+Total       372      372     0     0   8958    0      25     101  9084
 ```
+
+The programs that are skipped by the test driver, and the reasons, are listed in [tests/cobol85/README.md](tests/cobol85/README.md#skipped-programs).
 
 The result of nist cobol85 extra test suites:
 

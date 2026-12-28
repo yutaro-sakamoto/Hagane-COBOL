@@ -39,19 +39,59 @@ MINGW* | MSYS* | CYGWIN*) classpath_sep=';' ;;
 *) classpath_sep=':' ;;
 esac
 
+# Programs that are not compiled nor executed.  The reason for each of
+# them is described in README.md ("Skipped Programs").
 is_skipped() {
     case "$1" in
-    SQ207M | SG102A | SG103A | SG201A | SG202A | SG203A | \
-        OBNC1M | OBNC2M | NC127A | NC219A | \
-        IC222A | IC223A | IC224A | IC225A | IC226A | IC227A | IC228A | \
-        IC233A | IC234A | IC235A | IC237A | IC401M)
+    # The ALTER statement is not supported.
+    SG102A | SG103A | SG201A | SG202A | SG203A | OBNC2M)
         return 0
         ;;
+    # The ALTER statement and STOP with a figurative constant are not
+    # supported, and STOP literal waits for an operator response.
+    OBNC1M)
+        return 0
+        ;;
+    # GLOBAL data items, files and USE GLOBAL declaratives are not shared
+    # between a containing program and its contained programs.
+    IC228A | IC233A | IC234A)
+        return 0
+        ;;
+    # Level 3 and 4 programs (??3nnM, ??4nnM) test the FIPS flagger, which
+    # Hagane COBOL does not have.  Their results are compiler messages,
+    # not pass/fail counts.
     ??[34]0*)
         return 0
         ;;
     esac
     return 1
+}
+
+# Print the name of the main class of the program $1.  The class is named
+# after the PROGRAM-ID, which may differ in case from the file name
+# (NC127A.CBL has "PROGRAM-ID. nc127A.").
+main_class() {
+    # Compare with the real file names returned by the glob, because a
+    # test such as [ -f NC127A.jar ] also matches nc127A.jar on a
+    # case-insensitive file system (Windows).
+    upper=$(echo "$1" | tr '[:lower:]' '[:upper:]')
+    found="$1"
+    for jar in ./*.jar; do
+        name=${jar#./}
+        name=${name%.jar}
+        if [ "$name" = "$1" ]; then
+            echo "$name"
+            return
+        fi
+        case "$name" in
+        *[a-z]*)
+            if [ "$(echo "$name" | tr '[:lower:]' '[:upper:]')" = "$upper" ]; then
+                found="$name"
+            fi
+            ;;
+        esac
+    done
+    echo "$found"
 }
 
 num_progs=0
@@ -153,13 +193,14 @@ for source in $sources; do
         ;;
     esac
 
+    main=$(main_class "$exe")
     if [ -f "$exe.DAT" ]; then
-        echo "java -cp \"\$CLASSPATH$classpath_sep./*\" $exe < $exe.DAT"
-        java -cp "$CLASSPATH$classpath_sep./*" "$exe" <"$exe.DAT" >"$exe.out"
+        echo "java -cp \"\$CLASSPATH$classpath_sep./*\" $main < $exe.DAT"
+        java -cp "$CLASSPATH$classpath_sep./*" "$main" <"$exe.DAT" >"$exe.out"
         exec_result=$?
     else
-        echo "java -cp \"\$CLASSPATH$classpath_sep./*\" $exe"
-        java -cp "$CLASSPATH$classpath_sep./*" "$exe" >"$exe.out"
+        echo "java -cp \"\$CLASSPATH$classpath_sep./*\" $main"
+        java -cp "$CLASSPATH$classpath_sep./*" "$main" >"$exe.out"
         exec_result=$?
     fi
 
