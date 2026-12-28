@@ -23,5 +23,5 @@ package org.haganecobol.libcobj;
 public class Const {
 
     /** libcobjのバージョン番号。{@code cobj-idx -v}などで表示する。 */
-    public static final String version = "2.0.0";
+    public static final String version = "3.0.0";
 }

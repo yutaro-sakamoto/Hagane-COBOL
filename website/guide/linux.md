@@ -32,18 +32,18 @@ Download the source code of the [latest release](https://github.com/yutaro-sakam
 ::: code-group
 
 ```bash [Shift_JIS source code (default)]
-curl -L -o hagane-cobol-v2.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v2.0.0.tar.gz
-tar zxvf hagane-cobol-v2.0.0.tar.gz
-cd Hagane-COBOL-2.0.0
+curl -L -o hagane-cobol-v3.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.0.0.tar.gz
+tar zxvf hagane-cobol-v3.0.0.tar.gz
+cd Hagane-COBOL-3.0.0
 ./configure --prefix=/usr/
 make
 sudo make install
 ```
 
 ```bash [UTF-8 source code]
-curl -L -o hagane-cobol-v2.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v2.0.0.tar.gz
-tar zxvf hagane-cobol-v2.0.0.tar.gz
-cd Hagane-COBOL-2.0.0
+curl -L -o hagane-cobol-v3.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.0.0.tar.gz
+tar zxvf hagane-cobol-v3.0.0.tar.gz
+cd Hagane-COBOL-3.0.0
 ./configure --prefix=/usr/ --enable-utf8
 touch cobj/*.m4
 make
@@ -59,6 +59,8 @@ Add `libcobj.jar` to the `CLASSPATH` environment variable, for example in `~/.ba
 ```bash
 export CLASSPATH="$CLASSPATH:/usr/lib/hagane-cobol/libcobj.jar"
 ```
+
+When upgrading from 2.0.0, translate and compile your COBOL programs again.
 
 ::: warning Upgrading from 1.0.0
 Hagane COBOL 1.0.0 installed `libcobj.jar` as `/usr/lib/opensourcecobol4j/libcobj.jar`.

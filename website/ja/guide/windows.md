@@ -56,6 +56,8 @@ Debug構成でビルドした場合は、`win/make-install.ps1`の`\x64\Release\
 1. `C:\hagane-cobol\bin`を環境変数`PATH`に追加します。
 2. 環境変数`CLASSPATH`を`.;C:\hagane-cobol\lib\libcobj.jar`にします。カレントディレクトリのプログラムを実行するため、先頭の`.`が必要です。
 
+2.0.0から移行する場合は、COBOLプログラムの変換とコンパイルをやり直してください。
+
 ::: warning 1.0.0からの移行
 Hagane COBOL 1.0.0のインストール先は`C:\opensourcecobol4j`でした。`PATH`と`CLASSPATH`のこのディレクトリを
 `C:\hagane-cobol`に置き換え、COBOLプログラムの変換とコンパイルをやり直してください。

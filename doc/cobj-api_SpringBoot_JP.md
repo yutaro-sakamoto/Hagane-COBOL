@@ -75,7 +75,7 @@
     info_sample.jsonには、"LINKAGE SECTION"で定義された変数と、その型名が記述される。
     ```
     {
-      "hagane_cobol_version": "2.0.0",
+      "hagane_cobol_version": "3.0.0",
       "program_id": "sample",
       "procedure_division_using_parameters": [
         {
@@ -175,7 +175,7 @@ pom.xmlに以下の依存関係を追加する。
     <dependency>
         	<groupId>libcobj</groupId>
 			<artifactId>libcobj</artifactId>
-			<version>2.0.0(cobjのバージョン)</version>
+			<version>3.0.0(cobjのバージョン)</version>
         	<scope>system</scope>
         	<systemPath>${basedir}/lib/libcobj.jar</systemPath>
     	</dependency>

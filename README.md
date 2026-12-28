@@ -24,12 +24,21 @@ and the repository has moved from `yutaro-sakamoto/opensourcecobol4j` to
 [yutaro-sakamoto/Hagane-COBOL](https://github.com/yutaro-sakamoto/Hagane-COBOL).
 
 * Version numbers restart at 1.0.0. Hagane COBOL 1.0.0 is based on opensource COBOL 4J 2.1.0.
-  See [ReleaseNote.md](./ReleaseNote.md) for the changes from opensource COBOL 4J 2.1.0.
+  See [CHANGELOG.md](./CHANGELOG.md#100---2026-10-01) for the changes from opensource COBOL 4J 2.1.0.
 * In 1.0.0, the command names (`cobj`, `cobj-idx`, `cobj-api`), the runtime library `libcobj.jar`,
   the Java package `jp.osscons.opensourcecobol.libcobj`, and the install paths
   (`/usr/lib/opensourcecobol4j/libcobj.jar` and `C:\opensourcecobol4j`) were unchanged.
 * Docker images are now published to GitHub Container Registry (`ghcr.io/yutaro-sakamoto/hagane-cobol`)
   instead of Docker Hub.
+
+### Changes in 3.0.0
+
+* `cobj` can report errors and warnings in the SARIF format. See [Machine-readable diagnostics](#machine-readable-diagnostics-sarif).
+* Java 11 or later is required.
+* The exit code of programs that end without `STOP RUN`, the result of `ADD` and `SUBTRACT` on overflow, and the output of
+  numeric-edited items with `$`, `+` or `-` have changed. Check the programs and jobs that depend on them, and translate your programs again.
+
+See [CHANGELOG.md](./CHANGELOG.md) for details.
 
 ### Changes in 2.0.0
 
@@ -95,9 +104,9 @@ dnf install -y java-21-openjdk-devel gcc make bison flex automake autoconf diffu
 
 ### Install Hagane COBOL
 ```
-curl -L -o hagane-cobol-v2.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v2.0.0.tar.gz
-tar zxvf hagane-cobol-v2.0.0.tar.gz
-cd Hagane-COBOL-2.0.0
+curl -L -o hagane-cobol-v3.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.0.0.tar.gz
+tar zxvf hagane-cobol-v3.0.0.tar.gz
+cd Hagane-COBOL-3.0.0
 ./configure --prefix=/usr/
 make
 sudo make install
@@ -106,9 +115,9 @@ sudo make install
 In order to install a compiler for UTF-8 encoded COBOL source code, run the following commands.
 
 ```
-curl -L -o hagane-cobol-v2.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v2.0.0.tar.gz
-tar zxvf hagane-cobol-v2.0.0.tar.gz
-cd Hagane-COBOL-2.0.0
+curl -L -o hagane-cobol-v3.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.0.0.tar.gz
+tar zxvf hagane-cobol-v3.0.0.tar.gz
+cd Hagane-COBOL-3.0.0
 ./configure --prefix=/usr/ --enable-utf8
 touch cobj/*.m4
 make
@@ -180,11 +189,11 @@ After the build is completed, "cobj.exe" will be created in `win/x64/Debug` or `
 The docker container for Hagane COBOL is available on GitHub Container Registry.
 
 ```bash
-docker pull ghcr.io/yutaro-sakamoto/hagane-cobol:2.0.0
-docker run -it --rm ghcr.io/yutaro-sakamoto/hagane-cobol:2.0.0
+docker pull ghcr.io/yutaro-sakamoto/hagane-cobol:3.0.0
+docker run -it --rm ghcr.io/yutaro-sakamoto/hagane-cobol:3.0.0
 ```
 
-The image `ghcr.io/yutaro-sakamoto/hagane-cobol:2.0.0-utf8` contains the compiler for UTF-8 encoded COBOL source code.
+The image `ghcr.io/yutaro-sakamoto/hagane-cobol:3.0.0-utf8` contains the compiler for UTF-8 encoded COBOL source code.
 
 Execute the following commands in order to run the "Hello World" COBOL program.
 
@@ -214,7 +223,7 @@ Maven (`pom.xml`):
 <dependency>
   <groupId>org.haganecobol</groupId>
   <artifactId>libcobj</artifactId>
-  <version>2.0.0</version>
+  <version>3.0.0</version>
 </dependency>
 ```
 
@@ -222,12 +231,12 @@ Gradle (`build.gradle.kts`):
 
 ```kotlin
 dependencies {
-    implementation("org.haganecobol:libcobj:2.0.0")
+    implementation("org.haganecobol:libcobj:3.0.0")
 }
 ```
 
 Use the same version of libcobj as the `cobj` that translated your COBOL programs.
-Only the releases made after publishing to Maven Central was introduced are available there;
+Version 3.0.0 and later are available there;
 see [the list of versions](https://central.sonatype.com/artifact/org.haganecobol/libcobj/versions).
 Unlike the `libcobj.jar` installed by `make install` or attached to the GitHub releases, which bundles the libraries it depends on,
 the artifact on Maven Central contains only libcobj itself. Maven and Gradle download its dependencies (such as the PostgreSQL JDBC driver and SQLite JDBC) automatically.
@@ -259,6 +268,21 @@ java [PROGRAM-ID]
 > cobj file2.cbl
 > cobj file3.cbl
 > ```
+
+### Machine-readable diagnostics (SARIF)
+
+`cobj` can report errors and warnings in the [SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) format,
+which CI pipelines, editors and other tools can read without parsing text.
+
+```bash
+# Write SARIF to the standard error instead of text
+cobj -fdiagnostics-format=sarif PAYROLL.cbl
+
+# Keep the text output and also write SARIF to a file
+cobj -fdiagnostics-sarif-file=PAYROLL.sarif PAYROLL.cbl
+```
+
+Each kind of diagnostic has a stable ID, such as `HGC4001`. See [Usage](https://haganecobol.org/guide/usage#machine-readable-diagnostics-sarif) on the website for an example of the output.
 
 ## Embedded SQL (ESQL)
 
