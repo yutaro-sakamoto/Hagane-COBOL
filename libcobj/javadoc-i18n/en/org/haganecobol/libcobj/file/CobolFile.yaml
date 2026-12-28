@@ -499,6 +499,27 @@
     Value of the environment variable {@code COB_LS_FIXED}. If not null, records are written to line
     sequential files without removing trailing spaces.
 - ja: |-
+    {@link #cob_varseq_format}の値: 2バイトのビッグエンディアンのレコード長とNUL文字2つ。
+  en: |-
+    Value of {@link #cob_varseq_format}: a 2-byte big-endian record length followed by two NUL characters.
+- ja: |-
+    {@link #cob_varseq_format}の値: 4バイトのビッグエンディアンのレコード長（デフォルト）。
+  en: |-
+    Value of {@link #cob_varseq_format}: a 4-byte big-endian record length (the default).
+- ja: |-
+    {@link #cob_varseq_format}の値: 実行環境のバイトオーダーの4バイトのレコード長。
+  en: |-
+    Value of {@link #cob_varseq_format}: a 4-byte record length in the native byte order of the machine.
+- ja: |-
+    {@link #cob_varseq_format}の値: 2バイトのビッグエンディアンのレコード長。
+  en: |-
+    Value of {@link #cob_varseq_format}: a 2-byte big-endian record length.
+- ja: |-
+    環境変数{@code COB_VARSEQ_FORMAT}による設定。可変長レコードの順編成ファイルで、各レコードの前に置くレコード長の形式を表す。
+  en: |-
+    Setting given by the environment variable {@code COB_VARSEQ_FORMAT}. It is the form of the record
+    length placed before each record in sequential files of variable-length records.
+- ja: |-
     ファイル名の対応付けで、ファイル名に対応する環境変数を探すときに付ける接頭辞。
   en: |-
     Prefixes added to a file name when looking up the environment variable for it in file name
@@ -1226,10 +1247,19 @@
   en: |-
     the value of {@link #cob_do_sync}
 - ja: |-
-    ファイル入出力に関する環境変数（{@code COB_SYNC}、{@code COB_FILE_PATH}、{@code COB_LS_NULLS}、{@code COB_LS_FIXED}）を読み込んで設定を初期化する。
+    ファイル入出力に関する環境変数（{@code COB_SYNC}、{@code COB_FILE_PATH}、{@code COB_LS_NULLS}、{@code COB_LS_FIXED}、{@code COB_VARSEQ_FORMAT}）を読み込んで設定を初期化する。
   en: |-
     Reads the environment variables related to file I/O ({@code COB_SYNC}, {@code COB_FILE_PATH},
-    {@code COB_LS_NULLS}, {@code COB_LS_FIXED}) and initializes the settings.
+    {@code COB_LS_NULLS}, {@code COB_LS_FIXED}, {@code COB_VARSEQ_FORMAT}) and initializes the settings.
+- ja: |-
+    環境変数{@code COB_VARSEQ_FORMAT}を読み取る。{@code 0}から{@code 3}の整数でなければ、警告を出力してデフォルト値を使う。
+  en: |-
+    Reads the environment variable {@code COB_VARSEQ_FORMAT}. If it is not an integer from {@code 0} to
+    {@code 3}, prints a warning and uses the default.
+- ja: |-
+    レコード長の形式（{@code VARSEQ_FORMAT_*}）
+  en: |-
+    the form of the record length ({@code VARSEQ_FORMAT_*})
 - ja: |-
     直近に入出力を行ったファイルのファイル状態に対応するエラーメッセージを、ファイル名とともに標準エラー出力に出力する。{@code FILE STATUS}句の無いファイルで入出力エラーが発生したときに、生成されたコードが呼び出す。
   en: |-

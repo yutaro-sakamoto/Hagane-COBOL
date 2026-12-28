@@ -20,7 +20,10 @@ package org.haganecobol.libcobj.file;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.StandardOpenOption;
 import org.haganecobol.libcobj.common.CobolUtil;
 import org.haganecobol.libcobj.data.AbstractCobolField;
@@ -85,6 +88,72 @@ class CobolSequentialFileTest extends FileStatementTestBase {
         assertEquals("00", readNext(file));
         assertEquals(6, size.getInt());
         assertEquals("DEFGHI", get(file.record));
+        assertEquals("10", readNext(file));
+        close(file);
+    }
+
+    /** The header of the record length in the format of COB_VARSEQ_FORMAT, one char per byte. */
+    private static String header(int format, int length) {
+        ByteBuffer buffer = ByteBuffer.allocate(format == 3 ? 2 : 4);
+        if (format == 0 || format == 3) {
+            buffer.putShort((short) length);
+        } else {
+            buffer.order(format == 2 ? ByteOrder.nativeOrder() : ByteOrder.BIG_ENDIAN);
+            buffer.putInt(length);
+        }
+        return new String(buffer.array(), StandardCharsets.ISO_8859_1);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0,0", "0,10", "1,0", "1,10", "2,0", "2,10", "3,0", "3,10"})
+    void theLengthHeaderFollowsTheFormatSetting(int format, int bufferedRecords) throws Exception {
+        setBuffers(bufferedRecords);
+        CobolFile.cob_varseq_format = format;
+        AbstractCobolField size = num(3, 0);
+        CobolFile file = spec("v").varying(1, 300, size).build();
+        String longRecord = "X".repeat(258);
+        open(file, CobolFile.COB_OPEN_OUTPUT);
+        size.setInt(3);
+        assertEquals("00", write(file, "ABC", 0));
+        size.setInt(258);
+        assertEquals("00", write(file, longRecord, 0));
+        close(file);
+        assertEquals(header(format, 3) + "ABC" + header(format, 258) + longRecord, content("v"));
+
+        open(file, CobolFile.COB_OPEN_I_O);
+        assertEquals("00", readNext(file));
+        assertEquals(3, size.getInt());
+        set(file.record, "xyz");
+        file.rewrite(file.record, 0, status);
+        assertStatus("00", file);
+        assertEquals("00", readNext(file));
+        assertEquals(258, size.getInt());
+        assertEquals(longRecord, get(file.record));
+        assertEquals("10", readNext(file));
+        close(file);
+        assertEquals(header(format, 3) + "xyz" + header(format, 258) + longRecord, content("v"));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0,44", "1,00", "2,00", "3,44"})
+    void aLengthThatDoesNotFitInTwoBytesIsRejected(int format, String expected) throws Exception {
+        CobolFile.cob_varseq_format = format;
+        AbstractCobolField size = num(5, 0);
+        CobolFile file = spec("v").varying(1, 70000, size).build();
+        open(file, CobolFile.COB_OPEN_OUTPUT);
+        size.setInt(65536);
+        assertEquals(expected, write(file, "A", 0));
+        size.setInt(65535);
+        assertEquals("00", write(file, "B", 0));
+        close(file);
+
+        open(file, CobolFile.COB_OPEN_INPUT);
+        if ("00".equals(expected)) {
+            assertEquals("00", readNext(file));
+            assertEquals(65536, size.getInt());
+        }
+        assertEquals("00", readNext(file));
+        assertEquals(65535, size.getInt());
         assertEquals("10", readNext(file));
         close(file);
     }
