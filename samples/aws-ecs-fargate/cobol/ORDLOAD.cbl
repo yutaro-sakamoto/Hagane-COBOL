@@ -1,6 +1,6 @@
       *****************************************************************
-      * ORDLOAD: checks the orders and loads them into the order
-      * master, an indexed file. Rejected orders go to REJECTS.
+      * ORDLOAD: checks the orders and inserts them into the table
+      * orders. Rejected orders go to the file REJECTS.
       *****************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ORDLOAD.
@@ -9,10 +9,6 @@
        FILE-CONTROL.
            SELECT ORDERS ASSIGN TO "ORDERS"
                ORGANIZATION IS LINE SEQUENTIAL.
-           SELECT ORDMAST ASSIGN TO "ORDMAST"
-               ORGANIZATION IS INDEXED
-               ACCESS MODE IS RANDOM
-               RECORD KEY IS OM-KEY.
            SELECT REJECTS ASSIGN TO "REJECTS"
                ORGANIZATION IS LINE SEQUENTIAL.
        DATA DIVISION.
@@ -20,25 +16,35 @@
        FD ORDERS.
        01 ORDER-REC.
            COPY "ORDERREC.cpy".
-       FD ORDMAST.
-       01 ORDER-MASTER-REC.
-           COPY "ORDERMST.cpy".
        FD REJECTS.
        01 REJECT-REC.
            03 RJ-ORDER           PIC X(32).
            03 FILLER             PIC X.
            03 RJ-REASON          PIC X(20).
        WORKING-STORAGE SECTION.
+           EXEC SQL INCLUDE SQLCA END-EXEC.
        01 WS-EOF                 PIC X VALUE "N".
        01 WS-REASON              PIC X(20).
+       01 WS-ORDER.
+           COPY "ORDERREC.cpy" REPLACING LEADING ==OR-== BY ==WS-==.
        LINKAGE SECTION.
        01 JOB-TOTAL.
            COPY "JOBTOTAL.cpy".
        PROCEDURE DIVISION USING JOB-TOTAL.
        MAIN-PROC.
            OPEN INPUT ORDERS.
-           OPEN OUTPUT ORDMAST.
            OPEN OUTPUT REJECTS.
+      *    Two runs at the same time must wait for each other
+           EXEC SQL
+               LOCK TABLE orders IN SHARE ROW EXCLUSIVE MODE
+           END-EXEC.
+           PERFORM CHECK-SQL.
+      *    The batch may run again for the same day
+           EXEC SQL
+               DELETE FROM orders
+                WHERE order_date = CAST(:JT-ORDER-DATE AS DATE)
+           END-EXEC.
+           PERFORM CHECK-SQL.
            PERFORM UNTIL WS-EOF = "Y"
                READ ORDERS
                    AT END
@@ -47,21 +53,13 @@
                        PERFORM LOAD-ORDER
                END-READ
            END-PERFORM.
-           CLOSE ORDERS ORDMAST REJECTS.
+           CLOSE ORDERS REJECTS.
            GOBACK.
        LOAD-ORDER.
-           CALL "ORDCHECK" USING ORDER-REC WS-REASON.
+           MOVE ORDER-REC TO WS-ORDER.
+           CALL "ORDCHECK" USING WS-ORDER WS-REASON.
            IF WS-REASON = SPACES
-               MOVE OR-STORE TO OM-STORE
-               MOVE OR-ORDER-ID TO OM-ORDER-ID
-               MOVE OR-ITEM TO OM-ITEM
-               MOVE OR-QUANTITY TO OM-QUANTITY
-               MOVE OR-PRICE TO OM-PRICE
-               MULTIPLY OR-QUANTITY BY OR-PRICE GIVING OM-AMOUNT
-               WRITE ORDER-MASTER-REC
-                   INVALID KEY
-                       MOVE "DUPLICATE ORDER" TO WS-REASON
-               END-WRITE
+               PERFORM INSERT-ORDER
            END-IF.
            IF WS-REASON = SPACES
                ADD 1 TO JT-VALID
@@ -72,3 +70,19 @@
                MOVE WS-REASON TO RJ-REASON
                WRITE REJECT-REC
            END-IF.
+      * PostgreSQL ends the transaction at an error, unlike Db2. So a
+      * duplicate is not caught as an error: ON CONFLICT skips the row,
+      * and SQLERRD(3), the number of inserted rows, is 0.
+       INSERT-ORDER.
+           EXEC SQL
+               INSERT INTO orders (order_date, order_id, store_code,
+                                   item_code, quantity, price)
+               VALUES (CAST(:JT-ORDER-DATE AS DATE), :WS-ORDER-ID,
+                       :WS-STORE, :WS-ITEM, :WS-QUANTITY, :WS-PRICE)
+               ON CONFLICT DO NOTHING
+           END-EXEC.
+           PERFORM CHECK-SQL.
+           IF SQLERRD(3) = 0
+               MOVE "DUPLICATE ORDER" TO WS-REASON
+           END-IF.
+           COPY "CHECKSQL.cpy".

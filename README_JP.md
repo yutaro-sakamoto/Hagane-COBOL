@@ -38,7 +38,7 @@ GitHubの個人アカウントには[毎月の無料枠](<https://docs.github.co
 
 ## AWSで動かす
 
-[samples/aws-ecs-fargate](samples/aws-ecs-fargate/README_JP.md)は、COBOLのバッチをAmazon ECSとAWS Fargateで動かすサンプルです。Javaで書いたインフラ(AWS CDK)、GitHub ActionsのCI/CDパイプライン、OpenTelemetryによるトレースが揃っています。同じバッチのトレースは、codespaceで`samples/playground/telemetry/run.sh`を実行すれば、先にブラウザで確認できます。トレースには3.1.0より新しいバージョンが必要です。
+[samples/aws-ecs-fargate](samples/aws-ecs-fargate/README_JP.md)は、埋め込みSQLを使うCOBOLのバッチをAmazon ECS、AWS Fargate、Aurora PostgreSQLで動かすサンプルです。Javaで書いたインフラ(AWS CDK)、GitHub ActionsのCI/CDパイプライン、OpenTelemetryによるトレースが揃っています。同じバッチのトレースは、codespaceで`samples/playground/telemetry/run.sh`を実行すれば、先にブラウザで確認できます。トレースには3.1.0より新しいバージョンが必要です。
 
 ## opensource COBOL 4JからHagane COBOLへの名称変更
 

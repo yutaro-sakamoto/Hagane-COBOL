@@ -1,7 +1,8 @@
 #!/bin/bash
 # Runs the deployed batch once on AWS with data/orders.txt, waits for it and
 # compares its output with tests/expected/. It uses the prefix smoke-test/ of
-# the bucket, so it does not touch the files of the nightly run.
+# the bucket and the order date 2000-01-01, so it does not touch the files and the
+# orders of the nightly runs.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -15,7 +16,7 @@ state_machine="$(output StateMachineArn)"
 run="smoke-test/$(date -u +%Y%m%dT%H%M%SZ)"
 aws s3 cp --only-show-errors data/orders.txt "s3://$bucket/$run/orders.txt"
 execution="$(aws stepfunctions start-execution --state-machine-arn "$state_machine" \
-  --input "{\"input\":\"s3://$bucket/$run/orders.txt\",\"output\":\"s3://$bucket/$run/output\"}" \
+  --input "{\"orderDate\":\"2000-01-01\",\"input\":\"s3://$bucket/$run/orders.txt\",\"output\":\"s3://$bucket/$run/output\"}" \
   --query executionArn --output text)"
 echo "Started $execution"
 

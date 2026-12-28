@@ -10,6 +10,7 @@ import software.amazon.awscdk.Acknowledgment;
 import software.amazon.awscdk.Duration;
 import software.amazon.awscdk.RemovalPolicy;
 import software.amazon.awscdk.Validations;
+import software.amazon.awscdk.services.ec2.SecurityGroup;
 import software.amazon.awscdk.services.ec2.SubnetSelection;
 import software.amazon.awscdk.services.ec2.SubnetType;
 import software.amazon.awscdk.services.ec2.Vpc;
@@ -44,7 +45,7 @@ import software.constructs.Construct;
 
 /**
  * A COBOL program that runs as a job: a state machine that starts an ECS task on Fargate. The input
- * of the state machine names the input file and the output directory of the job.
+ * of the state machine names the order date, the input file and the output directory of the job.
  */
 public final class BatchJob extends Construct {
     private static final String COLLECTOR_IMAGE =
@@ -60,11 +61,12 @@ public final class BatchJob extends Construct {
      * @param id the ID of this construct
      * @param vpc the network, which must have public subnets
      * @param data the bucket that the job reads and writes
+     * @param database the database that the job uses
      */
-    public BatchJob(Construct scope, String id, Vpc vpc, Bucket data) {
+    public BatchJob(Construct scope, String id, Vpc vpc, Bucket data, BatchDatabase database) {
         super(scope, id);
         log = logGroup("Log");
-        FargateTaskDefinition task = taskDefinition(log);
+        FargateTaskDefinition task = taskDefinition(log, database);
         // Only what the job does: not grantReadWrite(), which also allows deleting
         task.addToTaskRolePolicy(
                 PolicyStatement.Builder.create()
@@ -82,11 +84,19 @@ public final class BatchJob extends Construct {
                                         data.arnForObjects("output/*"),
                                         data.arnForObjects("smoke-test/*")))
                         .build());
-        stateMachine = stateMachine(vpc, task);
+        SecurityGroup group =
+                SecurityGroup.Builder.create(this, "TaskSecurityGroup")
+                        .vpc(vpc)
+                        .description("The tasks of the job: no inbound access")
+                        .build();
+        database.allowFrom(group);
+        stateMachine = stateMachine(vpc, group, task);
 
         // The rules of cdk-nag that do not fit, each with the reason
         acknowledge(
-                task, "AwsSolutions-ECS2", "The environment variables are settings, not secrets.");
+                task,
+                "AwsSolutions-ECS2",
+                "The environment variables are settings. The password is a secret.");
         acknowledge(
                 task,
                 "AwsSolutions-IAM5",
@@ -98,7 +108,8 @@ public final class BatchJob extends Construct {
                 "X-Ray and the delivery of logs accept no resource other than *.");
     }
 
-    private static void acknowledge(Construct construct, String rule, String reason) {
+    /** Accepts that a construct breaks a rule of cdk-nag. */
+    static void acknowledge(Construct construct, String rule, String reason) {
         Validations.of(construct)
                 .acknowledge(Acknowledgment.builder().id(rule).reason(reason).build());
     }
@@ -119,7 +130,7 @@ public final class BatchJob extends Construct {
                 .build();
     }
 
-    private FargateTaskDefinition taskDefinition(LogGroup jobLog) {
+    private FargateTaskDefinition taskDefinition(LogGroup jobLog, BatchDatabase database) {
         FargateTaskDefinition task =
                 FargateTaskDefinition.Builder.create(this, "Task")
                         .cpu(512)
@@ -164,8 +175,11 @@ public final class BatchJob extends Construct {
                                                         "http://localhost:4318",
                                                 "OTEL_METRICS_EXPORTER", "none",
                                                 "OTEL_LOGS_EXPORTER", "none",
-                                                // Without the SQL that INDEXED files use inside
-                                                "OTEL_INSTRUMENTATION_JDBC_ENABLED", "false"))
+                                                "OCDB_DB_NAME", database.getAddress()))
+                                .secrets(
+                                        Map.of(
+                                                "OCDB_DB_USER", database.getSecret("username"),
+                                                "OCDB_DB_PASS", database.getSecret("password")))
                                 .logging(logs(jobLog, "job"))
                                 .build());
         job.addContainerDependencies(
@@ -190,7 +204,7 @@ public final class BatchJob extends Construct {
     }
 
     /** One step per job step; add more steps here to build a longer job. */
-    private StateMachine stateMachine(Vpc vpc, FargateTaskDefinition task) {
+    private StateMachine stateMachine(Vpc vpc, SecurityGroup group, FargateTaskDefinition task) {
         Cluster cluster =
                 Cluster.Builder.create(this, "Cluster")
                         .vpc(vpc)
@@ -204,6 +218,7 @@ public final class BatchJob extends Construct {
                         .taskDefinition(task)
                         .launchTarget(new EcsFargateLaunchTarget())
                         .assignPublicIp(true)
+                        .securityGroups(List.of(group))
                         .subnets(SubnetSelection.builder().subnetType(SubnetType.PUBLIC).build())
                         .containerOverrides(
                                 List.of(
@@ -211,6 +226,9 @@ public final class BatchJob extends Construct {
                                                 .containerDefinition(task.findContainer("job"))
                                                 .environment(
                                                         List.of(
+                                                                fromInput(
+                                                                        "ORDER_DATE",
+                                                                        "$.orderDate"),
                                                                 fromInput("INPUT_FILE", "$.input"),
                                                                 fromInput(
                                                                         "OUTPUT_DIR", "$.output")))

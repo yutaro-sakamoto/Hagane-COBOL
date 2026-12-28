@@ -170,7 +170,7 @@ ClaudeがIssueやPull Requestを作成・更新するときは、以下に従う
   - public/brand/ - ロゴとアイコン(favicon、README・ナビゲーションバーのロゴ、SNS用画像)。画像はCC BY 4.0で、ファイル一覧・配色・利用ガイドラインは同ディレクトリのREADME.md。`public/`以下はページとしてビルドせずそのまま配信する(`srcExclude`)
   - .vitepress/theme/ - デフォルトテーマにCSS(`custom.css`)を足したカスタムテーマ
 - .devcontainer/ - 開発用のDev Container(パッケージは`ci/images/`の`install-deps.sh`を使う)。`playground/`(Shift_JIS版)と`playground-utf8/`(UTF-8版)はGitHub Codespacesで試すためのもので、リリース済みのイメージを使い(Dockerfileは共通)、`samples/playground/{sjis,utf8}/`のサンプルを開く。`sjis/HELLO.cbl`はShift_JISなのでEdit/Writeで編集しない。全て`check-dev-container.yml`が検査する
-- samples/ - サンプル。`playground/`はCodespaces用(`telemetry/`はトレースをJaegerで見るサンプル)、`aws-ecs-fargate/`はCOBOLバッチをECS+Fargateで動かすCDK(Java)のサンプルで、利用者がディレクトリごとコピーして自分のリポジトリにする前提。両者は`aws-ecs-fargate/cobol/`のCOBOLプログラムを共有し、Shift_JIS版とUTF-8版の両方でコンパイルするためASCIIだけで書く。CIでは`docker-image.yml`(このコミットのコンパイラで実行)と`aws-sample.yml`(`scripts/lint.sh`と`scripts/check-infra.sh`。CDKの単体テスト、cdk-nag、Spotless、SpotBugs、cfn-lintなど)が検査する
+- samples/ - サンプル。`playground/`はCodespaces用(`telemetry/`はトレースをJaegerで見るサンプル)、`aws-ecs-fargate/`はESQLを使うCOBOLバッチをECS+FargateとAurora PostgreSQLで動かすCDK(Java)のサンプルで、利用者がディレクトリごとコピーして自分のリポジトリにする前提。両者は`aws-ecs-fargate/cobol/`のCOBOLプログラムを共有し、Shift_JIS版とUTF-8版の両方でコンパイルするためASCIIだけで書く。CIでは`docker-image.yml`(このコミットのコンパイラで実行)と`aws-sample.yml`(`scripts/lint.sh`と`scripts/check-infra.sh`。CDKの単体テスト、cdk-nag、Spotless、SpotBugs、cfn-lintなど)が検査する
 - test-all - CIのLinuxテスト一式をローカルで並列実行するスクリプト。CIのテストジョブもこれを使う。「test-all: CIのテスト一式を手元で回す」の節を参照
 - win/run-tests.sh - WindowsのCIがテストの項目を並列に実行するスクリプト(Git Bash用)。使い方はスクリプト冒頭のコメントと`tests/README.md`の「Running tests on Windows」
 - ci-tests/ - `test-all`と`win/run-tests.sh`自体のテスト。「テストランナー自体のテスト(ci-tests/)」の節を参照

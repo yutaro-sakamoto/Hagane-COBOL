@@ -36,7 +36,7 @@ java HELLO
 
 ## 3. COBOLバッチのトレースを見る
 
-`samples/playground/telemetry`は、4本のCOBOLプログラムからなる小さなバッチを実行し、その様子を[OpenTelemetry](https://opentelemetry.io/)で記録するサンプルです。
+`samples/playground/telemetry`は、埋め込みSQLでPostgreSQLを使う6本のCOBOLプログラムからなる小さなバッチを実行し、その様子を[OpenTelemetry](https://opentelemetry.io/)で記録するサンプルです。
 3.1.0より新しいバージョンのHagane COBOLが必要です。
 
 ```bash
@@ -44,7 +44,7 @@ cd samples/playground/telemetry # リポジトリのトップディレクトリ�
 ./run.sh
 ```
 
-最後に表示されるリンクを開くと、トレースビューアのJaegerで、プログラムの呼び出し関係、それぞれの所要時間、ファイルごとの処理件数を確認できます。
+最後に表示されるリンクを開くと、トレースビューアのJaegerで、プログラムの呼び出し関係、それぞれの所要時間、発行したSQL文、ファイルごとの処理件数を確認できます。
 続けて`./run.sh --missing-file`を実行すると、異常終了したときの見え方も確認できます。
 
 同じバッチをAWSで動かす手順は[AWSで動かす](./aws)にあります。

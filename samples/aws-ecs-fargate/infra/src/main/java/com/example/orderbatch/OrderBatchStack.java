@@ -21,6 +21,7 @@ import software.amazon.awscdk.services.logs.RetentionDays;
 import software.amazon.awscdk.services.s3.BlockPublicAccess;
 import software.amazon.awscdk.services.s3.Bucket;
 import software.amazon.awscdk.services.s3.LifecycleRule;
+import software.amazon.awscdk.services.scheduler.ContextAttribute;
 import software.amazon.awscdk.services.scheduler.CronOptionsWithTimezone;
 import software.amazon.awscdk.services.scheduler.Schedule;
 import software.amazon.awscdk.services.scheduler.ScheduleExpression;
@@ -34,11 +35,11 @@ import software.constructs.Construct;
  *
  * <pre>
  * EventBridge Scheduler -> Step Functions -> ECS task on Fargate
- *                                             |- job:       the COBOL programs <-> S3
+ *                                             |- job:       the COBOL programs <-> S3, Aurora PostgreSQL
  *                                             `- collector: OpenTelemetry -> X-Ray
  * </pre>
  *
- * Nothing runs, and nothing is billed by the hour, between the runs of the batch.
+ * Nothing runs, and no compute is billed, between the runs of the batch.
  */
 public final class OrderBatchStack extends Stack {
     /**
@@ -53,7 +54,9 @@ public final class OrderBatchStack extends Stack {
         super(scope, id, props);
 
         Bucket data = bucket();
-        BatchJob job = new BatchJob(this, "Job", vpc(), data);
+        Vpc vpc = vpc();
+        BatchDatabase database = new BatchDatabase(this, "Database", vpc);
+        BatchJob job = new BatchJob(this, "Job", vpc, data, database);
         schedule(job.getStateMachine(), data, settings.scheduled());
         BatchMonitoring monitoring =
                 new BatchMonitoring(this, "Monitoring", job, settings.alarmEmail());
@@ -96,7 +99,7 @@ public final class OrderBatchStack extends Stack {
                         .removalPolicy(RemovalPolicy.DESTROY)
                         .build();
         // Public subnets without a NAT gateway: the task can reach AWS, and no
-        // inbound connection is allowed.
+        // inbound connection is allowed. The database has no way to the internet.
         return Vpc.Builder.create(this, "Vpc")
                 .maxAzs(2)
                 .natGateways(0)
@@ -105,6 +108,10 @@ public final class OrderBatchStack extends Stack {
                                 SubnetConfiguration.builder()
                                         .name("public")
                                         .subnetType(SubnetType.PUBLIC)
+                                        .build(),
+                                SubnetConfiguration.builder()
+                                        .name("database")
+                                        .subnetType(SubnetType.PRIVATE_ISOLATED)
                                         .build()))
                 .gatewayEndpoints(
                         Map.of(
@@ -138,6 +145,10 @@ public final class OrderBatchStack extends Stack {
                                 .input(
                                         ScheduleTargetInput.fromObject(
                                                 Map.of(
+                                                        // In UTC: at 1:00 in Tokyo, the date of
+                                                        // the day that has just ended
+                                                        "orderDate",
+                                                        ContextAttribute.getScheduledTime(),
                                                         "input",
                                                         bucket.s3UrlForObject("input/orders.txt"),
                                                         "output",

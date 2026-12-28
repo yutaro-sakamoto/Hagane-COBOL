@@ -155,10 +155,11 @@ jobs:
                 --build-context "ghcr.io/yutaro-sakamoto/hagane-cobol:latest${{ matrix.tag-suffix }}=docker-image://$IMAGE_NAME:$IMAGE_TAG" \
                 .devcontainer/playground
               docker run --rm -v "$PWD/samples:/samples" playground \
-                bash -c 'cd /samples/playground/telemetry && ./run.sh && ./run.sh --missing-file' 2>&1 | tee telemetry.txt
+                bash -c 'cd /samples/playground/telemetry && ./run.sh && ./run.sh --missing-file && ./run.sh --bad-date' 2>&1 | tee telemetry.txt
               grep "ORDERS-VALID 9" telemetry.txt
               grep "File does not exist" telemetry.txt
-              [ "$(grep -c "Open the trace: http" telemetry.txt)" = 2 ]
+              grep "SQL ERROR" telemetry.txt
+              [ "$(grep -c "Open the trace: http" telemetry.txt)" = 3 ]
 
           - name: Run the test of the ECS sample
             run: |

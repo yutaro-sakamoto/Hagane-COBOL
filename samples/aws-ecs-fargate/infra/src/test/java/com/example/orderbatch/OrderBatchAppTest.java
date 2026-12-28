@@ -68,6 +68,37 @@ class OrderBatchAppTest {
     }
 
     @Test
+    void theDatabasePausesAndIsNotPublic() {
+        Template template = batch(Map.of());
+        template.hasResourceProperties(
+                "AWS::RDS::DBCluster",
+                Map.of(
+                        "ManageMasterUserPassword",
+                        true,
+                        "ServerlessV2ScalingConfiguration",
+                        Match.objectLike(Map.of("MinCapacity", 0, "SecondsUntilAutoPause", 300))));
+        template.hasResourceProperties("AWS::RDS::DBInstance", Map.of("PubliclyAccessible", false));
+        // Only the job can connect: one rule, from a security group and not from addresses
+        template.resourceCountIs("AWS::EC2::SecurityGroupIngress", 1);
+        template.hasResourceProperties(
+                "AWS::EC2::SecurityGroupIngress",
+                Map.of("SourceSecurityGroupId", Match.anyValue(), "CidrIp", Match.absent()));
+    }
+
+    @Test
+    void theJobGetsThePasswordAsASecret() {
+        Object password =
+                Match.objectLike(Map.of("Name", "OCDB_DB_PASS", "ValueFrom", Match.anyValue()));
+        Object job =
+                Match.objectLike(
+                        Map.of("Name", "job", "Secrets", Match.arrayWith(List.of(password))));
+        batch(Map.of())
+                .hasResourceProperties(
+                        "AWS::ECS::TaskDefinition",
+                        Map.of("ContainerDefinitions", Match.arrayWith(List.of(job))));
+    }
+
+    @Test
     void theJobCannotDeleteFiles() {
         String policies = batch(Map.of()).findResources("AWS::IAM::Policy").toString();
         assertTrue(policies.contains("s3:PutObject"), policies);

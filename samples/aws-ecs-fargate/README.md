@@ -2,13 +2,14 @@
 
 [日本語](README_JP.md)
 
-A nightly batch of four COBOL programs, moved to AWS with Hagane COBOL. The programs are ordinary COBOL: nothing in them knows about AWS, containers or OpenTelemetry.
+A nightly batch of six COBOL programs with embedded SQL, moved to AWS with Hagane COBOL. It reads an order file, checks the orders against a master table, inserts them into a table and prints the sales of each store. The programs are ordinary COBOL with `EXEC SQL`: nothing in them knows about AWS, containers or OpenTelemetry.
 
 ```text
 GitHub Actions --(test, cdk deploy)--> AWS
 
 EventBridge Scheduler --> Step Functions --> ECS task on Fargate
-                                              |- job:       COBOL programs <--> S3
+                                              |- job:       COBOL programs <--> S3 (files)
+                                              |                            <--> Aurora PostgreSQL (EXEC SQL)
                                               `- collector: OpenTelemetry   --> X-Ray
                           CloudWatch: logs, metrics, dashboard, alarm
 ```
@@ -21,15 +22,22 @@ EventBridge Scheduler --> Step Functions --> ECS task on Fargate
 | `EXEC PGM=ORDERJOB` | `java ... ORDERJOB` in [scripts/job-entrypoint.sh](scripts/job-entrypoint.sh) |
 | `//ORDERS DD DSN=...` | The environment variable `DD_ORDERS` |
 | Data sets | Objects in S3, copied to the task and back |
-| VSAM KSDS | An `INDEXED` file |
-| `COND`, abends | `JOB_OK_RCS`: return codes 0 and 4 count as success. A runtime error ends with 1 and fails the job |
+| Db2, `EXEC SQL` | Aurora PostgreSQL. `cobj` compiles the embedded SQL: host variables, cursors, `SQLCODE`, `COMMIT` and `ROLLBACK` |
+| Db2 authorization | The user and the password in AWS Secrets Manager, passed as `OCDB_DB_USER` and `OCDB_DB_PASS` |
+| VSAM KSDS | Not used here: an `INDEXED` file |
+| `PARM`, the date card | The environment variable `ORDER_DATE` |
+| `COND`, abends | `JOB_OK_RCS`: return codes 0 and 4 count as success. An SQL error ends with 12, a runtime error with 1, and both fail the job |
 | Job net, scheduler | Step Functions, EventBridge Scheduler |
 | SYSOUT | CloudWatch Logs. Lines such as `ORDERS-VALID 9` also become metrics |
-| Abend investigation | The trace in X-Ray: the program, the file and the file status |
+| Abend investigation | The trace in X-Ray: the program, the SQL statement, the file and the file status |
+
+The whole batch is one transaction. If a program or an SQL statement fails, nothing changes in the database. If the batch runs again for the same date, it replaces the orders of that date. So the recovery is to run it again, also when only the copy of the report to S3 failed.
+
+SQL that only Db2 has must be changed for PostgreSQL. The [ESQL guide](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/doc/esql-guide.md) lists what is supported. One difference matters in every migration: after an error, PostgreSQL accepts no more statements until `ROLLBACK`. [ORDLOAD.cbl](cobol/ORDLOAD.cbl) shows how to handle duplicate keys with `ON CONFLICT` instead of `SQLCODE -803`.
 
 ## Try it on your computer
 
-You need Docker only. This builds the image, runs the batch and compares its output with `tests/expected/`:
+You need Docker only. This builds the image, runs the batch twice with a PostgreSQL container and compares its output with `tests/expected/`:
 
 ```bash
 scripts/test.sh
@@ -56,16 +64,18 @@ Then look at:
 
 Settings in [infra/cdk.json](infra/cdk.json):
 
-- `schedule`: `on` runs the batch every night at 1:00, Tokyo time, with `input/orders.txt` in the bucket. Put the file there first
+- `schedule`: `on` runs the batch every night at 1:00, Tokyo time, with `input/orders.txt` in the bucket, as the orders of the day that has just ended. Put the file there first
 - `alarmEmail`: the address to mail when a run fails
 
-Nothing runs between the batches, so you pay for the run time of the tasks, and small amounts for storage, logs, metrics, the dashboard and the alarm. `scripts/cdk.sh destroy OrderBatch` removes everything, **including the files in the bucket**.
+Nothing runs between the batches: the database pauses after five idle minutes, and the batch waits while it starts again. So you pay for the run time of the tasks and the database, and small amounts for storage, the secret, logs, metrics, the dashboard and the alarms. `scripts/cdk.sh destroy OrderBatch` removes everything, **including the database and the files in the bucket**.
+
+Each SQL statement becomes a span. For a batch with very many statements, set `OTEL_INSTRUMENTATION_JDBC_ENABLED` to `false` in [BatchJob.java](infra/src/main/java/com/example/orderbatch/BatchJob.java) to keep only the spans of the programs and files.
 
 ## Checks
 
 | Command | What it checks |
 | -- | -- |
-| `scripts/test.sh` | The output of the batch, and that the job fails if a program fails |
+| `scripts/test.sh` | The output of the batch, that it can run again, that the job fails after an SQL error or a crash, and that a failed run leaves the database as it was |
 | `scripts/check-infra.sh` | The infrastructure code: compiler warnings, unit tests, format (Spotless), static analysis (SpotBugs), security rules ([cdk-nag](https://github.com/cdklabs/cdk-nag), AWS Solutions) and the CloudFormation templates (cfn-lint) |
 | `scripts/lint.sh` | The scripts (ShellCheck), the Dockerfile (hadolint) and the workflows (actionlint) |
 
@@ -106,7 +116,8 @@ The pipeline is deliberately thin: only the sign-in to AWS belongs to GitHub. In
 
 1. Replace the programs in `cobol/`. For Shift_JIS source code use the image `hagane-cobol:latest`, for UTF-8 `hagane-cobol:latest-utf8` (`HAGANE_COBOL_IMAGE` in the [Dockerfile](Dockerfile)). Pin a version for production.
 2. In `scripts/job-entrypoint.sh`, set a `DD_...` variable for each file and name the main program.
-3. Put input data in `data/` and the output of the current system in `tests/expected/`.
-4. To make a job of several steps, add steps to the state machine in [BatchJob.java](infra/src/main/java/com/example/orderbatch/BatchJob.java).
+3. Create your tables with a migration tool instead of [ORDINIT.cbl](cobol/ORDINIT.cbl), and give the batch a database user with only the rights it needs: the sample uses the administrator.
+4. Put input data in `data/` and the output of the current system in `tests/expected/`.
+5. To make a job of several steps, add steps to the state machine in [BatchJob.java](infra/src/main/java/com/example/orderbatch/BatchJob.java).
 
-This is a sample. Before production, review at least the network (the task has a public IP address, without inbound access), the deletion policy of the bucket and how long the logs are kept.
+This is a sample. Before production, review at least the network (the task has a public IP address, without inbound access), the deletion policies of the database and the bucket, and how long the logs are kept.

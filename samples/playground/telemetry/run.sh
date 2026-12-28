@@ -1,11 +1,13 @@
 #!/bin/bash
-# Runs a COBOL batch with OpenTelemetry tracing and shows how to see the trace
-# in Jaeger, a trace viewer that this script starts on port 16686.
+# Runs a COBOL batch with embedded SQL and OpenTelemetry tracing, and shows how to
+# see the trace in Jaeger, a trace viewer that this script starts on port 16686.
+# It also starts a PostgreSQL server for the batch.
 #
 #   ./run.sh                 run the batch
 #   ./run.sh --missing-file  run it without its input file, to see a failure
 #   ./run.sh --all-files     also record every READ and WRITE
-#   ./run.sh --stop          stop Jaeger
+#   ./run.sh --bad-date      run it for a day that does not exist, to see an SQL error
+#   ./run.sh --stop          stop Jaeger and PostgreSQL
 #
 # The programs are in ../../aws-ecs-fargate/cobol: change them and run again.
 set -euo pipefail
@@ -36,16 +38,27 @@ jaeger="$tools/jaeger-$jaeger_version-linux-$jaeger_arch/jaeger"
 build="$here/build"
 input="$sample/data/orders.txt"
 file_trace=open-close
+order_date=2000-01-01
+pgdata=/var/lib/pgsql/telemetry
+
+# The server refuses to run as root
+as_postgres() {
+  (cd / && runuser -u postgres -- "$@")
+}
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --missing-file) input="$build/no-such-file.txt" ;;
+    --bad-date) order_date=2000-02-30 ;;
     --all-files) file_trace=all ;;
     --stop)
       if [ -f "$tools/jaeger.pid" ] && kill "$(cat "$tools/jaeger.pid")" 2> /dev/null; then
         echo "Stopped Jaeger"
       fi
       rm -f "$tools/jaeger.pid"
+      if as_postgres pg_ctl -D "$pgdata" stop > /dev/null 2>&1; then
+        echo "Stopped PostgreSQL"
+      fi
       exit 0
       ;;
     *)
@@ -65,6 +78,11 @@ if ! jar tf "$libcobj" | grep -q /telemetry/CobolTelemetry.class; then
   echo "This version of Hagane COBOL cannot record traces: a version newer than 3.1.0 is needed." >&2
   echo "If there is one, rebuild the container (Codespaces: Full Rebuild Container)." >&2
   exit 3
+fi
+
+if ! command -v initdb > /dev/null; then
+  echo "There is no PostgreSQL: rebuild the container (Codespaces: Full Rebuild Container)." >&2
+  exit 1
 fi
 
 # download URL SHA256 FILE
@@ -98,6 +116,16 @@ if ! curl -fs -o /dev/null http://localhost:16686/; then
   fi
 fi
 
+if ! as_postgres pg_ctl -D "$pgdata" status > /dev/null 2>&1; then
+  echo "Starting PostgreSQL"
+  if ! as_postgres test -f "$pgdata/PG_VERSION"; then
+    as_postgres initdb -D "$pgdata" -U batch -E UTF8 --locale=C.UTF-8 --auth=trust > "$tools/initdb.log"
+  fi
+  # Only for programs in this container, so it needs no password
+  as_postgres pg_ctl -D "$pgdata" -w -l "$pgdata/server.log" \
+    -o "-c listen_addresses=127.0.0.1 -p 5432 -k /tmp" start > /dev/null
+fi
+
 echo "Compiling the COBOL programs"
 (cd "$sample/cobol" && cobj -I copy -j "$build" -o "$build" ./*.cbl)
 
@@ -105,12 +133,12 @@ echo "Running ORDERJOB"
 echo "----------------------------------------"
 started="$(date -u +%FT%TZ)"
 rc=0
-DD_ORDERS="$input" DD_ORDMAST="$build/ordmast" \
+ORDER_DATE="$order_date" OCDB_DB_NAME=postgres@localhost:5432 OCDB_DB_USER=batch \
+  DD_ORDERS="$input" \
   DD_REJECTS="$build/rejects.txt" DD_REPORT="$build/report.txt" \
   COB_OTEL_ENABLED=Y COB_OTEL_FILE_TRACE="$file_trace" \
   OTEL_SERVICE_NAME=order-batch \
   OTEL_METRICS_EXPORTER=none OTEL_LOGS_EXPORTER=none \
-  OTEL_INSTRUMENTATION_JDBC_ENABLED=false \
   OTEL_JAVAAGENT_LOGGING=none \
   java -Xshare:off -javaagent:"$agent" -cp "$build:$libcobj" ORDERJOB || rc=$?
 echo "----------------------------------------"
