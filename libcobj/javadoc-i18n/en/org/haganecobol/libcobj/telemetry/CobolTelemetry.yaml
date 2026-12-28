@@ -1,0 +1,202 @@
+# Translations of the Javadoc comments. Generated and updated by
+# `./gradlew syncJavadocTranslations` in libcobj/.
+# Fill in `en` for each `ja`. Do not edit `ja` by hand:
+# it must match the Japanese text in the source file.
+- ja: |-
+    OpenTelemetryによるトレースの入口。<br>
+    libcobjの他のクラスはこのクラスだけを呼び出し、OpenTelemetry APIを直接参照しない。
+    OpenTelemetry APIを使う実装({@link OtelTracer})は、トレースが有効なときに初めてロードされる。
+    そのため、トレースが無効であればOpenTelemetry APIのクラスがクラスパスに無くても動作する。
+
+    <p>トレースは環境変数で有効にする。
+
+    <ul>
+      <li>{@code COB_OTEL_ENABLED} - {@code Y}で始まる値を設定するとトレースを有効にする(既定は無効)。
+      <li>{@code COB_OTEL_FILE_TRACE} - ファイル入出力のスパンの粒度。{@code none}(作らない)、 {@code
+          open-close}(OPEN/CLOSEのみ、既定)、{@code all}(READ/WRITEなどレコード単位の操作も含む)。
+      <li>{@code TRACEPARENT} / {@code TRACESTATE} - W3C Trace Context形式の親コンテキスト。
+          実行単位の最初のプログラムのスパンをこのコンテキストの子にする(ジョブスケジューラなどから トレースを引き継ぐために使う)。
+    </ul>
+
+    <p>スパンの送信先はOpenTelemetryの{@code GlobalOpenTelemetry}に登録されたSDKが決める。
+    OpenTelemetry Java agentを使うか、アプリケーション側でSDKを登録する。 SDKが登録されていなければ、スパンはどこにも送られない。
+  en: |-
+    The entry point of tracing with OpenTelemetry.<br>
+    The other classes of libcobj call only this class and never refer to the OpenTelemetry API directly.
+    The implementation that uses the OpenTelemetry API ({@link OtelTracer}) is loaded only when tracing
+    is enabled. While tracing is disabled, the runtime therefore works even if the classes of the
+    OpenTelemetry API are not on the class path.
+
+    <p>Tracing is enabled with environment variables.
+
+    <ul>
+      <li>{@code COB_OTEL_ENABLED} - a value beginning with {@code Y} enables tracing (disabled by default).
+      <li>{@code COB_OTEL_FILE_TRACE} - the granularity of the file I/O spans: {@code none} (no spans),
+          {@code open-close} (OPEN/CLOSE only, the default) or {@code all} (also record-level operations
+          such as READ/WRITE).
+      <li>{@code TRACEPARENT} / {@code TRACESTATE} - the parent context in the W3C Trace Context format.
+          The span of the first program of the run unit becomes a child of this context (used to continue
+          a trace from a job scheduler, for example).
+    </ul>
+
+    <p>The SDK registered in {@code GlobalOpenTelemetry} decides where the spans are sent. Use the
+    OpenTelemetry Java agent, or register an SDK in the application. If no SDK is registered, the spans
+    are not sent anywhere.
+- ja: |-
+    ファイル入出力のスパンを作らない
+  en: |-
+    Creates no file I/O spans.
+- ja: |-
+    ファイルのOPENとCLOSEだけスパンを作る
+  en: |-
+    Creates spans only for OPEN and CLOSE of files.
+- ja: |-
+    ファイルの全ての操作についてスパンを作る
+  en: |-
+    Creates spans for every file operation.
+- ja: |-
+    環境変数からトレースの設定を読み込む。ランタイムの初期化時に呼び出す。
+  en: |-
+    Reads the tracing settings from the environment variables. Called when the runtime is initialized.
+- ja: |-
+    {@code COB_OTEL_ENABLED}の値(未設定ならnull)
+  en: |-
+    the value of {@code COB_OTEL_ENABLED} (null if not set)
+- ja: |-
+    {@code COB_OTEL_FILE_TRACE}の値(未設定ならnull)
+  en: |-
+    the value of {@code COB_OTEL_FILE_TRACE} (null if not set)
+- ja: |-
+    トレースの実装を差し替える。テストで使用する。
+  en: |-
+    Replaces the tracing implementation. Used in tests.
+- ja: |-
+    新しい実装。nullならトレースを無効にする
+  en: |-
+    the new implementation; null disables tracing
+- ja: |-
+    ファイル入出力のスパンの粒度
+  en: |-
+    the granularity of the file I/O spans
+- ja: |-
+    トレースが有効かどうかを返す。
+  en: |-
+    Returns whether tracing is enabled.
+- ja: |-
+    トレースが有効ならtrue
+  en: |-
+    true if tracing is enabled
+- ja: |-
+    COBOLプログラムの実行開始を記録する。プログラムのスパンを開始する。
+  en: |-
+    Records the start of a COBOL program. Starts the span of the program.
+- ja: |-
+    COBOLプログラムの実行終了を記録する。{@link #programEnter}で開始したスパンを終了する。
+  en: |-
+    Records the end of a COBOL program. Ends the span started by {@link #programEnter}.
+- ja: |-
+    現在のプログラムのスパンにSTOP RUNが実行されたことを記録する。
+  en: |-
+    Records on the span of the current program that STOP RUN was executed.
+- ja: |-
+    STOP RUNの返り値
+  en: |-
+    The STOP RUN return value.
+- ja: |-
+    現在のプログラムのスパンに、プログラムを異常終了させるランタイムエラーを記録する。
+  en: |-
+    Records on the span of the current program a runtime error that terminates the program abnormally.
+- ja: |-
+    エラーメッセージ
+  en: |-
+    The error message.
+- ja: |-
+    エラーが発生したソースファイル名(不明ならnull)
+  en: |-
+    the name of the source file where the error occurred (null if unknown)
+- ja: |-
+    エラーが発生した行番号
+  en: |-
+    the line number where the error occurred
+- ja: |-
+    ファイル操作のスパンを開始する。
+  en: |-
+    Starts the span of a file operation.
+- ja: |-
+    操作名(OPEN、READなど)
+  en: |-
+    the operation name (OPEN, READ, ...)
+- ja: |-
+    レコード単位の操作(READ/WRITEなど)ならtrue、OPEN/CLOSEならfalse
+  en: |-
+    true for record-level operations (READ/WRITE, ...), false for OPEN/CLOSE
+- ja: |-
+    SELECT句のファイル名
+  en: |-
+    the file name in the SELECT clause
+- ja: |-
+    スパンのハンドル。スパンを作らない場合はnull
+  en: |-
+    the handle of the span, or null if no span is created
+- ja: |-
+    {@link #fileStart}で開始したスパンを終了する。
+  en: |-
+    Ends the span started by {@link #fileStart}.
+- ja: |-
+    {@link #fileStart}の返り値。nullなら何もしない
+  en: |-
+    the return value of {@link #fileStart}; nothing is done if it is null
+- ja: |-
+    操作後のファイル状態(2バイト)
+  en: |-
+    the file status after the operation (2 bytes)
+- ja: |-
+    操作中に発生した例外。無ければnull
+  en: |-
+    the exception thrown during the operation, or null if there was none
+- ja: |-
+    CLOSEのスパンに、OPENしてから処理したレコード数を記録する。{@link #fileEnd}の前に呼び出す。
+  en: |-
+    Records on the CLOSE span the numbers of records processed since the file was opened. Call it before {@link #fileEnd}.
+- ja: |-
+    正常に読み込んだレコード数
+  en: |-
+    the number of records read successfully
+- ja: |-
+    正常に書き込んだレコード数
+  en: |-
+    the number of records written successfully
+- ja: |-
+    正常に書き換えたレコード数
+  en: |-
+    the number of records rewritten successfully
+- ja: |-
+    正常に削除したレコード数
+  en: |-
+    the number of records deleted successfully
+- ja: |-
+    {@link #activate()}が返すスコープ。try-with-resourcesで閉じる。
+  en: |-
+    The scope returned by {@link #activate()}. Close it with try-with-resources.
+- ja: |-
+    元のコンテキストに戻す。
+  en: |-
+    Restores the original context.
+- ja: |-
+    何もしないスコープ
+  en: |-
+    A scope that does nothing.
+- ja: |-
+    実行中のプログラムのスパンをOpenTelemetryの現在のコンテキストにする。<br>
+    埋め込みSQLの実行中に呼び出し、JDBCの計装が作るスパンをプログラムのスパンの子にする。
+    返り値は必ずtry-with-resourcesで閉じること。
+  en: |-
+    Makes the span of the running program the current OpenTelemetry context.<br> Called while embedded SQL runs, so that the spans created by the JDBC instrumentation become children of the program span. Always close the returned scope with try-with-resources.
+- ja: |-
+    元のコンテキストに戻すためのスコープ
+  en: |-
+    the scope that restores the original context
+- ja: |-
+    現在のスレッドで終了していないプログラムのスパンを全て終了し、状態を破棄する。実行単位の終了時に呼び出す。
+  en: |-
+    Ends all unfinished program spans of the current thread and discards the state. Called when the run unit ends.

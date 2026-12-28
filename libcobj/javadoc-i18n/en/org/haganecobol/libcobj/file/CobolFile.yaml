@@ -579,6 +579,22 @@
   en: |-
     File name specified in the {@code SELECT} clause.
 - ja: |-
+    OPENしてから正常に読み込んだレコード数(トレースでCLOSEのスパンに記録する)
+  en: |-
+    Number of records read successfully since the file was opened (recorded on the CLOSE span when tracing).
+- ja: |-
+    OPENしてから正常に書き込んだレコード数(トレースでCLOSEのスパンに記録する)
+  en: |-
+    Number of records written successfully since the file was opened (recorded on the CLOSE span when tracing).
+- ja: |-
+    OPENしてから正常に書き換えたレコード数(トレースでCLOSEのスパンに記録する)
+  en: |-
+    Number of records rewritten successfully since the file was opened (recorded on the CLOSE span when tracing).
+- ja: |-
+    OPENしてから正常に削除したレコード数(トレースでCLOSEのスパンに記録する)
+  en: |-
+    Number of records deleted successfully since the file was opened (recorded on the CLOSE span when tracing).
+- ja: |-
     直近の入出力のファイル状態を2バイトの数字の文字で保持するバッファ。
   en: |-
     Buffer that holds the file status of the latest I/O as two digit characters.
@@ -971,6 +987,22 @@
   en: |-
     the decoded bytes
 - ja: |-
+    OPEN文を実行する。トレースが有効であれば、操作をOpenTelemetryのスパンとして記録する。
+  en: |-
+    Executes the OPEN statement. When tracing is enabled, records the operation as an OpenTelemetry span.
+- ja: |-
+    オープンモード
+  en: |-
+    the open mode
+- ja: |-
+    共有モード
+  en: |-
+    the sharing mode
+- ja: |-
+    FILE STATUSに指定したデータ項目(無ければnull)
+  en: |-
+    the data item given in FILE STATUS (null if there is none)
+- ja: |-
     COBOLの{@code OPEN}文を実行する。オープンモードと状態を検査し、ファイル名の対応付けを行ってから{@link #open_}でファイルを開き、結果のファイル状態を設定する。
   en: |-
     Executes the COBOL {@code OPEN} statement. Checks the open mode and the state, maps the file
@@ -1030,6 +1062,14 @@
   en: |-
     if an I/O error occurs, such as a failure to truncate the file
 - ja: |-
+    CLOSE文を実行する。トレースが有効であれば、操作をOpenTelemetryのスパンとして記録する。
+  en: |-
+    Executes the CLOSE statement. When tracing is enabled, records the operation as an OpenTelemetry span.
+- ja: |-
+    CLOSEのオプション
+  en: |-
+    the options of CLOSE
+- ja: |-
     COBOLの{@code CLOSE}文を実行する。オープンしていなければファイル状態{@code 42}を設定し、それ以外は{@link #close_}でファイルを閉じて結果のファイル状態を設定する。
   en: |-
     Executes the COBOL {@code CLOSE} statement. Sets file status {@code 42} if the file is not open;
@@ -1047,6 +1087,18 @@
     ファイル状態（{@code COB_STATUS_*}）
   en: |-
     the file status ({@code COB_STATUS_*})
+- ja: |-
+    START文を実行する。トレースが有効であれば、操作をOpenTelemetryのスパンとして記録する。
+  en: |-
+    Executes the START statement. When tracing is enabled, records the operation as an OpenTelemetry span.
+- ja: |-
+    位置付けの条件
+  en: |-
+    the positioning condition
+- ja: |-
+    キー項目
+  en: |-
+    the key item
 - ja: |-
     COBOLの{@code START}文を実行する。オープンモードとアクセスモードを検査してから{@link #start_}を呼び出し、結果のファイル状態を設定する。
   en: |-
@@ -1074,6 +1126,18 @@
   en: |-
     Per-organization processing of the {@code START} statement, overridden by subclasses. The base
     class does nothing and returns 0.
+- ja: |-
+    READ文を実行する。トレースが有効であれば、操作をOpenTelemetryのスパンとして記録する。
+  en: |-
+    Executes the READ statement. When tracing is enabled, records the operation as an OpenTelemetry span.
+- ja: |-
+    キー項目(無ければnull)
+  en: |-
+    the key item (null if there is none)
+- ja: |-
+    READのオプション
+  en: |-
+    the options of READ
 - ja: |-
     COBOLの{@code READ}文を実行する。ファイルの状態とオープンモードを検査し、ロックの指定を調整してから、キーがあれば{@link #read_}を、無ければ{@link #readNext}を呼び出し、結果のファイル状態を設定する。
   en: |-
@@ -1111,6 +1175,22 @@
     Per-organization processing of the sequential {@code READ} statement, overridden by subclasses.
     The base class does nothing and returns 0.
 - ja: |-
+    WRITE文を実行する。トレースが有効であれば、操作をOpenTelemetryのスパンとして記録する。
+  en: |-
+    Executes the WRITE statement. When tracing is enabled, records the operation as an OpenTelemetry span.
+- ja: |-
+    レコード
+  en: |-
+    the record
+- ja: |-
+    WRITEのオプション
+  en: |-
+    the options of WRITE
+- ja: |-
+    STOP RUNが発生した場合
+  en: |-
+    if STOP RUN occurs
+- ja: |-
     COBOLの{@code WRITE}文を実行する。オープンモードとレコード長を検査してから{@link #write_}を呼び出し、結果のファイル状態を設定する。順次アクセスで{@code I-O}モードのファイルに対し、{@code WRITE}を{@code REWRITE}とみなす設定が有効な場合は{@link #rewrite}を実行する。
   en: |-
     Executes the COBOL {@code WRITE} statement. Checks the open mode and the record length, calls
@@ -1145,6 +1225,14 @@
   en: |-
     0 on success, or the file status ({@code COB_STATUS_*}) on failure
 - ja: |-
+    REWRITE文を実行する。トレースが有効であれば、操作をOpenTelemetryのスパンとして記録する。
+  en: |-
+    Executes the REWRITE statement. When tracing is enabled, records the operation as an OpenTelemetry span.
+- ja: |-
+    REWRITEのオプション
+  en: |-
+    the options of REWRITE
+- ja: |-
     COBOLの{@code REWRITE}文を実行する。オープンモード、直前の{@code READ}、レコード長を検査してから{@link #rewrite_}を呼び出し、結果のファイル状態を設定する。
   en: |-
     Executes the COBOL {@code REWRITE} statement. Checks the open mode, the preceding {@code READ},
@@ -1166,6 +1254,10 @@
   en: |-
     Per-organization processing of the {@code REWRITE} statement, overridden by subclasses. The base
     class does nothing and returns 0.
+- ja: |-
+    DELETE文を実行する。トレースが有効であれば、操作をOpenTelemetryのスパンとして記録する。
+  en: |-
+    Executes the DELETE statement. When tracing is enabled, records the operation as an OpenTelemetry span.
 - ja: |-
     COBOLの{@code DELETE}文を実行する。オープンモードと直前の{@code READ}を検査してから{@link #delete_}を呼び出し、結果のファイル状態を設定する。
   en: |-

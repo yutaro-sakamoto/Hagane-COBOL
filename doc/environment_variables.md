@@ -659,6 +659,7 @@ Unsigned: NUMERIC
 The runtime can record the execution of COBOL programs and their file I/O as
 [OpenTelemetry](https://opentelemetry.io/) traces. Tracing is off by default;
 while it is off the runtime behaves exactly as without this feature.
+It needs a version of Hagane COBOL newer than 3.1.0.
 
 `libcobj.jar` bundles only the OpenTelemetry API (`opentelemetry-api` 1.68.0), not
 an SDK or an exporter. The spans are sent wherever the OpenTelemetry instance
@@ -672,6 +673,10 @@ OTEL_SERVICE_NAME=myjob \
 COB_OTEL_ENABLED=Y \
 java MAINPROG
 ```
+
+To try it, run [samples/playground/telemetry](../samples/playground/telemetry/README.md),
+which shows the traces of a small batch in a trace viewer.
+[samples/aws-ecs-fargate](../samples/aws-ecs-fargate/README.md) sends them to AWS X-Ray.
 
 **Requirements and setup**
 

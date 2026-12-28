@@ -657,6 +657,7 @@ Unsigned: NUMERIC
 
 ランタイムは、COBOLプログラムの実行とファイル入出力を
 [OpenTelemetry](https://opentelemetry.io/)のトレースとして記録できます。トレースはデフォルトでは無効です。
+Hagane COBOL 3.1.0より新しいバージョンが必要です。
 無効の間、ランタイムの動作はこの機能が無い場合と全く変わりません。
 
 `libcobj.jar`に同梱しているのはOpenTelemetry API（`opentelemetry-api` 1.68.0）だけで、SDKやエクスポーターは含みません。
@@ -670,6 +671,9 @@ OTEL_SERVICE_NAME=myjob \
 COB_OTEL_ENABLED=Y \
 java MAINPROG
 ```
+
+実際に試すには、小さなバッチのトレースをトレースビューアで表示する[samples/playground/telemetry](../samples/playground/telemetry/README.md)を実行してください。
+[samples/aws-ecs-fargate](../samples/aws-ecs-fargate/README_JP.md)は、トレースをAWS X-Rayに送るサンプルです。
 
 **動作要件と設定**
 
