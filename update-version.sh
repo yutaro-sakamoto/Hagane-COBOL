@@ -66,15 +66,17 @@ done
 
 # Files that also describe past versions ("Changes in 2.0.0", "upgrading from
 # 2.0.0"). Replace only the version in tags, archives, Docker images and
-# dependencies.
+# dependencies, and in the example of the SARIF output.
 for file in \
     README.md \
     README_JP.md \
     website/guide/linux.md \
-    website/ja/guide/linux.md
+    website/guide/usage.md \
+    website/ja/guide/linux.md \
+    website/ja/guide/usage.md
 do
     replace_in_file "$file" \
-        "s/(hagane-cobol-v|tags\/v|Hagane-COBOL-|hagane-cobol:|libcobj:|<version>)$old_regex/\1$new_version/g"
+        "s/(hagane-cobol-v|tags\/v|Hagane-COBOL-|hagane-cobol:|libcobj:|<version>|\"version\": \")$old_regex/\1$new_version/g"
 done
 
 # Run only autoconf: autoreconf and automake also regenerate aclocal.m4 and

@@ -50,25 +50,81 @@ cobj -fdiagnostics-format=sarif PAYROLL.cbl
 cobj -fdiagnostics-sarif-file=cobj.sarif PAYROLL.cbl
 ```
 
-For example, a reference to an undefined item is reported as this result:
+For example, the following `PAYROLL.cbl` refers to `WS-GROS`, which is not defined (the correct name is `WS-GROSS`):
+
+```cobol
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAYROLL.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-GROSS PIC 9(5).
+       PROCEDURE DIVISION.
+       CALC-PAY.
+           MOVE 100 TO WS-GROS.
+           STOP RUN.
+```
+
+`cobj -fdiagnostics-format=sarif PAYROLL.cbl` writes this document:
 
 ```json
 {
-  "ruleId": "HGC4001",
-  "ruleIndex": 0,
-  "level": "error",
-  "message": { "text": "'WS-GROS' undefined" },
-  "locations": [
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
     {
-      "physicalLocation": {
-        "artifactLocation": { "uri": "PAYROLL.cbl" },
-        "region": { "startLine": 8 }
+      "tool": {
+        "driver": {
+          "name": "cobj",
+          "fullName": "Hagane COBOL compiler",
+          "version": "3.0.0",
+          "informationUri": "https://github.com/yutaro-sakamoto/Hagane-COBOL",
+          "rules": [
+            {
+              "id": "HGC4001",
+              "name": "undefined-name",
+              "shortDescription": {
+                "text": "A name is used but not defined"
+              },
+              "defaultConfiguration": {
+                "level": "error"
+              }
+            }
+          ]
+        }
       },
-      "logicalLocations": [
+      "invocations": [
         {
-          "name": "CALC-PAY",
-          "fullyQualifiedName": "PAYROLL.CALC-PAY",
-          "kind": "function"
+          "executionSuccessful": true,
+          "exitCode": 1
+        }
+      ],
+      "results": [
+        {
+          "ruleId": "HGC4001",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "'WS-GROS' undefined"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "PAYROLL.cbl"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              },
+              "logicalLocations": [
+                {
+                  "name": "CALC-PAY",
+                  "fullyQualifiedName": "PAYROLL.CALC-PAY",
+                  "kind": "function"
+                }
+              ]
+            }
+          ]
         }
       ]
     }
