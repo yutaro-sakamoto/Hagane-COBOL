@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+
+- The environment variable `COB_VARSEQ_FORMAT` selects the form of the record length in `SEQUENTIAL` files of variable-length records, as in GnuCOBOL. `COB_VARSEQ_FORMAT=0` reads and writes the files of opensource COBOL and GnuCOBOL. The default is `1`, the form used so far, so existing files stay readable. (#250)
+
+### Removed
+
+- The `configure` option `--with-varseq`, which had no effect. Use `COB_VARSEQ_FORMAT` instead. (#250)
+
 ## [3.0.0] - 2026-12-28
 
 Hagane COBOL 3.0.0 introduces machine-readable compiler diagnostics: `cobj` can now report errors and warnings in the SARIF 2.1.0 format. It also requires Java 11 or later and fixes several differences from the expected COBOL behavior, some of which change the results of existing programs, so read the breaking changes before upgrading.

@@ -407,6 +407,21 @@ public class CobolFile {
     /** 環境変数{@code COB_LS_FIXED}の値。nullでなければ、行順ファイルにレコードを末尾の空白を削らずに書き込む。 */
     protected static String cob_ls_fixed = null;
 
+    /** {@link #cob_varseq_format}の値: 2バイトのビッグエンディアンのレコード長とNUL文字2つ。 */
+    static final int VARSEQ_FORMAT_BE16_NUL = 0;
+
+    /** {@link #cob_varseq_format}の値: 4バイトのビッグエンディアンのレコード長（デフォルト）。 */
+    static final int VARSEQ_FORMAT_BE32 = 1;
+
+    /** {@link #cob_varseq_format}の値: 実行環境のバイトオーダーの4バイトのレコード長。 */
+    static final int VARSEQ_FORMAT_NATIVE32 = 2;
+
+    /** {@link #cob_varseq_format}の値: 2バイトのビッグエンディアンのレコード長。 */
+    static final int VARSEQ_FORMAT_BE16 = 3;
+
+    /** 環境変数{@code COB_VARSEQ_FORMAT}による設定。可変長レコードの順編成ファイルで、各レコードの前に置くレコード長の形式を表す。 */
+    static int cob_varseq_format = VARSEQ_FORMAT_BE32;
+
     /** ファイル名の対応付けで、ファイル名に対応する環境変数を探すときに付ける接頭辞。 */
     protected static final String[] prefix = {"DD_", "dd_", ""};
 
@@ -2022,7 +2037,7 @@ public class CobolFile {
     }
 
     // libcob/fileio.cのcob_init_fileioの実装
-    /** ファイル入出力に関する環境変数（{@code COB_SYNC}、{@code COB_FILE_PATH}、{@code COB_LS_NULLS}、{@code COB_LS_FIXED}）を読み込んで設定を初期化する。 */
+    /** ファイル入出力に関する環境変数（{@code COB_SYNC}、{@code COB_FILE_PATH}、{@code COB_LS_NULLS}、{@code COB_LS_FIXED}、{@code COB_VARSEQ_FORMAT}）を読み込んで設定を初期化する。 */
     public static void cob_init_fileio() {
         String s = CobolUtil.getEnv("COB_SYNC");
         if (s != null) {
@@ -2043,6 +2058,32 @@ public class CobolFile {
 
         cob_ls_nulls = CobolUtil.getEnv("COB_LS_NULLS");
         cob_ls_fixed = CobolUtil.getEnv("COB_LS_FIXED");
+        cob_varseq_format = varseqFormatFromEnv();
+    }
+
+    /**
+     * 環境変数{@code COB_VARSEQ_FORMAT}を読み取る。{@code 0}から{@code 3}の整数でなければ、警告を出力してデフォルト値を使う。
+     *
+     * @return レコード長の形式（{@code VARSEQ_FORMAT_*}）
+     */
+    private static int varseqFormatFromEnv() {
+        String s = CobolUtil.getEnv("COB_VARSEQ_FORMAT");
+        if (s == null) {
+            return VARSEQ_FORMAT_BE32;
+        }
+        switch (s.trim()) {
+            case "0":
+                return VARSEQ_FORMAT_BE16_NUL;
+            case "1":
+                return VARSEQ_FORMAT_BE32;
+            case "2":
+                return VARSEQ_FORMAT_NATIVE32;
+            case "3":
+                return VARSEQ_FORMAT_BE16;
+            default:
+                System.err.println("Warning: COB_VARSEQ_FORMAT format invalid, ignored.");
+                return VARSEQ_FORMAT_BE32;
+        }
     }
 
     /** 直近に入出力を行ったファイルのファイル状態に対応するエラーメッセージを、ファイル名とともに標準エラー出力に出力する。{@code FILE STATUS}句の無いファイルで入出力エラーが発生したときに、生成されたコードが呼び出す。 */

@@ -667,6 +667,15 @@ class CobolFileStatementTest extends FileStatementTestBase {
         assertEquals(expected, CobolFile.cob_do_sync);
     }
 
+    @ParameterizedTest
+    @CsvSource({"0,0", "1,1", "' 2 ',2", "3,3", "4,1", "-1,1", "x,1", "'',1"})
+    void initReadsTheVariableSequentialFormat(String value, int expected) {
+        CobolFile.cob_varseq_format = -1;
+        CobolUtil.setEnv("COB_VARSEQ_FORMAT", value);
+        CobolFile.cob_init_fileio();
+        assertEquals(expected, CobolFile.cob_varseq_format);
+    }
+
     @Test
     void initReadsTheFilePathAndLineSequentialSettings() {
         CobolUtil.setEnv("COB_FILE_PATH", "/data");

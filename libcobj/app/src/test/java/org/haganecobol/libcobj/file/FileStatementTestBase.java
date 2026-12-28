@@ -63,6 +63,7 @@ class FileStatementTestBase {
     private String savedLsNulls;
     private String savedLsFixed;
     private int savedSync;
+    private int savedVarseqFormat;
 
     @BeforeEach
     void saveFileSettings() {
@@ -72,11 +73,13 @@ class FileStatementTestBase {
         savedLsNulls = CobolFile.cob_ls_nulls;
         savedLsFixed = CobolFile.cob_ls_fixed;
         savedSync = CobolFile.cob_do_sync;
+        savedVarseqFormat = CobolFile.cob_varseq_format;
         CobolFile.resetThreadState();
         CobolFile.cob_file_path = null;
         CobolFile.cob_ls_nulls = null;
         CobolFile.cob_ls_fixed = null;
         CobolFile.cob_do_sync = 0;
+        CobolFile.cob_varseq_format = CobolFile.VARSEQ_FORMAT_BE32;
         module = newModule(0);
         CobolModule.push(module);
         status = alnum("  ");
@@ -90,6 +93,7 @@ class FileStatementTestBase {
         CobolFile.cob_ls_nulls = savedLsNulls;
         CobolFile.cob_ls_fixed = savedLsFixed;
         CobolFile.cob_do_sync = savedSync;
+        CobolFile.cob_varseq_format = savedVarseqFormat;
         CobolModule.pop();
         CobolFileSort.resetThreadState();
         CobolFile.resetThreadState();
