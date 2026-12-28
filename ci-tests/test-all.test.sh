@@ -368,6 +368,26 @@ l_ci_gradle_seed_runs_before_the_gradle_jobs() {
   assert_contains "$(wf_job test-all.yml test)" "cache-read-only: true" "test of test-all.yml"
 }
 
+# The job issues of mutation-test.yml writes to the issues of the repository:
+# only for the schedule, only in the repository itself, and only when all the
+# jobs before it passed (a failure of the network is not a problem of the code)
+l_ci_mutation_test_reports_only_findings() {
+  local wf=mutation-test.yml shards n issues
+  issues=$(wf_job "$wf" issues)
+  assert_contains "$(wf_job "$wf" mutation-test)" \
+    "if: github.event_name != 'schedule' || github.repository == 'yutaro-sakamoto/Hagane-COBOL'" "mutation-test of $wf"
+  assert_contains "$issues" \
+    "if: github.event_name == 'schedule' && github.repository == 'yutaro-sakamoto/Hagane-COBOL'" "issues of $wf"
+  assert_needs "$wf" issues mutation-test
+  assert_not_contains "$(wf_job "$wf" mutation-test)" "continue-on-error" "mutation-test of $wf"
+  # Every shard has a report
+  shards=$(sed -n 's/^ *shard: *\[\(.*\)\]/\1/p' "$REPO_ROOT/.github/workflows/$wf" | tr -d ' ' | tr , '\n')
+  n=$(wc -l <<< "$shards")
+  assert_eq "$shards" "$(seq "$n")" "the shards in $wf"
+  assert_contains "$issues" "sync --expect $n " "issues of $wf"
+  assert_contains "$(wf_job "$wf" summary)" "summary --expect $n " "summary of $wf"
+}
+
 l_unknown_dependency() {
   make_repo
   defs <<< 'add_task a "nonexistent" fake a 0 0'

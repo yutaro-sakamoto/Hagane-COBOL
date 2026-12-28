@@ -114,3 +114,6 @@ website/.vitepress/dist/
 
 # win/run-tests.sh のログ
 /tests/win-logs/
+
+# Python
+__pycache__/

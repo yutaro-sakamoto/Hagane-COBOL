@@ -5,6 +5,8 @@ name: Tests of the test runners
 # with fake tasks and suites, in seconds, without building anything.
 # win/run-tests.sh is tested on Linux and in Git Bash on Windows, where the
 # Windows CI runs it.
+# It also tests the tool of the mutation tests (ci/mutation/), which runs only
+# once a day.
 
 on:
   workflow_call:
@@ -30,6 +32,9 @@ jobs:
 
           - name: Test win/run-tests.sh
             run: ci-tests/run-tests.test.sh
+
+          - name: Test ci/mutation/mutation.py
+            run: python3 -m unittest discover ci/mutation
 
   windows:
     runs-on: windows-latest

@@ -47,9 +47,11 @@ test-allは、`JAVA_HOME`(または`PATH`)のJDKでHagane COBOLのビルドとGr
 
 LinuxのCIジョブは[`ci/images/`](ci/images)から作るコンテナイメージの中で動きます。パッケージを追加するときはそこの`install-deps.sh`を変更してください。詳細は[ci/images/README.md](ci/images/README.md)を参照してください。
 CIは、libcobjの単体テストのカバレッジが行(C0)の80%、分岐(C1)の70%、またはパッケージごとの下限を下回った場合も失敗します。下限は[`libcobj/app/build.gradle.kts`](libcobj/app/build.gradle.kts)の`jacocoTestCoverageVerification`にあります。手元で確認するには、`libcobj/`で`./gradlew test jacocoTestCoverageVerification`を実行してください(Dockerが必要です)。レポートは`app/build/reports/jacoco/test/html/index.html`です。
+libcobjのmutationテストは、pull requestではなく1日1回実行され、単体テストで検出できなかったものをIssueに書き込みます。手元での実行方法を含む詳細は[ci/mutation/README.md](ci/mutation/README.md)を参照してください。
 Windowsでは[`win/run-tests.sh`](win/run-tests.sh)でテストを実行します。[tests/README_JP.md](tests/README_JP.md#windowsでテストを実行する)を参照してください。
 
 `test-all`か`win/run-tests.sh`を変更したときは、`bash ci-tests/test-all.test.sh`と`bash ci-tests/run-tests.test.sh`を実行し、変更した振る舞いのテストを追加してください。
+`ci/mutation/`を変更したときは、`python3 -m unittest discover ci/mutation`を実行してください。
 
 ## 静的解析の実行
 

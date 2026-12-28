@@ -484,3 +484,60 @@ tasks.named("check") {
     dependsOn(tasks.jacocoTestCoverageVerification)
 }
 
+// Mutation testing with PIT (https://pitest.org/): PIT changes the bytecode of
+// libcobj a little at a time (a mutant), and runs the unit tests that cover the
+// change. A mutant that no test notices (it survives) shows a behavior that the
+// tests do not check. It takes hours for all of libcobj, so it is not part of
+// `check`: the workflow mutation-test.yml runs it once a day.
+//
+//   ./gradlew mutationTest -PmutationClasses='org.haganecobol.libcobj.data.CobolDecimal*'
+//
+// PIT is started from its command line instead of a Gradle plugin, so that an
+// upgrade of Gradle does not have to wait for the plugin.
+val pitest: Configuration = configurations.create("pitest") {
+    isCanBeConsumed = false
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+    }
+}
+
+dependencies {
+    "pitest"("org.pitest:pitest-command-line:1.31.1")
+    "pitest"("org.pitest:pitest-junit5-plugin:1.2.3")
+}
+
+tasks.register<JavaExec>("mutationTest") {
+    description =
+        "Runs the mutation tests of libcobj with PIT. Options:" +
+            " -PmutationClasses=<comma-separated globs of classes>," +
+            " -PmutationThreads=<number of mutants tested at a time>."
+    group = "verification"
+    val classes = providers.gradleProperty("mutationClasses").orElse("org.haganecobol.libcobj.*")
+    val threads =
+        providers.gradleProperty("mutationThreads")
+            .orElse(Runtime.getRuntime().availableProcessors().toString())
+    val reportDir = layout.buildDirectory.dir("reports/mutation")
+    val testClasspath = sourceSets.test.get().runtimeClasspath
+
+    // PIT and the classes it tests are on the same classpath.
+    classpath = pitest + testClasspath
+    mainClass.set("org.pitest.mutationtest.commandline.MutationCoverageReport")
+    // A run that fails must not leave the report of an earlier one.
+    doFirst { delete(reportDir) }
+    argumentProviders.add(CommandLineArgumentProvider {
+        listOf(
+            "--reportDir", reportDir.get().asFile.absolutePath,
+            "--targetClasses", classes.get(),
+            "--targetTests", "org.haganecobol.libcobj.*",
+            "--sourceDirs", mainJavaDir.absolutePath,
+            "--mutableCodePaths", sourceSets.main.get().output.classesDirs.asPath,
+            "--threads", threads.get(),
+            // By default, all the mutants of a class are tested one after the
+            // other in one JVM, which leaves the other CPUs idle in the end.
+            "--mutationUnitSize", "50",
+            "--outputFormats", "XML,HTML",
+            "--timestampedReports", "false",
+            "--verbosity", "NO_SPINNER")
+    })
+}
+
