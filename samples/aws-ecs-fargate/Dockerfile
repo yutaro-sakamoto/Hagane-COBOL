@@ -17,6 +17,8 @@ FROM public.ecr.aws/amazoncorretto/amazoncorretto:21-al2023-headless
 RUN dnf install -y awscli-2 shadow-utils \
     && dnf clean all \
     && useradd --uid 10001 --create-home batch
+# Created here: Docker may give a directory that ADD creates the mode of the file
+RUN mkdir /app
 ADD --chmod=644 \
     --checksum=sha256:da44154cea128257779c8a782b9651fd7c0c6aa177cd3810f9a867ac8509555d \
     https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/v2.34.0/opentelemetry-javaagent.jar \
