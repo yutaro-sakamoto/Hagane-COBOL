@@ -46,6 +46,11 @@ Translate and compile your programs again after upgrading. The changes to `RETUR
 - Comparing an item with a literal of the same length that contains `X'00'` no longer throws `ArrayIndexOutOfBoundsException`. (#244)
 - UTF-8 build: `HIGH-VALUE` in an `ALPHABET` clause no longer generates Java that does not compile. (#148)
 
+### Removed
+
+- The `configure` options `--with-seqra-extfh`, `--with-varseq` and `--enable-param-check` are removed. They configured the C runtime of OpenCOBOL (libcob), which Hagane COBOL does not have, and had no effect. `configure` now only warns about them as unrecognized options.
+- `configure` no longer has settings specific to AIX, HP-UX and Solaris.
+
 ### Others
 
 - The Javadoc of libcobj is available in English and Japanese, and the members that had only a placeholder are documented. (#116, #117, #154)

@@ -257,7 +257,6 @@ am__distuninstallcheck_listfiles = $(distuninstallcheck_listfiles) \
   | sed 's|^\./|$(prefix)/|' | grep -v '$(infodir)/dir$$'
 distcleancheck_listfiles = find . -type f -print
 ACLOCAL = @ACLOCAL@
-ALLOCA = @ALLOCA@
 AMTAR = @AMTAR@
 AM_DEFAULT_VERBOSITY = @AM_DEFAULT_VERBOSITY@
 AR = @AR@
@@ -269,16 +268,12 @@ AWK = @AWK@
 CC = @CC@
 CCDEPMODE = @CCDEPMODE@
 CFLAGS = @CFLAGS@
-COBC_LIBS = @COBC_LIBS@
 COB_BIGENDIAN = @COB_BIGENDIAN@
 COB_CC = @COB_CC@
 COB_CFLAGS = @COB_CFLAGS@
 COB_CONFIG_DIR = @COB_CONFIG_DIR@
 COB_COPY_DIR = @COB_COPY_DIR@
 COB_EXPORT_DYN = @COB_EXPORT_DYN@
-COB_FIX_LIB = @COB_FIX_LIB@
-COB_HAS_INLINE = @COB_HAS_INLINE@
-COB_HAS_ISAM = @COB_HAS_ISAM@
 COB_LDFLAGS = @COB_LDFLAGS@
 COB_LIBRARY_PATH = @COB_LIBRARY_PATH@
 COB_LIBS = @COB_LIBS@
@@ -291,7 +286,6 @@ CPP = @CPP@
 CPPFLAGS = @CPPFLAGS@
 CSCOPE = @CSCOPE@
 CTAGS = @CTAGS@
-CXXCPP = @CXXCPP@
 CYGPATH_W = @CYGPATH_W@
 DEFS = @DEFS@
 DEPDIR = @DEPDIR@
@@ -319,7 +313,6 @@ INTLLIBS = @INTLLIBS@
 INTL_MACOSX_LIBS = @INTL_MACOSX_LIBS@
 LD = @LD@
 LDFLAGS = @LDFLAGS@
-LIBCOB_CFLAGS = @LIBCOB_CFLAGS@
 LIBCOB_LIBS = @LIBCOB_LIBS@
 LIBICONV = @LIBICONV@
 LIBINTL = @LIBINTL@
@@ -422,8 +415,8 @@ include_HEADERS = libcobj.h
 SUBDIRS = lib cobj bin config copy tests libcobj
 ACLOCAL_AMFLAGS = -I m4
 BUILT_SOURCES = defaults.h
-DISTCLEANFILES = $(BUILT_SOURCES) cpucheck
-EXTRA_DIST = cpucheck.c COPYING.DOC
+DISTCLEANFILES = $(BUILT_SOURCES)
+EXTRA_DIST = COPYING.DOC
 distdir = $(PACKAGE)
 all: $(BUILT_SOURCES) config.h
 	$(MAKE) $(AM_MAKEFLAGS) all-recursive
@@ -987,7 +980,6 @@ uninstall-am: uninstall-binSCRIPTS uninstall-includeHEADERS
 dist-hook:
 	echo "static char octardate[] = \"`date +'%b %d %Y %T %Z'`\";" > $(distdir)/tarstamp.h
 	find $(distdir) -type d -print | xargs chmod 777
-	chmod 644 $(distdir)/cpucheck.c
 	chmod 644 $(distdir)/bin/cob-config.in
 	chmod 644 $(distdir)/ABOUT-NLS
 	chmod 644 $(distdir)/AUTHORS
