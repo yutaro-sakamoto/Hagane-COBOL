@@ -19,12 +19,15 @@ The website of Hagane COBOL, with installation and usage guides and the API refe
 
 With a GitHub account, you can run Hagane COBOL in your browser with [GitHub Codespaces](https://github.com/features/codespaces), without installing anything.
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/yutaro-sakamoto/Hagane-COBOL?quickstart=1&devcontainer_path=.devcontainer%2Fplayground%2Fdevcontainer.json)
+| Encoding of the COBOL source code | |
+| -- | -- |
+| Shift_JIS | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/yutaro-sakamoto/Hagane-COBOL?quickstart=1&devcontainer_path=.devcontainer%2Fplayground%2Fdevcontainer.json) |
+| UTF-8 | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/yutaro-sakamoto/Hagane-COBOL?quickstart=1&devcontainer_path=.devcontainer%2Fplayground-utf8%2Fdevcontainer.json) |
 
-Click the button, create a codespace and wait until the editor opens. Then run the following commands in its terminal.
+Click the button for the encoding of your COBOL source code (either one is fine if you only want to try the sample), create a codespace and wait until the editor opens. Then run the following commands in its terminal.
 
 ```bash
-cd samples/playground
+cd samples/playground/sjis # or samples/playground/utf8
 cobj HELLO.cbl
 java HELLO
 ```

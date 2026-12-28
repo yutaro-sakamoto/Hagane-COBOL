@@ -116,5 +116,5 @@ website/.vitepress/dist/
 /tests/win-logs/
 
 # samples/playground で cobj が生成するファイル
-/samples/playground/*.java
-/samples/playground/*.class
+/samples/playground/*/*.java
+/samples/playground/*/*.class

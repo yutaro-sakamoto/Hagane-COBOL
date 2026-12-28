@@ -1,18 +1,33 @@
 {
-    "name": "Hagane COBOL playground",
+    "name": "Hagane COBOL playground (Shift_JIS)",
     "build": {
-        "dockerfile": "Dockerfile"
+        "dockerfile": "Dockerfile",
+        "args": {
+            "CHARSET": "sjis"
+        }
     },
     "customizations": {
         "vscode": {
             "extensions": [
                 "bitlang.cobol"
-            ]
+            ],
+            "settings": {
+                "[COBOL]": {
+                    "files.encoding": "shiftjis"
+                },
+                "[java]": {
+                    "files.autoGuessEncoding": true,
+                    "files.candidateGuessEncodings": [
+                        "utf8",
+                        "shiftjis"
+                    ]
+                }
+            }
         },
         "codespaces": {
             "openFiles": [
                 "samples/playground/README.md",
-                "samples/playground/HELLO.cbl"
+                "samples/playground/sjis/HELLO.cbl"
             ]
         }
     }

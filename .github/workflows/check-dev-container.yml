@@ -44,9 +44,17 @@ jobs:
                 "$TEST_ALL_TEST_JAVA_HOME/bin/java" -version 2>&1 | grep 'version "11\.'
               push: never
 
-  # The dev container to try Hagane COBOL in GitHub Codespaces
+  # The dev containers to try Hagane COBOL in GitHub Codespaces
   playground:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - charset: sjis
+            config: .devcontainer/playground/devcontainer.json
+          - charset: utf8
+            config: .devcontainer/playground-utf8/devcontainer.json
     steps:
       - uses: actions/checkout@v7
 
@@ -59,12 +67,12 @@ jobs:
           - name: Run the sample program in the playground
             uses: devcontainers/ci@v0.3
             with:
-              configFile: .devcontainer/playground/devcontainer.json
+              configFile: ${{ matrix.config }}
               # The commands of samples/playground/README.md
               runCmd: |
                 set -e
                 git --version
-                cd samples/playground
+                cd samples/playground/${{ matrix.charset }}
                 cobj HELLO.cbl
                 java HELLO | tee output.txt
                 grep "HELLO WORLD!" output.txt

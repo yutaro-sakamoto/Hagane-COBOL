@@ -24,7 +24,7 @@ Pull Request提出時には、./formatを実行してリポジトリ内のコー
 1. リポジトリをクローンします。
 1. Visual Studio Codeでリポジトリを開きます。
 1. `Ctrl+Shift+P`を押して、`Dev Containers: Reopen in Container`を選択します。
-1. `Hagane COBOL development`を選択します。（`Hagane COBOL playground`はリリース済みのバージョンを試すためのものです。）
+1. `Hagane COBOL development`を選択します。（`Hagane COBOL playground`で始まる2つはリリース済みのバージョンを試すためのものです。）
 1. Dev Containerのビルドと起動が完了するまで待ちます。このプロセスは数分かかることがあります。
 1. （オプション）`Ctrl+Shift+@`を押して、Visual Studio Codeの新しいターミナルを開きます。
 1. （オプション）[gitの認証情報を設定](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials)します。

@@ -374,7 +374,7 @@ l_ci_dev_containers_are_checked() {
   local config path links
   for config in "$REPO_ROOT"/.devcontainer/devcontainer.json "$REPO_ROOT"/.devcontainer/*/devcontainer.json; do
     path=${config#"$REPO_ROOT"/}
-    grep -qxE " *configFile: $path" "$REPO_ROOT/.github/workflows/check-dev-container.yml" ||
+    grep -qxE " *(configFile|config): $path" "$REPO_ROOT/.github/workflows/check-dev-container.yml" ||
       fail "check-dev-container.yml does not check $path"
   done
   for path in README.md README_JP.md website/guide/codespaces.md website/ja/guide/codespaces.md; do

@@ -24,7 +24,7 @@ We strongly recommend using [Visual Studio Code with Dev Containers](https://cod
 1. Clone the repository.
 1. Open the repository in Visual Studio Code.
 1. Press `Ctrl+Shift+P` and Select `Dev Containers: Reopen in Container`.
-1. Select `Hagane COBOL development`. (`Hagane COBOL playground` is for trying the released version.)
+1. Select `Hagane COBOL development`. (The `Hagane COBOL playground` ones are for trying the released version.)
 1. Wait for the dev container to be built and to start up. It may take several minutes to complete this process.
 1. (Optional) Press `Ctrl+Shift+@` to open a new terminal of Visual Studio code.
 1. (Optional) [Setup credentials for git](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials).

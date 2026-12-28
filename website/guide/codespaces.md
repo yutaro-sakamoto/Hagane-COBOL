@@ -5,9 +5,13 @@ With a GitHub account, you can run Hagane COBOL in your browser with
 
 ## 1. Create a codespace
 
-Click the button below, sign in to GitHub if asked, and create the codespace.
+Click the button for the encoding of your COBOL source code, sign in to GitHub if asked, and create the codespace.
+Either one is fine if you only want to try the sample.
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/yutaro-sakamoto/Hagane-COBOL?quickstart=1&devcontainer_path=.devcontainer%2Fplayground%2Fdevcontainer.json)
+| Encoding of the COBOL source code | |
+| -- | -- |
+| Shift_JIS | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/yutaro-sakamoto/Hagane-COBOL?quickstart=1&devcontainer_path=.devcontainer%2Fplayground%2Fdevcontainer.json) |
+| UTF-8 | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/yutaro-sakamoto/Hagane-COBOL?quickstart=1&devcontainer_path=.devcontainer%2Fplayground-utf8%2Fdevcontainer.json) |
 
 Visual Studio Code opens in your browser, with `cobj` and Java installed.
 The first start takes a few minutes, because the environment is built then.
@@ -17,7 +21,7 @@ The first start takes a few minutes, because the environment is built then.
 Run the following commands in the terminal. If it is not shown, open it from the menu: **Terminal** > **New Terminal**.
 
 ```bash
-cd samples/playground
+cd samples/playground/sjis # or samples/playground/utf8
 cobj HELLO.cbl
 java HELLO
 # HELLO WORLD!
@@ -32,12 +36,12 @@ Open `HELLO.java` to see the generated Java program.
 
 ## 3. Write your own programs
 
-Edit `HELLO.cbl`, or add your own COBOL files to `samples/playground`, and compile them in the same way.
+Edit `HELLO.cbl`, or add your own COBOL files to the same directory, and compile them in the same way.
 You can also upload files by dragging them into the file explorer.
 
-::: info
-The compiler in this environment is the one for UTF-8 source code. Convert Shift_JIS programs to UTF-8 first,
-or use the Shift_JIS image with [Docker](./docker).
+::: info Switching between Shift_JIS and UTF-8
+Each codespace has the compiler for the encoding you chose, and the editor opens and saves COBOL files in it.
+To use the other encoding, create another codespace with the other button. Your files are not copied to it.
 :::
 
 ## Free quota and cleaning up
