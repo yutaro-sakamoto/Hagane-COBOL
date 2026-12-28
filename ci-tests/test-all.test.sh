@@ -387,6 +387,29 @@ l_ci_dev_containers_are_checked() {
   done
 }
 
+# The release cannot simply be run again, so the steps of the jobs that publish
+# it (create-release.yml and the job push of docker-image.yml) run one after the
+# other:
+# an action that starts together with another step crashes at times with
+# "Unexpected end of JSON input". The release is created only after the
+# checkout and the downloads, which can fail.
+l_ci_release_steps_run_one_after_the_other() {
+  local wf=$REPO_ROOT/.github/workflows/create-release.yml steps
+  ! grep -nE '^ *(- )?(parallel|background):' "$wf" || fail "steps of create-release.yml run at the same time"
+  [ -n "$(wf_job docker-image.yml push)" ] || fail "docker-image.yml has no job push"
+  assert_not_contains "$(wf_job docker-image.yml push)" "parallel:" "the job push of docker-image.yml"
+  assert_not_contains "$(wf_job docker-image.yml push)" "background:" "the job push of docker-image.yml"
+  steps=$(wf_job create-release.yml create-release | grep -v '^ *#' |
+    grep -oE 'actions/(checkout|download-artifact)|gh release (create|upload)')
+  assert_eq "$steps" "actions/checkout
+actions/download-artifact
+actions/download-artifact
+actions/download-artifact
+actions/download-artifact
+gh release create
+gh release upload" "the steps of the job create-release"
+}
+
 # A release pushes a "latest" tag for each encoding, after the versioned
 # images: the playgrounds (.devcontainer/playground/Dockerfile) use them. The
 # order does not depend on the one in which docker lists the images.
