@@ -34,10 +34,13 @@ jobs:
       TAG: ${{ github.ref_name }}
 
     steps:
-    # One after the other, not in a parallel group: an action crashes at times
-    # if another step starts while it is starting ("Unexpected end of JSON
-    # input"). This holds for all the jobs defined in this file.
     - uses: actions/checkout@v7
+
+    - name: Create a Release
+      run: |
+        gh api -H 'Accept: application/vnd.github.raw' \
+          "repos/$GH_REPO/contents/ReleaseNote.md?ref=$GITHUB_SHA" > "$RUNNER_TEMP/ReleaseNote.md"
+        gh release create "$TAG" -F "$RUNNER_TEMP/ReleaseNote.md"
 
     - name: Download cobj.exe
       uses: actions/download-artifact@v8
@@ -62,11 +65,6 @@ jobs:
       with:
         name: libcobj-sbom.xml
         path: ${{ runner.temp }}/artifacts
-
-    # Only after everything it needs is there: "gh release create" fails if the
-    # release exists, so a job that failed after it could not be re-run.
-    - name: Create a Release
-      run: gh release create "$TAG" -F ReleaseNote.md
 
     - name: Publish artifacts
       run: |
