@@ -224,7 +224,9 @@ jobs:
           # images first, the versioned default image next, and "latest" at
           # the very end. Each variant has a "latest" tag of its own, such as
           # latest-utf8, which .devcontainer/playground/Dockerfile uses.
+          # The tags are sorted, so that the order is always the same.
           listed_tags="$(docker image ls "$IMAGE_NAME" --format '{{.Tag}}')"
+          listed_tags="$(LC_ALL=C sort <<< "$listed_tags")"
           mapfile -t tags <<< "$listed_tags"
           if ! printf '%s\n' "${tags[@]}" | grep -Fqx "$IMAGE_VERSION"; then
             echo "the loaded images do not contain $IMAGE_NAME:$IMAGE_VERSION" >&2
