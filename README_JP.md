@@ -49,6 +49,13 @@ Hagane COBOLは、これまで[opensource COBOL 4J](https://github.com/opensourc
   インストール先(`/usr/lib/opensourcecobol4j/libcobj.jar`、`C:\opensourcecobol4j`)は変わりませんでした。
 * DockerイメージはDocker Hubではなく、GitHub Container Registry(`ghcr.io/yutaro-sakamoto/hagane-cobol`)で配布します。
 
+### 3.1.0での変更
+
+* 環境変数[`COB_VARSEQ_FORMAT`](./doc/environment_variables_JP.md#cob_varseq_format)で、opensource COBOLやGnuCOBOLの可変長レコードの順編成ファイルを読み書きできるようになりました。
+* 3.0.0で変換したプログラムは、変換し直さなくても動きます。
+
+詳しくは[CHANGELOG.md](./CHANGELOG.md)をご覧ください。
+
 ### 3.0.0での変更
 
 * `cobj`のエラーと警告をSARIF形式で出力できるようになりました。[機械可読な診断出力](#機械可読な診断出力-sarif)をご覧ください。
@@ -117,9 +124,9 @@ dnf install -y java-21-openjdk-devel gcc make bison flex automake autoconf diffu
 
 ### Hagane COBOLのインストール
 ```
-curl -L -o hagane-cobol-v3.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.0.0.tar.gz
-tar zxvf hagane-cobol-v3.0.0.tar.gz
-cd Hagane-COBOL-3.0.0
+curl -L -o hagane-cobol-v3.1.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.1.0.tar.gz
+tar zxvf hagane-cobol-v3.1.0.tar.gz
+cd Hagane-COBOL-3.1.0
 ./configure --prefix=/usr/
 make
 sudo make install
@@ -128,9 +135,9 @@ sudo make install
 UTF-8のCOBOLソースコード対応版コンパイラをインストールする場合は、下記のコマンドを実行する。
 
 ```
-curl -L -o hagane-cobol-v3.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.0.0.tar.gz
-tar zxvf hagane-cobol-v3.0.0.tar.gz
-cd Hagane-COBOL-3.0.0
+curl -L -o hagane-cobol-v3.1.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.1.0.tar.gz
+tar zxvf hagane-cobol-v3.1.0.tar.gz
+cd Hagane-COBOL-3.1.0
 ./configure --prefix=/usr/ --enable-utf8
 touch cobj/*.m4
 make
@@ -197,11 +204,11 @@ Windows版のHagane COBOLはVisual Studioに含まれるCLコンパイラを使�
 Hagane COBOLのDockerコンテナをGitHub Container Registryで配布しています。
 
 ```bash
-docker pull ghcr.io/yutaro-sakamoto/hagane-cobol:3.0.0
-docker run -it --rm ghcr.io/yutaro-sakamoto/hagane-cobol:3.0.0
+docker pull ghcr.io/yutaro-sakamoto/hagane-cobol:3.1.0
+docker run -it --rm ghcr.io/yutaro-sakamoto/hagane-cobol:3.1.0
 ```
 
-UTF-8のCOBOLソースコード向けのコンパイラは、イメージ`ghcr.io/yutaro-sakamoto/hagane-cobol:3.0.0-utf8`に入っています。
+UTF-8のCOBOLソースコード向けのコンパイラは、イメージ`ghcr.io/yutaro-sakamoto/hagane-cobol:3.1.0-utf8`に入っています。
 
 以下のコマンドを実行して、"Hello World"のCOBOLプログラムを実行します。
 
@@ -229,7 +236,7 @@ Maven (`pom.xml`):
 <dependency>
   <groupId>org.haganecobol</groupId>
   <artifactId>libcobj</artifactId>
-  <version>3.0.0</version>
+  <version>3.1.0</version>
 </dependency>
 ```
 
@@ -237,7 +244,7 @@ Gradle (`build.gradle.kts`):
 
 ```kotlin
 dependencies {
-    implementation("org.haganecobol:libcobj:3.0.0")
+    implementation("org.haganecobol:libcobj:3.1.0")
 }
 ```
 

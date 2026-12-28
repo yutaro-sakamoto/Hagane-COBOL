@@ -27,7 +27,7 @@ Behavior consistent with documented COBOL semantics is not, by itself, evidence 
 
 | Version | Supported |
 |---------|-----------|
-| 3.0.x | Yes |
+| 3.1.x | Yes |
 | Earlier Hagane COBOL versions | No |
 
 ## Disclosure
@@ -65,7 +65,7 @@ GitHub の非公開の脆弱性報告機能から報告してください:
 
 | バージョン | サポート |
 |------------|----------|
-| 3.0.x | あり |
+| 3.1.x | あり |
 | それ以前の Hagane COBOL バージョン | なし |
 
 ## 公開

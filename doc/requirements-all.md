@@ -2,6 +2,9 @@
 
 | version (Hagane COBOL) | OS | version (JDK) |
 | -- | -- | -- |
+| 3.1.0 | Windows | 21 |
+| 3.1.0 | Ubuntu 26.04 | 21 |
+| 3.1.0 | AlmaLinux 9 | 21 |
 | 3.0.0 | Windows | 21 |
 | 3.0.0 | Ubuntu 26.04 | 21 |
 | 3.0.0 | AlmaLinux 9 | 21 |
@@ -12,7 +15,7 @@
 | 1.0.0 | Ubuntu 26.04 | 21 |
 | 1.0.0 | AlmaLinux 9 | 11 |
 
-For 3.0.0, the version is that of the JDK used for the build.
+For 3.0.0 and later, the version is that of the JDK used for the build.
 
 ### Minimum Java version to run the translated programs
 
@@ -20,6 +23,7 @@ Running the Java programs translated by `cobj`, and `libcobj.jar`, which they us
 
 | version (Hagane COBOL) | minimum version (Java) | Notes |
 | -- | -- | -- |
+| 3.1.0 | 11 | Tested on Java 11 on all of the platforms above |
 | 3.0.0 | 11 | Tested on Java 11 on all of the platforms above |
 | 2.0.0 | 8 | Built for Java 8, but tested only on the JDKs above |
 | 1.0.0 | 8 | Built for Java 8, but tested only on the JDKs above |

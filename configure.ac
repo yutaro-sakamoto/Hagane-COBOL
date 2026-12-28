@@ -19,7 +19,7 @@
 
 AC_PREREQ(2.59)
 
-AC_INIT([Hagane COBOL],[3.0.0],[https://github.com/yutaro-sakamoto/Hagane-COBOL/issues],[hagane-cobol-3.0.0])
+AC_INIT([Hagane COBOL],[3.1.0],[https://github.com/yutaro-sakamoto/Hagane-COBOL/issues],[hagane-cobol-3.1.0])
 AC_CONFIG_SRCDIR([libcobj.h])
 AC_CONFIG_HEADERS([config.h])
 AC_CONFIG_TESTDIR([tests])

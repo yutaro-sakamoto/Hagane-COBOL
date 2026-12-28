@@ -32,18 +32,18 @@ Download the source code of the [latest release](https://github.com/yutaro-sakam
 ::: code-group
 
 ```bash [Shift_JIS source code (default)]
-curl -L -o hagane-cobol-v3.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.0.0.tar.gz
-tar zxvf hagane-cobol-v3.0.0.tar.gz
-cd Hagane-COBOL-3.0.0
+curl -L -o hagane-cobol-v3.1.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.1.0.tar.gz
+tar zxvf hagane-cobol-v3.1.0.tar.gz
+cd Hagane-COBOL-3.1.0
 ./configure --prefix=/usr/
 make
 sudo make install
 ```
 
 ```bash [UTF-8 source code]
-curl -L -o hagane-cobol-v3.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.0.0.tar.gz
-tar zxvf hagane-cobol-v3.0.0.tar.gz
-cd Hagane-COBOL-3.0.0
+curl -L -o hagane-cobol-v3.1.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.1.0.tar.gz
+tar zxvf hagane-cobol-v3.1.0.tar.gz
+cd Hagane-COBOL-3.1.0
 ./configure --prefix=/usr/ --enable-utf8
 touch cobj/*.m4
 make
