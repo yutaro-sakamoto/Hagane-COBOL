@@ -51,8 +51,10 @@ Translate and compile your programs again after upgrading. The changes to `RETUR
 - The Javadoc of libcobj is available in English and Japanese, and the members that had only a placeholder are documented. (#116, #117, #154)
 - [SECURITY.md](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/SECURITY.md) explains how to report vulnerabilities privately. Thanks to [@LuisCastellanos-dev](https://github.com/LuisCastellanos-dev). (#130)
 - The Visual Studio solution is renamed to `win/hagane-cobol.sln`. (#156)
-- Dependencies of `libcobj` were updated, including sqlite-jdbc 3.55.0.0. (#132, #158, #159)
-- The CI and the tests run faster. (#67)
+- Libraries bundled in `libcobj.jar` were updated: sqlite-jdbc 3.55.0.0, the PostgreSQL JDBC driver 42.7.15 and org.json 20261213. (#132, #158, #159)
+- The build and test tools were updated too, including updates that had been on hold, such as Gradle 9. (#119, #120, #123, #129, #146, #149, #157, #162)
+- More unit tests of libcobj were added, and the CI now requires a line coverage of 80% and a branch coverage of 70%. (#163, #165)
+- The CI runs faster and is more stable. (#67, #136, #151, #153, #164)
 
 ## [2.0.0] - 2026-11-21
 
