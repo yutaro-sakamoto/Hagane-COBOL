@@ -93,6 +93,9 @@ Edit these files by hand:
   doc/requirements-all.md                         platforms of $new_version
   SECURITY.md                                     supported versions
 
+After the release, once its Docker images are published, Dependabot opens a
+pull request to update the image in .devcontainer/playground/Dockerfile.
+
 Remaining occurrences of $old_version (check that they are about a past version):
 EOS
 git grep -nIF "$old_version" -- . \

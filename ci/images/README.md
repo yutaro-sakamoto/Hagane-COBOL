@@ -13,6 +13,10 @@ Each directory has an `install-deps.sh`, the list of packages, and a
 `Dockerfile` that runs it on the base image. To add a package, change
 `install-deps.sh`; the next CI run builds the new image.
 
+The dev container to develop Hagane COBOL (`.devcontainer/Dockerfile`) also
+runs the `install-deps.sh` of `static-analysis/` and `almalinux-9/`, so a
+package added there is in the dev container too.
+
 - `<hash>` is the SHA-256 of the files of the directory.
   `.github/workflows/ci-image.yml` uses the image with that tag in GitHub
   Container Registry, or builds and pushes it if there is none.
@@ -41,6 +45,10 @@ CIのLinuxのテストジョブと静的解析のジョブは、パッケージ�
 各ディレクトリには、パッケージの一覧である`install-deps.sh`と、それをベースの
 イメージで実行する`Dockerfile`がある。パッケージを追加するときは
 `install-deps.sh`を変更する。次のCIの実行で新しいイメージが作られる。
+
+開発用のDev Container(`.devcontainer/Dockerfile`)も`static-analysis/`と
+`almalinux-9/`の`install-deps.sh`を実行するので、そこに追加したパッケージは
+Dev Containerにも入る。
 
 - `<hash>`はディレクトリ内のファイルのSHA-256。`.github/workflows/ci-image.yml`が
   GitHub Container Registryにあるそのタグのイメージを使い、無ければビルドしてpushする。

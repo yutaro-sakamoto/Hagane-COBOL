@@ -20,13 +20,24 @@ We strongly recommend using [Visual Studio Code with Dev Containers](https://cod
 
 1. Install [Docker](https://www.docker.com/get-started) on your machine.
 1. Install [Visual Studio Code](https://code.visualstudio.com/).
-1. Install the [Remote - Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension in Visual Studio Code.
+1. Install the [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension in Visual Studio Code.
 1. Clone the repository.
 1. Open the repository in Visual Studio Code.
 1. Press `Ctrl+Shift+P` and Select `Dev Containers: Reopen in Container`.
-1. Wait for the DevContainer to start up and the build to complete. It may take several minutes to complete this process.
+1. Select `Hagane COBOL development`. (`Hagane COBOL playground` is for trying the released version.)
+1. Wait for the dev container to be built and to start up. It may take several minutes to complete this process.
 1. (Optional) Press `Ctrl+Shift+@` to open a new terminal of Visual Studio code.
 1. (Optional) [Setup credentials for git](https://code.visualstudio.com/remote/advancedcontainers/sharing-git-credentials).
+
+The same environment also runs in your browser with GitHub Codespaces: [create a codespace](https://codespaces.new/yutaro-sakamoto/Hagane-COBOL) of this repository, or of your fork at `https://codespaces.new/<your account>/Hagane-COBOL`, with the dev container configuration `Hagane COBOL development`.
+
+In the dev container, build and install Hagane COBOL with the following commands. `CLASSPATH` is already set to the installed `libcobj.jar`.
+
+```
+./configure
+make
+make install
+```
 
 ## Run tests
 

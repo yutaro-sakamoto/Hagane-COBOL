@@ -169,6 +169,7 @@ ClaudeがIssueやPull Requestを作成・更新するときは、以下に従う
   - public/language.js - サイトとJavadocが共有する言語処理。切り替えた言語を記憶し、外部から英語版トップページに来た訪問者だけを、記憶した言語(無ければブラウザの言語)で日本語版へ振り分ける。`/x`と`/ja/x`を対応づけるため、ページは両言語で同じパスに置く
   - public/brand/ - ロゴとアイコン(favicon、README・ナビゲーションバーのロゴ、SNS用画像)。画像はCC BY 4.0で、ファイル一覧・配色・利用ガイドラインは同ディレクトリのREADME.md。`public/`以下はページとしてビルドせずそのまま配信する(`srcExclude`)
   - .vitepress/theme/ - デフォルトテーマにCSS(`custom.css`)を足したカスタムテーマ
+- .devcontainer/ - 開発用のDev Container(パッケージは`ci/images/`の`install-deps.sh`を使う)。`playground/`はGitHub Codespacesで試すためのもので、リリース済みのUTF-8版イメージを使い、`samples/playground/`のサンプルを開く。両方とも`check-dev-container.yml`が検査する
 - test-all - CIのLinuxテスト一式をローカルで並列実行するスクリプト。CIのテストジョブもこれを使う。「test-all: CIのテスト一式を手元で回す」の節を参照
 - win/run-tests.sh - WindowsのCIがテストの項目を並列に実行するスクリプト(Git Bash用)。使い方はスクリプト冒頭のコメントと`tests/README.md`の「Running tests on Windows」
 - ci-tests/ - `test-all`と`win/run-tests.sh`自体のテスト。「テストランナー自体のテスト(ci-tests/)」の節を参照

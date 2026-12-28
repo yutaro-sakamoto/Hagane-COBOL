@@ -1,0 +1,19 @@
+{
+    "name": "Hagane COBOL playground",
+    "build": {
+        "dockerfile": "Dockerfile"
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "bitlang.cobol"
+            ]
+        },
+        "codespaces": {
+            "openFiles": [
+                "samples/playground/README.md",
+                "samples/playground/HELLO.cbl"
+            ]
+        }
+    }
+}
