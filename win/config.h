@@ -299,7 +299,7 @@
 #define ICONV_CONST 
 
 /* Name of package */
-#define PACKAGE "hagane-cobol-2.0.0"
+#define PACKAGE "hagane-cobol-3.0.0"
 
 /* Define to the address where bug reports for this package should be sent. */
 #define PACKAGE_BUGREPORT "https://github.com/yutaro-sakamoto/Hagane-COBOL/issues"
@@ -308,13 +308,13 @@
 #define PACKAGE_NAME "Hagane COBOL"
 
 /* Define to the full name and version of this package. */
-#define PACKAGE_STRING "Hagane COBOL 2.0.0"
+#define PACKAGE_STRING "Hagane COBOL 3.0.0"
 
 /* Define to the one symbol short name of this package. */
-#define PACKAGE_TARNAME "hagane-cobol-2.0.0"
+#define PACKAGE_TARNAME "hagane-cobol-3.0.0"
 
 /* Define to the version of this package. */
-#define PACKAGE_VERSION "2.0.0"
+#define PACKAGE_VERSION "3.0.0"
 
 /* Define a patch level */
 #define PATCH_LEVEL 0

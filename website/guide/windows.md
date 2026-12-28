@@ -56,6 +56,8 @@ If you built the Debug configuration, change `\x64\Release\cobj.exe` in `win/mak
 1. Add `C:\hagane-cobol\bin` to `PATH`.
 2. Set `CLASSPATH` to `.;C:\hagane-cobol\lib\libcobj.jar`. The leading `.` is needed to run the programs in the current directory.
 
+When upgrading from 2.0.0, translate and compile your COBOL programs again.
+
 ::: warning Upgrading from 1.0.0
 Hagane COBOL 1.0.0 was installed in `C:\opensourcecobol4j`. Replace that directory in `PATH` and `CLASSPATH`
 with `C:\hagane-cobol`, and translate and compile your COBOL programs again.

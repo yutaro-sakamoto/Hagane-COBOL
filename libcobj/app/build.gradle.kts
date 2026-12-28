@@ -23,7 +23,7 @@ repositories {
 
 // The version of libcobj published to Maven Central and GitHub Packages.
 // The release workflow checks that it matches the pushed tag (v<version>).
-val libcobjVersion = "2.0.0"
+val libcobjVersion = "3.0.0"
 
 // The JDK that runs the unit tests. Gradle needs JDK 17 or later, but libcobj
 // supports Java 11, so the CI (test-all, unit:libcobj) runs the tests on Java 11

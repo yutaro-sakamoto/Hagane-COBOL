@@ -32,18 +32,18 @@ sudo dnf install -y java-21-openjdk-devel gcc make bison flex automake autoconf 
 ::: code-group
 
 ```bash [Shift_JISのソースコード(既定)]
-curl -L -o hagane-cobol-v2.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v2.0.0.tar.gz
-tar zxvf hagane-cobol-v2.0.0.tar.gz
-cd Hagane-COBOL-2.0.0
+curl -L -o hagane-cobol-v3.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.0.0.tar.gz
+tar zxvf hagane-cobol-v3.0.0.tar.gz
+cd Hagane-COBOL-3.0.0
 ./configure --prefix=/usr/
 make
 sudo make install
 ```
 
 ```bash [UTF-8のソースコード]
-curl -L -o hagane-cobol-v2.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v2.0.0.tar.gz
-tar zxvf hagane-cobol-v2.0.0.tar.gz
-cd Hagane-COBOL-2.0.0
+curl -L -o hagane-cobol-v3.0.0.tar.gz https://github.com/yutaro-sakamoto/Hagane-COBOL/archive/refs/tags/v3.0.0.tar.gz
+tar zxvf hagane-cobol-v3.0.0.tar.gz
+cd Hagane-COBOL-3.0.0
 ./configure --prefix=/usr/ --enable-utf8
 touch cobj/*.m4
 make
@@ -59,6 +59,8 @@ sudo make install
 ```bash
 export CLASSPATH="$CLASSPATH:/usr/lib/hagane-cobol/libcobj.jar"
 ```
+
+2.0.0から移行する場合は、COBOLプログラムの変換とコンパイルをやり直してください。
 
 ::: warning 1.0.0からの移行
 Hagane COBOL 1.0.0は`libcobj.jar`を`/usr/lib/opensourcecobol4j/libcobj.jar`にインストールしていました。

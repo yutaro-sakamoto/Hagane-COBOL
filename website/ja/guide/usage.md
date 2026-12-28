@@ -36,12 +36,55 @@ cobj *.cbl
 ```
 :::
 
+## 機械可読な診断出力 (SARIF)
+
+`cobj`は、エラーと警告を[SARIF 2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html)形式で出力できます。
+CIやエディタなどのツールが、テキストを解析せずに診断を読み取れます。
+
+```bash
+# テキストの代わりにSARIFを標準エラー出力に書き出す
+cobj -fdiagnostics-format=sarif PAYROLL.cbl
+
+# テキストの出力はそのままに、SARIFをファイルにも書き出す
+cobj -fdiagnostics-sarif-file=cobj.sarif PAYROLL.cbl
+```
+
+たとえば、未定義の項目を参照すると、次の結果が出力されます。
+
+```json
+{
+  "ruleId": "HGC4001",
+  "ruleIndex": 0,
+  "level": "error",
+  "message": { "text": "'WS-GROS' undefined" },
+  "locations": [
+    {
+      "physicalLocation": {
+        "artifactLocation": { "uri": "PAYROLL.cbl" },
+        "region": { "startLine": 8 }
+      },
+      "logicalLocations": [
+        {
+          "name": "CALC-PAY",
+          "fullyQualifiedName": "PAYROLL.CALC-PAY",
+          "kind": "function"
+        }
+      ]
+    }
+  ]
+}
+```
+
+- `ruleId`は、バージョンが変わっても変わらない固定のIDです。一覧は[cobj/diagnostic.def](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/cobj/diagnostic.def)にあります。
+- COBOLソースがShift_JISの場合も、出力は常にUTF-8です。
+- 不明なオプションなど、コマンドラインの処理中に見つかった誤りはテキストで報告します。
+
 ## MavenやGradleからlibcobjを使う
 
 ランタイムライブラリlibcobjは、`org.haganecobol:libcobj`として[Maven Central](https://central.sonatype.com/artifact/org.haganecobol/libcobj)に公開しています。
 MavenやGradleのプロジェクトは、Hagane COBOLをインストールしなくても、これを依存関係に加えることで`cobj`が生成したJavaプログラムをビルド・実行できます。
 バージョンは、プログラムを変換した`cobj`(`cobj --version`で確認できます)と揃えてください。
-Maven Centralにあるのは、Maven Centralへの公開を始めた後のリリースだけです。公開済みのバージョンは[バージョン一覧](https://central.sonatype.com/artifact/org.haganecobol/libcobj/versions)で確認できます。
+Maven Centralにあるのは3.0.0以降です。公開済みのバージョンは[バージョン一覧](https://central.sonatype.com/artifact/org.haganecobol/libcobj/versions)で確認できます。
 
 ```kotlin
 dependencies {

@@ -2,12 +2,17 @@
 
 | version (Hagane COBOL) | OS | version (JDK) |
 | -- | -- | -- |
+| 3.0.0 | Windows | 21 |
+| 3.0.0 | Ubuntu 26.04 | 21 |
+| 3.0.0 | AlmaLinux 9 | 21 |
 | 2.0.0 | Windows | 21 |
 | 2.0.0 | Ubuntu 26.04 | 21 |
 | 2.0.0 | AlmaLinux 9 | 11 |
 | 1.0.0 | Windows | 21 |
 | 1.0.0 | Ubuntu 26.04 | 21 |
 | 1.0.0 | AlmaLinux 9 | 11 |
+
+For 3.0.0, the version is that of the JDK used for the build. The translated programs are tested on Java 11.
 
 ## opensource COBOL 4J
 
