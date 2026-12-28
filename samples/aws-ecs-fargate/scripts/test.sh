@@ -10,6 +10,23 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 image=order-batch:test
+# The version of the database in infra/
+postgres=public.ecr.aws/docker/library/postgres:16-alpine
+
+# Public registries limit the downloads from an address, which the machines of
+# a CI/CD service share: wait and try again
+pull() {
+  local delay
+  for delay in 15 30 60; do
+    if docker pull --quiet --platform linux/amd64 "$1"; then return; fi
+    echo "Trying again in $delay seconds"
+    sleep "$delay"
+  done
+  docker pull --quiet --platform linux/amd64 "$1"
+}
+pull "$(sed -n 's/^FROM \(public[^ ]*\).*/\1/p' Dockerfile)"
+pull "$postgres"
+
 docker build --platform linux/amd64 -t "$image" \
   ${HAGANE_COBOL_IMAGE:+--build-arg "HAGANE_COBOL_IMAGE=$HAGANE_COBOL_IMAGE"} .
 
@@ -23,10 +40,10 @@ cleanup() {
 trap cleanup EXIT
 
 docker network create "$network" > /dev/null
-# The version of the database in infra/. The batch waits until it has started.
-docker run -d --name "$network-db" --network "$network" --network-alias db \
+# The batch waits until it has started.
+docker run -d --platform linux/amd64 --name "$network-db" --network "$network" --network-alias db \
   -e POSTGRES_DB=orders -e POSTGRES_PASSWORD=test \
-  public.ecr.aws/docker/library/postgres:16-alpine > /dev/null
+  "$postgres" > /dev/null
 
 job=(--platform linux/amd64 --network "$network"
   -e INPUT_FILE=/tmp/orders.txt -e OUTPUT_DIR=/tmp -e ORDER_DATE=2000-01-01
