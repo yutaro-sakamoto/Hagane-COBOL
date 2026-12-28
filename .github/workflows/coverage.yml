@@ -29,6 +29,9 @@ jobs:
           - name: Checkout Hagane COBOL
             uses: actions/checkout@v7
 
+      - name: Use the Gradle dependencies of gradle-seed
+        uses: ./.github/actions/gradle-deps
+
       - name: Install Hagane COBOL
         run: |
           ./configure --prefix=/usr/ CFLAGS='-fprofile-arcs -ftest-coverage'

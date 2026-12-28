@@ -23,9 +23,9 @@ jobs:
       # setup-gradle runs java
       - wait: java
 
-      # Caches the dependencies that Gradle downloads (the runs of the default
-      # branch write the cache, the others read it), so that the jobs do not
-      # all download them from Maven Central, which answers 429 then
+      - name: Use the Gradle dependencies of gradle-seed
+        uses: ./.github/actions/gradle-deps
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:

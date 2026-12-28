@@ -6,7 +6,17 @@ on:
       - v*.*.*
 
 jobs:
+  # Collects the dependencies of the Gradle builds once for the jobs below
+  # (gradle-seed.yml). If the job itself fails, nothing is released: rerun it.
+  gradle-seed:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/gradle-seed.yml
+    with:
+      upload-artifact: true
+
   build-artifacts:
+    needs: gradle-seed
     uses: ./.github/workflows/windows-build.yml
     with:
       upload-artifacts: true
@@ -14,13 +24,14 @@ jobs:
   # Push the Docker image only after the GitHub release has been created, so an
   # image is never published for a release that failed to materialize.
   docker-image:
-    needs: create-release
+    needs: [create-release, gradle-seed]
     permissions:
       contents: read
       packages: write
     uses: ./.github/workflows/docker-image.yml
     with:
       push-image: true
+      gradle-deps: true
       release-tag: ${{ github.ref_name }}
 
   create-release:
@@ -81,7 +92,7 @@ jobs:
   # only after the GitHub release has been created, like the Docker image.
   # See the comment on mavenPublishing in libcobj/app/build.gradle.kts.
   publish-maven-central:
-    needs: create-release
+    needs: [create-release, gradle-seed]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -95,6 +106,8 @@ jobs:
             with:
               java-version: '21'
               distribution: 'temurin'
+      - name: Use the Gradle dependencies of gradle-seed
+        uses: ./.github/actions/gradle-deps
       # setup-gradle runs java, which is set up above
       - parallel:
           - name: Validate Gradle wrapper
@@ -126,6 +139,7 @@ jobs:
 
   # publish libcobj.jar to GitHub Packages
   publish:
+    needs: gradle-seed
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -137,6 +151,8 @@ jobs:
             with:
               java-version: '21'
               distribution: 'temurin'
+      - name: Use the Gradle dependencies of gradle-seed
+        uses: ./.github/actions/gradle-deps
       - run: |
           repo_dir="$(basename "$GITHUB_WORKSPACE")"
           cd ../

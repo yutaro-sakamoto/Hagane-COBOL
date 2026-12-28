@@ -18,8 +18,11 @@ name: gradle-seed
 #   cache only for the same paths (/root/.gradle) and compression (zstd, or
 #   gzip without it). Neither this image nor the CI images (ci/images/) have
 #   zstd: if one gets it, the other must too.
-# - With upload-artifact, it uploads ~/.gradle/caches/modules-2 for the
-#   Docker build of docker-image.yml (GRADLE_RO_DEP_CACHE).
+# - With upload-artifact, it uploads ~/.gradle/caches/modules-2 for the jobs
+#   that do not read this cache, most of which cannot restore it, as they run
+#   elsewhere (not in a container, on Windows, in a Docker build). They use it
+#   as GRADLE_RO_DEP_CACHE, with the action .github/actions/gradle-deps or in
+#   docker-image.yml.
 #
 # It never fails because of the dependencies: it warns, and the builds that
 # need them fail instead. A fork needs nothing set up: its first run fills
@@ -29,7 +32,7 @@ on:
   workflow_call:
     inputs:
       upload-artifact:
-        description: "Upload the dependencies as the artifact gradle-deps (for docker-image.yml)"
+        description: "Upload the dependencies as the artifact gradle-deps (for the jobs that do not read the cache)"
         required: false
         type: boolean
         default: false
@@ -86,9 +89,14 @@ jobs:
           gradle() {
             JAVA_HOME=$1 timeout 600 libcobj/gradlew -p "$2" -I "$init" "${@:3}" resolveAllDependencies 2>&1 | tee -a "$log"
           }
+          # Two tasks resolve files only when they run, so that
+          # resolveAllDependencies does not see them: spotlessJava (the jar of
+          # google-java-format; it changes no source) and cyclonedxDirectBom
+          # (the POMs, for the licenses). --continue: a source that Spotless
+          # cannot parse must not stop resolveAllDependencies.
           resolve() {
             : > "$log"
-            gradle "$JAVA21" libcobj "$@" &&
+            gradle "$JAVA21" libcobj --continue "$@" spotlessJava cyclonedxDirectBom &&
               gradle "$JAVA21" samples/spring-boot-smoke "$@"
           }
           result() {
@@ -123,7 +131,7 @@ jobs:
       # Without the lock files and gc.properties, which a read-only
       # dependency cache must not have. setup-gradle sets GRADLE_USER_HOME
       # (/root/.gradle; HOME is another directory in a container).
-      - name: Collect the dependencies for the Docker build
+      - name: Collect the dependencies for the other jobs
         if: inputs.upload-artifact
         continue-on-error: true
         run: |
@@ -132,7 +140,7 @@ jobs:
           find gradle-deps \( -name '*.lock' -o -name gc.properties \) -delete
           du -sh gradle-deps/modules-2
 
-      - name: Upload the dependencies for the Docker build
+      - name: Upload the dependencies for the other jobs
         if: inputs.upload-artifact
         continue-on-error: true
         uses: actions/upload-artifact@v7

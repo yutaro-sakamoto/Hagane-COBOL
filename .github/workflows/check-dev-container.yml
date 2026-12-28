@@ -13,6 +13,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # In the workspace, which is mounted in the dev container
+      - name: Use the Gradle dependencies of gradle-seed
+        uses: ./.github/actions/gradle-deps
+        with:
+          path: gradle-deps
+
       - parallel:
           - name: Run hadolint
             uses: hadolint/hadolint-action@v3.5.0
@@ -23,6 +29,7 @@ jobs:
             uses: devcontainers/ci@v0.3
             with:
               runCmd: |
+                if [ -d gradle-deps/modules-2 ]; then export GRADLE_RO_DEP_CACHE="$PWD/gradle-deps"; fi
                 ./configure
                 make
                 make install
