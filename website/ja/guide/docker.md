@@ -8,7 +8,8 @@ Hagane COBOLをインストールしたDockerイメージを
 | `ghcr.io/yutaro-sakamoto/hagane-cobol:3.1.0` | Shift_JIS |
 | `ghcr.io/yutaro-sakamoto/hagane-cobol:3.1.0-utf8` | UTF-8 |
 
-タグ`latest`(Shift_JIS)と`latest-utf8`(UTF-8)は、最新リリースのイメージを指します。
+タグ`latest`(Shift_JIS)と`latest-utf8`(UTF-8)は、最後に公開したイメージを指し、最新リリースより新しいことがあります。
+リリース済みの版に固定するには、上の表のような版番号のタグを使ってください。
 
 ## サンプルプログラムを動かす
 

@@ -420,6 +420,43 @@ push latest" "the pushed tags"
   done <<< "$(sed -n 's/^FROM .*:\(.*\) AS .*/\1/p' "$REPO_ROOT/.devcontainer/playground/Dockerfile")"
 }
 
+# A manual run with push-latest pushes the "latest" tags and no other, and
+# cannot be mixed up with the push of a release
+l_ci_push_latest_pushes_only_the_latest_images() {
+  local file=$REPO_ROOT/.github/workflows/docker-image.yml push resolve
+  push=$(sed -n '/^          listed_tags=/,$p' "$file")
+  resolve=$(sed -n '/^          version=/,/^          echo "version=/p' "$file")
+  [ -n "$push" ] || fail "no step that pushes the images in docker-image.yml"
+  [ -n "$resolve" ] || fail "no step that resolves the version in docker-image.yml"
+  # resolve_version PUSH_LATEST PUSH_IMAGE RELEASE_TAG
+  resolve_version() {
+    : > "$T_TMP/output"
+    PUSH_LATEST=$1 PUSH_IMAGE=$2 RELEASE_TAG=$3 GITHUB_OUTPUT=$T_TMP/output \
+      bash -ec "$resolve" 2> /dev/null || return 1
+    cat "$T_TMP/output"
+  }
+  assert_eq "$(resolve_version true false "")" "version=latest" "the version with push-latest"
+  assert_eq "$(resolve_version "" true v9.8.7)" "version=9.8.7" "the version of a release"
+  assert_eq "$(resolve_version "" false "")" "version=dev" "the version of a build that is not pushed"
+  ! resolve_version false true "" || fail "push-image works without release-tag"
+  ! resolve_version true true v9.8.7 || fail "push-latest works with push-image"
+  ! resolve_version true false v9.8.7 || fail "push-latest works with release-tag"
+
+  mkdir -p "$T_TMP/bin"
+  cat > "$T_TMP/bin/docker" << 'EOF'
+#!/bin/sh
+case $1 in
+image) printf '%s\n' latest latest-utf8 ;;
+*) echo "$1 ${2##*:}" >> "$T_LOG" ;;
+esac
+EOF
+  chmod +x "$T_TMP/bin/docker"
+  T_LOG=$T_TMP/log IMAGE_NAME=ghcr.io/o/hagane-cobol IMAGE_VERSION=latest \
+    PATH="$T_TMP/bin:$PATH" bash -ec "$push" || fail "the push step fails"
+  assert_eq "$(cat "$T_TMP/log")" "push latest-utf8
+push latest" "the pushed tags"
+}
+
 l_unknown_dependency() {
   make_repo
   defs <<< 'add_task a "nonexistent" fake a 0 0'
