@@ -325,6 +325,7 @@ Hagane COBOL supports Embedded SQL (`EXEC SQL`) for PostgreSQL, allowing COBOL p
 
 * [The API reference of the runtime library `libcobj.jar`](https://haganecobol.org/javadoc/libcobj/index.html)
 * [Hagane COBOL: Java変換解説](./doc/converted_Java_file_JP.md)
+* [Configuration Parameters Reference](./doc/configuration-params.md)
 * [configuration-params-JP](./doc/configuration-params-JP.md)
 * [The specification of locking for INDEXED files in Hagane COBOL](./doc/specification-locking-indexed-file.md)
 * [Environment Variables Reference](./doc/environment_variables.md)
