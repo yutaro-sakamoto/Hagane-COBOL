@@ -63,8 +63,8 @@ What happens to a construct that is not accepted depends on the construct:
 - Many clauses, such as `MEMORY SIZE`, have no effect on the program at any
   level, so with `skip`, `ignore` and `error` the program still compiles.
 - With `synchronized-clause`, the items are not aligned.
-- With `next-sentence-phrase` and `top-level-occurs-clause`, the program does
-  not compile, because another error follows.
+- With `author-paragraph`, `next-sentence-phrase` and `top-level-occurs-clause`,
+  the program does not compile, because another error follows.
 
 `move-noninteger-to-alphanumeric` does not follow this table; see its
 description below.
@@ -79,7 +79,7 @@ description below.
 | 4  | `default-organization` | `record-sequential`, `line-sequential` | `record-sequential` | Organization used when `SELECT` does not specify `ORGANIZATION` | |
 | 5  | `assign-clause` | `mf`, `ibm`, `jph1` | `mf` | Which `ASSIGN` clause syntax is accepted in `SELECT` | unstable; `cobol2002` is rejected as not supported |
 | 6  | `filename-mapping` | `yes`, `no` | `yes` | Resolve file names from environment variables at run time | |
-| 7  | `pretty-display` | `yes`, `no` | `yes` | Display format for `USAGE BINARY` data items | not implemented |
+| 7  | `pretty-display` | `yes`, `no` | `yes` | Display format for `USAGE BINARY` data items | not implemented: the setting has no effect |
 | 8  | `auto-initialize` | `yes`, `no` | `yes` | Initialize `WORKING-STORAGE` items even when no `VALUE` clause is given | |
 | 9  | `complex-odo` | `yes`, `no` | `no` | Allow `OCCURS ... DEPENDING ON` inside a group item (not only first/last) | |
 | 10 | `indirect-redefines` | `yes`, `no` | `no` | Allow multi-level `REDEFINES` | |
@@ -89,11 +89,11 @@ description below.
 | 14 | `abort-on-io-exception` | `any`, `fatal`, `never` | `any` | Error handling level for file operations; affects the generated Java | |
 | 15 | `larger-redefines-ok` | `yes`, `no` | `no` | Allow a `REDEFINES` item to be larger than the item it redefines | |
 | 16 | `relaxed-syntax-check` | `yes`, `no` | `no` | Allow MF-style syntax: omitting `INPUT-OUTPUT SECTION`, omitting `FILE SECTION`, and `PIC X(n) REDEFINES` | |
-| 17 | `perform-osvs` | `yes`, `no` | `no` | Enable the IBM OS/VS COBOL dialect (different `PERFORM` behaviour) | not implemented |
-| 18 | `sticky-linkage` | `yes`, `no` | `no` | Keep `LINKAGE SECTION` data between `CALL`s instead of reinitializing | not implemented |
+| 17 | `perform-osvs` | `yes`, `no` | `no` | Enable the IBM OS/VS COBOL dialect (different `PERFORM` behaviour) | not implemented: the setting has no effect |
+| 18 | `sticky-linkage` | `yes`, `no` | `no` | Keep `LINKAGE SECTION` data between `CALL`s instead of reinitializing | not implemented: parameters omitted in a later `CALL` do not keep their data |
 | 19 | `assign_external` | `yes`, `no` | `no` | Treat every `ASSIGN` clause as if `EXTERNAL` was specified | same as the `-assign_external` compile option |
 | 20 | `relax-level-hierarchy` | `yes`, `no` | `no` | Allow level numbers that do not increase consistently | |
-| 21 | `author-paragraph` | support level | `obsolete` | Whether the `AUTHOR` paragraph is accepted | |
+| 21 | `author-paragraph` | support level | `obsolete` | Whether the `AUTHOR` paragraph is accepted | also applies to `DATE-WRITTEN`, `DATE-MODIFIED`, `DATE-COMPILED`, `INSTALLATION`, `REMARKS` and `SECURITY` |
 | 22 | `memory-size-clause` | support level | `obsolete` | Whether `MEMORY SIZE` in `OBJECT-COMPUTER` is accepted | |
 | 23 | `multiple-file-tape-clause` | support level | `obsolete` | Whether `MULTIPLE FILE TAPE` in `I-O CONTROL` is accepted | |
 | 24 | `label-records-clause` | support level | `obsolete` | Whether `LABEL RECORDS` in an `FD` entry is accepted | |
@@ -102,19 +102,19 @@ description below.
 | 27 | `top-level-occurs-clause` | support level | `skip` | Whether `OCCURS` on 01 and 77 level items is accepted | an error by default; use `ok` to allow it |
 | 28 | `synchronized-clause` | support level | `ok` | Whether `SYNCHRONIZED` in a data definition is accepted | |
 | 29 | `goto-statement-without-name` | support level | `obsolete` | Whether a `GO TO` with no target is accepted | |
-| 30 | `stop-literal-statement` | support level | `obsolete` | Whether `STOP LITERAL` is accepted | not implemented |
+| 30 | `stop-literal-statement` | support level | `obsolete` | Whether `STOP LITERAL` is accepted | the statement is not implemented: it compiles, but does nothing |
 | 31 | `debugging-line` | support level | `obsolete` | Whether `WITH DEBUGGING MODE` in `SOURCE-COMPUTER` is accepted | |
 | 32 | `padding-character-clause` | support level | `obsolete` | Whether `PADDING CHARACTER` in `SELECT` is accepted | |
 | 33 | `next-sentence-phrase` | support level | `archaic` | Whether `NEXT SENTENCE` is accepted | |
-| 34 | `eject-statement` | support level | `skip` | Whether `EJECT` is accepted | not implemented |
-| 35 | `entry-statement` | support level | `obsolete` | Whether `ENTRY` is accepted | not implemented |
+| 34 | `eject-statement` | support level | `skip` | Whether `EJECT` is accepted | the word is treated as a comment; also applies to `SKIP1`, `SKIP2` and `SKIP3` |
+| 35 | `entry-statement` | support level | `obsolete` | Whether `ENTRY` is accepted | the statement is not implemented: it compiles, but a `CALL` of the entry name fails at run time |
 | 36 | `move-noninteger-to-alphanumeric` | support level | `error` | Whether moving a non-integer (e.g. decimal) to an alphanumeric item is accepted | `error` is a compile error; every other level accepts it with a warning |
 | 37 | `odo-without-to` | support level | `ok` | Whether `OCCURS ... DEPENDING ON` without a `TO` maximum raises an error | |
 | 38 | `default-currency-symbol` | any single character | `$` | Default currency symbol | |
 | 39 | `max-alpha-character-data-size` | integer | `2147483647` | Maximum size for `PIC X` | |
 | 40 | `max-sjis-character-data-size` | integer | `1073741823` | Maximum size for `PIC N` (Shift-JIS) | |
 | 41 | `max-utf8-character-data-size` | integer | `715827882` | Maximum size for `PIC N` (UTF-8) | |
-| 42 | `c89-identifier-length-check` | `yes`, `no` | `no` | Warn when a `PROGRAM-ID` exceeds 31 characters | unstable |
+| 42 | `c89-identifier-length-check` | `yes`, `no` | `no` | Warn when a `PROGRAM-ID` exceeds 31 characters | has little effect: a `PROGRAM-ID` of 32 characters or more is an error at either setting |
 | 43 | `allow-end-program-with-wrong-name` | `yes`, `no` | `no` | Allow `END PROGRAM` to name a different program than `PROGRAM-ID` | |
 | 44 | `allow-missing-also-clause-in-evaluate` | `yes`, `no` | `no` | Allow omitting `ALSO` in an `EVALUATE` condition | |
 | 45 | `allow-empty-imperative-statement` | `yes`, `no` | `no` | Allow an empty imperative statement in `IF`/`EVALUATE` | |

@@ -38,7 +38,7 @@ Hagane COBOL をインストールすると、デフォルトの設定ファイ�
 受理しない場合の動作は、構文によって異なる。
 * `MEMORY SIZE` など多くの句は、どのレベルでもプログラムの動作に影響しない。そのため `skip`, `ignore`, `error` ではコンパイルが通る。
 * `synchronized-clause` では、項目の境界調整が行われない。
-* `next-sentence-phrase` と `top-level-occurs-clause` では、続けて別のエラーが発生するため、コンパイルが失敗する。
+* `author-paragraph` と `next-sentence-phrase`、`top-level-occurs-clause` では、続けて別のエラーが発生するため、コンパイルが失敗する。
 
 `move-noninteger-to-alphanumeric` はこの表に従わない。パラメータ一覧の説明を参照。
 
@@ -52,7 +52,7 @@ Hagane COBOL をインストールすると、デフォルトの設定ファイ�
 | 4  | default-organization | `record-sequential`, `line-sequential` | `record-sequential` | `SELECT`で`ORGANIZATION`が定義されていない場合に、ここにセットされている値を`ORGANIZATION`として扱う | |
 | 5  | assign-clause | `mf`, `ibm`, `jph1` | `mf` | `SELECT`文の`ASSIGN`の書き方で、IBMやMFの書き方が使えるようになる | 動作が安定しない。`cobol2002`は未対応で、指定するとエラーになる |
 | 6  | filename-mapping | `yes`, `no` | `yes` | ファイル名を環境変数から取得することができる | |
-| 7  | pretty-display | `yes`, `no` | `yes` | `USAGE BINARY`で定義したデータ項目の表示を設定する | 未実装 |
+| 7  | pretty-display | `yes`, `no` | `yes` | `USAGE BINARY`で定義したデータ項目の表示を設定する | 未実装。設定しても動作は変わらない |
 | 8  | auto-initialize | `yes`, `no` | `yes` | `WORKING-STORAGE SECTION`で`VALUE`を使って初期化していなくても自動で初期値を付与する | |
 | 9  | complex-odo | `yes`, `no` | `no` | yesの場合は、集団項目の中（先頭や末尾ではなく）に`OCCURS ~ DEPENDING ON`があってもコンパイルが通る | |
 | 10 | indirect-redefines | `yes`, `no` | `no` | `REDEFINES`を多段階で定義できるようにする | |
@@ -62,11 +62,11 @@ Hagane COBOL をインストールすると、デフォルトの設定ファイ�
 | 14 | abort-on-io-exception | `any`, `fatal`, `never` | `any` | ファイル操作のエラーハンドリングのレベルを設定する。ハンドリングのレベルによって、出力されるJavaのコードが違う。 | |
 | 15 | larger-redefines-ok | `yes`, `no` | `no` | `REDEFINES`で定義した集団項目のサイズが元の集団項目のサイズを上回っている場合でもコンパイルできるようにする | |
 | 16 | relaxed-syntax-check | `yes`, `no` | `no` | 以下のMFの書き方を許容できるようにする<br>・`INPUT-OUTPUT SECTION`という記述がなくてもよい<br>・`FILE SECTION`という記述がなくてもよい<br>・`REDEFINES`を書くときに、`PIC X(n) REDEFINES`のような書き方を許容する | |
-| 17 | perform-osvs | `yes`, `no` | `no` | IBM OS/VS COBOLの方言を使えるようにする（PERFORMの扱い方が違う） | 未実装 |
-| 18 | sticky-linkage | `yes`, `no` | `no` | `LINKAGE SECTION`にあるデータが`CALL`の呼び出しごとに初期化されずに保持されるようになる | 未実装 |
+| 17 | perform-osvs | `yes`, `no` | `no` | IBM OS/VS COBOLの方言を使えるようにする（PERFORMの扱い方が違う） | 未実装。設定しても動作は変わらない |
+| 18 | sticky-linkage | `yes`, `no` | `no` | `LINKAGE SECTION`にあるデータが`CALL`の呼び出しごとに初期化されずに保持されるようになる | 未実装。2回目以降の`CALL`で省略した引数のデータは保持されない |
 | 19 | assign_external | `yes`, `no` | `no` | 対象のCOBOLプログラムの`SELECT`文のすべての`ASSIGN`句に`EXTERNAL`が指定されているものとして扱うことができる | コンパイルオプションの`-assign_external`と同じ |
 | 20 | relax-level-hierarchy | `yes`, `no` | `no` | データ項目の階層の数字の大小が不揃いでもコンパイルが通るようにする | |
-| 21 | author-paragraph | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `obsolete` | `AUTHOR`パラグラフを有効にするか決める |  |
+| 21 | author-paragraph | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `obsolete` | `AUTHOR`パラグラフを有効にするか決める | `DATE-WRITTEN`、`DATE-MODIFIED`、`DATE-COMPILED`、`INSTALLATION`、`REMARKS`、`SECURITY`にも適用される |
 | 22 | memory-size-clause | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `obsolete` | `OBJECT-COMPUTER`節の`MEMORY SIZE`指定を有効にするか決める |  |
 | 23 | multiple-file-tape-clause | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `obsolete` | `I-O CONTROL`の`MULTIPLE FILE TAPE`指定を有効にするか決める |  |
 | 24 | label-records-clause | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `obsolete` | `FILE CONTROL`の`FD`句で`LABEL RECORDS`の指定を有効にするか決める |  |
@@ -75,19 +75,19 @@ Hagane COBOL をインストールすると、デフォルトの設定ファイ�
 | 27 | top-level-occurs-clause | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `skip` | 01および77のデータ項目に`OCCURS`を使えるか決める | デフォルトではエラーになる。使用する場合は`ok`にする |
 | 28 | synchronized-clause | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `ok` | データ定義において`SYNCHRONIZED`を有効にするか決める |  |
 | 29 | goto-statement-without-name | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `obsolete` | `GO TO`のあとに何も指定しない書き方を有効にするか決める |  |
-| 30 | stop-literal-statement | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `obsolete` | `STOP LITERAL`を有効にするかを設定する | 未実装 |
+| 30 | stop-literal-statement | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `obsolete` | `STOP LITERAL`を有効にするかを設定する | 文が未実装。コンパイルは通るが、何も行わない |
 | 31 | debugging-line | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `obsolete` | `CONFIGURATION SECTION`の`SOURCE-COMPUTER`の指定で、`WITH DEBUGGING MODE`の記述を有効にするか決める |  |
 | 32 | padding-character-clause | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `obsolete` | `SELECT`文で`PADDING CHARACTER`の記述を有効にするか決める |  |
 | 33 | next-sentence-phrase | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `archaic` | `NEXT SENTENCE`を使えるかを決める |  |
-| 34 | eject-statement | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `skip` | `EJECT`を使えるか決める | 未実装 |
-| 35 | entry-statement | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `obsolete` | `ENTRY`を使えるか決める | 未実装 |
+| 34 | eject-statement | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `skip` | `EJECT`を使えるか決める | コメントとして扱う。`SKIP1`、`SKIP2`、`SKIP3`にも適用される |
+| 35 | entry-statement | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `obsolete` | `ENTRY`を使えるか決める | 文が未実装。コンパイルは通るが、エントリ名を`CALL`すると実行時にエラーになる |
 | 36 | move-noninteger-to-alphanumeric | 同上 | `error` | 小数などの非整数を文字列型に`MOVE`できるか決める | `error`の場合はコンパイルエラーになる。それ以外のレベルでは警告を出して受理する |
 | 37 | odo-without-to | `ok`, `warning`, `archaic`, `obsolete`, `skip`, `ignore`, `error`, `unconformable` | `ok` | `OCCURS ~ DEPENDING ON`で`TO`を使って配列のサイズの最大値を定義していないときにエラーを出すようにする |  |
 | 38 | default-currency-symbol | 任意の1文字 | `$` | デフォルトの通貨記号（`$`、`\`など）を設定できる | |
 | 39 | max-alpha-character-data-size | 整数 | 2147483647 | `PIC X`の最大サイズを設定する | |
 | 40 | max-sjis-character-data-size | 整数 | 1073741823 | `PIC N`の最大サイズを設定する | |
 | 41 | max-utf8-character-data-size | 整数 | 715827882 | `PIC N`の最大サイズを設定する |  |
-| 42 | c89-identifier-length-check | `yes`, `no` | `no` | `PROGRAM-ID`が31文字より多い場合に警告を出す | 動作が安定しない |
+| 42 | c89-identifier-length-check | `yes`, `no` | `no` | `PROGRAM-ID`が31文字より多い場合に警告を出す | ほとんど効果がない。32文字以上の`PROGRAM-ID`は、設定に関係なくエラーになる |
 | 43 | allow-end-program-with-wrong-name | `yes`, `no` | `no` | `PROGRAM-ID`に書いてある単語と`END PROGRAM`に書いてある単語が異なるような記述を許容する | |
 | 44 | allow-missing-also-clause-in-evaluate | `yes`, `no` | `no` | `EVALUATE`の条件式で`ALSO`が省略する記述を許容する | |
 | 45 | allow-empty-imperative-statement | `yes`, `no` | `no` | `IF`や`EVALUATE`で空の無条件文を許容する | |
