@@ -22,6 +22,11 @@ on:
   # manually without re-running the whole release workflow.
   workflow_dispatch:
     inputs:
+      push-latest:
+        description: "Push the built images only as latest and latest-utf8"
+        required: false
+        type: boolean
+        default: false
       push-image:
         description: "Push the built images to GitHub Container Registry"
         required: false
@@ -62,9 +67,16 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.release-tag }}
           PUSH_IMAGE: ${{ inputs.push-image }}
+          PUSH_LATEST: ${{ inputs.push-latest }}
         run: |
           version="${RELEASE_TAG#v}"
-          if [ -z "$version" ]; then
+          if [ "$PUSH_LATEST" = "true" ]; then
+            if [ "$PUSH_IMAGE" = "true" ] || [ -n "$RELEASE_TAG" ]; then
+              echo "push-latest cannot be used with push-image or release-tag" >&2
+              exit 1
+            fi
+            version="latest"
+          elif [ -z "$version" ]; then
             if [ "$PUSH_IMAGE" = "true" ]; then
               echo "a non-empty release-tag is required when push-image is true" >&2
               exit 1
@@ -153,12 +165,12 @@ jobs:
           # The tarball is uploaded uncompressed: upload-artifact compresses it
           # anyway.
           - name: Save the docker image
-            if: inputs.push-image
+            if: inputs.push-image || inputs.push-latest
             run: |
               docker save "$IMAGE_NAME:$IMAGE_TAG" -o "image-${{ matrix.variant }}.tar"
 
       - name: Upload the docker image
-        if: inputs.push-image
+        if: inputs.push-image || inputs.push-latest
         uses: actions/upload-artifact@v7
         with:
           name: docker-image-${{ matrix.variant }}
@@ -173,7 +185,7 @@ jobs:
   # UTF-8) first, then the versioned default image, and the "latest" tags
   # ("latest-utf8", "latest") at the end.
   push:
-    if: inputs.push-image
+    if: inputs.push-image || inputs.push-latest
     needs: [resolve-version, build]
     runs-on: ubuntu-latest
     permissions:
@@ -237,6 +249,9 @@ jobs:
             fi
           done
           docker push "$IMAGE_NAME:$IMAGE_VERSION"
+          if [ "$IMAGE_VERSION" = latest ]; then
+            exit 0
+          fi
           for tag in "${tags[@]}"; do
             if [ "$tag" != "$IMAGE_VERSION" ]; then
               latest="latest${tag#"$IMAGE_VERSION"}"
