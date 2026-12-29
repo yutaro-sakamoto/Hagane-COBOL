@@ -8,11 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Added
 
-- The `ALTER` statement, which `cobj` rejected so far. `GO TO` statements in independent segments (segment-numbers 50 to 99) return to their initial targets whenever control enters the segment from another one.
+- The `ALTER` statement, which `cobj` rejected so far. `GO TO` statements in independent segments (segment-numbers 50 to 99) return to their initial targets whenever control enters the segment from another one. (#268)
 
 ### Fixed
 
-- `PERFORM ... THRU` a section returns at the end of that section also when a `GO TO` enters the section without passing its header. Before, the execution continued with the next section.
+- `PERFORM ... THRU` a section returns at the end of that section also when a `GO TO` enters the section without passing its header. Before, the execution continued with the next section. (#268)
 
 ## [3.1.0] - 2026-12-29
 
