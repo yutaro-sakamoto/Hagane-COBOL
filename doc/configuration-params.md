@@ -1,29 +1,35 @@
 # Configuration Parameters Reference
 
-This document describes the parameters you can set in an opensource COBOL 4J
+This document describes the parameters you can set in a Hagane COBOL
 compiler configuration file, and how to pick a configuration file when
 compiling.
 
 ## Configuration files
 
-When opensource COBOL 4J is installed, the default configuration file is placed
-at `/usr/local/share/opensource-cobol-4j-<version>/config/default.conf` and is
-loaded automatically at compile time. You can use a different file with the
-`-conf=<file>` option, or pick one of the built-in dialect files with
-`-std=<name>`, which loads `config/<name>.conf`.
+When Hagane COBOL is installed, the default configuration file is placed at
+`<prefix>/share/hagane-cobol-<version>/config/default.conf` and is loaded
+automatically at compile time. `<prefix>` is the directory given to
+`configure --prefix` (`/usr/local` if it is omitted). You can use a different
+file with the `-conf=<file>` option, or pick one of the installed dialect files
+with `-std=<name>`, which loads `<name>.conf` from the same directory.
 
-The repository ships these files under `config/`:
+These files are installed, so `-std` can select them:
 
-- `boundary-limit.conf`
+- `default.conf`
 - `bs2000.conf`
 - `cobol85.conf`
 - `cobol2002.conf`
-- `default-en.conf`
-- `default-jp.conf`
 - `ibm.conf`
-- `jp-compat.conf`
 - `mf.conf`
 - `mvs.conf`
+
+These files are only in the `config/` directory of the source code. They are
+not installed, so use them with `-conf=<file>`:
+
+- `boundary-limit.conf`
+- `default-en.conf`
+- `default-jp.conf`
+- `jp-compat.conf`
 
 Most of them define the same parameters as `default.conf` with different
 values; each file corresponds to the dialect in its name. A handful of
@@ -38,17 +44,30 @@ from `default.conf` and then sets `assign-clause: ibm`,
 ## Syntax support levels
 
 Some parameters take one of these values, which control whether the compiler
-accepts, warns about, or rejects a particular syntax construct:
+accepts, warns about, or rejects a particular syntax construct. In the messages,
+`xxx` is the construct and `name` is the value of the `name` parameter.
 
-| Level          | Behaviour (where `xxx` is the construct and `name` is the `name` value) |
-|----------------|-------------------------------------------------------------------------|
-| `ok`           | accepted silently                                                        |
-| `archaic`      | warning: `xxx is archaic in name`                                        |
-| `obsolete`     | warning: `xxx is obsolete in name`                                       |
-| `skip`         | accepted silently                                                        |
-| `ignore`       | warning: `xxx ignored`                                                   |
-| `unconformable`| error: `xxx does not conform to name`                                    |
-| `error`        | syntax error                                                             |
+| Level           | Construct    | Message |
+|-----------------|--------------|---------|
+| `ok`            | accepted     | none |
+| `warning`       | accepted     | none (same as `ok`) |
+| `archaic`       | accepted     | warning `xxx is archaic in name`, only with `-Warchaic` or `-W` |
+| `obsolete`      | accepted     | warning `xxx is obsolete in name`, only with `-Wobsolete` or `-W` |
+| `skip`          | not accepted | none |
+| `ignore`        | not accepted | warning `xxx ignored` |
+| `error`         | not accepted | none (same as `skip`) |
+| `unconformable` | not accepted | error `xxx does not conform to name`; the compilation fails |
+
+What happens to a construct that is not accepted depends on the construct:
+
+- Many clauses, such as `MEMORY SIZE`, have no effect on the program at any
+  level, so with `skip`, `ignore` and `error` the program still compiles.
+- With `synchronized-clause`, the items are not aligned.
+- With `next-sentence-phrase` and `top-level-occurs-clause`, the program does
+  not compile, because another error follows.
+
+`move-noninteger-to-alphanumeric` does not follow this table; see its
+description below.
 
 ## Parameter list
 
@@ -58,15 +77,15 @@ accepts, warns about, or rejects a particular syntax construct:
 | 2  | `tab-width` | integer | `8` | Number of spaces a tab character expands to | unstable |
 | 3  | `text-column` | integer | `72` | Last source column that is read | |
 | 4  | `default-organization` | `record-sequential`, `line-sequential` | `record-sequential` | Organization used when `SELECT` does not specify `ORGANIZATION` | |
-| 5  | `assign-clause` | `cobol2002`, `mf`, `ibm`, `jph1` | `mf` | Which `ASSIGN` clause syntax is accepted in `SELECT` | unstable |
+| 5  | `assign-clause` | `mf`, `ibm`, `jph1` | `mf` | Which `ASSIGN` clause syntax is accepted in `SELECT` | unstable; `cobol2002` is rejected as not supported |
 | 6  | `filename-mapping` | `yes`, `no` | `yes` | Resolve file names from environment variables at run time | |
 | 7  | `pretty-display` | `yes`, `no` | `yes` | Display format for `USAGE BINARY` data items | not implemented |
 | 8  | `auto-initialize` | `yes`, `no` | `yes` | Initialize `WORKING-STORAGE` items even when no `VALUE` clause is given | |
 | 9  | `complex-odo` | `yes`, `no` | `no` | Allow `OCCURS ... DEPENDING ON` inside a group item (not only first/last) | |
 | 10 | `indirect-redefines` | `yes`, `no` | `no` | Allow multi-level `REDEFINES` | |
 | 11 | `binary-size` | `2-4-8`, `1-2-4-8`, `1--8` | `1-2-4-8` | Byte allocation for `PIC 9(n) BINARY` | |
-| 12 | `binary-truncate` | `yes`, `no` | `yes` | Raise an exception when an overflow causes truncation | unstable |
-| 13 | `binary-byteorder` | `native`, `big-endian` | `big-endian` | Byte order for binary items | Java defaults to big-endian |
+| 12 | `binary-truncate` | `yes`, `no` | `yes` | `yes` truncates a value stored in a binary item to the number of digits in its `PICTURE`. `no` can keep a larger value that fits in the bytes of the item | unstable; `-fnotrunc` sets it to `no` |
+| 13 | `binary-byteorder` | `big-endian`, `little-endian` | `big-endian` | Byte order for binary items | `little-endian` is accepted, but the data stays big-endian |
 | 14 | `abort-on-io-exception` | `any`, `fatal`, `never` | `any` | Error handling level for file operations; affects the generated Java | |
 | 15 | `larger-redefines-ok` | `yes`, `no` | `no` | Allow a `REDEFINES` item to be larger than the item it redefines | |
 | 16 | `relaxed-syntax-check` | `yes`, `no` | `no` | Allow MF-style syntax: omitting `INPUT-OUTPUT SECTION`, omitting `FILE SECTION`, and `PIC X(n) REDEFINES` | |
@@ -80,7 +99,7 @@ accepts, warns about, or rejects a particular syntax construct:
 | 24 | `label-records-clause` | support level | `obsolete` | Whether `LABEL RECORDS` in an `FD` entry is accepted | |
 | 25 | `value-of-clause` | support level | `obsolete` | Whether `VALUE OF {WORD}` in an `FD` entry is accepted | |
 | 26 | `data-records-clause` | support level | `obsolete` | Whether `DATA RECORD` in an `FD` entry is accepted | |
-| 27 | `top-level-occurs-clause` | support level | `skip` | Whether `OCCURS` on 01 and 77 level items is accepted | |
+| 27 | `top-level-occurs-clause` | support level | `skip` | Whether `OCCURS` on 01 and 77 level items is accepted | an error by default; use `ok` to allow it |
 | 28 | `synchronized-clause` | support level | `ok` | Whether `SYNCHRONIZED` in a data definition is accepted | |
 | 29 | `goto-statement-without-name` | support level | `obsolete` | Whether a `GO TO` with no target is accepted | |
 | 30 | `stop-literal-statement` | support level | `obsolete` | Whether `STOP LITERAL` is accepted | not implemented |
@@ -89,7 +108,7 @@ accepts, warns about, or rejects a particular syntax construct:
 | 33 | `next-sentence-phrase` | support level | `archaic` | Whether `NEXT SENTENCE` is accepted | |
 | 34 | `eject-statement` | support level | `skip` | Whether `EJECT` is accepted | not implemented |
 | 35 | `entry-statement` | support level | `obsolete` | Whether `ENTRY` is accepted | not implemented |
-| 36 | `move-noninteger-to-alphanumeric` | support level | `error` | Whether moving a non-integer (e.g. decimal) to an alphanumeric item is accepted | warning when `ok`, none when `error` |
+| 36 | `move-noninteger-to-alphanumeric` | support level | `error` | Whether moving a non-integer (e.g. decimal) to an alphanumeric item is accepted | `error` is a compile error; every other level accepts it with a warning |
 | 37 | `odo-without-to` | support level | `ok` | Whether `OCCURS ... DEPENDING ON` without a `TO` maximum raises an error | |
 | 38 | `default-currency-symbol` | any single character | `$` | Default currency symbol | |
 | 39 | `max-alpha-character-data-size` | integer | `2147483647` | Maximum size for `PIC X` | |
@@ -112,10 +131,10 @@ accepts, warns about, or rejects a particular syntax construct:
 | 56 | `allow-is-in-sort-key-spec` | `yes`, `no` | `no` | Allow `KEY IS` in a `SORT` key specification | |
 | 57 | `allow-search-key-in-rhs` | `yes`, `no` | `no` | Allow a key item on the right-hand side of a `SEARCH ALL` condition | |
 | 58 | `ignore-invalid-record-contains` | `yes`, `no` | `no` | Ignore the record length limit from `RECORD CONTAINS` in an `FD` entry | |
-| 59 | `enable-zero-division-error` | `yes`, `no` | `no` | Raise a compile error when a program can divide by zero | |
-| 60 | `enable-check-subscript-out-of-bounds` | `yes`, `no` | `no` | Raise a compile error when a subscript can exceed the `OCCURS ... DEPENDING ON` size | |
-| 61 | `enable-expect-numeric-error` | `yes`, `no` | `no` | Raise a compile error when moving an alphanumeric item to a numeric item | |
-| 62 | `enable-expect-compute-string-error` | `yes`, `no` | `no` | Raise an error when arithmetic mixes strings and numerics | unstable |
+| 59 | `enable-zero-division-error` | `yes`, `no` | `no` | Report a division by zero as an error: at compile time if the divisor is the literal zero, otherwise by ending the program at run time | at run time, only for `DIVIDE` and `COMPUTE` without `ON SIZE ERROR` |
+| 60 | `enable-check-subscript-out-of-bounds` | `yes`, `no` | `no` | Check subscripts at run time, and end the program with an error when one is out of the range of `OCCURS` (or of the current size with `DEPENDING ON`) | |
+| 61 | `enable-expect-numeric-error` | `yes`, `no` | `no` | Report a move of non-numeric data to a numeric item as an error: at compile time for a literal, at run time for a data item | |
+| 62 | `enable-expect-compute-string-error` | `yes`, `no` | `no` | End the program with an error at run time when an item used in arithmetic holds non-numeric data | unstable |
 
 ## Other parameters
 
