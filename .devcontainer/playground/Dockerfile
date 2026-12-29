@@ -1,7 +1,6 @@
 # The dev containers to try Hagane COBOL, for example in GitHub Codespaces: the
-# images latest and latest-utf8, with the tools that VS Code and Codespaces
-# need. docker-image.yml moves these tags at each release, and also when it is
-# run manually with push-latest, so they can be newer than the latest release.
+# images of the latest release (docker-image.yml moves the tags latest and
+# latest-utf8), with the tools that VS Code and Codespaces need.
 #
 # Build arguments:
 #   CHARSET : sjis (.devcontainer/playground) or utf8

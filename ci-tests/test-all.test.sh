@@ -420,15 +420,13 @@ push latest" "the pushed tags"
   done <<< "$(sed -n 's/^FROM .*:\(.*\) AS .*/\1/p' "$REPO_ROOT/.devcontainer/playground/Dockerfile")"
 }
 
-# A manual run with push-latest pushes the "latest" tags and no other, and
-# cannot be mixed up with the push of a release
+# A manual run with push-latest pushes only the "latest" tags
 l_ci_push_latest_pushes_only_the_latest_images() {
   local file=$REPO_ROOT/.github/workflows/docker-image.yml push resolve
   push=$(sed -n '/^          listed_tags=/,$p' "$file")
   resolve=$(sed -n '/^          version=/,/^          echo "version=/p' "$file")
   [ -n "$push" ] || fail "no step that pushes the images in docker-image.yml"
   [ -n "$resolve" ] || fail "no step that resolves the version in docker-image.yml"
-  # resolve_version PUSH_LATEST PUSH_IMAGE RELEASE_TAG
   resolve_version() {
     : > "$T_TMP/output"
     PUSH_LATEST=$1 PUSH_IMAGE=$2 RELEASE_TAG=$3 GITHUB_OUTPUT=$T_TMP/output \

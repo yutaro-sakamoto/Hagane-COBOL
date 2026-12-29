@@ -19,13 +19,11 @@ on:
         type: boolean
         default: false
   # Mirror the workflow_call inputs so a failed release push can be retried
-  # manually without re-running the whole release workflow. push-latest is only
-  # for manual runs: it releases the tags latest and latest-utf8 at any time,
-  # without a release of Hagane COBOL.
+  # manually without re-running the whole release workflow.
   workflow_dispatch:
     inputs:
       push-latest:
-        description: "Build the chosen branch or tag and push it only as latest and latest-utf8 (leave the other inputs as they are)"
+        description: "Push the built images only as latest and latest-utf8"
         required: false
         type: boolean
         default: false
@@ -58,8 +56,7 @@ jobs:
   # without the leading "v" is the image version. Builds that do not push fall
   # back to a placeholder version; pushing requires a real release tag, so a
   # placeholder is never published and a missing tag fails here
-  # instead of after the builds. With push-latest, the version is "latest", so
-  # the images are latest and latest-utf8 and no versioned tag is touched.
+  # instead of after the builds.
   resolve-version:
     runs-on: ubuntu-latest
     outputs:
@@ -186,8 +183,7 @@ jobs:
 
   # Push the images to GitHub Container Registry in a fixed order: the variant images (e.g.
   # UTF-8) first, then the versioned default image, and the "latest" tags
-  # ("latest-utf8", "latest") at the end. With push-latest, only the "latest"
-  # tags are pushed.
+  # ("latest-utf8", "latest") at the end.
   push:
     if: inputs.push-image || inputs.push-latest
     needs: [resolve-version, build]
@@ -253,7 +249,6 @@ jobs:
             fi
           done
           docker push "$IMAGE_NAME:$IMAGE_VERSION"
-          # With push-latest, these were the "latest" tags already
           if [ "$IMAGE_VERSION" = latest ]; then
             exit 0
           fi
