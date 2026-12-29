@@ -1,14 +1,14 @@
-# Embedded SQL (ESQL) Guide for opensource COBOL 4J
+# Embedded SQL (ESQL) Guide for Hagane COBOL
 
 ## Overview
 
-opensource COBOL 4J supports Embedded SQL (EXEC SQL) to interact with PostgreSQL databases directly from COBOL programs. COBOL host variables are used as bind parameters in SQL statements, enabling seamless data exchange between COBOL and SQL.
+Hagane COBOL supports Embedded SQL (EXEC SQL) to interact with PostgreSQL databases directly from COBOL programs. COBOL host variables are used as bind parameters in SQL statements, enabling seamless data exchange between COBOL and SQL.
 
 When a COBOL source file containing `EXEC SQL ... END-EXEC` statements is compiled with `cobj`, the compiler translates the embedded SQL into Java database calls via JDBC.
 
 ## Prerequisites
 
-- **opensource COBOL 4J** installed (see [README.md](../README.md))
+- **Hagane COBOL** installed (see [README.md](../README.md))
 - **PostgreSQL** server (version 9.6 or later)
 
 ## Quick Start
@@ -432,7 +432,7 @@ Key points:
 
 `libcobj.jar` bundles slf4j-simple, and logs are written to standard error. By default
 the ESQL loggers are turned **off**: `libcobj.jar` ships a `simplelogger.properties` that sets
-`org.slf4j.simpleLogger.log.jp.osscons.opensourcecobol.libcobj.sql=off`, so a program run with a
+`org.slf4j.simpleLogger.log.org.haganecobol.libcobj.sql=off`, so a program run with a
 plain `java` command and no options produces no ESQL logs. The setting is scoped to the ESQL logger
 namespace (rather than the global `defaultLogLevel`) so the bundled file never silences other
 slf4j loggers your application may use. To see logs, raise the level for that namespace with a `-D`
@@ -443,26 +443,26 @@ value you set.
 ERROR only (output just the errors on failure):
 
 ```bash
-java -Dorg.slf4j.simpleLogger.log.jp.osscons.opensourcecobol.libcobj.sql=error YourProgram
+java -Dorg.slf4j.simpleLogger.log.org.haganecobol.libcobj.sql=error YourProgram
 ```
 
 ERROR and DEBUG (also output the SQL being executed, connect/disconnect, and cursor operations):
 
 ```bash
-java -Dorg.slf4j.simpleLogger.log.jp.osscons.opensourcecobol.libcobj.sql=debug YourProgram
+java -Dorg.slf4j.simpleLogger.log.org.haganecobol.libcobj.sql=debug YourProgram
 ```
 
 ERROR, DEBUG, and TRACE (output everything, including the `CONNECT` host-variable values and `FETCH`):
 
 ```bash
-java -Dorg.slf4j.simpleLogger.log.jp.osscons.opensourcecobol.libcobj.sql=trace YourProgram
+java -Dorg.slf4j.simpleLogger.log.org.haganecobol.libcobj.sql=trace YourProgram
 ```
 
 > [!NOTE]
 > The `...libcobj.sql` namespace covers both the `CobolEsql` logger (EXEC SQL execution) and the
 > `SqlConnection` logger (connect/disconnect), so the settings above enable all ESQL logs. To target
 > a single logger instead, append its class name, e.g.
-> `-Dorg.slf4j.simpleLogger.log.jp.osscons.opensourcecobol.libcobj.sql.CobolEsql=debug`.
+> `-Dorg.slf4j.simpleLogger.log.org.haganecobol.libcobj.sql.CobolEsql=debug`.
 
 ## Limitations
 

@@ -1,9 +1,9 @@
-# opensource COBOL 4J: Java変換解説
+# Hagane COBOL: Java変換解説
 
 ## はじめに
 
-opensource COBOL 4Jは、COBOLプログラムをJavaプログラムに変換して実行するコンパイラである。
-本文書ではopensource COBOL 4JのCOBOLからJavaへの変換方法について、重要な箇所を解説する。
+Hagane COBOLは、COBOLプログラムをJavaプログラムに変換して実行するコンパイラである。
+本文書ではHagane COBOLのCOBOLからJavaへの変換方法について、重要な箇所を解説する。
 
 ## 変数・集団項目
 
@@ -217,7 +217,7 @@ CALL文も、libcobj.jarに定義されたメソッドの呼び出しに変換�
 }
 ```
 
-opensource COBOL 4Jにおいて、CALL文で指定されたモジュール名は原則として実行時に解決される。
+Hagane COBOLにおいて、CALL文で指定されたモジュール名は原則として実行時に解決される。
 
 ## プログラム全体の制御構造
 
@@ -248,7 +248,7 @@ COBOLでは、PROCEDURE DIVISION内はSECTIONやPARAGRAPHによって、分割�
            DISPLAY "END".
 ```
 
-opensouce COBOL 4Jでは、SECTION内やPARAGRAPHで分割された処理を切り出し、それらをCobolControlクラスから派生した無名クラスに変換する。
+Hagane COBOLでは、SECTION内やPARAGRAPHで分割された処理を切り出し、それらをCobolControlクラスから派生した無名クラスに変換する。
 変換後の無名クラスは、PROCEDURE DIVISION内で記述された順番通りに、CobolControlクラスの配列に格納される。
 
 ```java
@@ -317,7 +317,7 @@ new CobolControl(l_SUB__A_02, CobolControl.LabelType.label) {
 }
 ```
 
-CobolControlクラスは、opensource COBOL 4Jが提供するランタイムであるlibcobj.jarに含まれるクラスである。
+CobolControlクラスは、Hagane COBOLが提供するランタイムであるlibcobj.jarに含まれるクラスである。
 runメソッドに、実際の処理が記述され、その他必要な情報はメンバ変数に格納される。
 
 runメソッドの戻り値は、その段落・節の実行後に続けて実行すべきCobolControlである。
@@ -336,7 +336,7 @@ public void execEntry(int start) throws CobolRuntimeException, CobolStopRunExcep
 
 CobolControlの配列contListを使って、PROCEDURE DIVISION内の処理を実行する。
 
-opensource COBOL 4Jでは、PERFORM文やGO TO文はCobolControlクラスの機能を利用して呼び出しやジャンプを実現するメソッドを用意している。
+Hagane COBOLでは、PERFORM文やGO TO文はCobolControlクラスの機能を利用して呼び出しやジャンプを実現するメソッドを用意している。
 PERFORM文やGO TO文はこれらのメソッドを呼び出すコードへと変換される。
 `CobolControl.perform`はその場で指定された段落・節を実行するstaticメソッドであり、
 `PERFORM ... THRU ...`文の場合は`CobolControl.performThrough`が使用される。
@@ -355,13 +355,47 @@ CobolControl.perform(contList, l_SUB);
 
 ※ Javaコンパイラは明らかに到達不可能なコードをエラーとして扱う。上記のコードの`if(true)`はこのコンパイルエラーを回避するために生成されている。
 
+## 実行単位とスレッド
+
+変換後のJavaコードでは、`WORKING-STORAGE`等の変数は変換後のクラスのインスタンスが保持する。
+またlibcobj.jarは、モジュールスタック・例外コード・CALLの解決結果・オープン中のファイル・
+`EXTERNAL`項目といった実行単位(run unit)の状態をスレッドごとに保持する。
+このため、1つのJVM内の複数のスレッドが、それぞれ独立した実行単位として
+COBOLプログラムを同時に実行できる。
+
+変換後の各プログラムの`run_module`メソッドは、先頭で`CobolUtil.ensureInitialized()`を呼び出し、
+ランタイム設定が未初期化であれば初期化する。この初期化はJVM内で高々1回だけ実行される。
+
+`STOP RUN`の変換結果は`System.exit`を呼び出さない。
+`CobolStopRunException`または`CobolStopRunSignal`を捕捉した`run_module`は
+`CobolStopRunException.handleAtFrame`を呼び出し、
+実行単位のルートでなければ`CobolStopRunSignal`を送出して呼び出し元のCOBOLプログラムへ巻き戻す。
+ルートであれば実行単位を終了(オープン中のファイルをクローズし、スレッドの状態を破棄)して返り値を返す。
+
+```java
+} catch(CobolStopRunException e) {
+  return CobolStopRunException.handleAtFrame(e.getReturnCode());
+} catch(CobolStopRunSignal e) {
+  return CobolStopRunException.handleAtFrame(e.getReturnCode());
+}
+```
+
+プロセスを終了させるのは、変換後のプログラムの`main`メソッドだけである。
+`main`は`CobolStopRunException.exitMain`を呼び出し、
+`STOP RUN`で終了していた場合は、`exitMain`がその返り値で`System.exit`する。
+それ以外の場合(`GOBACK`、`EXIT PROGRAM`、プログラムの末尾への到達)は、`exitMain`から復帰した`main`が
+`RETURN-CODE`の値で`System.exit`する。
+
+Javaアプリケーションから変換後のプログラムを呼び出す場合の詳細は、
+[マルチスレッドのJavaアプリケーションから変換後のプログラムを呼び出す](./multithreading_JP.md)を参照。
+
 ## libcobj/の解説
-libcobj.jarはopensource COBOL 4Jのランタイムであり、
-`opensourcecobol4j/libcobj/src/jp/osscons/opensourcecobol/libcobj`に格納されているJavaソースコードよりビルドされる。
+libcobj.jarはHagane COBOLのランタイムであり、
+`libcobj/app/src/main/java/org/haganecobol/libcobj`に格納されているJavaソースコードよりビルドされる。
 これらのソースコードの概要を以下に示す。
 
 ### callディレクトリ
-`opensourcecobol4j/libcobj/src/jp/osscons/opensourcecobol/libcobj/call`に格納されているソースコードについて説明する。
+`libcobj/app/src/main/java/org/haganecobol/libcobj/call`に格納されているソースコードについて説明する。
 このディレクトリには、CALL文に関連するクラスが定義される。
 
 | ファイル名 | 説明 |
@@ -372,12 +406,12 @@ libcobj.jarはopensource COBOL 4Jのランタイムであり、
 | CobolSystemRoutine.java | 一部の組み込み関数を実装するクラス。 |
 
 ### commonディレクトリ
-`opensourcecobol4j/libcobj/src/jp/osscons/opensourcecobol/libcobj/common`に格納されているソースコードについて説明する。
+`libcobj/app/src/main/java/org/haganecobol/libcobj/common`に格納されているソースコードについて説明する。
 このディレクトリには、その他のクラスが定義される。
 
 | ファイル名 | 説明 |
 | --- | --- |
-| CobolCallParams.java | 未使用のクラス。 |
+| CobolCallParams.java | CALL文で渡された引数の個数を実行単位ごとに保持するクラス。 |
 | CobolCheck.java | 実行時チェックに関する処理を実装するクラス。 |
 | CobolConstant.java | 様々な定数を定義するクラス。 |
 | CobolControl.java | セクションやラベル等の制御構造を実装するクラス。 |
@@ -386,13 +420,14 @@ libcobj.jarはopensource COBOL 4Jのランタイムであり、
 | CobolInspect.java | INSPECT文向けの機能を実装するクラス。 |
 | CobolIntrinsic.java | 組み込み関数を定義するクラス。 |
 | CobolModule.java | 実行時に様々な情報を保持するクラス。 |
+| CobolRunUnit.java | 実行単位(run unit)のライフサイクルを扱うクラス。実行単位の状態はスレッドごとに保持され、`CobolRunUnit.end`で破棄する。 |
 | CobolString.java | STRING文やUNSTRING文に関する処理を定義するクラス。 |
 | CobolUtil.java | 雑多な処理を定義するクラス。 |
 | GetAbstractCobolField.java | AbstractCobolFieldを返すメソッドrunを実装したインターフェース。 |
 | GetInt.java | AbstractCobolFieldを返すメソッドrunを実装したインターフェース。 |
 
 ### dataディレクトリ
-`opensourcecobol4j/libcobj/src/jp/osscons/opensourcecobol/libcobj/data`に格納されているソースコードについて説明する。
+`libcobj/app/src/main/java/org/haganecobol/libcobj/data`に格納されているソースコードについて説明する。
 このディレクトリには、COBOLプログラムで使用される変数に関するクラスが定義される。
 
 | ファイル名 | 説明 |
@@ -416,7 +451,7 @@ libcobj.jarはopensource COBOL 4Jのランタイムであり、
 | CobolNumericPackedField.java | COMP-3のためのクラス。 |
 
 ### exceptionsディレクトリ
-`opensourcecobol4j/libcobj/src/jp/osscons/opensourcecobol/libcobj/exceptions`に格納されているソースコードについて説明する。
+`libcobj/app/src/main/java/org/haganecobol/libcobj/exceptions`に格納されているソースコードについて説明する。
 このディレクトリには、COBOLプログラムの実行時に発生する例外を表すクラスが定義される。
 
 | ファイル名 | 説明 |
@@ -426,14 +461,15 @@ libcobj.jarはopensource COBOL 4Jのランタイムであり、
 | CobolExceptionTabCode.java | 例外コードを管理するクラス。 |
 | CobolGoBackException.java | GO BACK実行時に使用する例外のためのクラス。 |
 | CobolRuntimeException.java | 実行時エラーに関するクラス。 |
-| CobolStopRunException.java | STOP RUN実行時に使用する例外のためのクラス。 |
+| CobolStopRunException.java | STOP RUN実行時に使用する例外のためのクラス。実行単位の終了処理もこのクラスが行う。 |
+| CobolStopRunSignal.java | CALLされたプログラムのSTOP RUNを実行単位のルートまで巻き戻すための非検査例外。 |
 | CobolUndefinedException.java | 未使用のクラス。 |
 | RuntimeErrorHandler.java | 例外発生時のハンドラのためのインターフェース。 |
 | RuntimeExitHandler.java | プログラム終了時のハンドラのためのインターフェース。 |
 
 
 ### fileディレクトリ
-`opensourcecobol4j/libcobj/src/jp/osscons/opensourcecobol/libcobj/file`に格納されているソースコードについて説明する。
+`libcobj/app/src/main/java/org/haganecobol/libcobj/file`に格納されているソースコードについて説明する。
 このディレクトリには、COBOLプログラムが扱うファイルに関連するクラスが定義される。
 
 | ファイル名 | 説明 |
@@ -453,12 +489,13 @@ libcobj.jarはopensource COBOL 4Jのランタイムであり、
 | IndexedCursor.java | 索引ファイルの処理で使用するクラス。 |
 | IndexedFile.java | 索引ファイルに関する情報を保持するクラス。 |
 | IndexedStatementCache.java | 索引ファイルで発行するSQL文のPreparedStatementをキャッシュするクラス。 |
+| JvmFileLockRegistry.java | 同一JVM内の複数の実行単位による順編成・行順編成・相対編成ファイルのロックを管理するクラス。 |
 | KeyComponent.java | ファイルのキーに関連するクラス。 |
 | Linage.java | LINAGEに関するクラス。 |
 | MemoryStruct.java | ソート処理で使用するクラス。 |
 
 ### termioディレクトリ
-`opensourcecobol4j/libcobj/src/jp/osscons/opensourcecobol/libcobj/termio`に格納されているソースコードについて説明する。
+`libcobj/app/src/main/java/org/haganecobol/libcobj/termio`に格納されているソースコードについて説明する。
 このディレクトリには、DISPLAY文やACCEPT文に関連するクラスが定義される。
 
 | ファイル名 | 説明 |
@@ -466,7 +503,7 @@ libcobj.jarはopensource COBOL 4Jのランタイムであり、
 | CobolTerminal.java | DISPLAY文やACCEPT文に関する処理を定義するクラス。 |
 
 ### sqlディレクトリ
-`opensourcecobol4j/libcobj/src/jp/osscons/opensourcecobol/libcobj/sql`に格納されているソースコードについて説明する。
+`libcobj/app/src/main/java/org/haganecobol/libcobj/sql`に格納されているソースコードについて説明する。
 このディレクトリには、EXEC SQL文（埋め込みSQL）に関連するクラスが定義される。
 
 | ファイル名 | 説明 |
@@ -474,7 +511,7 @@ libcobj.jarはopensource COBOL 4Jのランタイムであり、
 | CobolEsql.java | EXEC SQL文の実行時処理を定義するクラス。SQL接続、クエリ実行、カーソル操作、トランザクション制御等の機能を提供する。 |
 
 ### トップレベルディレクトリ
-`opensourcecobol4j/libcobj/src/jp/osscons/opensourcecobol/libcobj/`の直下に格納されているソースコードについて説明する。
+`libcobj/app/src/main/java/org/haganecobol/libcobj/`の直下に格納されているソースコードについて説明する。
 
 | ファイル名 | 説明 |
 | --- | --- |

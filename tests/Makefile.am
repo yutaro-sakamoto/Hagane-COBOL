@@ -35,7 +35,8 @@ TESTS = syntax \
 	file-lock3 \
 	file-lock4 \
 	file-lock5 \
-	misc
+	misc \
+	multithread
 else
 TESTS = syntax \
 	run \
@@ -51,7 +52,8 @@ TESTS = syntax \
 	file-lock3 \
 	file-lock4 \
 	file-lock5 \
-	misc
+	misc \
+	multithread
 endif
 
 syntax_DEPENDENCIES = \
@@ -215,7 +217,8 @@ command_line_options_DEPENDENCIES = \
 	command-line-options.src/std.at \
 	command-line-options.src/conf.at \
 	command-line-options.src/Wimplicit-define.at \
-	command-line-options.src/diagnostics-show-caret.at
+	command-line-options.src/diagnostics-show-caret.at \
+	command-line-options.src/diagnostics-format-sarif.at
 
 cobj_idx_DEPENDENCIES = \
 	cobj-idx.at \
@@ -252,6 +255,20 @@ indexed_lock4_DEPENDENCIES = \
 indexed_lock5_DEPENDENCIES = \
 	file-lock5.at \
 	file-lock5.src/lock-mode-clause.at
+
+multithread_DEPENDENCIES = \
+	multithread.at \
+	multithread.src/arith-intrinsic.at \
+	multithread.src/call-working-storage.at \
+	multithread.src/stop-run.at \
+	multithread.src/io-error-in-called-program.at \
+	multithread.src/sequential-file.at \
+	multithread.src/file-sharing.at \
+	multithread.src/indexed-record-lock.at \
+	multithread.src/sort.at \
+	multithread.src/harness/ThreadHarness.java \
+	multithread.src/harness/PairHarness.java \
+	multithread.src/harness/SyncPoint.java
 
 # ESQL tests (require PostgreSQL, run separately in CI)
 esql_basic_DEPENDENCIES = \
@@ -324,12 +341,18 @@ esql_utf8_DEPENDENCIES = \
 	esql-utf8.src/sql-convert.at \
 	esql-utf8.src/varying.at
 
+esql_multithread_DEPENDENCIES = \
+	esql-multithread.at \
+	esql-multithread.src/dml-isolation.at \
+	esql-multithread.src/cursor-isolation.at
+
 $(srcdir)/esql-basic: $(esql_basic_DEPENDENCIES)
 $(srcdir)/esql-sqlca: $(esql_sqlca_DEPENDENCIES)
 $(srcdir)/esql-cobol-data: $(esql_cobol_data_DEPENDENCIES)
 $(srcdir)/esql-misc: $(esql_misc_DEPENDENCIES)
 $(srcdir)/esql-sql-data: $(esql_sql_data_DEPENDENCIES)
 $(srcdir)/esql-utf8: $(esql_utf8_DEPENDENCIES)
+$(srcdir)/esql-multithread: $(esql_multithread_DEPENDENCIES)
 
 misc_DEPENDENCIES = \
 	misc.src/signed-comp3.at \
@@ -343,6 +366,10 @@ misc_DEPENDENCIES = \
 	misc.src/env.at \
 	misc.src/seq-read-buffer.at \
 	misc.src/indexed-output-commit-interval.at \
+	misc.src/indexed-rewrite-delete-not-exists.at \
+	misc.src/add-subtract-truncate.at \
+	misc.src/move-to-edited-fixed-symbols.at \
+	misc.src/compare-literal-with-nul.at \
 	misc.src/exit-perform.at \
 	misc.src/comp-overflow.at \
 	misc.src/compare-9.at \
@@ -369,6 +396,7 @@ misc_DEPENDENCIES = \
 	misc.src/display-inspect-sign.at \
 	misc.src/comp1-comp2.at \
 	misc.src/variable-length-file.at \
+	misc.src/varseq-format.at \
 	misc.src/convert-string-concat.at \
 	misc.src/complex-odo.at
 
@@ -383,12 +411,14 @@ EXTRA_DIST = $(srcdir)/package.m4 \
 	$(command_line_options_DEPENDENCIES) \
 	$(cobj_idx_DEPENDENCIES) \
 	$(misc_DEPENDENCIES) \
+	$(multithread_DEPENDENCIES) \
 	$(esql_basic_DEPENDENCIES) \
 	$(esql_sqlca_DEPENDENCIES) \
 	$(esql_cobol_data_DEPENDENCIES) \
 	$(esql_misc_DEPENDENCIES) \
 	$(esql_sql_data_DEPENDENCIES) \
 	$(esql_utf8_DEPENDENCIES) \
+	$(esql_multithread_DEPENDENCIES) \
 	embed_db_info.sh \
 	jvm-wrapper/java \
 	jvm-wrapper/javac \
@@ -397,7 +427,7 @@ EXTRA_DIST = $(srcdir)/package.m4 \
 
 DISTCLEANFILES = atconfig
 
-ESQL_TESTS = esql-basic esql-sqlca esql-cobol-data esql-misc esql-sql-data esql-utf8
+ESQL_TESTS = esql-basic esql-sqlca esql-cobol-data esql-misc esql-sql-data esql-multithread esql-utf8
 
 all: $(TESTS) $(ESQL_TESTS)
 
@@ -434,3 +464,4 @@ $(srcdir)/file-lock3: $(indexed_lock3_DEPENDENCIES)
 $(srcdir)/file-lock4: $(indexed_lock4_DEPENDENCIES)
 $(srcdir)/file-lock5: $(indexed_lock5_DEPENDENCIES)
 $(srcdir)/misc: $(misc_DEPENDENCIES)
+$(srcdir)/multithread: $(multithread_DEPENDENCIES)

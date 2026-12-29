@@ -1,0 +1,176 @@
+# Translations of the Javadoc comments. Generated and updated by
+# `./gradlew syncJavadocTranslations` in libcobj/.
+# Fill in `en` for each `ja`. Do not edit `ja` by hand:
+# it must match the Japanese text in the source file.
+- ja: |-
+    PIC 文字列が9(5)や9(9)の変数を表現するクラス.
+  en: |-
+    Represents a variable whose PIC string is like 9(5) or 9(9).
+- ja: |-
+    コンストラクタ
+  en: |-
+    Constructor.
+- ja: |-
+    データを格納するバイト配列の長さ
+  en: |-
+    the length of the byte array that stores the data
+- ja: |-
+    データを格納するバイト配列を扱うオブジェクト
+  en: |-
+    the object that handles the byte array storing the data
+- ja: |-
+    変数に関する様々な情報を保持するオブジェクト
+  en: |-
+    the object holding various information about the variable
+- ja: |-
+    文字列が数字として正しいかどうかを検査する(未実装)
+  en: |-
+    Checks whether a string is valid as a number (not implemented).
+- ja: |-
+    検査対象の文字列
+  en: |-
+    the string to check
+- ja: |-
+    CobolNumericDisplayからthisへの代入を行う
+  en: |-
+    Assigns a CobolNumericDisplay to this.
+- ja: |-
+    代入元のデータ(AbstractCobolField型)
+  en: |-
+    the source data (of type AbstractCobolField)
+- ja: |-
+    CobolNumericPackedFieldからthisへの代入を行う
+  en: |-
+    Assigns a CobolNumericPackedField to this.
+- ja: |-
+    CobolAlphanumericFieldからthisへの代入を行う
+  en: |-
+    Assigns a CobolAlphanumericField to this.
+- ja: |-
+    CobolNumericBinaryからthisへの代入を行う
+  en: |-
+    Assigns a CobolNumericBinary to this.
+- ja: |-
+    libcob/move.cのstore_common_regionの実装
+  en: |-
+    Implementation of store_common_region in libcob/move.c.
+- ja: |-
+    格納先のフィールド
+  en: |-
+    the destination field
+- ja: |-
+    格納する数字データを保持するオブジェクト
+  en: |-
+    the object holding the numeric data to store
+- ja: |-
+    dataが保持する数字の桁数
+  en: |-
+    the number of digits of the number held by data
+- ja: |-
+    dataが保持する数字の小数点以下の桁数
+  en: |-
+    the scale of the number held by data
+- ja: |-
+    dataにアクセスするときの開始位置
+  en: |-
+    the start position when accessing data
+- ja: |-
+    オプションを受け取らないaddInt/subIntが桁あふれ時に使う格納オプションを返す.
+
+    <p>libcob/numeric.cのcob_add_intと同様,切り捨て指定(BINARY-TRUNC)が有効な場合は加算前の値に戻し,
+    無効な場合は上位桁を切り捨てる. 切り捨て指定が無効なとき,ON SIZE ERROR無しのADD/SUBTRACTはこの経路を通る.
+  en: |-
+    Returns the store option that addInt/subInt without an option argument use on overflow.
+
+    <p>As with cob_add_int in libcob/numeric.c, the original value is restored when binary truncation (BINARY-TRUNC) is enabled,
+    and the high-order digits are truncated when it is disabled. When binary truncation is disabled, ADD/SUBTRACT without ON SIZE ERROR take this path.
+- ja: |-
+    切り捨て指定が有効ならCOB_STORE_KEEP_ON_OVERFLOW, 無効なら0
+  en: |-
+    COB_STORE_KEEP_ON_OVERFLOW if binary truncation is enabled, 0 otherwise
+- ja: |-
+    保持する数値データに整数を加算する.
+
+    <p>subIntがInteger.MIN_VALUEの符号を反転してもあふれないよう,longで受け取る.
+  en: |-
+    Adds an integer to the numeric data held by this field.
+
+    <p>Takes a long so that subInt can negate Integer.MIN_VALUE without overflow.
+- ja: |-
+    加算する値
+  en: |-
+    the value to add
+- ja: |-
+    桁あふれ時の動作を指定する格納オプション
+  en: |-
+    the store option that specifies the behavior on overflow
+- ja: |-
+    桁あふれ時に加算前の値に戻した場合は例外コード,それ以外は0
+  en: |-
+    the exception code if the original value was restored on overflow, 0 otherwise
+- ja: |-
+    このフィールドが正のゼロまたは負のゼロであるかどうかを判定する
+  en: |-
+    Determines whether this field is positive zero or negative zero.
+- ja: |-
+    libcob/numeric.cのdisplay_add_intの実装
+  en: |-
+    Implementation of display_add_int in libcob/numeric.c.
+- ja: |-
+    加算対象の数字データを保持するオブジェクト
+  en: |-
+    the object holding the numeric data to add to
+- ja: |-
+    数字の桁数
+  en: |-
+    the number of digits
+- ja: |-
+    オーバーフローが発生した場合は1, それ以外は0
+  en: |-
+    1 if an overflow occurred, 0 otherwise
+- ja: |-
+    displaySubIntの戻り値: 減算結果が0以上
+  en: |-
+    Return value of displaySubInt: the result is zero or positive
+- ja: |-
+    displaySubIntの戻り値: 減算結果が負になった(格納値は10のsize乗の補数)
+  en: |-
+    Return value of displaySubInt: the result is negative (the stored value is its ten's complement modulo 10 to the power of size)
+- ja: |-
+    displaySubIntの戻り値: 減算結果が負になり,その絶対値がsize桁に収まらない
+  en: |-
+    Return value of displaySubInt: the result is negative and its absolute value does not fit in size digits
+- ja: |-
+    libcob/numeric.cのdisplay_sub_intの実装
+
+    <p>dataの数字からnを引き,結果を10のsize乗で割った余りをdataに格納する.
+    結果が負になった場合,呼び出し側で補数を取って符号を反転する必要がある.
+  en: |-
+    Implementation of display_sub_int in libcob/numeric.c
+
+    <p>Subtracts n from the digits in data and stores the result modulo 10 to the power of size in data.
+    If the result is negative, the caller must take the complement and invert the sign.
+- ja: |-
+    減算対象の数字データを保持するオブジェクト
+  en: |-
+    the object that holds the digits to subtract from
+- ja: |-
+    減算する値(正の数)
+  en: |-
+    the value to subtract (a positive number)
+- ja: |-
+    DISPLAY_SUB_OK, DISPLAY_SUB_NEGATIVE, DISPLAY_SUB_OVERFLOWのいずれか
+  en: |-
+    one of DISPLAY_SUB_OK, DISPLAY_SUB_NEGATIVE and DISPLAY_SUB_OVERFLOW
+- ja: |-
+    数字データが全て'0'であるかどうかを判定する
+  en: |-
+    Checks whether all the digits are '0'
+- ja: |-
+    数字データを保持するオブジェクト
+  en: |-
+    the object that holds the digits
+- ja: |-
+    全て'0'ならtrue
+  en: |-
+    true if all the digits are '0'

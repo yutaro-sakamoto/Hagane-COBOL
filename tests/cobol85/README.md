@@ -68,3 +68,54 @@ Extra tests:
 * `CM`: COMMUNICATION SECTION tests
 * `DB`: Debugging facilities tests
 * `RW`: REPORT SECTION tests
+
+# Skipped Programs
+
+`report.sh` neither compiles nor runs the programs listed in `is_skipped`.
+They are reported as `----- test skipped -----` in `report.txt` and are not counted in the summary.
+The programs and the reasons are as follows.
+
+## Programs that use the ALTER statement
+
+Hagane COBOL does not support the ALTER statement, which is an obsolete element of COBOL 85.
+`cobj` rejects it with `ALTER statement is obsolete and unsupported`, so these programs cannot be compiled.
+
+| Program | What it tests |
+|---|---|
+| `SG102A`, `SG103A` | Segmentation (fixed and independent segments), using ALTER on paragraphs in segments |
+| `SG201A`, `SG202A`, `SG203A` | Level 2 segmentation, using ALTER on paragraphs in segments |
+| `OBNC2M` | Obsolete nucleus elements of COBOL 85, including ALTER |
+| `OBNC1M` | Obsolete nucleus elements of COBOL 85, including ALTER. It also uses `STOP` with a figurative constant (`STOP QUOTE`, `STOP ZERO`), which `cobj` does not accept, and `STOP literal`, which waits for a response from the operator |
+
+## Programs that use GLOBAL with contained programs
+
+These programs consist of a containing program and contained programs (nested programs).
+Hagane COBOL generates a separate Java class for each program, and the GLOBAL items of the containing program are not shared with the contained programs.
+
+| Program | Problem |
+|---|---|
+| `IC228A` | The program can be compiled and run, but 4 tests fail because a GLOBAL data item updated in a contained program is not seen by the containing program |
+| `IC233A`, `IC234A` | A GLOBAL file and a `USE GLOBAL` declarative of the containing program are not visible in the contained program, so the generated Java code cannot be compiled |
+
+## Programs that test the FIPS flagger
+
+The programs that match the pattern `??[34]0*` (for example `NC302M`, `SQ401M`, `IF402M`) are the level 3 and 4 programs of each module.
+They test the FIPS flagger: each of them uses obsolete, nonconforming or higher-subset features on purpose, and the expected result is a flagging message from the compiler for each of these features (the source contains comments such as `MESSAGE EXPECTED FOR ABOVE STATEMENT`).
+Their result is checked by reading the compiler listing, not by pass/fail counts at runtime.
+Hagane COBOL does not have a FIPS flagger, so these programs are skipped.
+The pattern matches the following programs:
+
+* Main modules: `NC302M`, `NC303M`, `NC401M`, `SM301M`, `SM401M`, `IC401M`, `SQ302M`, `SQ303M`, `SQ401M`, `RL301M`, `RL302M`, `RL401M`, `IX301M`, `IX302M`, `IX401M`, `ST301M`, `SG302M`, `SG303M`, `SG401M`, `IF401M`, `IF402M`, `IF403M`
+* Extra modules: `CM303M`, `CM401M`, `DB301M`, `DB302M`, `DB303M`, `DB304M`, `DB305M`, `RW301M`, `RW302M`
+
+## Programs that are no longer skipped
+
+The following programs were skipped in the past (in the `report.pl` inherited from opensource COBOL), but are now run:
+
+| Program | Former reason |
+|---|---|
+| `NC127A` | Its PROGRAM-ID is written in lower case (`nc127A`), so the class to run is not `NC127A`. `report.sh` now runs the class whose name matches the file name ignoring case |
+| `NC219A` | No problem was found; all tests pass |
+| `SQ207M` | Tests the vertical positioning of printer output. The 8 tests must be checked by inspecting the output, so they are counted as Inspect |
+| `IC222A` | `CALL ... ON EXCEPTION` / `ON OVERFLOW` was ignored and the program stopped when the called program did not exist (fixed in `cobj`) |
+| `IC223A`-`IC227A`, `IC235A`, `IC237A` | When a source file contained several programs, the Java class of a program also declared the data items of the other programs, and the generated code could not be compiled. In addition, when such source files were compiled together with `-jar`, some of the jar files were not created (both fixed in `cobj`) |

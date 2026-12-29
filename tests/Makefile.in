@@ -108,14 +108,7 @@ build_triplet = @build@
 host_triplet = @host@
 subdir = tests
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
-am__aclocal_m4_deps = $(top_srcdir)/m4/gettext.m4 \
-	$(top_srcdir)/m4/iconv.m4 $(top_srcdir)/m4/lib-ld.m4 \
-	$(top_srcdir)/m4/lib-link.m4 $(top_srcdir)/m4/lib-prefix.m4 \
-	$(top_srcdir)/m4/libtool.m4 $(top_srcdir)/m4/ltoptions.m4 \
-	$(top_srcdir)/m4/ltsugar.m4 $(top_srcdir)/m4/ltversion.m4 \
-	$(top_srcdir)/m4/lt~obsolete.m4 $(top_srcdir)/m4/nls.m4 \
-	$(top_srcdir)/m4/po.m4 $(top_srcdir)/m4/progtest.m4 \
-	$(top_srcdir)/configure.ac
+am__aclocal_m4_deps = $(top_srcdir)/configure.ac
 am__configure_deps = $(am__aclocal_m4_deps) $(CONFIGURE_DEPENDENCIES) \
 	$(ACLOCAL_M4)
 DIST_COMMON = $(srcdir)/Makefile.am $(am__DIST_COMMON)
@@ -585,7 +578,8 @@ SUBDIRS = cobol85
 @I18N_UTF8_FALSE@	file-lock3 \
 @I18N_UTF8_FALSE@	file-lock4 \
 @I18N_UTF8_FALSE@	file-lock5 \
-@I18N_UTF8_FALSE@	misc
+@I18N_UTF8_FALSE@	misc \
+@I18N_UTF8_FALSE@	multithread
 
 @I18N_UTF8_TRUE@TESTS = syntax \
 @I18N_UTF8_TRUE@	run \
@@ -601,7 +595,8 @@ SUBDIRS = cobol85
 @I18N_UTF8_TRUE@	file-lock3 \
 @I18N_UTF8_TRUE@	file-lock4 \
 @I18N_UTF8_TRUE@	file-lock5 \
-@I18N_UTF8_TRUE@	misc
+@I18N_UTF8_TRUE@	misc \
+@I18N_UTF8_TRUE@	multithread
 
 syntax_DEPENDENCIES = \
 	syntax.at \
@@ -764,7 +759,8 @@ command_line_options_DEPENDENCIES = \
 	command-line-options.src/std.at \
 	command-line-options.src/conf.at \
 	command-line-options.src/Wimplicit-define.at \
-	command-line-options.src/diagnostics-show-caret.at
+	command-line-options.src/diagnostics-show-caret.at \
+	command-line-options.src/diagnostics-format-sarif.at
 
 cobj_idx_DEPENDENCIES = \
 	cobj-idx.at \
@@ -801,6 +797,20 @@ indexed_lock4_DEPENDENCIES = \
 indexed_lock5_DEPENDENCIES = \
 	file-lock5.at \
 	file-lock5.src/lock-mode-clause.at
+
+multithread_DEPENDENCIES = \
+	multithread.at \
+	multithread.src/arith-intrinsic.at \
+	multithread.src/call-working-storage.at \
+	multithread.src/stop-run.at \
+	multithread.src/io-error-in-called-program.at \
+	multithread.src/sequential-file.at \
+	multithread.src/file-sharing.at \
+	multithread.src/indexed-record-lock.at \
+	multithread.src/sort.at \
+	multithread.src/harness/ThreadHarness.java \
+	multithread.src/harness/PairHarness.java \
+	multithread.src/harness/SyncPoint.java
 
 
 # ESQL tests (require PostgreSQL, run separately in CI)
@@ -874,6 +884,11 @@ esql_utf8_DEPENDENCIES = \
 	esql-utf8.src/sql-convert.at \
 	esql-utf8.src/varying.at
 
+esql_multithread_DEPENDENCIES = \
+	esql-multithread.at \
+	esql-multithread.src/dml-isolation.at \
+	esql-multithread.src/cursor-isolation.at
+
 misc_DEPENDENCIES = \
 	misc.src/signed-comp3.at \
 	misc.src/index-comp.at \
@@ -886,6 +901,10 @@ misc_DEPENDENCIES = \
 	misc.src/env.at \
 	misc.src/seq-read-buffer.at \
 	misc.src/indexed-output-commit-interval.at \
+	misc.src/indexed-rewrite-delete-not-exists.at \
+	misc.src/add-subtract-truncate.at \
+	misc.src/move-to-edited-fixed-symbols.at \
+	misc.src/compare-literal-with-nul.at \
 	misc.src/exit-perform.at \
 	misc.src/comp-overflow.at \
 	misc.src/compare-9.at \
@@ -912,6 +931,7 @@ misc_DEPENDENCIES = \
 	misc.src/display-inspect-sign.at \
 	misc.src/comp1-comp2.at \
 	misc.src/variable-length-file.at \
+	misc.src/varseq-format.at \
 	misc.src/convert-string-concat.at \
 	misc.src/complex-odo.at
 
@@ -926,12 +946,14 @@ EXTRA_DIST = $(srcdir)/package.m4 \
 	$(command_line_options_DEPENDENCIES) \
 	$(cobj_idx_DEPENDENCIES) \
 	$(misc_DEPENDENCIES) \
+	$(multithread_DEPENDENCIES) \
 	$(esql_basic_DEPENDENCIES) \
 	$(esql_sqlca_DEPENDENCIES) \
 	$(esql_cobol_data_DEPENDENCIES) \
 	$(esql_misc_DEPENDENCIES) \
 	$(esql_sql_data_DEPENDENCIES) \
 	$(esql_utf8_DEPENDENCIES) \
+	$(esql_multithread_DEPENDENCIES) \
 	embed_db_info.sh \
 	jvm-wrapper/java \
 	jvm-wrapper/javac \
@@ -939,7 +961,7 @@ EXTRA_DIST = $(srcdir)/package.m4 \
 	jvm-wrapper/jar
 
 DISTCLEANFILES = atconfig
-ESQL_TESTS = esql-basic esql-sqlca esql-cobol-data esql-misc esql-sql-data esql-utf8
+ESQL_TESTS = esql-basic esql-sqlca esql-cobol-data esql-misc esql-sql-data esql-multithread esql-utf8
 all: all-recursive
 
 .SUFFIXES:
@@ -1327,6 +1349,13 @@ misc.log: misc
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+multithread.log: multithread
+	@p='multithread'; \
+	b='multithread'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 cobol_utf8.log: cobol_utf8
 	@p='cobol_utf8'; \
 	b='cobol_utf8'; \
@@ -1537,6 +1566,7 @@ $(srcdir)/esql-cobol-data: $(esql_cobol_data_DEPENDENCIES)
 $(srcdir)/esql-misc: $(esql_misc_DEPENDENCIES)
 $(srcdir)/esql-sql-data: $(esql_sql_data_DEPENDENCIES)
 $(srcdir)/esql-utf8: $(esql_utf8_DEPENDENCIES)
+$(srcdir)/esql-multithread: $(esql_multithread_DEPENDENCIES)
 
 all: $(TESTS) $(ESQL_TESTS)
 
@@ -1573,6 +1603,7 @@ $(srcdir)/file-lock3: $(indexed_lock3_DEPENDENCIES)
 $(srcdir)/file-lock4: $(indexed_lock4_DEPENDENCIES)
 $(srcdir)/file-lock5: $(indexed_lock5_DEPENDENCIES)
 $(srcdir)/misc: $(misc_DEPENDENCIES)
+$(srcdir)/multithread: $(multithread_DEPENDENCIES)
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.

@@ -75,7 +75,7 @@
     info_sample.jsonには、"LINKAGE SECTION"で定義された変数と、その型名が記述される。
     ```
     {
-      "opensourcecobol4j_version": "1.1.1",
+      "hagane_cobol_version": "3.1.0",
       "program_id": "sample",
       "procedure_division_using_parameters": [
         {
@@ -154,7 +154,7 @@
     │   └── test
     └── target
     ```
-    * libcobj.jarは、opensource COBOL 4Jをインストールすると、"opensourcecobol4j/libcobj/app/build/lib/"配下に生成されるjarファイルである。
+    * libcobj.jarは、Hagane COBOLをビルドすると、Hagane COBOLのソースツリーの"libcobj/app/build/libs/"配下に生成されるjarファイルである。インストール後は/usr/lib/hagane-cobol/libcobj.jarにも配置される。
 
 6. 依存関係の追加
 * Gradleの場合  
@@ -168,18 +168,22 @@
     }
     ```
     * "spring-boot-starter-web"は、これまでの手順によりデフォルトで追加されている依存関係である。
-    * "spring-boot-starter-web"に含まれているプロバイダーが、libocbj.jarに含まれているプロバイダーと競合するため、`exclude group`で除外する必要がある。
+    * "spring-boot-starter-web"は"spring-boot-starter-logging"を通じてSLF4Jのプロバイダー(Logback)を持ち込むが、これがlibcobj.jarに同梱されているプロバイダー(slf4j-simple)と競合するため、`exclude group`で除外する必要がある。
 * Mavenの場合  
 pom.xmlに以下の依存関係を追加する。
     ```
     <dependency>
         	<groupId>libcobj</groupId>
 			<artifactId>libcobj</artifactId>
-			<version>1.1.0(cobjのバージョン)</version>
+			<version>3.1.0(cobjのバージョン)</version>
         	<scope>system</scope>
         	<systemPath>${basedir}/lib/libcobj.jar</systemPath>
     	</dependency>
     ```
+    * プロジェクトにlibcobj.jarを配置する(手順5)代わりに、Maven Centralから`org.haganecobol:libcobj`としてlibcobjを取得することもできる。バージョンはcobjと揃えること。
+      * Gradleの場合は、`implementation files('lib/libcobj.jar')`の代わりに`implementation 'org.haganecobol:libcobj:<cobjのバージョン>'`と書く。
+      * Mavenの場合は、`<groupId>`を`org.haganecobol`にし、`<scope>`と`<systemPath>`を削除する。
+      * slf4j-simpleがlibcobjの依存ライブラリとして取り込まれるため、"spring-boot-starter-logging"の除外はこの場合も必要である。
 7. Spring Bootプロジェクトをビルド及び起動する。
    プロジェクトのルートディレクトリで、以下のコマンドを実行する。
 * Gradleの場合
@@ -197,3 +201,29 @@ pom.xmlに以下の依存関係を追加する。
    ```
    {"statuscode":200,"DATA1":1,"DATA2":2,"DATA3":3,"SUM_DATA":6}
    ```
+
+# リクエストのスレッド上でCOBOLプログラムを実行する
+
+Spring Bootは各リクエストをスレッドプールのスレッドで処理するため、
+複数のリクエストが同じCOBOLプログラムを同時に実行することがある。
+
+`libcobj`はCOBOLの実行単位(run unit)の状態をスレッドごとに保持しており、
+**リクエストを処理する各スレッドはそれぞれ独立した実行単位**として扱われる。
+`WORKING-STORAGE`、開いているファイル、`EXTERNAL`項目はスレッドごとに独立している。
+`cobj-api`が生成するコントローラはリクエストごとにCOBOLプログラムのインスタンスを生成するため、
+リクエスト間で共有されるものはない。
+
+注意すべき点は次の2つである。
+
+* `STOP RUN`はサーバを停止させない。
+  リクエストを処理しているスレッドの実行単位を終了し(開いたままのファイルはクローズされる)、
+  Javaの呼び出し元へ復帰する。`System.exit`を呼び出すのは、変換後のプログラムの
+  `main`メソッドだけである。
+* ファイルを開いたままにするプログラムや、`EXTERNAL`項目・`SWITCH`を使用するプログラムは、
+  その状態をプールされたスレッドに残す。
+  リクエストの処理の最後に
+  `org.haganecobol.libcobj.common.CobolRunUnit.end()`を呼び出し、
+  ファイルをクローズしてスレッドの実行単位を破棄すること。
+
+本リポジトリの`samples/spring-boot-smoke/`が動作するサンプルである。
+詳細は[マルチスレッドのJavaアプリケーションから変換後のプログラムを呼び出す](./multithreading_JP.md)を参照。

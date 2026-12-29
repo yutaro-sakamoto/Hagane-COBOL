@@ -1,9 +1,10 @@
 {
-    "name": "opensource COBOL 4J development",
+    "name": "Hagane COBOL development",
     "build": {
-        "dockerfile": "Dockerfile"
+        "dockerfile": "Dockerfile",
+        "context": ".."
     },
-    "postCreateCommand": ".devcontainer/boot.sh && source ~/.bashrc",
+    "postCreateCommand": "bash .devcontainer/boot.sh",
     "customizations": {
         "vscode": {
             "extensions": [

@@ -9,6 +9,11 @@ DB_USER=main_user
 DB_PASSWORD=password
 # ----------------------------
 
+# win/run-tests.sh gives each ESQL suite a database of its own. Keep this on
+# one line that does not start with DB_NAME=: start-test-postgresql.ps1 reads
+# every line matching ^\s*DB_NAME= as the default database.
+[ -z "${ESQL_TEST_DB_NAME:-}" ] || DB_NAME=$ESQL_TEST_DB_NAME
+
 TEMP_FILE=$(mktemp)
 
 cat $1 |
