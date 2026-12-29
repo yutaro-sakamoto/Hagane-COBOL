@@ -1545,6 +1545,136 @@ static int check_section_escape(cb_tree x) {
   return rt;
 }
 
+/* The segment-number of the section that has the label */
+int cb_label_segment(const struct cb_label *label) {
+  if (label->is_section) {
+    return label->segment;
+  }
+  return label->section ? label->section->segment : 0;
+}
+
+/* Whether the segment is an independent segment with a GO TO that ALTER
+   statements change.  Such a segment has to be put in its initial state
+   whenever control enters it from another segment. */
+int cb_segment_has_altered_goto(struct cb_program *prog, int segment) {
+  cb_tree l;
+
+  if (segment < CB_FIRST_INDEPENDENT_SEGMENT) {
+    return 0;
+  }
+  for (l = prog->alter_list; l; l = CB_CHAIN(l)) {
+    if (cb_label_segment(CB_LABEL(cb_ref(CB_ALTER(CB_VALUE(l))->paragraph))) ==
+        segment) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+/* Return the GO TO statement of a paragraph that ALTER statements can change,
+   that is, the only statement of the paragraph and without DEPENDING ON.
+   Return NULL if the paragraph does not have such a statement. */
+static cb_tree find_alterable_goto(struct cb_program *prog,
+                                   struct cb_label *paragraph) {
+  cb_tree l;
+  struct cb_statement *s;
+
+  for (l = prog->exec_list; l; l = CB_CHAIN(l)) {
+    if (CB_VALUE(l) == CB_TREE(paragraph)) {
+      break;
+    }
+  }
+  l = l ? CB_CHAIN(l) : NULL;
+  if (!l || CB_TREE_TAG(CB_VALUE(l)) != CB_TAG_STATEMENT) {
+    return NULL;
+  }
+  s = CB_STATEMENT(CB_VALUE(l));
+  if (!s->name || strcmp(s->name, "GO TO") != 0) {
+    return NULL;
+  }
+  l = CB_CHAIN(l);
+  if (l && CB_TREE_TAG(CB_VALUE(l)) == CB_TAG_STATEMENT) {
+    return NULL;
+  }
+  if (!s->body) {
+    /* GO TO without procedure-name */
+    s->body = cb_list_init(cb_build_goto(NULL, NULL));
+  }
+  return CB_GOTO(CB_VALUE(s->body))->depending ? NULL : CB_VALUE(s->body);
+}
+
+/* Connect ALTER statements to the GO TO statements that they change */
+static void validate_alter_statements(struct cb_program *prog) {
+  cb_tree l;
+
+  prog->alter_list = cb_list_reverse(prog->alter_list);
+  for (l = prog->alter_list; l; l = CB_CHAIN(l)) {
+    struct cb_alter *p = CB_ALTER(CB_VALUE(l));
+    cb_tree paragraph = cb_ref(p->paragraph);
+    cb_tree target = cb_ref(p->target);
+    struct cb_label *lp;
+
+    if (!CB_LABEL_P(paragraph) || !CB_LABEL_P(target)) {
+      /* already reported */
+      continue;
+    }
+    lp = CB_LABEL(paragraph);
+    if (!lp->altered_goto) {
+      lp->altered_goto = lp->is_section ? NULL : find_alterable_goto(prog, lp);
+      if (!lp->altered_goto) {
+        cb_error_x_id(CB_DIAG_INVALID_ALTER, p->paragraph,
+                      _("'%s' is not a paragraph with only a GO TO statement "
+                        "without DEPENDING ON"),
+                      lp->name);
+        continue;
+      }
+      CB_GOTO(lp->altered_goto)->altered_paragraph = lp;
+    }
+    CB_GOTO(lp->altered_goto)->altered_targets =
+        cb_list_add(CB_GOTO(lp->altered_goto)->altered_targets, p->target);
+  }
+}
+
+/* When control falls through from another segment into an independent segment
+   with altered GO TO statements, the segment has to be put in its initial
+   state.  This is done in a label of its own between the two segments, because
+   PERFORM of the last paragraph before it must not touch the segment. */
+static void insert_segment_entries(struct cb_program *prog) {
+  cb_tree l;
+  cb_tree prev = NULL;
+  int segment = 0;
+
+  for (l = prog->exec_list; l; prev = l, l = CB_CHAIN(l)) {
+    struct cb_label *section;
+    struct cb_label *entry;
+    char name[COB_SMALL_BUFF];
+    int prev_segment = segment;
+
+    if (!CB_LABEL_P(CB_VALUE(l)) || !CB_LABEL(CB_VALUE(l))->is_section) {
+      continue;
+    }
+    section = CB_LABEL(CB_VALUE(l));
+    segment = section->segment;
+    if (segment == prev_segment ||
+        !cb_segment_has_altered_goto(prog, segment)) {
+      continue;
+    }
+    /* '$' keeps the name distinct from the names in the COBOL source */
+    snprintf(name, sizeof(name), "SEGMENT$%d ENTRY %s", segment, section->name);
+    entry = CB_LABEL(cb_build_label(cb_build_reference(name), NULL));
+    entry->is_section = 1;
+    entry->is_segment_entry = 1;
+    entry->segment = segment;
+    l = cb_cons(CB_TREE(entry), cb_cons(cb_build_segment_entry(segment), l));
+    if (prev) {
+      CB_CHAIN(prev) = l;
+    } else {
+      prog->exec_list = l;
+    }
+    l = CB_CHAIN(CB_CHAIN(l));
+  }
+}
+
 void cb_validate_program_body(struct cb_program *prog) {
   /* resolve all labels */
   cb_tree l;
@@ -1565,6 +1695,13 @@ void cb_validate_program_body(struct cb_program *prog) {
 
   prog->file_list = cb_list_reverse(prog->file_list);
   prog->exec_list = cb_list_reverse(prog->exec_list);
+
+  if (prog->alter_list) {
+    validate_alter_statements(prog);
+    if (!errorcount) {
+      insert_segment_entries(prog);
+    }
+  }
 
   if (cb_warn_compat) {
     /* the walk sets the context of the diagnostics, which later ones,
@@ -4011,6 +4148,27 @@ void cb_emit_goto(cb_tree target, cb_tree depending) {
       cb_emit(cb_build_goto(CB_VALUE(target), NULL));
     }
   }
+}
+
+/*
+ * ALTER statement
+ */
+
+void cb_emit_alter(cb_tree paragraph, cb_tree target) {
+  cb_tree x = cb_build_alter(paragraph, target);
+
+  current_program->alter_list = cb_cons(x, current_program->alter_list);
+  cb_emit(x);
+}
+
+/* The segment-number written in a section header */
+int cb_get_segment_number(cb_tree x) {
+  if (!CB_NUMERIC_LITERAL_P(x) || CB_LITERAL(x)->scale != 0 ||
+      CB_LITERAL(x)->size > 2 || CB_LITERAL(x)->sign < 0) {
+    /* not a segment-number, which is an integer from 0 to 99 */
+    return 0;
+  }
+  return cb_get_int(x);
 }
 
 void cb_emit_java_continue(void) {

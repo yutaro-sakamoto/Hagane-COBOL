@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [Unreleased]
+
+### Added
+
+- The `ALTER` statement, which `cobj` rejected so far. `GO TO` statements in independent segments (segment-numbers 50 to 99) return to their initial targets whenever control enters the segment from another one.
+
+### Fixed
+
+- `PERFORM ... THRU` a section returns at the end of that section also when a `GO TO` enters the section without passing its header. Before, the execution continued with the next section.
+
 ## [3.1.0] - 2026-12-29
 
 Hagane COBOL 3.1.0 can read and write the variable-length `SEQUENTIAL` files of opensource COBOL and GnuCOBOL, and can be tried in the browser with GitHub Codespaces. It has no breaking changes: programs translated by 3.0.0 run with the `libcobj.jar` of 3.1.0 without being translated again.

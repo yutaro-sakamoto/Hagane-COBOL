@@ -2688,3 +2688,265 @@ AT_CHECK([java prog], [0],
 ])
 
 AT_CLEANUP
+
+AT_SETUP([ALTER statement])
+
+AT_DATA([prog.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       PROCEDURE        DIVISION.
+       S1 SECTION.
+       P1.
+           PERFORM SW THRU SW-EXIT.
+           ALTER SW TO PROCEED TO SW-B.
+           PERFORM SW THRU SW-EXIT.
+           ALTER SW TO SW-C
+                 UNNAMED TO PROCEED TO U-B
+                 SW OF S2 TO PROCEED TO S2-B.
+           PERFORM SW THRU SW-EXIT.
+           PERFORM UNNAMED THRU U-EXIT.
+           PERFORM S2.
+           ALTER UNNAMED TO S3.
+           GO TO UNNAMED.
+       SW.
+           GO TO SW-A.
+       SW-A.
+           DISPLAY "SW-A".
+           GO TO SW-EXIT.
+       SW-B.
+           DISPLAY "SW-B".
+           GO TO SW-EXIT.
+       SW-C.
+           DISPLAY "SW-C".
+       SW-EXIT.
+           EXIT.
+       UNNAMED.
+           GO TO.
+       U-A.
+           DISPLAY "U-A".
+       U-B.
+           DISPLAY "U-B".
+       U-EXIT.
+           EXIT.
+       S2 SECTION.
+       SW.
+           GO TO S2-A.
+       S2-A.
+           DISPLAY "S2-A".
+       S2-B.
+           DISPLAY "S2-B".
+       S3 SECTION.
+       S3-A.
+           DISPLAY "S3".
+           STOP RUN.
+])
+
+# GO TO without procedure-name is obsolete in COBOL 85, and an error in COBOL 2002
+AT_CHECK([${COMPILE} -std=cobol85 prog.cob], [0], [], [ignore])
+AT_CHECK([java prog], [0],
+[SW-A
+SW-B
+SW-C
+U-B
+S2-B
+S3
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([ALTER statement in independent segments])
+
+AT_DATA([prog.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 STEP-NO       PIC 9 VALUE 1.
+       PROCEDURE        DIVISION.
+       MAIN-S SECTION 10.
+       M1.
+           DISPLAY "PERFORM".
+           PERFORM IND.
+           PERFORM IND.
+           DISPLAY "PERFORM FIXED".
+           PERFORM FIXED-S.
+           PERFORM FIXED-S.
+           DISPLAY "GO TO".
+           MOVE 2 TO STEP-NO.
+           GO TO I1.
+       M2.
+           DISPLAY "ALTERED GO TO".
+           MOVE 3 TO STEP-NO.
+           ALTER M3 TO PROCEED TO I1.
+       M3.
+           GO TO M1.
+       M4.
+           DISPLAY "FALL THROUGH".
+           MOVE 4 TO STEP-NO.
+           GO TO LAST-P.
+       FIXED-S SECTION 49.
+       F1.
+           GO TO F2.
+       F2.
+           DISPLAY " F2".
+           ALTER F1 TO PROCEED TO F3.
+           GO TO F-EXIT.
+       F3.
+           DISPLAY " F3".
+       F-EXIT.
+           EXIT.
+       BEFORE-S SECTION 20.
+       LAST-P.
+           DISPLAY " LAST-P".
+       IND SECTION 50.
+       I1.
+           GO TO I2.
+       I2.
+           DISPLAY " I2".
+           ALTER I1 TO PROCEED TO I3.
+      *    The segment keeps its state after the return from PERFORM
+           PERFORM LAST-P.
+           GO TO I1.
+       I3.
+           DISPLAY " I3".
+           IF STEP-NO = 2 GO TO M2.
+           IF STEP-NO = 3 GO TO M4.
+           IF STEP-NO = 4 STOP RUN.
+])
+
+AT_CHECK([${COMPILE} prog.cob])
+AT_CHECK([java prog], [0],
+[PERFORM
+ I2
+ LAST-P
+ I3
+ I2
+ LAST-P
+ I3
+PERFORM FIXED
+ F2
+ F3
+GO TO
+ I2
+ LAST-P
+ I3
+ALTERED GO TO
+ I2
+ LAST-P
+ I3
+FALL THROUGH
+ LAST-P
+ I2
+ LAST-P
+ I3
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([ALTER statement with CALL and CANCEL])
+
+AT_DATA([prog.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       PROCEDURE        DIVISION.
+           CALL "sub1".
+           CALL "sub1".
+           CANCEL "sub1".
+           CALL "sub1".
+           CALL "sub2".
+           CALL "sub2".
+           STOP RUN.
+])
+
+AT_DATA([sub1.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      sub1.
+       PROCEDURE        DIVISION.
+       P1.
+           GO TO P2.
+       P2.
+           DISPLAY "sub1 FIRST".
+           ALTER P1 TO PROCEED TO P3.
+           EXIT PROGRAM.
+       P3.
+           DISPLAY "sub1 NEXT".
+           EXIT PROGRAM.
+])
+
+AT_DATA([sub2.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      sub2 INITIAL.
+       PROCEDURE        DIVISION.
+       P1.
+           GO TO P2.
+       P2.
+           DISPLAY "sub2 FIRST".
+           ALTER P1 TO PROCEED TO P3.
+           EXIT PROGRAM.
+       P3.
+           DISPLAY "sub2 NEXT".
+           EXIT PROGRAM.
+])
+
+AT_CHECK([${COMPILE} prog.cob sub1.cob sub2.cob])
+AT_CHECK([java prog], [0],
+[sub1 FIRST
+sub1 NEXT
+sub1 FIRST
+sub2 FIRST
+sub2 FIRST
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([PERFORM THRU a section entered by GO TO])
+
+AT_DATA([prog.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 N             PIC 9 VALUE 0.
+       PROCEDURE        DIVISION.
+       MAIN-S SECTION.
+       M1.
+           PERFORM A THRU B.
+           DISPLAY "RETURNED".
+      *    Go back to the start of the range from its last section
+           MOVE 1 TO N.
+           PERFORM A THRU B.
+           DISPLAY "RETURNED".
+           STOP RUN.
+       A SECTION.
+       A1.
+           DISPLAY "A1".
+           IF N < 2 GO TO B2.
+       B SECTION.
+       B1.
+           DISPLAY "B1".
+       B2.
+           DISPLAY "B2".
+           IF N = 1 MOVE 2 TO N GO TO A1.
+       C SECTION.
+       C1.
+           DISPLAY "C1".
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE} prog.cob])
+AT_CHECK([java prog], [0],
+[A1
+B2
+RETURNED
+A1
+B2
+A1
+B1
+B2
+RETURNED
+])
+
+AT_CLEANUP

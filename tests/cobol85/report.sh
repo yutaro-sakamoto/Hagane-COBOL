@@ -43,12 +43,8 @@ esac
 # them is described in README.md ("Skipped Programs").
 is_skipped() {
     case "$1" in
-    # The ALTER statement is not supported.
-    SG102A | SG103A | SG201A | SG202A | SG203A | OBNC2M)
-        return 0
-        ;;
-    # The ALTER statement and STOP with a figurative constant are not
-    # supported, and STOP literal waits for an operator response.
+    # STOP with a figurative constant is not supported, and STOP literal
+    # waits for an operator response.
     OBNC1M)
         return 0
         ;;

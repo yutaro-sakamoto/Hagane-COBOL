@@ -2449,6 +2449,28 @@ cb_tree cb_build_goto(cb_tree target, cb_tree depending) {
   return CB_TREE(p);
 }
 
+/*
+ * ALTER
+ */
+
+cb_tree cb_build_alter(cb_tree paragraph, cb_tree target) {
+  struct cb_alter *p;
+
+  p = make_tree(CB_TAG_ALTER, CB_CATEGORY_UNKNOWN, sizeof(struct cb_alter));
+  p->paragraph = paragraph;
+  p->target = target;
+  return CB_TREE(p);
+}
+
+cb_tree cb_build_segment_entry(int segment) {
+  struct cb_segment_entry *p;
+
+  p = make_tree(CB_TAG_SEGMENT_ENTRY, CB_CATEGORY_UNKNOWN,
+                sizeof(struct cb_segment_entry));
+  p->segment = segment;
+  return CB_TREE(p);
+}
+
 cb_tree cb_build_java_continue(cb_tree target, cb_tree depending) {
   struct cb_goto *p;
 

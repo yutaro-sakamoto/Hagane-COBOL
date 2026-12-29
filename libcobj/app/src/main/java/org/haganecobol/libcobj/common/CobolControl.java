@@ -84,10 +84,24 @@ public abstract class CobolControl {
             throws CobolRuntimeException, CobolStopRunException {
         CobolControl nextCont = contList[begin];
         final LabelType endType = contList[end].type;
+        // 終端の制御単位。節の場合は、その節の最後の段落
+        int last = end;
+        if (endType == LabelType.section) {
+            while (last + 1 < contList.length && contList[last + 1].type == LabelType.label) {
+                ++last;
+            }
+        }
+
         int executedProgramId;
         do {
             executedProgramId = nextCont.contId;
             nextCont = nextCont.run();
+            // GO TO文で見出しを経由せずに終端の節へ入った場合も、節の終わりを通過したら復帰する
+            if (executedProgramId == last
+                    && last + 1 < contList.length
+                    && nextCont == contList[last + 1]) {
+                return;
+            }
         } while (nextCont != null && executedProgramId != end);
 
         if (endType == LabelType.section) {
