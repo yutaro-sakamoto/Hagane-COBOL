@@ -84,7 +84,7 @@ description below.
 | 9  | `complex-odo` | `yes`, `no` | `no` | Allow `OCCURS ... DEPENDING ON` inside a group item (not only first/last) | |
 | 10 | `indirect-redefines` | `yes`, `no` | `no` | Allow multi-level `REDEFINES` | |
 | 11 | `binary-size` | `2-4-8`, `1-2-4-8`, `1--8` | `1-2-4-8` | Byte allocation for `PIC 9(n) BINARY` | |
-| 12 | `binary-truncate` | `yes`, `no` | `yes` | `yes` truncates a value stored in a binary item to the number of digits in its `PICTURE`. `no` can keep a larger value that fits in the bytes of the item | unstable; `-fnotrunc` sets it to `no` |
+| 12 | `binary-truncate` | `yes`, `no` | `yes` | `yes` truncates a value stored in a binary item to the number of digits in its `PICTURE`. `no` can keep a larger value that fits in the bytes of the item | unstable; `-fnotrunc` sets it to `no`. A `MOVE` of a literal may keep a larger value even with `yes` |
 | 13 | `binary-byteorder` | `big-endian`, `little-endian` | `big-endian` | Byte order for binary items | `little-endian` is accepted, but the data stays big-endian |
 | 14 | `abort-on-io-exception` | `any`, `fatal`, `never` | `any` | Error handling level for file operations; affects the generated Java | |
 | 15 | `larger-redefines-ok` | `yes`, `no` | `no` | Allow a `REDEFINES` item to be larger than the item it redefines | |

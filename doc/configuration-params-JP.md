@@ -57,7 +57,7 @@ Hagane COBOL をインストールすると、デフォルトの設定ファイ�
 | 9  | complex-odo | `yes`, `no` | `no` | yesの場合は、集団項目の中（先頭や末尾ではなく）に`OCCURS ~ DEPENDING ON`があってもコンパイルが通る | |
 | 10 | indirect-redefines | `yes`, `no` | `no` | `REDEFINES`を多段階で定義できるようにする | |
 | 11 | binary-size | `2-4-8`, `1-2-4-8`, `1--8` | `1-2-4-8` | `PIC 9(n) BINARY`の変数が確保するバイト数を設定する | |
-| 12 | binary-truncate | `yes`, `no` | `yes` | `yes`の場合は、2進項目に格納する値を`PICTURE`の桁数に切り捨てる。`no`の場合は、項目のバイト数に収まる範囲で、より大きい値を保持できる | 動作が安定しない。`-fnotrunc`を指定すると`no`になる |
+| 12 | binary-truncate | `yes`, `no` | `yes` | `yes`の場合は、2進項目に格納する値を`PICTURE`の桁数に切り捨てる。`no`の場合は、項目のバイト数に収まる範囲で、より大きい値を保持できる | 動作が安定しない。`-fnotrunc`を指定すると`no`になる。リテラルの`MOVE`では、`yes`でも桁数を超える値が切り捨てられないことがある |
 | 13 | binary-byteorder | `big-endian`, `little-endian` | `big-endian` | バイトの並びを設定する | `little-endian`も指定できるが、データはビッグエンディアンのままになる |
 | 14 | abort-on-io-exception | `any`, `fatal`, `never` | `any` | ファイル操作のエラーハンドリングのレベルを設定する。ハンドリングのレベルによって、出力されるJavaのコードが違う。 | |
 | 15 | larger-redefines-ok | `yes`, `no` | `no` | `REDEFINES`で定義した集団項目のサイズが元の集団項目のサイズを上回っている場合でもコンパイルできるようにする | |
