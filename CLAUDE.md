@@ -101,6 +101,7 @@ T_FILTER='l_shard*' bash ci-tests/test-all.test.sh   # テスト関数名のパ�
 
 - Linuxのテストは`test-all (ubuntu:26.04, sjis, 1/3) / test`のようなOS × 文字コード × シャードのジョブ、Windowsのテストは`windows-test (1)`〜`(4)`(`win/run-tests.sh`、ログは`tests/win-logs/`)で走る。失敗したジョブはログをアーティファクトに残す。
 - pull requestが開いているブランチへのpushでは、`test on push`のrunはskipされる。結果は`test on pull request`のrunで見る。
+- Amazon Linux 2023のテスト(`test-all (amazonlinux:2023, ...)`)は、リリース用のPRと、`test on pull request`の手動実行(`workflow_dispatch`)でだけ走る。リリース用のPRかどうかは、タイトルが`Release Hagane COBOL `で始まるか(例: `Release Hagane COBOL 3.1.0`)で決まるので、**リリース用のPRのタイトルは必ずこの形にする**。タイトルを後から直したときは、次のpushから効く(runの再実行では効かない)。
 - mainで必須のチェックは`pull-request.yml`の集約ジョブ`pr-checks`だけ。**`pull-request.yml`にジョブを追加したら`pr-checks`の`needs`にも追加すること。**また`pull-request.yml`のトリガには`paths-ignore`などのパスの絞り込みを付けない(ドキュメントだけのPRでも`pr-checks`が要る。`push.yml`の`paths-ignore`はそのまま)。
 - Linuxのテストと静的解析は、パッケージをインストール済みのイメージ(`ci/images/`、GitHub Container Registry)の中で動く。パッケージは`ci/images/*/install-deps.sh`に追加する。詳細は`ci/images/README.md`。
 - AlmaLinux 9の`test:*:file-lock*`が`COB4J_REAL_JAVA does not point at a real java`を大量に出して落ちることがある。既存の問題なので`gh run rerun <run-id> --failed`する。

@@ -69,6 +69,8 @@ jobs:
           case $OS in
           ubuntu:*) apt-get update -y && apt-get install -y --no-install-recommends git ca-certificates ;;
           almalinux:*) dnf install -y git ;;
+          # actions/setup-java unpacks the JDK with tar and gzip
+          amazonlinux:*) dnf install -y git tar gzip ;;
           esac
 
       # Java 11 is installed while the work tree is checked out. The tests run

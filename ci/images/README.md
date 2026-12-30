@@ -7,6 +7,7 @@ images that have their packages already installed:
 |---|---|---|---|
 | `ubuntu-26.04/` | `ubuntu:26.04` | `ghcr.io/<owner>/hagane-cobol-ci:ubuntu-26.04-<hash>` | `test-all.yml`, `windows-generate-test-scripts.yml` |
 | `almalinux-9/` | `almalinux:9` | `ghcr.io/<owner>/hagane-cobol-ci:almalinux-9-<hash>` | `test-all.yml` |
+| `amazonlinux-2023/` | `amazonlinux:2023` | `ghcr.io/<owner>/hagane-cobol-ci:amazonlinux-2023-<hash>` | `test-all.yml` (only for a release and in manual runs, see `pull-request.yml`) |
 | `static-analysis/` | `almalinux:9` | `ghcr.io/<owner>/hagane-cobol-ci:static-analysis-<hash>` | `static-analysis.yml` |
 
 Each directory has an `install-deps.sh`, the list of packages, and a
@@ -40,6 +41,7 @@ CIのLinuxのテストジョブと静的解析のジョブは、パッケージ�
 |---|---|---|---|
 | `ubuntu-26.04/` | `ubuntu:26.04` | `ghcr.io/<owner>/hagane-cobol-ci:ubuntu-26.04-<hash>` | `test-all.yml`、`windows-generate-test-scripts.yml` |
 | `almalinux-9/` | `almalinux:9` | `ghcr.io/<owner>/hagane-cobol-ci:almalinux-9-<hash>` | `test-all.yml` |
+| `amazonlinux-2023/` | `amazonlinux:2023` | `ghcr.io/<owner>/hagane-cobol-ci:amazonlinux-2023-<hash>` | `test-all.yml`(リリース時と手動実行のみ。`pull-request.yml`を参照) |
 | `static-analysis/` | `almalinux:9` | `ghcr.io/<owner>/hagane-cobol-ci:static-analysis-<hash>` | `static-analysis.yml` |
 
 各ディレクトリには、パッケージの一覧である`install-deps.sh`と、それをベースの

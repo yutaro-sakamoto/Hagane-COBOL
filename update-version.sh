@@ -93,6 +93,9 @@ Edit these files by hand:
   doc/requirements-all.md                         platforms of $new_version
   SECURITY.md                                     supported versions
 
+Title the pull request "Release Hagane COBOL $new_version": the CI tests Amazon
+Linux 2023 only when the title starts with "Release Hagane COBOL ".
+
 Remaining occurrences of $old_version (check that they are about a past version):
 EOS
 git grep -nIF "$old_version" -- . \
