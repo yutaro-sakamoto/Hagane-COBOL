@@ -91,7 +91,12 @@ Edit these files by hand:
   README.md, README_JP.md                         "Changes in $new_version"
   website/guide/, website/ja/guide/               notes on upgrading
   doc/requirements-all.md                         platforms of $new_version
+  README.md, README_JP.md, website/guide/linux.md, website/ja/guide/linux.md,
+  website/index.md, website/ja/index.md           platforms and how to install, if changed
   SECURITY.md                                     supported versions
+
+Title the pull request "Release Hagane COBOL $new_version": the CI tests Amazon
+Linux 2023 only when the title starts with "Release Hagane COBOL ".
 
 Remaining occurrences of $old_version (check that they are about a past version):
 EOS

@@ -11,7 +11,7 @@ color: yellow
 ## 前提
 
 - **リモート名は環境によって異なる**(`origin`が存在しない構成もある)。上流は opensourcecobol/opensourcecobol4j。`gh`を使う前に必ず`git remote -v`で宛先と対象ブランチを確認する。
-- ワークフローは`.github/workflows/`にある。`push.yml`と`pull-request.yml`で走るジョブが違い、**AlmaLinux 9の`test-all`ジョブはpull_requestでしか走らない**。pull requestが開いているブランチへのpushでは`test on push`のrunは全ジョブskippedになる(想定どおり)ので、`test on pull request`のrunを見る。`pr-checks`は他の全ジョブをまとめる集約ジョブなので、それが落ちたらsuccess以外の他のジョブを調べる。
+- ワークフローは`.github/workflows/`にある。`push.yml`と`pull-request.yml`で走るジョブが違い、**AlmaLinux 9の`test-all`ジョブは`pull-request.yml`でしか走らない**。Amazon Linux 2023の`test-all`ジョブは、さらにタイトルが`Release Hagane COBOL `で始まるPRと手動実行でだけ走る。pull requestが開いているブランチへのpushでは`test on push`のrunは全ジョブskippedになる(想定どおり)ので、`test on pull request`のrunを見る。`pr-checks`は他の全ジョブをまとめる集約ジョブなので、それが落ちたらsuccess以外の他のジョブを調べる。
 - Linuxのテストは`./test-all`を呼ぶ`test-all (<OS>, <文字コード>, <K>/3) / test`ジョブで、1ジョブの中で多数のタスク(`test:sjis:misc`、`nist:utf8:NC`など)が並列に走る。失敗するとログ末尾のsummaryに`FAIL  <タスク名>`が並び、失敗タスクのログが`log of <タスク名>`の折りたたみグループで出る。アーティファクトは`test-all-<OS>-<文字コード>-<K>-<N>`。
 - Windowsのテストは`windows-test (1)`〜`(4)`ジョブで、`win/run-tests.sh`が項目を並列に回す。失敗するとログ末尾に`FAIL  <項目>`(制限時間超過は`TIMEOUT <項目>`、MSYSランタイムの`*** fatal error - `の後に止まったものは`HUNG  <項目>`)が並ぶ。アーティファクトは`windows-test-<グループ>-log`。
   - Git BashのMSYSランタイムは、autotestを`-j`付きで動かすとFIFOの中で`*** fatal error - WFMO failed, Win32 error 6`(またはWFSO)で落ち、スイートがハングすることがある。そのためCIは`-j 1`で回している。fatal errorの後に止まった項目は1回だけ再実行され、`RETRY <項目>`とwarningが出る(結果は最後の実行のもの、summaryに`retried: N`)。テストが失敗していた項目は再実行しない。

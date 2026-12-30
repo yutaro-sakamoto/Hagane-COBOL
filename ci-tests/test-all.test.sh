@@ -342,6 +342,37 @@ l_ci_pull_request_runs_for_every_change() {
   assert_not_contains "$on" "branches-ignore" "the triggers of pull-request.yml"
 }
 
+# Amazon Linux is tested only in the pull request of a release, told by its
+# title, and in the manual runs of pull-request.yml
+l_ci_amazon_linux_runs_only_for_a_release() {
+  local job
+  job=$(wf_job pull-request.yml test-all | grep -v '^ *#')
+  assert_contains "$(tr -s ' \n' ' ' <<< "$job")" \
+    "os: >- \${{ fromJSON((github.event_name == 'workflow_dispatch' || startsWith(github.event.pull_request.title, 'Release Hagane COBOL ')) && '[\"ubuntu:26.04\", \"almalinux:9\", \"amazonlinux:2023\"]' || '[\"ubuntu:26.04\", \"almalinux:9\"]') }}" \
+    "the OSes of test-all in pull-request.yml"
+  assert_not_contains "$(cat "$REPO_ROOT/.github/workflows/push.yml")" "amazonlinux" "push.yml"
+  # update-version.sh tells who prepares a release to use this title
+  assert_contains "$(cat "$REPO_ROOT/update-version.sh")" 'Title the pull request "Release Hagane COBOL $new_version"' \
+    "the output of update-version.sh"
+}
+
+# Every OS of the matrices has a CI image: the jobs get it from ci-image.yml,
+# or run its install-deps.sh
+l_ci_every_os_has_an_image() {
+  local wf os oses key
+  for wf in pull-request.yml push.yml; do
+    oses=$(wf_job "$wf" test-all | grep -v '^ *#' | grep -oE '"[a-z]+:[0-9.]+"' | tr -d '"' | sort -u)
+    [ -n "$oses" ] || fail "no OS in test-all of $wf"
+    for os in $oses; do
+      key=${os%%:*}
+      [ -f "$REPO_ROOT/ci/images/${os/:/-}/install-deps.sh" ] || fail "no install-deps.sh for $os"
+      assert_contains "$(wf_job "$wf" test-all)" "matrix.os == '$os' && needs.ci-image.outputs.$key" "the image of $os in $wf"
+      assert_contains "$(cat "$REPO_ROOT/.github/workflows/ci-image.yml")" "find_or_build $key ${os/:/-} " "ci-image.yml"
+      assert_contains "$(wf_job test-all.yml test)" "$key:*)" "the installation of git in test-all.yml"
+    done
+  done
+}
+
 # The job gradle-seed (gradle-seed.yml) fills the Gradle cache that the
 # test-all jobs read, and gives the dependencies to the Docker build: both
 # must run after it, in every workflow that runs them, or they would download

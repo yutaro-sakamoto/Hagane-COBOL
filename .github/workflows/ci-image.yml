@@ -31,6 +31,9 @@ on:
       almalinux:
         description: "The image for almalinux:9, or empty"
         value: ${{ jobs.image.outputs.almalinux }}
+      amazonlinux:
+        description: "The image for amazonlinux:2023, or empty"
+        value: ${{ jobs.image.outputs.amazonlinux }}
       static-analysis:
         description: "The image for static-analysis.yml, or empty"
         value: ${{ jobs.image.outputs.static-analysis }}
@@ -48,6 +51,7 @@ jobs:
     outputs:
       ubuntu: ${{ steps.images.outputs.ubuntu }}
       almalinux: ${{ steps.images.outputs.almalinux }}
+      amazonlinux: ${{ steps.images.outputs.amazonlinux }}
       static-analysis: ${{ steps.images.outputs.static-analysis }}
     steps:
       # A pull request from a fork cannot push packages: do not spend minutes
@@ -112,12 +116,14 @@ jobs:
           }
           find_or_build ubuntu ubuntu-26.04 & ubuntu=$!
           find_or_build almalinux almalinux-9 & almalinux=$!
+          find_or_build amazonlinux amazonlinux-2023 & amazonlinux=$!
           find_or_build static-analysis static-analysis & static=$!
           status=0
           wait $ubuntu || status=1
           wait $almalinux || status=1
+          wait $amazonlinux || status=1
           wait $static || status=1
-          for key in ubuntu almalinux static-analysis; do
+          for key in ubuntu almalinux amazonlinux static-analysis; do
             echo "$key=$(cat "$RUNNER_TEMP/$key")" | tee -a "$GITHUB_OUTPUT"
           done
           # The daily rebuild has no other way to tell that it is broken
@@ -135,13 +141,14 @@ jobs:
       # An image that is kept also keeps the manifests it lists (an image
       # index), which GHCR has as untagged versions of their own.
       - name: Delete the old images
-        if: inputs.prune && steps.login.outcome == 'success' && steps.images.outputs.ubuntu != '' && steps.images.outputs.almalinux != '' && steps.images.outputs.static-analysis != ''
+        if: inputs.prune && steps.login.outcome == 'success' && steps.images.outputs.ubuntu != '' && steps.images.outputs.almalinux != '' && steps.images.outputs.amazonlinux != '' && steps.images.outputs.static-analysis != ''
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           OWNER: ${{ github.repository_owner }}
           UBUNTU: ${{ steps.images.outputs.ubuntu }}
           ALMALINUX: ${{ steps.images.outputs.almalinux }}
+          AMAZONLINUX: ${{ steps.images.outputs.amazonlinux }}
           STATIC_ANALYSIS: ${{ steps.images.outputs.static-analysis }}
         run: |
           export LC_ALL=C
@@ -163,6 +170,7 @@ jobs:
           }
           keep_image "$UBUNTU"
           keep_image "$ALMALINUX"
+          keep_image "$AMAZONLINUX"
           keep_image "$STATIC_ANALYSIS"
           for f in "$RUNNER_TEMP"/*.previous; do
             if [ -s "$f" ]; then
@@ -172,7 +180,7 @@ jobs:
           # The tag of each branch, computed as in the step above
           git fetch -q --no-tags --depth=1 origin '+refs/heads/*:refs/remotes/origin/*'
           for branch in $(git for-each-ref --format='%(refname)' refs/remotes/origin); do
-            for name in ubuntu-26.04 almalinux-9 static-analysis; do
+            for name in ubuntu-26.04 almalinux-9 amazonlinux-2023 static-analysis; do
               git cat-file -e "$branch:ci/images/$name" 2> /dev/null || continue
               rm -rf "$RUNNER_TEMP/tree" && mkdir "$RUNNER_TEMP/tree"
               git archive "$branch" "ci/images/$name" | tar -x -C "$RUNNER_TEMP/tree"
