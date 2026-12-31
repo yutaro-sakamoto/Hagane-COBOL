@@ -211,17 +211,32 @@ AT_CHECK([${COBJ} -fdiagnostics-sarif-file= prog.cbl], [1], [],
 
 AT_CLEANUP
 
-AT_SETUP([-fdiagnostics-format=sarif with an invalid input file])
+AT_SETUP([SARIF output of compilation errors and of failed runs])
 
-AT_DATA([default.cbl], [
-       IDENTIFICATION              DIVISION.
-       PROGRAM-ID.                 prog.
-       PROCEDURE                   DIVISION.
-           GOBACK.
+# err.cob and the commands for err.cob and missing.cob are the reproduction
+# given in Issue 270
+AT_DATA([err.cob], [       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      err.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 F0 PIC X(3).
+       PROCEDURE        DIVISION.
+       MAIN-SEC SECTION.
+       MAIN-PARA.
+           MOVE "A" TO NOSUCH.
+           STOP RUN.
+])
+
+# A compilation error is a result: the run itself is successful
+AT_CHECK([${COBJ} -Wall -fdiagnostics-sarif-file=err.sarif err.cob 2> /dev/null], [1])
+AT_CHECK([tr -d '\r' < err.sarif | grep -e '"executionSuccessful"' -e '"exitCode"' -e '"ruleId"' -e '"toolExecutionNotifications"'], [0],
+[          "executionSuccessful": true,
+          "exitCode": 1
+          "ruleId": "HGC4001",
 ])
 
 # An error-level notification means that the run failed
-AT_CHECK([${COBJ} -fsyntax-only -fdiagnostics-format=sarif missing.cbl 2> missing.sarif], [1])
+AT_CHECK([${COBJ} -Wall -fdiagnostics-sarif-file=missing.sarif missing.cob 2> /dev/null], [1])
 AT_CHECK([tr -d '\r' < missing.sarif | grep -e '"executionSuccessful"' -e '"exitCode"' -e '"results"'], [0],
 [          "executionSuccessful": false,
           "exitCode": 1,
@@ -230,35 +245,23 @@ AT_CHECK([tr -d '\r' < missing.sarif | grep -e '"executionSuccessful"' -e '"exit
 AT_CHECK([grep -c '"HGC1013"' missing.sarif], [0], [2
 ])
 
-AT_CHECK([${COBJ} -fsyntax-only -fdiagnostics-format=sarif default.cbl 2> name.sarif], [1])
-AT_CHECK([grep -c '"HGC1014"' name.sarif], [0], [2
+# An invalid base name of the input file
+AT_CHECK([cp err.cob default.cob], [0])
+AT_CHECK([${COBJ} -fdiagnostics-sarif-file=name.sarif default.cob 2> /dev/null], [1])
+AT_CHECK([grep -c -e '"HGC1014"' -e '"executionSuccessful": false' name.sarif], [0], [3
 ])
-AT_CHECK([grep '"executionSuccessful": false' name.sarif > /dev/null], [0])
 
 # -MF without -MT
-AT_CHECK([cp default.cbl prog.cbl], [0])
-AT_CHECK([${COBJ} -MF d.dep -fsyntax-only -fdiagnostics-format=sarif prog.cbl 2> dep.sarif], [1])
-AT_CHECK([grep -c '"HGC1015"' dep.sarif], [0], [2
-])
-AT_CHECK([grep '"executionSuccessful": false' dep.sarif > /dev/null], [0])
-
-AT_CLEANUP
-
-AT_SETUP([SARIF options when the configuration cannot be loaded])
-
-AT_DATA([prog.cbl], [
-       IDENTIFICATION              DIVISION.
-       PROGRAM-ID.                 prog.
-       PROCEDURE                   DIVISION.
-           GOBACK.
+AT_CHECK([${COBJ} -MF d.dep -fdiagnostics-sarif-file=dep.sarif err.cob 2> /dev/null], [1])
+AT_CHECK([grep -c -e '"HGC1015"' -e '"executionSuccessful": false' dep.sarif], [0], [3
 ])
 
 # The configuration is loaded while the command line is being processed:
 # the error is reported as text, and no document is written
-AT_CHECK([COB_CONFIG_DIR=nodir ${COBJ} -fsyntax-only -fdiagnostics-format=sarif -fdiagnostics-sarif-file=out.sarif prog.cbl 2> err.txt], [1])
+AT_CHECK([COB_CONFIG_DIR=nodir ${COBJ} -fdiagnostics-format=sarif -fdiagnostics-sarif-file=config.sarif err.cob 2> err.txt], [1])
 AT_CHECK([grep 'Error: failed to load the initial config file' err.txt > /dev/null], [0])
 AT_CHECK([grep '"version"' err.txt], [1])
-AT_CHECK([test ! -f out.sarif], [0])
+AT_CHECK([test ! -f config.sarif], [0])
 
 AT_CLEANUP
 

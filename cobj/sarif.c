@@ -1021,7 +1021,7 @@ static void write_document(FILE *out, int status, int status_known) {
   /* An error-level notification means that the run failed (SARIF 2.1.0,
      3.20.21).  Compilation errors are results and do not count. */
   for (item = notifications; item; item = item->next) {
-    if (item->is_error && !item->is_note) {
+    if (item->is_error) {
       successful = 0;
     }
   }
