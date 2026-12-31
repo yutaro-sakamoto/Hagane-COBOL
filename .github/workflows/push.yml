@@ -18,15 +18,60 @@ permissions:
   contents: read
 
 jobs:
-  check-workflows:
-    uses: ./.github/workflows/check-workflows.yml
+  # A push to a branch with an open pull request in this repository is tested
+  # by "test on pull request": this run is then skipped. Everything runs on
+  # the default branch, on develop, in manual runs, and when the pull request
+  # has conflicts (no pull request run starts then) or cannot be looked up.
+  open-pull-request:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      skip: ${{ steps.lookup.outputs.skip }}
+    steps:
+      - name: Look for an open pull request from this branch
+        id: lookup
+        if: github.event_name == 'push' && github.ref_type == 'branch' && github.ref != format('refs/heads/{0}', github.event.repository.default_branch) && github.ref != 'refs/heads/develop'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          if ! numbers=$(gh api -X GET "repos/$REPOSITORY/pulls" -f state=open -f "head=$OWNER:$BRANCH" \
+            --jq '.[] | select(.head.repo.full_name == env.REPOSITORY) | .number'); then
+            echo "::warning title=open-pull-request::could not look up the pull requests; running everything"
+            exit 0
+          fi
+          for number in $numbers; do
+            # mergeable is null until GitHub has computed it after the push
+            for _ in 1 2 3 4 5 6; do
+              mergeable=$(gh api "repos/$REPOSITORY/pulls/$number" --jq '.mergeable') || mergeable=
+              [ "$mergeable" = true ] || [ "$mergeable" = false ] && break
+              sleep 5
+            done
+            if [ "$mergeable" = true ]; then
+              echo "skipping this run: the run of pull request #$number tests $BRANCH"
+              echo skip=true >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "pull request #$number: mergeable=${mergeable:-unknown}, so it may have no run"
+          done
 
   unit-test:
-    needs: check-workflows
+    needs: open-pull-request
+    if: needs.open-pull-request.outputs.skip != 'true'
     uses: ./.github/workflows/unit-test.yml
 
+  # Tests of test-all and win/run-tests.sh, which run the tests below
+  test-runners:
+    needs: open-pull-request
+    if: needs.open-pull-request.outputs.skip != 'true'
+    uses: ./.github/workflows/test-runners.yml
+
   website:
-    needs: check-workflows
+    needs: open-pull-request
+    if: needs.open-pull-request.outputs.skip != 'true'
     uses: ./.github/workflows/website.yml
     with:
       upload-pages-artifact: ${{ github.repository == 'yutaro-sakamoto/Hagane-COBOL' && github.ref == 'refs/heads/main' }}
@@ -52,239 +97,120 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v5
 
-  build:
-    needs: check-workflows
-    strategy:
-      matrix:
-        os: ["ubuntu:26.04"]
-    uses: ./.github/workflows/build.yml
-    with:
-      os: ${{ matrix.os }}
+  # Images with the packages the Linux test jobs and static-analysis need
+  # (ci/images/)
+  ci-image:
+    needs: open-pull-request
+    if: needs.open-pull-request.outputs.skip != 'true'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/ci-image.yml
 
-  build-utf8:
-    needs: check-workflows
+  # Fills the Gradle cache that test-all reads (gradle-seed.yml), so that the
+  # dependencies are not downloaded from Maven Central by each job. It does
+  # not fail because of them.
+  gradle-seed:
+    needs: open-pull-request
+    if: needs.open-pull-request.outputs.skip != 'true'
+    uses: ./.github/workflows/gradle-seed.yml
+
+  # Builds and runs the Linux tests with ./test-all: each job builds one
+  # compiler (Shift_JIS or UTF-8) and runs a third of its tests. If ci-image
+  # fails, its outputs are empty and the jobs install the packages themselves.
+  test-all:
+    needs: [open-pull-request, ci-image, gradle-seed]
+    if: ${{ !cancelled() && needs.open-pull-request.outputs.skip != 'true' }}
     strategy:
+      fail-fast: false
       matrix:
         os: ["ubuntu:26.04"]
-    uses: ./.github/workflows/build.yml
+        charset: ["sjis", "utf8"]
+        shard: ["1/3", "2/3", "3/3"]
+    uses: ./.github/workflows/test-all.yml
+    permissions:
+      contents: read
+      packages: read
     with:
       os: ${{ matrix.os }}
-      configure-args: --enable-utf8
+      charset: ${{ matrix.charset }}
+      shard: ${{ matrix.shard }}
+      image: ${{ matrix.os == 'ubuntu:26.04' && needs.ci-image.outputs.ubuntu || matrix.os == 'almalinux:9' && needs.ci-image.outputs.almalinux || '' }}
 
   coverage:
-    needs: check-workflows
+    needs: open-pull-request
     if: github.ref == 'refs/heads/develop'
     uses: ./.github/workflows/coverage.yml
 
-  run-test-other:
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        test_name:
-          - "command-line-options"
-          - "data-rep"
-          - "i18n_sjis"
-          - "jp-compat"
-          - "run"
-          - "syntax"
-          - "cobj-idx"
-          - "file-lock"
-          - "file-lock2"
-          - "file-lock3"
-          - "file-lock4"
-          - "file-lock5"
-          - "misc"
-          - "multithread"
-        os: ["ubuntu:26.04"]
-    uses: ./.github/workflows/test-other.yml
-    with:
-      test-name: ${{ matrix.test_name }}
-      os: ${{ matrix.os }}
-  
-  run-test-other-utf8:
-    needs: build-utf8
-    strategy:
-      fail-fast: false
-      matrix:
-        test_name:
-          - "command-line-options"
-          - "data-rep"
-          - "cobol_utf8"
-          #- "i18n_utf8"
-          - "jp-compat"
-          - "run"
-          - "syntax"
-          - "cobj-idx"
-          - "file-lock"
-          - "file-lock2"
-          - "file-lock3"
-          - "file-lock4"
-          - "file-lock5"
-          - "misc"
-          - "multithread"
-        os: ["ubuntu:26.04"]
-    uses: ./.github/workflows/test-other.yml
-    with:
-      test-name: ${{ matrix.test_name }}
-      os: ${{ matrix.os }}
-      configure-args: --enable-utf8
-
-  run-test-esql:
-    needs: build
-    strategy:
-      matrix:
-        os: ["ubuntu:26.04"]
-    uses: ./.github/workflows/test-esql.yml
-    with:
-      os: ${{ matrix.os }}
-
-  run-test-esql-utf8:
-    needs: build-utf8
-    strategy:
-      matrix:
-        os: ["ubuntu:26.04"]
-    uses: ./.github/workflows/test-esql-utf8.yml
-    with:
-      os: ${{ matrix.os }}
-
-  run-test-esql-examples:
-    needs: build
-    strategy:
-      matrix:
-        os: ["ubuntu:26.04"]
-    uses: ./.github/workflows/test-esql-examples.yml
-    with:
-      os: ${{ matrix.os }}
-
-  run-test-cobj-api:
-    needs: build
-    strategy:
-      matrix:
-        os: ["ubuntu:26.04"]
-    uses: ./.github/workflows/test-cobj-api.yml
-    with:
-      os: ${{ matrix.os }}
-
-  run-spring-boot-smoke:
-    needs: build
-    strategy:
-      matrix:
-        os: ["ubuntu:26.04"]
-    uses: ./.github/workflows/spring-boot-smoke.yml
-    with:
-      os: ${{ matrix.os }}
-
-  run-test-nist:
-    needs: build
-    strategy:
-      fail-fast: false
-      matrix:
-        test_name: ["IC", "IF", "IX", "NC", "OB", "RL", "SG", "SM", "SQ", "ST"]
-        os: ["ubuntu:26.04"]
-    uses: ./.github/workflows/test-nist.yml
-    with:
-      test-name: ${{ matrix.test_name }}
-      check-result: true
-      os: ${{ matrix.os }}
-
-  run-test-nist-utf8:
-    needs: build-utf8
-    strategy:
-      fail-fast: false
-      matrix:
-        test_name: ["IC", "IF", "IX", "NC", "OB", "RL", "SG", "SM", "SQ", "ST"]
-        os: ["ubuntu:26.04"]
-    uses: ./.github/workflows/test-nist.yml
-    with:
-      test-name: ${{ matrix.test_name }}
-      check-result: true
-      os: ${{ matrix.os }}
-      configure-args: --enable-utf8
-
-  run-test-nist-extra:
-    needs: build
-    strategy:
-      matrix:
-        test_name: ["CM", "DB", "RW"]
-        os: ["ubuntu:26.04"]
-    uses: ./.github/workflows/test-nist.yml
-    with:
-      test-name: ${{ matrix.test_name }}
-      check-result: false
-      os: ${{ matrix.os }}
-
   javadoc:
-    needs: check-workflows
+    needs: open-pull-request
+    if: needs.open-pull-request.outputs.skip != 'true'
     uses: ./.github/workflows/javadoc.yml
 
   check-missing-javadoc:
-    needs: check-workflows
+    needs: open-pull-request
+    if: needs.open-pull-request.outputs.skip != 'true'
     uses: ./.github/workflows/check-missing-javadoc.yml
 
   windows-build:
-    needs: check-workflows
+    needs: open-pull-request
+    if: needs.open-pull-request.outputs.skip != 'true'
     uses: ./.github/workflows/windows-build.yml
     with:
       upload-artifacts: true
 
+  windows-generate-test-scripts:
+    needs: [open-pull-request, ci-image]
+    if: ${{ !cancelled() && needs.open-pull-request.outputs.skip != 'true' }}
+    permissions:
+      contents: read
+      packages: read
+    uses: ./.github/workflows/windows-generate-test-scripts.yml
+    with:
+      image: ${{ needs.ci-image.outputs.ubuntu }}
+
+  # Each group runs in one job with win/run-tests.sh, four items at a time
+  # (see windows-test.yml). A group takes about 5 to 7 minutes, mostly its
+  # longest item; within a group the long items come first. A fifth group
+  # was not faster (measured in December 2026). Each ESQL suite uses a
+  # database of its own, so they run in parallel; they are kept in groups 3
+  # and 4, so that groups 1 and 2 do not start PostgreSQL. esql-utf8 is
+  # missing on purpose: it needs a compiler configured with --enable-utf8,
+  # and the Windows build is Shift_JIS only.
   windows-test:
-    needs: windows-build
+    needs: [windows-build, windows-generate-test-scripts]
     strategy:
-       matrix:
-         test_name: ["IC", "IF", "IX", "NC", "OB", "RL", "SG", "SM", "SQ", "ST"]
+      fail-fast: false
+      matrix:
+        include:
+          # run is in two parts (run@K/N): its tests split by number
+          - group: "1"
+            tests: "file-lock5 jp-compat misc nist:ST nist:RL nist:SG"
+          - group: "2"
+            tests: "file-lock4 run@2/2 file-lock2 nist:IX data-rep nist:OB"
+          - group: "3"
+            tests: "file-lock3 file-lock nist:IF nist:SM syntax esql-misc esql-basic nist:IC esql-cobol-data"
+          - group: "4"
+            tests: "run@1/2 nist:NC nist:SQ command-line-options multithread esql-sqlca esql-multithread esql-sql-data"
+    name: windows-test (${{ matrix.group }})
     uses: ./.github/workflows/windows-test.yml
     with:
-      test-name: ${{ matrix.test_name }}
+      group: ${{ matrix.group }}
+      tests: ${{ matrix.tests }}
 
-  windows-generate-test-scripts:
-    needs: check-workflows
-    uses: ./.github/workflows/windows-generate-test-scripts.yml
-
-  windows-test-other:
-    needs: [windows-build, windows-generate-test-scripts]
-    strategy:
-      fail-fast: false
-      matrix:
-        test_name:
-          - "command-line-options"
-          - "data-rep"
-          - "jp-compat"
-          - "run"
-          - "syntax"
-          - "file-lock"
-          - "file-lock2"
-          - "file-lock3"
-          - "file-lock4"
-          - "file-lock5"
-          - "misc"
-          - "multithread"
-    uses: ./.github/workflows/windows-test-other.yml
-    with:
-      test-name: ${{ matrix.test_name }}
-
-  # esql-utf8 is missing on purpose: it needs a compiler configured with
-  # --enable-utf8, and the Windows build is Shift_JIS only.
-  windows-test-esql:
-    needs: [windows-build, windows-generate-test-scripts]
-    strategy:
-      fail-fast: false
-      matrix:
-        test_name:
-          - "esql-basic"
-          - "esql-sqlca"
-          - "esql-cobol-data"
-          - "esql-misc"
-          - "esql-sql-data"
-          - "esql-multithread"
-    uses: ./.github/workflows/windows-test-esql.yml
-    with:
-      test-name: ${{ matrix.test_name }}
-
+  # If ci-image fails, its output is empty and the job installs the packages
+  # itself
   static-analysis:
-    needs: check-workflows
+    needs: [open-pull-request, ci-image]
+    if: ${{ !cancelled() && needs.open-pull-request.outputs.skip != 'true' }}
+    permissions:
+      contents: read
+      packages: read
     uses: ./.github/workflows/static-analysis.yml
+    with:
+      image: ${{ needs.ci-image.outputs.static-analysis }}
 
   check-dev-container:
-    needs: check-workflows
+    needs: open-pull-request
+    if: needs.open-pull-request.outputs.skip != 'true'
     uses: ./.github/workflows/check-dev-container.yml

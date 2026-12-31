@@ -2,23 +2,34 @@ name: Generate test scripts for Windows
 
 on:
   workflow_call:
+    inputs:
+      image:
+        description: "The CI image for ubuntu:26.04 (ci-image.yml), or empty to install the packages here"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   generate:
     runs-on: ubuntu-latest
     container:
-      image: ubuntu:26.04
+      image: ${{ inputs.image || 'ubuntu:26.04' }}
+      # See test-all.yml: credentials only with a CI image
+      credentials: ${{ inputs.image && fromJSON(format('{{"username":"{0}","password":"{1}"}}', github.actor, secrets.GITHUB_TOKEN)) || fromJSON('{}') }}
     steps:
-      - name: Install dependencies
-        run: |
-          apt-get update -y
-          apt-get install -y build-essential gettext autoconf bison flex
+      - parallel:
+          - name: Install dependencies (no CI image)
+            if: inputs.image == ''
+            run: |
+              apt-get update -y
+              apt-get install -y build-essential gettext autoconf bison flex
 
-      - name: Checkout Hagane COBOL
-        uses: actions/checkout@v7
+          - name: Checkout Hagane COBOL
+            uses: actions/checkout@v7
 
       - name: Generate test scripts
         run: |

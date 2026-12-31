@@ -387,6 +387,23 @@ $ wc -c < ls-test-output.txt
 21
 ```
 
+#### COB_VARSEQ_FORMAT
+
+Specifies the form of the record length written before each record of a `SEQUENTIAL` file with variable-length records.
+
+- **Value**: `0`, `1`, `2` or `3` (default: `1`)
+- **Example**: `COB_VARSEQ_FORMAT=0`
+- **Purpose**: Exchanges files with opensource COBOL and GnuCOBOL, whose default is `0`.
+
+| Value | Record length before each record |
+|---|---|
+| `0` | 2 bytes, big-endian, followed by 2 NUL bytes (the default of opensource COBOL and GnuCOBOL) |
+| `1` | 4 bytes, big-endian (the default of Hagane COBOL) |
+| `2` | 4 bytes, in the native byte order of the machine |
+| `3` | 2 bytes, big-endian |
+
+The setting applies to both reading and writing, and to every `SEQUENTIAL` file with variable-length records that the program uses. The form is not recorded in the file, so a file must be read with the value it was written with. Fixed-length records and other file organizations are not affected. With `0` and `3`, a `WRITE` of a record longer than 65535 bytes fails with file status 44. A value other than `0` to `3` is reported on standard error and the default is used instead.
+
 #### OC_IO_CREATES
 
 Controls whether files are automatically created when opening in I-O mode if the file does not exist.
@@ -503,7 +520,7 @@ Specifies the read buffer size for sequential files.
 - **Example**: `COB_FILE_SEQ_READ_BUFFER_SIZE=100`
 - **Purpose**: Adjusts read performance.
 
-The value is the number of records read at once; the buffer size in bytes is this value multiplied by the maximum record length, capped at 64MB per opened file. It is therefore a rough guide rather than an exact record count, because a line sequential record also carries a line terminator and a variable length sequential record carries a 4 byte record length. `0` disables buffering, and records are read one by one. A value that is not an integer >= 0 is reported on standard error and the default is used instead. The buffer is used when a `SEQUENTIAL` or `LINE SEQUENTIAL` file is opened with `INPUT`, except for a file under `/dev/`, which is read unbuffered so that reading ahead does not consume input meant for `ACCEPT` or for another process sharing the same file descriptor. Increasing the value reduces the number of system calls and speeds up `READ`, at the cost of more memory per opened file.
+The value is the number of records read at once; the buffer size in bytes is this value multiplied by the maximum record length, capped at 64MB per opened file. It is therefore a rough guide rather than an exact record count, because a line sequential record also carries a line terminator and a variable length sequential record carries a record length of 2 or 4 bytes (see `COB_VARSEQ_FORMAT`). `0` disables buffering, and records are read one by one. A value that is not an integer >= 0 is reported on standard error and the default is used instead. The buffer is used when a `SEQUENTIAL` or `LINE SEQUENTIAL` file is opened with `INPUT`, except for a file under `/dev/`, which is read unbuffered so that reading ahead does not consume input meant for `ACCEPT` or for another process sharing the same file descriptor. Increasing the value reduces the number of system calls and speeds up `READ`, at the cost of more memory per opened file.
 
 #### COB_FILE_IDX_COMMIT_INTERVAL
 

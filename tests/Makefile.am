@@ -217,7 +217,8 @@ command_line_options_DEPENDENCIES = \
 	command-line-options.src/std.at \
 	command-line-options.src/conf.at \
 	command-line-options.src/Wimplicit-define.at \
-	command-line-options.src/diagnostics-show-caret.at
+	command-line-options.src/diagnostics-show-caret.at \
+	command-line-options.src/diagnostics-format-sarif.at
 
 cobj_idx_DEPENDENCIES = \
 	cobj-idx.at \
@@ -365,6 +366,10 @@ misc_DEPENDENCIES = \
 	misc.src/env.at \
 	misc.src/seq-read-buffer.at \
 	misc.src/indexed-output-commit-interval.at \
+	misc.src/indexed-rewrite-delete-not-exists.at \
+	misc.src/add-subtract-truncate.at \
+	misc.src/move-to-edited-fixed-symbols.at \
+	misc.src/compare-literal-with-nul.at \
 	misc.src/exit-perform.at \
 	misc.src/comp-overflow.at \
 	misc.src/compare-9.at \
@@ -391,6 +396,7 @@ misc_DEPENDENCIES = \
 	misc.src/display-inspect-sign.at \
 	misc.src/comp1-comp2.at \
 	misc.src/variable-length-file.at \
+	misc.src/varseq-format.at \
 	misc.src/convert-string-concat.at \
 	misc.src/complex-odo.at
 

@@ -4,9 +4,15 @@ layout: home
 hero:
   name: Hagane COBOL
   text: COBOLからJavaへのコンパイラ
+  image:
+    src: /brand/icon.svg
+    alt: Hagane COBOL
   tagline: COBOLプログラムをJavaプログラムに変換し、JVMの上で動かします。
   actions:
     - theme: brand
+      text: ブラウザで試す
+      link: /ja/guide/codespaces
+    - theme: alt
       text: Linux
       link: /ja/guide/linux
     - theme: alt
@@ -17,10 +23,15 @@ hero:
       link: /ja/guide/docker
     - theme: alt
       text: APIリファレンス (Javadoc)
-      link: /javadoc/libcobj/index.html
+      link: /ja/javadoc/libcobj/index.html
       target: _self
 
 features:
+  - icon: 🌐
+    title: GitHub Codespaces
+    details: GitHubのアカウントがあれば、何もインストールせずにブラウザ上で動かせます。
+    link: /ja/guide/codespaces
+    linkText: ブラウザで試す
   - icon: 🐧
     title: Linux
     details: UbuntuやAlmaLinuxでリリースのソースコードをビルドし、cobjとlibcobj.jarをインストールします。
@@ -36,10 +47,15 @@ features:
     details: GitHub Container Registryのイメージを取得して、すぐに試せます。
     link: /ja/guide/docker
     linkText: Dockerで動かす
+  - icon: 📖
+    title: 使い方
+    details: COBOLプログラムのコンパイルと実行、MavenやGradleからのlibcobjの利用を説明します。
+    link: /ja/guide/usage
+    linkText: ガイドを読む
   - icon: 📚
     title: APIリファレンス
     details: 生成されたJavaプログラムが使うランタイムライブラリlibcobj.jarのJavadocです。
-    link: /javadoc/libcobj/index.html
+    link: /ja/javadoc/libcobj/index.html
     target: _self
     linkText: Javadocを開く
 ---
@@ -56,8 +72,6 @@ java HELLO
 
 詳しくは[使い方](./guide/usage)をご覧ください。
 
-## opensource COBOL 4Jからの名称変更
+---
 
-Hagane COBOLは、これまで[opensource COBOL 4J](https://github.com/opensourcecobol/opensourcecobol4j)のフォークとして開発されてきました。
-バージョン1.0.0はopensource COBOL 4J 2.1.0をもとにしています。コマンド名(`cobj`、`cobj-idx`、`cobj-api`)、
-ランタイムライブラリ`libcobj.jar`、インストール先は変わりません。
+<small>Hagane COBOLは[opensource COBOL 4J](https://github.com/opensourcecobol/opensourcecobol4j)のフォークとして開発されました。</small>

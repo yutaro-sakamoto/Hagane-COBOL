@@ -1,0 +1,13 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. HELLO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 WS-COUNT PIC 9.
+       PROCEDURE DIVISION.
+       MAIN-RTN.
+           DISPLAY "HELLO WORLD!".
+           DISPLAY "‚±‚ñ‚É‚¿‚ÍAHagane COBOL!".
+           PERFORM VARYING WS-COUNT FROM 1 BY 1 UNTIL WS-COUNT > 3
+               DISPLAY "COUNT: " WS-COUNT
+           END-PERFORM.
+           STOP RUN.

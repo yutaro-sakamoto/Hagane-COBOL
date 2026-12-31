@@ -1,0 +1,48 @@
+# Translations of the Javadoc comments. Generated and updated by
+# `./gradlew syncJavadocTranslations` in libcobj/.
+# Fill in `en` for each `ja`. Do not edit `ja` by hand:
+# it must match the Japanese text in the source file.
+- ja: |-
+    ランタイムがCOBOLデータ項目のバイト列とJavaの文字列を相互に変換するときに使う文字セットを一元管理するクラス<br>
+    文字セットは環境変数COB_CHARSETで指定する。未設定または空文字列の場合は後方互換のためShift_JISを使用する。
+    値はこのクラスの初期化時に1回だけ読み込まれる。
+  en: |-
+    Manages in one place the character set the runtime uses to convert between the bytes of COBOL data
+    items and Java strings.<br>
+    The character set is specified with the environment variable COB_CHARSET. If it is not set or is an
+    empty string, Shift_JIS is used for backward compatibility.
+    The value is read only once, when this class is initialized.
+- ja: |-
+    文字セットを指定する環境変数の名前
+  en: |-
+    The name of the environment variable that specifies the character set.
+- ja: |-
+    環境変数COB_CHARSETが未設定の場合に使用する文字セットの名前
+  en: |-
+    The name of the character set used when the environment variable COB_CHARSET is not set.
+- ja: |-
+    ASCII互換性の確認に使う文字列
+  en: |-
+    The string used to check ASCII compatibility.
+- ja: |-
+    ランタイムが使用する文字セット
+  en: |-
+    The character set used by the runtime.
+- ja: |-
+    環境変数COB_CHARSETの値から文字セットを決定する。
+  en: |-
+    Determines the character set from the value of the environment variable COB_CHARSET.
+- ja: |-
+    環境変数COB_CHARSETの値。nullまたは空文字列の場合は{@link #DEFAULT_NAME}を使用する
+  en: |-
+    the value of the environment variable COB_CHARSET. If it is null or an empty string,
+    {@link #DEFAULT_NAME} is used
+- ja: |-
+    決定した文字セット
+  en: |-
+    the character set that was determined
+- ja: |-
+    Javaがサポートしない文字セット名、またはASCIIと互換でない文字セットが指定された場合
+  en: |-
+    if the name is not a character set supported by Java, or the character set is not
+    compatible with ASCII

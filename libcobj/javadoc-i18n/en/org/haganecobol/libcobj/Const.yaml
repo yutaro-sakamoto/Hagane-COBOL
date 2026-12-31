@@ -1,0 +1,12 @@
+# Translations of the Javadoc comments. Generated and updated by
+# `./gradlew syncJavadocTranslations` in libcobj/.
+# Fill in `en` for each `ja`. Do not edit `ja` by hand:
+# it must match the Japanese text in the source file.
+- ja: |-
+    libcobj全体で共有する定数を定義するクラス。
+  en: |-
+    Defines the constants shared across libcobj.
+- ja: |-
+    libcobjのバージョン番号。{@code cobj-idx -v}などで表示する。
+  en: |-
+    The version number of libcobj, printed by {@code cobj-idx -v} and others.

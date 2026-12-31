@@ -13,10 +13,20 @@ on:
         required: false
         type: string
         default: ""
+      gradle-deps:
+        description: "Build libcobj with the Gradle dependencies of the artifact gradle-deps of this run (gradle-seed.yml), if there is one"
+        required: false
+        type: boolean
+        default: false
   # Mirror the workflow_call inputs so a failed release push can be retried
   # manually without re-running the whole release workflow.
   workflow_dispatch:
     inputs:
+      push-latest:
+        description: "Push the built images only as latest and latest-utf8"
+        required: false
+        type: boolean
+        default: false
       push-image:
         description: "Push the built images to GitHub Container Registry"
         required: false
@@ -57,9 +67,16 @@ jobs:
         env:
           RELEASE_TAG: ${{ inputs.release-tag }}
           PUSH_IMAGE: ${{ inputs.push-image }}
+          PUSH_LATEST: ${{ inputs.push-latest }}
         run: |
           version="${RELEASE_TAG#v}"
-          if [ -z "$version" ]; then
+          if [ "$PUSH_LATEST" = "true" ]; then
+            if [ "$PUSH_IMAGE" = "true" ] || [ -n "$RELEASE_TAG" ]; then
+              echo "push-latest cannot be used with push-image or release-tag" >&2
+              exit 1
+            fi
+            version="latest"
+          elif [ -z "$version" ]; then
             if [ "$PUSH_IMAGE" = "true" ]; then
               echo "a non-empty release-tag is required when push-image is true" >&2
               exit 1
@@ -88,45 +105,72 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # The dependencies that the job gradle-seed collected. Without them
+      # (another caller, or the job did not upload them), Gradle downloads
+      # them in the build.
+      - name: Download the dependencies of the Gradle builds
+        if: inputs.gradle-deps
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: gradle-deps
+          path: ${{ runner.temp }}/gradle-deps
+
       - name: Build a docker image
+        env:
+          GRADLE_DEPS: ${{ runner.temp }}/gradle-deps
         run: |
+          # The Dockerfile reads the dependencies from the build context
+          # gradle-deps (GRADLE_RO_DEP_CACHE), an empty stage unless given
+          deps=()
+          if [ -d "$GRADLE_DEPS/modules-2" ]; then
+            echo "Gradle dependencies: $GRADLE_DEPS"
+            deps=(--build-context "gradle-deps=$GRADLE_DEPS")
+          else
+            echo "Gradle dependencies: none, Gradle downloads them"
+          fi
           docker build -f docker/Dockerfile \
             -t "$IMAGE_NAME:$IMAGE_TAG" \
             --build-arg configure_args="${{ matrix.configure-args }}" \
+            "${deps[@]}" \
             .
 
-      - name: Show the docker image size
-        run: |
-          docker images "$IMAGE_NAME:$IMAGE_TAG" --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}"
+      # The checks run the image each in a container of its own, and the
+      # image is saved meanwhile
+      - parallel:
+          - name: Show the docker image size
+            run: |
+              docker images "$IMAGE_NAME:$IMAGE_TAG" --format "table {{.Repository}}:{{.Tag}}\t{{.Size}}"
 
-      - name: Check the version of the installed compiler
-        run: |
-          docker run --rm "$IMAGE_NAME:$IMAGE_TAG" cobj --version
+          - name: Check the version of the installed compiler
+            run: |
+              docker run --rm "$IMAGE_NAME:$IMAGE_TAG" cobj --version
 
-      - name: Check unicode/utf-8 support
-        if: matrix.variant == 'utf8'
-        run: |
-          docker run --rm "$IMAGE_NAME:$IMAGE_TAG" sh -c "cobj --version | grep 'unicode/utf-8 support'"
+          - name: Check unicode/utf-8 support
+            if: matrix.variant == 'utf8'
+            run: |
+              docker run --rm "$IMAGE_NAME:$IMAGE_TAG" sh -c "cobj --version | grep 'unicode/utf-8 support'"
 
-      - name: Run the Hello World sample inside the container
-        run: |
-          output="$(docker run --rm "$IMAGE_NAME:$IMAGE_TAG" \
-            bash -lc 'cd /root/cobol_sample && cobj HELLO.cbl && java HELLO')"
-          echo "$output"
-          echo "$output" | grep -q "HELLO WORLD!"
+          - name: Run the Hello World sample inside the container
+            run: |
+              output="$(docker run --rm "$IMAGE_NAME:$IMAGE_TAG" \
+                bash -lc 'cd /root/cobol_sample && cobj HELLO.cbl && java HELLO')"
+              echo "$output"
+              echo "$output" | grep -q "HELLO WORLD!"
 
-      # The push job needs both images at once to control the push order, so
-      # hand them over as artifacts instead of pushing from the build jobs.
-      # "docker save" embeds the image tag in the tarball, so the push job
-      # derives every tag to push from the artifacts themselves. The tarball
-      # is uploaded uncompressed: upload-artifact compresses it anyway.
-      - name: Save the docker image
-        if: inputs.push-image
-        run: |
-          docker save "$IMAGE_NAME:$IMAGE_TAG" -o "image-${{ matrix.variant }}.tar"
+          # The push job needs both images at once to control the push order,
+          # so hand them over as artifacts instead of pushing from the build
+          # jobs. "docker save" embeds the image tag in the tarball, so the
+          # push job derives every tag to push from the artifacts themselves.
+          # The tarball is uploaded uncompressed: upload-artifact compresses it
+          # anyway.
+          - name: Save the docker image
+            if: inputs.push-image || inputs.push-latest
+            run: |
+              docker save "$IMAGE_NAME:$IMAGE_TAG" -o "image-${{ matrix.variant }}.tar"
 
       - name: Upload the docker image
-        if: inputs.push-image
+        if: inputs.push-image || inputs.push-latest
         uses: actions/upload-artifact@v7
         with:
           name: docker-image-${{ matrix.variant }}
@@ -138,9 +182,10 @@ jobs:
           overwrite: true
 
   # Push the images to GitHub Container Registry in a fixed order: the variant images (e.g.
-  # UTF-8) first, then the versioned default image, and "latest" at the end.
+  # UTF-8) first, then the versioned default image, and the "latest" tags
+  # ("latest-utf8", "latest") at the end.
   push:
-    if: inputs.push-image
+    if: inputs.push-image || inputs.push-latest
     needs: [resolve-version, build]
     runs-on: ubuntu-latest
     permissions:
@@ -150,8 +195,7 @@ jobs:
       IMAGE_VERSION: ${{ needs.resolve-version.outputs.version }}
 
     steps:
-      # Login first so that bad credentials fail the job before the large
-      # artifact download.
+      # Bad credentials still fail the job before anything is pushed
       - name: Login to GitHub Container Registry
         uses: docker/login-action@v4
         with:
@@ -189,8 +233,11 @@ jobs:
           # Push every tag loaded from the artifacts, so an image added to
           # the build matrix can never be silently left unpushed: variant
           # images first, the versioned default image next, and "latest" at
-          # the very end.
+          # the very end. Each variant has a "latest" tag of its own, such as
+          # latest-utf8, which .devcontainer/playground/Dockerfile uses.
+          # The tags are sorted, so that the order is always the same.
           listed_tags="$(docker image ls "$IMAGE_NAME" --format '{{.Tag}}')"
+          listed_tags="$(LC_ALL=C sort <<< "$listed_tags")"
           mapfile -t tags <<< "$listed_tags"
           if ! printf '%s\n' "${tags[@]}" | grep -Fqx "$IMAGE_VERSION"; then
             echo "the loaded images do not contain $IMAGE_NAME:$IMAGE_VERSION" >&2
@@ -202,5 +249,15 @@ jobs:
             fi
           done
           docker push "$IMAGE_NAME:$IMAGE_VERSION"
+          if [ "$IMAGE_VERSION" = latest ]; then
+            exit 0
+          fi
+          for tag in "${tags[@]}"; do
+            if [ "$tag" != "$IMAGE_VERSION" ]; then
+              latest="latest${tag#"$IMAGE_VERSION"}"
+              docker tag "$IMAGE_NAME:$tag" "$IMAGE_NAME:$latest"
+              docker push "$IMAGE_NAME:$latest"
+            fi
+          done
           docker tag "$IMAGE_NAME:$IMAGE_VERSION" "$IMAGE_NAME:latest"
           docker push "$IMAGE_NAME:latest"

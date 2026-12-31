@@ -70,7 +70,8 @@ int cb_get_level(cb_tree x) {
   return level;
 
 level_error:
-  cb_error_x(x, _("Invalid level number '%s'"), name);
+  cb_error_x_id(CB_DIAG_INVALID_LEVEL_NUMBER, x, _("Invalid level number '%s'"),
+                name);
   return 0;
 }
 
@@ -126,7 +127,8 @@ cb_tree cb_build_field_tree(cb_tree level, cb_tree name,
   if (last_field) {
     if (last_field->level == 77 && f->level != 01 && f->level != 77 &&
         f->level != 66 && f->level != 88) {
-      cb_error_x(name, _("Level number must begin with 01 or 77"));
+      cb_error_x_id(CB_DIAG_LEVEL_HIERARCHY, name,
+                    _("Level number must begin with 01 or 77"));
       return cb_error_node;
     }
   }
@@ -167,7 +169,8 @@ cb_tree cb_build_field_tree(cb_tree level, cb_tree name,
     }
   } else if (!last_field || cb_needs_01) {
     /* invalid top level */
-    cb_error_x(name, _("Level number must begin with 01 or 77"));
+    cb_error_x_id(CB_DIAG_LEVEL_HIERARCHY, name,
+                  _("Level number must begin with 01 or 77"));
     return cb_error_node;
   } else if (f->level == 66) {
     /* level 66 */
@@ -203,7 +206,8 @@ cb_tree cb_build_field_tree(cb_tree level, cb_tree name,
     if (cb_relax_level_hierarchy) {
       dummy_fill = cb_build_filler();
       field_fill = CB_FIELD(cb_build_field(dummy_fill));
-      cb_warning_x(name, _("No previous data item of level %02d"), f->level);
+      cb_warning_x_id(CB_DIAG_LEVEL_HIERARCHY, name,
+                      _("No previous data item of level %02d"), f->level);
       field_fill->level = f->level;
       field_fill->storage = storage;
       field_fill->children = p->children;
@@ -216,7 +220,8 @@ cb_tree cb_build_field_tree(cb_tree level, cb_tree name,
       f->parent = field_fill->parent;
       // last_field = field_fill;
     } else {
-      cb_error_x(name, _("No previous data item of level %02d"), f->level);
+      cb_error_x_id(CB_DIAG_LEVEL_HIERARCHY, name,
+                    _("No previous data item of level %02d"), f->level);
       return cb_error_node;
     }
   }
@@ -245,13 +250,15 @@ struct cb_field *cb_resolve_redefines(struct cb_field *field,
 
   /* check qualification */
   if (r->chain) {
-    cb_error_x(x, _("'%s' cannot be qualified here"), name);
+    cb_error_x_id(CB_DIAG_INVALID_REFERENCE_HERE, x,
+                  _("'%s' cannot be qualified here"), name);
     return NULL;
   }
 
   /* check subscripts */
   if (r->subs) {
-    cb_error_x(x, _("'%s' cannot be subscripted here"), name);
+    cb_error_x_id(CB_DIAG_INVALID_REFERENCE_HERE, x,
+                  _("'%s' cannot be subscripted here"), name);
     return NULL;
   }
 
@@ -263,7 +270,8 @@ struct cb_field *cb_resolve_redefines(struct cb_field *field,
       }
     }
     if (f == NULL) {
-      cb_error_x(x, _("'%s' undefined in '%s'"), name, field->parent->name);
+      cb_error_x_id(CB_DIAG_UNDEFINED_NAME, x, _("'%s' undefined in '%s'"),
+                    name, field->parent->name);
       return NULL;
     }
   } else {
@@ -275,16 +283,19 @@ struct cb_field *cb_resolve_redefines(struct cb_field *field,
 
   /* check level number */
   if (f->level != field->level) {
-    cb_error_x(x, _("Level number of REDEFINES entries must be identical"));
+    cb_error_x_id(CB_DIAG_INVALID_REDEFINES, x,
+                  _("Level number of REDEFINES entries must be identical"));
     return NULL;
   }
   if (f->level == 66 || f->level == 88) {
-    cb_error_x(x, _("Level number of REDEFINES entry cannot be 66 or 88"));
+    cb_error_x_id(CB_DIAG_INVALID_REDEFINES, x,
+                  _("Level number of REDEFINES entry cannot be 66 or 88"));
     return NULL;
   }
 
   if (!cb_indirect_redefines && f->redefines) {
-    cb_error_x(x, _("'%s' not the original definition"), f->name);
+    cb_error_x_id(CB_DIAG_INVALID_REDEFINES, x,
+                  _("'%s' not the original definition"), f->name);
     return NULL;
   }
 
@@ -306,28 +317,34 @@ static int validate_field_1(struct cb_field *f) {
   name = cb_name(x);
   if (f->flag_any_length) {
     if (f->storage != CB_STORAGE_LINKAGE) {
-      cb_error_x(x, _("'%s' ANY LENGTH only allowed in LINKAGE"), name);
+      cb_error_x_id(CB_DIAG_INVALID_ANY_LENGTH, x,
+                    _("'%s' ANY LENGTH only allowed in LINKAGE"), name);
       return -1;
     }
     if (f->level != 01) {
-      cb_error_x(x, _("'%s' ANY LENGTH must be 01 level"), name);
+      cb_error_x_id(CB_DIAG_INVALID_ANY_LENGTH, x,
+                    _("'%s' ANY LENGTH must be 01 level"), name);
       return -1;
     }
     if (f->flag_item_based || f->flag_external) {
-      cb_error_x(x, _("'%s' ANY LENGTH can not be BASED/EXTERNAL"), name);
+      cb_error_x_id(CB_DIAG_INVALID_ANY_LENGTH, x,
+                    _("'%s' ANY LENGTH can not be BASED/EXTERNAL"), name);
       return -1;
     }
     if (f->flag_occurs || f->occurs_depending || f->children || f->values ||
         f->flag_blank_zero) {
-      cb_error_x(x, _("'%s' ANY LENGTH has invalid definition"), name);
+      cb_error_x_id(CB_DIAG_INVALID_ANY_LENGTH, x,
+                    _("'%s' ANY LENGTH has invalid definition"), name);
       return -1;
     }
     if (!f->pic) {
-      cb_error_x(x, _("'%s' ANY LENGTH must have a PICTURE"), name);
+      cb_error_x_id(CB_DIAG_INVALID_ANY_LENGTH, x,
+                    _("'%s' ANY LENGTH must have a PICTURE"), name);
       return -1;
     }
     if (f->pic->size != 1 || f->usage != CB_USAGE_DISPLAY) {
-      cb_error_x(x, _("'%s' ANY LENGTH has invalid definition"), name);
+      cb_error_x_id(CB_DIAG_INVALID_ANY_LENGTH, x,
+                    _("'%s' ANY LENGTH has invalid definition"), name);
       return -1;
     }
     f->count++;
@@ -337,36 +354,43 @@ static int validate_field_1(struct cb_field *f) {
   if (f->level == 77) {
     if (f->storage != CB_STORAGE_WORKING && f->storage != CB_STORAGE_LOCAL &&
         f->storage != CB_STORAGE_LINKAGE) {
-      cb_error_x(x, _("'%s' 77 level not allowed here"), name);
+      cb_error_x_id(CB_DIAG_LEVEL_NOT_ALLOWED_HERE, x,
+                    _("'%s' 77 level not allowed here"), name);
     }
   }
   if (f->flag_external) {
     if (f->level != 01 && f->level != 77) {
-      cb_error_x(x, _("'%s' EXTERNAL must be specified at 01/77 level"), name);
+      cb_error_x_id(CB_DIAG_LEVEL_CLAUSE_NOT_ALLOWED, x,
+                    _("'%s' EXTERNAL must be specified at 01/77 level"), name);
     }
     if (f->storage != CB_STORAGE_WORKING && f->storage != CB_STORAGE_FILE) {
-      cb_error_x(
-          x,
+      cb_error_x_id(
+          CB_DIAG_CLAUSE_NOT_ALLOWED_HERE, x,
           _("'%s' EXTERNAL can only be specified in WORKING-STORAGE section"),
           name);
     }
     if (f->flag_item_based) {
-      cb_error_x(x, _("'%s' EXTERNAL and BASED are mutually exclusive"), name);
+      cb_error_x_id(CB_DIAG_CONFLICTING_CLAUSES, x,
+                    _("'%s' EXTERNAL and BASED are mutually exclusive"), name);
     }
     if (f->redefines) {
-      cb_error_x(x, _("'%s' EXTERNAL not allowed with REDEFINES"), name);
+      cb_error_x_id(CB_DIAG_CONFLICTING_CLAUSES, x,
+                    _("'%s' EXTERNAL not allowed with REDEFINES"), name);
     }
   }
   if (f->flag_item_based) {
     if (f->storage != CB_STORAGE_WORKING && f->storage != CB_STORAGE_LOCAL &&
         f->storage != CB_STORAGE_LINKAGE) {
-      cb_error_x(x, _("'%s' BASED not allowed here"), name);
+      cb_error_x_id(CB_DIAG_CLAUSE_NOT_ALLOWED_HERE, x,
+                    _("'%s' BASED not allowed here"), name);
     }
     if (f->redefines) {
-      cb_error_x(x, _("'%s' BASED not allowed with REDEFINES"), name);
+      cb_error_x_id(CB_DIAG_CONFLICTING_CLAUSES, x,
+                    _("'%s' BASED not allowed with REDEFINES"), name);
     }
     if (f->level != 01 && f->level != 77) {
-      cb_error_x(x, _("'%s' BASED only allowed at the 01 and 77 levels"), name);
+      cb_error_x_id(CB_DIAG_LEVEL_CLAUSE_NOT_ALLOWED, x,
+                    _("'%s' BASED only allowed at the 01 and 77 levels"), name);
     }
   }
   if (f->level == 66) {
@@ -399,9 +423,10 @@ static int validate_field_1(struct cb_field *f) {
        be subordinate to a data item that has the OCCURS clause */
     for (p = f->parent; p; p = p->parent) {
       if (p->flag_occurs) {
-        cb_error_x(CB_TREE(p),
-                   _("'%s' cannot have the OCCURS clause due to '%s'"),
-                   check_filler_name((char *)p->name), check_filler_name(name));
+        cb_error_x_id(CB_DIAG_INVALID_OCCURS, CB_TREE(p),
+                      _("'%s' cannot have the OCCURS clause due to '%s'"),
+                      check_filler_name((char *)p->name),
+                      check_filler_name(name));
         break;
       }
     }
@@ -411,12 +436,14 @@ static int validate_field_1(struct cb_field *f) {
     for (p = f; p->parent; p = p->parent) {
       for (; p->sister; p = p->sister) {
         if (p->sister == cb_field(f->occurs_depending)) {
-          cb_error_x(x, _("'%s' ODO field item invalid here"), p->sister->name);
+          cb_error_x_id(CB_DIAG_INVALID_OCCURS, x,
+                        _("'%s' ODO field item invalid here"), p->sister->name);
         }
         if (!p->sister->redefines) {
           if (!cb_complex_odo) {
-            cb_error_x(x, _("'%s' cannot have OCCURS DEPENDING"),
-                       check_filler_name(name));
+            cb_error_x_id(CB_DIAG_INVALID_OCCURS, x,
+                          _("'%s' cannot have OCCURS DEPENDING"),
+                          check_filler_name(name));
             break;
           }
         }
@@ -425,12 +452,14 @@ static int validate_field_1(struct cb_field *f) {
     /* If the field is GLOBAL, then the ODO must also be GLOBAL */
     if (f->flag_is_global) {
       if (!cb_field(f->occurs_depending)->flag_is_global) {
-        cb_error_x(x, _("'%s' ODO item must have GLOBAL attribute"),
-                   cb_field(f->occurs_depending)->name);
+        cb_error_x_id(CB_DIAG_INVALID_OCCURS, x,
+                      _("'%s' ODO item must have GLOBAL attribute"),
+                      cb_field(f->occurs_depending)->name);
       }
       if (f->storage != cb_field(f->occurs_depending)->storage) {
-        cb_error_x(
-            x, _("GLOBAL '%s' ODO item is not in the same section as OCCURS"),
+        cb_error_x_id(
+            CB_DIAG_INVALID_OCCURS, x,
+            _("GLOBAL '%s' ODO item is not in the same section as OCCURS"),
             cb_field(f->occurs_depending)->name);
       }
     }
@@ -440,25 +469,29 @@ static int validate_field_1(struct cb_field *f) {
   if (f->redefines) {
     /* check OCCURS */
     if (f->redefines->flag_occurs) {
-      cb_warning_x(x, _("The original definition '%s' should not have OCCURS"),
-                   f->redefines->name);
+      cb_warning_x_id(CB_DIAG_INVALID_REDEFINES, x,
+                      _("The original definition '%s' should not have OCCURS"),
+                      f->redefines->name);
     }
 
     /* check definition */
     for (p = f->redefines->sister; p && p != f; p = p->sister) {
       if (!p->redefines) {
-        cb_error_x(x, _("REDEFINES must follow the original definition"));
+        cb_error_x_id(CB_DIAG_INVALID_REDEFINES, x,
+                      _("REDEFINES must follow the original definition"));
         break;
       }
     }
 
     /* check variable occurrence */
     if (f->occurs_depending || cb_field_variable_size(f)) {
-      cb_error_x(x, _("'%s' cannot be variable length"), f->name);
+      cb_error_x_id(CB_DIAG_INVALID_REDEFINES, x,
+                    _("'%s' cannot be variable length"), f->name);
     }
     if (cb_field_variable_size(f->redefines)) {
-      cb_error_x(x, _("The original definition '%s' cannot be variable length"),
-                 f->redefines->name);
+      cb_error_x_id(CB_DIAG_INVALID_REDEFINES, x,
+                    _("The original definition '%s' cannot be variable length"),
+                    f->redefines->name);
     }
   }
 
@@ -546,17 +579,20 @@ static int validate_field_1(struct cb_field *f) {
         }
       } else {
         if (f->flag_item_78) {
-          cb_error_x(x, _("Value required for constant item '%s'"), name);
+          cb_error_x_id(CB_DIAG_LEVEL_CLAUSE_REQUIRED, x,
+                        _("Value required for constant item '%s'"), name);
         } else {
-          cb_error_x(x, _("PICTURE clause required for '%s'"),
-                     check_filler_name(name));
+          cb_error_x_id(CB_DIAG_LEVEL_CLAUSE_REQUIRED, x,
+                        _("PICTURE clause required for '%s'"),
+                        check_filler_name(name));
         }
         return -1;
       }
     }
     if (f->pic != NULL && need_picture == 0) {
-      cb_error_x(x, _("'%s' cannot have PICTURE clause"),
-                 check_filler_name(name));
+      cb_error_x_id(CB_DIAG_CLAUSE_NOT_ALLOWED_FOR_ITEM, x,
+                    _("'%s' cannot have PICTURE clause"),
+                    check_filler_name(name));
     }
 
     /* validate USAGE */
@@ -604,7 +640,8 @@ static int validate_field_1(struct cb_field *f) {
     case CB_USAGE_BINARY:
     case CB_USAGE_PACKED:
       if (f->pic->category != CB_CATEGORY_NUMERIC) {
-        cb_error_x(x, _("'%s' PICTURE clause not compatible with USAGE"), name);
+        cb_error_x_id(CB_DIAG_PICTURE_USAGE_MISMATCH, x,
+                      _("'%s' PICTURE clause not compatible with USAGE"), name);
       }
       break;
     case CB_USAGE_COMP_5:
@@ -612,8 +649,9 @@ static int validate_field_1(struct cb_field *f) {
       if (f->pic) {
         if (f->pic->category != CB_CATEGORY_NUMERIC &&
             f->pic->category != CB_CATEGORY_ALPHANUMERIC) {
-          cb_error_x(x, _("'%s' PICTURE clause not compatible with USAGE"),
-                     name);
+          cb_error_x_id(CB_DIAG_PICTURE_USAGE_MISMATCH, x,
+                        _("'%s' PICTURE clause not compatible with USAGE"),
+                        name);
         }
       }
       break;
@@ -631,7 +669,8 @@ static int validate_field_1(struct cb_field *f) {
       case CB_CATEGORY_NATIONAL:
         break;
       default:
-        cb_error_x(x, _("'%s' cannot have JUSTIFIED RIGHT"), name);
+        cb_error_x_id(CB_DIAG_CLAUSE_NOT_ALLOWED_FOR_ITEM, x,
+                      _("'%s' cannot have JUSTIFIED RIGHT"), name);
         break;
       }
     }
@@ -670,7 +709,8 @@ static int validate_field_1(struct cb_field *f) {
       case CB_CATEGORY_NUMERIC_EDITED:
         break;
       default:
-        cb_error_x(x, _("'%s' cannot have BLANK WHEN ZERO"), name);
+        cb_error_x_id(CB_DIAG_CLAUSE_NOT_ALLOWED_FOR_ITEM, x,
+                      _("'%s' cannot have BLANK WHEN ZERO"), name);
         break;
       }
     }
@@ -678,16 +718,19 @@ static int validate_field_1(struct cb_field *f) {
     /* validate VALUE */
     if (f->values) {
       if (CB_PAIR_P(CB_VALUE(f->values)) || CB_CHAIN(f->values)) {
-        cb_error_x(x, _("Only level 88 item may have multiple values"));
+        cb_error_x_id(CB_DIAG_LEVEL_CLAUSE_NOT_ALLOWED, x,
+                      _("Only level 88 item may have multiple values"));
       }
 
       /* ISO+IEC+1989-2002: 13.16.42.2-10 */
       for (p = f; p; p = p->parent) {
         if (p->redefines) {
-          cb_error_x(x, _("Entries under REDEFINES cannot have VALUE clause"));
+          cb_error_x_id(CB_DIAG_INVALID_REDEFINES, x,
+                        _("Entries under REDEFINES cannot have VALUE clause"));
         }
         if (p->flag_external) {
-          cb_warning_x(x, _("VALUE clause ignored for EXTERNAL items"));
+          cb_warning_x_id(CB_DIAG_CLAUSE_IGNORED, x,
+                          _("VALUE clause ignored for EXTERNAL items"));
         }
       }
     }
@@ -790,13 +833,15 @@ static int compute_size(struct cb_field *f) {
             c->size * c->occurs_max >
                 c->redefines->size * c->redefines->occurs_max) {
           if (cb_larger_redefines_ok) {
-            cb_warning_x(CB_TREE(c), _("Size of '%s' larger than size of '%s'"),
-                         c->name, c->redefines->name);
+            cb_warning_x_id(CB_DIAG_REDEFINES_SIZE, CB_TREE(c),
+                            _("Size of '%s' larger than size of '%s'"), c->name,
+                            c->redefines->name);
             size += (c->size * c->occurs_max) -
                     (c->redefines->size * c->redefines->occurs_max);
           } else {
-            cb_error_x(CB_TREE(c), _("Size of '%s' larger than size of '%s'"),
-                       c->name, c->redefines->name);
+            cb_error_x_id(CB_DIAG_REDEFINES_SIZE, CB_TREE(c),
+                          _("Size of '%s' larger than size of '%s'"), c->name,
+                          c->redefines->name);
           }
         }
       } else {
@@ -839,8 +884,8 @@ static int compute_size(struct cb_field *f) {
     }
     /* extra check for group size */
     if (size > INT_MAX) {
-      cb_error_x(CB_TREE(f), _("Size of '%s' exceed maximum '%d'"), f->name,
-                 INT_MAX);
+      cb_error_x_id(CB_DIAG_SIZE_LIMIT_EXCEEDED, CB_TREE(f),
+                    _("Size of '%s' exceed maximum '%d'"), f->name, INT_MAX);
     }
     f->size = (int)size;
   } else {
@@ -866,9 +911,9 @@ static int compute_size(struct cb_field *f) {
       size = f->pic->size;
       if (size > 18) {
         f->flag_binary_swap = 0;
-        cb_error_x(CB_TREE(f),
-                   _("'%s' binary field cannot be larger than 18 digits"),
-                   f->name);
+        cb_error_x_id(CB_DIAG_SIZE_LIMIT_EXCEEDED, CB_TREE(f),
+                      _("'%s' binary field cannot be larger than 18 digits"),
+                      f->name);
       }
       switch (cb_binary_size) {
       case CB_BINARY_SIZE_2_4_8:
@@ -948,11 +993,13 @@ static int compute_size(struct cb_field *f) {
       (f->size * f->occurs_max >
        f->redefines->size * f->redefines->occurs_max)) {
     if (cb_larger_redefines_ok) {
-      cb_warning_x(CB_TREE(f), _("Size of '%s' larger than size of '%s'"),
-                   f->name, f->redefines->name);
+      cb_warning_x_id(CB_DIAG_REDEFINES_SIZE, CB_TREE(f),
+                      _("Size of '%s' larger than size of '%s'"), f->name,
+                      f->redefines->name);
     } else {
-      cb_error_x(CB_TREE(f), _("Size of '%s' larger than size of '%s'"),
-                 f->name, f->redefines->name);
+      cb_error_x_id(CB_DIAG_REDEFINES_SIZE, CB_TREE(f),
+                    _("Size of '%s' larger than size of '%s'"), f->name,
+                    f->redefines->name);
     }
   }
 

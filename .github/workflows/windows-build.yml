@@ -14,26 +14,43 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    steps: 
-      - uses: actions/setup-java@v5
+    steps:
+      # Each step waits only for what it uses: cobj.exe is built with MSBuild
+      # while Java is installed and libcobj.jar is built.
+      - uses: actions/setup-java@v6
+        id: java
+        background: true
         with:
           distribution: 'temurin'
           java-version: '21'
-      
+
       - name: Add MSBuild to PATH
+        id: msbuild
+        background: true
         uses: microsoft/setup-msbuild@v3.0.0
 
       - name: Checkout Hagane COBOL
         uses: actions/checkout@v7
 
-      - name: Restore NuGet packages
-        run: nuget restore ./win/
-      
+      - wait: msbuild
+
+      - name: Build cobj.exe
+        id: cobj
+        background: true
+        shell: pwsh
+        run: |
+          nuget restore ./win/
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          msbuild /p:Configuration=Release /p:AdditionalIncludePaths=./:./cobj/:./win:./lib win/hagane-cobol.sln
+
+      # setup-gradle runs java
+      - wait: java
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: wrapper
-      
+
       - name: Install Hagane COBOL
         working-directory: libcobj
         run: ./gradlew shadowJar
@@ -47,24 +64,19 @@ jobs:
         working-directory: libcobj
         run: ./gradlew cyclonedxDirectBom
 
-      - name: Build cobj.exe
-        run: msbuild /p:Configuration=Release /p:AdditionalIncludePaths=./:./cobj/:./win:./lib win/opensourcecobol4j.sln
-      
+      # libcobj.jar and its SBOM are uploaded while cobj.exe is still built
       - name: Upload libcobj.jar
+        id: upload-jar
+        background: true
         if: ${{inputs.upload-artifacts}}
         uses: actions/upload-artifact@v7
         with:
           name: libcobj.jar
-          path: libcobj/app/build/libs/libcobj.jar 
-      
-      - name: Upload cobj.exe
-        if: ${{inputs.upload-artifacts}}
-        uses: actions/upload-artifact@v7
-        with:
-          name: cobj.exe
-          path: win/x64/Release/cobj.exe
+          path: libcobj/app/build/libs/libcobj.jar
 
       - name: Upload libcobj-sbom.json
+        id: upload-sbom-json
+        background: true
         if: ${{inputs.upload-artifacts}}
         uses: actions/upload-artifact@v7
         with:
@@ -72,8 +84,21 @@ jobs:
           path: libcobj/app/build/reports/libcobj-sbom.json
 
       - name: Upload libcobj-sbom.xml
+        id: upload-sbom-xml
+        background: true
         if: ${{inputs.upload-artifacts}}
         uses: actions/upload-artifact@v7
         with:
           name: libcobj-sbom.xml
           path: libcobj/app/build/reports/libcobj-sbom.xml
+
+      - wait: cobj
+
+      - name: Upload cobj.exe
+        if: ${{inputs.upload-artifacts}}
+        uses: actions/upload-artifact@v7
+        with:
+          name: cobj.exe
+          path: win/x64/Release/cobj.exe
+
+      - wait: [upload-jar, upload-sbom-json, upload-sbom-xml]

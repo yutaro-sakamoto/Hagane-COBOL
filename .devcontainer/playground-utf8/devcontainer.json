@@ -1,0 +1,23 @@
+{
+    "name": "Hagane COBOL playground (UTF-8)",
+    "build": {
+        "dockerfile": "../playground/Dockerfile",
+        "context": "../playground",
+        "args": {
+            "CHARSET": "utf8"
+        }
+    },
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "bitlang.cobol"
+            ]
+        },
+        "codespaces": {
+            "openFiles": [
+                "samples/playground/README.md",
+                "samples/playground/utf8/HELLO.cbl"
+            ]
+        }
+    }
+}

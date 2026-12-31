@@ -850,7 +850,8 @@ int lookup_reserved_word(const char *name) {
   if (p->token != -1) {
     return p->token;
   }
-  cb_error(_("'%s' reserved word, but not supported yet"), name);
+  cb_error_id(CB_DIAG_UNSUPPORTED_FEATURE,
+              _("'%s' reserved word, but not supported yet"), name);
   return 0;
 }
 

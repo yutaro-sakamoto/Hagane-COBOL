@@ -2318,7 +2318,7 @@ YY_RULE_SETUP
 case 16:
 YY_RULE_SETUP
 #line 179 "pplex.l"
-{ cb_warning (_("PROCESS statement is ignored")); }
+{ cb_warning_id (CB_DIAG_PROCESS_IGNORED, _("PROCESS statement is ignored")); }
 	YY_BREAK
 
 case 17:
@@ -4089,9 +4089,9 @@ ppopen (const char *name, struct cb_joining_ext *joining_ext, struct cb_replace_
 	ppin = fopen (name, "rb");
 	if (!ppin) {
 		if (cb_source_file) {
-			cb_error (_("%s: %s"), name, strerror (errno));
+			cb_error_id (CB_DIAG_COPYBOOK_NOT_FOUND, _("%s: %s"), cb_os_text (name), cb_os_text (strerror (errno)));
 		} else {
-			perror (name);
+			cb_diag_perror (CB_DIAG_CANNOT_OPEN_FILE, name);
 		}
 		return -1;
 	}
@@ -4165,7 +4165,7 @@ ppcopy (const char *name, const char *lib, struct cb_joining_ext *joining_ext, s
 			}
 		}
 	}
-	cb_error (_("%s: %s"), name, strerror (errno));
+	cb_error_id (CB_DIAG_COPYBOOK_NOT_FOUND, _("%s: %s"), name, cb_os_text (strerror (errno)));
 	return -1;
 }
 
@@ -4230,7 +4230,7 @@ check_directive (char *buff, int *line_size)
 	strcat (buff, "      *> DIRECTIVE\n");
 	*line_size = strlen (buff);
 	if (n < 2 || strcasecmp (sbuff[0], "SOURCE")) {
-		cb_warning (_("Invalid directive - ignored"));
+		cb_warning_id (CB_DIAG_INVALID_DIRECTIVE, _("Invalid directive - ignored"));
 		return;
 	}
 	switch (n) {
@@ -4296,7 +4296,7 @@ check_directive (char *buff, int *line_size)
 		} 
 		break;
 	}
-	cb_warning (_("Invalid directive - ignored"));
+	cb_warning_id (CB_DIAG_INVALID_DIRECTIVE, _("Invalid directive - ignored"));
 }
 
 static void
@@ -4345,18 +4345,18 @@ check_dollar_directive (char *buff, int *line_size)
 		if (compile_directive_depth >= MAX_DEPTH) {
 			compile_directive_depth = -1;
 			cb_compile_status = CB_COMPILE_STATUS_ERROR;
-			cb_error (_("$IF is nested more than 10 times"));
+			cb_error_id (CB_DIAG_IF_NESTED_TOO_DEEP, _("$IF is nested more than 10 times"));
 			return;
 		}
 		if (compile_directive_depth < 0) {
 			compile_directive_depth = -1;
 			cb_compile_status = CB_COMPILE_STATUS_ERROR;
-			cb_error (_("Fatal error in $IF statement"));
+			cb_error_id (CB_DIAG_CONDITIONAL_STATE, _("Fatal error in $IF statement"));
 			return;
 		}
 		if (strlen (sbuff[1]) <= 0) {
 			cb_compile_status = CB_COMPILE_STATUS_ERROR;
-			cb_error (_("Arguments not enough to $IF statemen"));
+			cb_error_id (CB_DIAG_INVALID_IF, _("Arguments not enough to $IF statemen"));
 			return;
 		}
 
@@ -4372,7 +4372,7 @@ check_dollar_directive (char *buff, int *line_size)
 		} else if (strcasecmp (sbuff[2+isNOT], "=") != 0 ||
 				strlen (sbuff[3+isNOT]) <= 0) {
 			cb_compile_status = CB_COMPILE_STATUS_ERROR;
-			cb_error (_("Invalid argument $IF statemen"));
+			cb_error_id (CB_DIAG_INVALID_IF, _("Invalid argument $IF statemen"));
 			return;
 		}
 		l = cb_const_list;
@@ -4390,7 +4390,7 @@ check_dollar_directive (char *buff, int *line_size)
 								sbuff[3+isNOT] == strrchr (sbuff[3+isNOT], '\"') ||
 								strlen (strchr (sbuff[3+isNOT]+1, '\"')) > 1) {
 							cb_compile_status = CB_COMPILE_STATUS_ERROR;
-							cb_error (_("%s is not a string"), sbuff[3+isNOT]);
+							cb_error_id (CB_DIAG_IF_VALUE_NOT_STRING, _("%s is not a string"), sbuff[3+isNOT]);
 							return;
 						}
 						strcpy (strchr (sbuff[3+isNOT]+1, '\"'), "");
@@ -4414,20 +4414,20 @@ check_dollar_directive (char *buff, int *line_size)
 		if (compile_directive_depth >= MAX_DEPTH) {
 			compile_directive_depth = -1;
 			cb_compile_status = CB_COMPILE_STATUS_ERROR;
-			cb_error (_("Fatal error in $ELSE statement"));
+			cb_error_id (CB_DIAG_CONDITIONAL_STATE, _("Fatal error in $ELSE statement"));
 			return;
 		}
 		if (compile_directive_depth < 0) {
 			compile_directive_depth = -1;
 			cb_compile_status = CB_COMPILE_STATUS_ERROR;
-			cb_error (_("$IF has no defined before the $ELSE"));
+			cb_error_id (CB_DIAG_UNMATCHED_DIRECTIVE, _("$IF has no defined before the $ELSE"));
 			return;
 		}
 		if (cb_compile_status_list[compile_directive_depth] == CB_COMPILE_STATUS_TRUE_ELSE ||
 				cb_compile_status_list[compile_directive_depth] == CB_COMPILE_STATUS_FALSE_ELSE) {
 			compile_directive_depth = -1;
 			cb_compile_status = CB_COMPILE_STATUS_ERROR;
-			cb_error (_("$ELSE has continued"));
+			cb_error_id (CB_DIAG_DUPLICATE_ELSE, _("$ELSE has continued"));
 			return;
 		}
 		if (cb_compile_status_list[compile_directive_depth] == CB_COMPILE_STATUS_FALSE)
@@ -4437,13 +4437,13 @@ check_dollar_directive (char *buff, int *line_size)
 		if (compile_directive_depth >= MAX_DEPTH) {
 			compile_directive_depth = -1;
 			cb_compile_status = CB_COMPILE_STATUS_ERROR;
-			cb_error (_("Fatal error in $END statement"));
+			cb_error_id (CB_DIAG_CONDITIONAL_STATE, _("Fatal error in $END statement"));
 			return;
 		}
 		if (compile_directive_depth < 0) {
 			compile_directive_depth = -1;
 			cb_compile_status = CB_COMPILE_STATUS_ERROR;
-			cb_error (_("$IF has no defined before the $END"));
+			cb_error_id (CB_DIAG_UNMATCHED_DIRECTIVE, _("$IF has no defined before the $END"));
 			return;
 		}
 		cb_compile_status_list[compile_directive_depth] = CB_COMPILE_STATUS_NONE;
@@ -4463,12 +4463,12 @@ check_dollar_directive (char *buff, int *line_size)
 			cb_source_format = CB_FORMAT_VARIABLE;
 		} else {
 			cb_compile_status = CB_COMPILE_STATUS_ERROR;
-			cb_error (_("Invalid $SET"));
+			cb_error_id (CB_DIAG_INVALID_SET, _("Invalid $SET"));
 			return;
 		}
 	} else {
 		cb_compile_status = CB_COMPILE_STATUS_ERROR;
-		cb_error (_("Invalid $ statements"));
+		cb_error_id (CB_DIAG_INVALID_DOLLAR_DIRECTIVE, _("Invalid $ statements"));
 		return;
 	}
 
@@ -4551,7 +4551,7 @@ start:
 	}
 
 	if (buff[n - 1] != '\n') {
-		cb_warning (_("Line not terminated by a newline"));
+		cb_warning_id (CB_DIAG_MISSING_FINAL_NEWLINE, _("Line not terminated by a newline"));
 		buff[n++] = '\n';
 	}
 	buff[n] = 0;
@@ -4635,7 +4635,7 @@ start:
 		goto start;
 	default:
 		/* invalid indicator */
-		cb_error (_("Invalid indicator '%c' at column 7"), buff[6]);
+		cb_error_id (CB_DIAG_INVALID_INDICATOR, _("Invalid indicator '%c' at column 7"), buff[6]);
 		return YY_NULL;
 	}
 
@@ -4693,7 +4693,7 @@ start:
 		if (cb_warn_column_overflow && last_line_2 < cb_source_line - 1) {
 			for (coln = cb_text_column; coln < n; coln++) {
 				if (buff[coln] != ' ' && buff[coln] != '\n') {
-					cb_warning (_("Source text after column %d"),
+					cb_warning_id (CB_DIAG_TEXT_AFTER_COLUMN, _("Source text after column %d"),
 						    cb_text_column);
 					break;
 				}
@@ -4728,7 +4728,7 @@ start:
 			if (bp[0] == quotation_mark && bp[1] == quotation_mark) {
 				bp++;
 			} else {
-				cb_error (_("Invalid line continuation"));
+				cb_error_id (CB_DIAG_INVALID_CONTINUATION, _("Invalid line continuation"));
 				return YY_NULL;
 			}
 			quotation_mark = 0;
@@ -4738,7 +4738,7 @@ start:
 			if (*bp == quotation_mark) {
 				bp++;
 			} else {
-				cb_error (_("Invalid line continuation"));
+				cb_error_id (CB_DIAG_INVALID_CONTINUATION, _("Invalid line continuation"));
 				return YY_NULL;
 			}
 		}

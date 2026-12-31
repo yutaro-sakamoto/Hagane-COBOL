@@ -5,13 +5,16 @@ Hagane COBOLをインストールしたDockerイメージを
 
 | イメージ | ソースコードの文字コード |
 | -- | -- |
-| `ghcr.io/yutaro-sakamoto/hagane-cobol:1.0.0` | Shift_JIS |
-| `ghcr.io/yutaro-sakamoto/hagane-cobol:1.0.0-utf8` | UTF-8 |
+| `ghcr.io/yutaro-sakamoto/hagane-cobol:3.1.0` | Shift_JIS |
+| `ghcr.io/yutaro-sakamoto/hagane-cobol:3.1.0-utf8` | UTF-8 |
+
+タグ`latest`(Shift_JIS)と`latest-utf8`(UTF-8)は、最後に公開したイメージを指します。
+更新時期は不定で、次のリリースに含まれる予定の変更を含み、最新リリースより進んでいる場合があります。
 
 ## サンプルプログラムを動かす
 
 ```bash
-docker run -it --rm ghcr.io/yutaro-sakamoto/hagane-cobol:1.0.0
+docker run -it --rm ghcr.io/yutaro-sakamoto/hagane-cobol:3.1.0
 ```
 
 コンテナの中で次を実行します。
@@ -28,7 +31,7 @@ java HELLO
 カレントディレクトリをコンテナにマウントして、その中のプログラムをコンパイルします。
 
 ```bash
-docker run --rm -v "$PWD":/work -w /work ghcr.io/yutaro-sakamoto/hagane-cobol:1.0.0 \
+docker run --rm -v "$PWD":/work -w /work ghcr.io/yutaro-sakamoto/hagane-cobol:3.1.0 \
   bash -c 'cobj HELLO.cbl && java HELLO'
 ```
 

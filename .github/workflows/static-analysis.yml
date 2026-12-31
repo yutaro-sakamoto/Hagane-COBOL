@@ -2,51 +2,71 @@ name: static analysis
 
 on:
   workflow_call:
+    inputs:
+      image:
+        description: "The CI image to run in (ci-image.yml), or empty to install the packages on almalinux:9"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   static_analysis:
     runs-on: ubuntu-22.04
     container:
-      image: almalinux:9
+      image: ${{ inputs.image || 'almalinux:9' }}
+      # The CI image is in GitHub Container Registry: the runner logs in to it.
+      # Without a CI image there are no credentials (empty strings in them are
+      # an error), so almalinux:9 is pulled from Docker Hub without them.
+      credentials: ${{ inputs.image && fromJSON(format('{{"username":"{0}","password":"{1}"}}', github.actor, secrets.GITHUB_TOKEN)) || fromJSON('{}') }}
     steps:
-      - name: Checkout Hagane COBOL
-        uses: actions/checkout@v7
-
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
+        id: java
+        background: true
         with:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install static analysis tools
-        run: |
-          dnf update -y
-          dnf install -y epel-release
-          dnf install -y gcc make bison flex automake autoconf diffutils gettext java-21-openjdk-devel git-clang-format cppcheck
+      - name: Checkout Hagane COBOL
+        uses: actions/checkout@v7
 
-      - name: Install Hagane COBOL
-        run: |
-          ./configure --prefix=/usr/
-          make
-          make install
+      - name: Install static analysis tools (no CI image)
+        id: tools
+        background: true
+        if: inputs.image == ''
+        run: bash ci/images/static-analysis/install-deps.sh
 
-      - name: Check format with google-java-format and clang-format
-        run: |
-          ./check-format
+      # setup-gradle runs java: the image has none but the one of setup-java
+      - wait: java
 
-      - name: Run SpotBugs
-        working-directory: libcobj
-        run: |
-          ./gradlew spotbugsMain
+      # Caches the dependencies that Gradle downloads (the runs of the default
+      # branch write the cache, the others read it), so that the jobs do not
+      # all download them from Maven Central, which answers 429 then
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: wrapper
 
-      - name: Run PMD
-        working-directory: libcobj
-        run: |
-          ./gradlew pmdMain
+      - wait: tools
 
-      - name: Run cppcheck
-        working-directory: cobj
-        run: |
-          ./cpp-check
+      # The checks read only the sources, so nothing is built first, and they
+      # are independent of each other. The Java ones are a single
+      # Gradle build: two builds in libcobj at the same time wait for each
+      # other's locks. The first two steps are what ./check-format runs.
+      - parallel:
+          - name: Check the Java format, SpotBugs and PMD
+            working-directory: libcobj
+            run: ./gradlew --continue spotlessCheck spotbugsMain spotbugsJavadocI18n pmdMain pmdJavadocI18n
+
+          - name: Check the C format and the diagnostic table
+            working-directory: cobj
+            run: |
+              ./check-format
+              ./check-diagnostics
+
+          - name: Run cppcheck
+            working-directory: cobj
+            run: ./cpp-check

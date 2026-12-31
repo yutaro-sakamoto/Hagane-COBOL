@@ -6,6 +6,10 @@
 #ifndef ESQL_COMMON_H
 #define ESQL_COMMON_H
 
+/* enum cb_diag_id and the diagnostic functions (cobj.h does not include
+   tree.h) */
+#include "cobj.h"
+
 /* Forward-declare tree types */
 struct cb_tree_common;
 typedef struct cb_tree_common *cb_tree;

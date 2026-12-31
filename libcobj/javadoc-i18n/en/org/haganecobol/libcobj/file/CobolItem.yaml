@@ -1,0 +1,89 @@
+# Translations of the Javadoc comments. Generated and updated by
+# `./gradlew syncJavadocTranslations` in libcobj/.
+# Fill in `en` for each `ja`. Do not edit `ja` by hand:
+# it must match the Japanese text in the source file.
+- ja: |-
+    {@code SORT}文の整列処理で、メモリ上の待ち行列や一時ファイルとの間でやり取りするレコード1件。libcobの{@code struct cobitem}に相当する。<br>
+    現在は{@link CobolFileSort}がJavaの標準ライブラリで整列するため使用していない。
+  en: |-
+    A record exchanged between the in-memory queues and the temporary files in the sort of the
+    {@code SORT} statement. Equivalent to {@code struct cobitem} of libcob.<br>
+    Not used currently, because {@link CobolFileSort} sorts with the Java standard library.
+- ja: |-
+    後続の要素が無く、ブロックの最後の要素でもない状態で構築する。
+  en: |-
+    Constructs an item that has no following item and is not the last item of a block.
+- ja: |-
+    待ち行列（または再利用を待つ空きリスト）で次に続く要素を取得する。
+  en: |-
+    Returns the next item in the queue (or in the free list of items waiting to be reused).
+- ja: |-
+    次の要素。無い場合はnull
+  en: |-
+    the next item, or null if there is none
+- ja: |-
+    待ち行列（または再利用を待つ空きリスト）で次に続く要素を設定する。
+  en: |-
+    Sets the next item in the queue (or in the free list of items waiting to be reused).
+- ja: |-
+    整列済みのブロックの最後の要素であるかを表すフラグを取得する。
+  en: |-
+    Returns the flag indicating whether this is the last item of a sorted block.
+- ja: |-
+    ブロックの最後の要素であれば0以外
+  en: |-
+    nonzero if this is the last item of the block
+- ja: |-
+    整列済みのブロックの最後の要素であるかを表すフラグを設定する。
+  en: |-
+    Sets the flag indicating whether this is the last item of a sorted block.
+- ja: |-
+    このレコードの長さを取得する。
+  en: |-
+    Returns the length of this record.
+- ja: |-
+    レコード長
+  en: |-
+    the record length
+- ja: |-
+    このレコードの長さを設定する。
+  en: |-
+    Sets the length of this record.
+- ja: |-
+    一時ファイルに書き出すときに各レコードの前に置く1バイトの値を取得する。読み込み時にこの値が{@code 0}以外であれば、ブロックの終端とみなす。
+  en: |-
+    Returns the 1-byte value placed before each record when it is written to a temporary file. When
+    reading, a value other than {@code 0} is treated as the end of a block.
+- ja: |-
+    各レコードの前に置く1バイトの値
+  en: |-
+    the 1-byte value placed before each record
+- ja: |-
+    一時ファイルに書き出すときに各レコードの前に置く1バイトの値を設定する。
+  en: |-
+    Sets the 1-byte value placed before each record when it is written to a temporary file.
+- ja: |-
+    整列対象に加えた順にレコードへ振る通し番号を取得する。整列キーが等しいレコードの順序を保つために使う。
+  en: |-
+    Returns the sequence number assigned to records in the order they were added for sorting. It is
+    used to preserve the order of records whose sort keys are equal.
+- ja: |-
+    通し番号を格納する8バイトの領域
+  en: |-
+    the 8-byte area holding the sequence number
+- ja: |-
+    整列対象に加えた順にレコードへ振る通し番号を設定する。
+  en: |-
+    Sets the sequence number assigned to records in the order they were added for sorting.
+- ja: |-
+    レコードのデータを取得する。
+  en: |-
+    Returns the data of the record.
+- ja: |-
+    レコードのデータ
+  en: |-
+    the data of the record
+- ja: |-
+    レコードのデータを設定する。
+  en: |-
+    Sets the data of the record.
