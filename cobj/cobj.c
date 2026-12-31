@@ -2675,8 +2675,13 @@ int main(int argc, char *argv[]) {
     }
   }
 
-  if (cb_single_jar_name) {
-    process_build_single_jar();
+  /* -E and -fsyntax-only do not generate the Java files to compile */
+  if (cb_single_jar_name && !cb_flag_syntax_only &&
+      cb_compile_level >= CB_LEVEL_TRANSLATE) {
+    if (process_build_single_jar() != 0) {
+      cobc_clean_up(status);
+      return status;
+    }
   }
 
   if (!cb_flag_syntax_only) {

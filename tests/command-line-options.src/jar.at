@@ -129,3 +129,63 @@ AT_CHECK([java -cp "$CLASSPATH${PATHSEP}./*" prog2], [0],
 ])
 
 AT_CLEANUP
+
+AT_SETUP([-single-jar when javac or jar fails])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       PROCEDURE        DIVISION.
+           GOBACK.
+])
+
+# jar cannot write below a regular file (recent versions create a missing
+# directory)
+AT_CHECK([${COBJ} -single-jar=prog.cbl/x.jar prog.cbl], [1], [ignore], [ignore])
+
+# the fake commands are shell scripts, which system () cannot run on Windows
+AT_SKIP_IF([test -n "$IS_WINDOWS"])
+
+AT_CHECK([mkdir javac-bin jar-bin], [0])
+AT_DATA([javac-bin/javac], [#!/bin/sh
+echo "fake javac error" >&2
+exit 1
+])
+AT_DATA([jar-bin/jar], [#!/bin/sh
+echo "fake jar error" >&2
+exit 1
+])
+AT_CHECK([chmod +x javac-bin/javac jar-bin/jar], [0])
+
+AT_CHECK([PATH="`pwd`/javac-bin:$PATH" ${COBJ} -single-jar=x.jar prog.cbl], [1], [],
+[fake javac error
+])
+AT_CHECK([test ! -f x.jar], [0])
+AT_CHECK([PATH="`pwd`/jar-bin:$PATH" ${COBJ} -single-jar=x.jar prog.cbl], [1], [],
+[fake jar error
+])
+AT_CHECK([test ! -f x.jar], [0])
+
+AT_CHECK([PATH="`pwd`/javac-bin:$PATH" ${COBJ} -fdiagnostics-format=sarif -single-jar=x.jar prog.cbl 2> out.sarif], [1])
+AT_CHECK([tr -d '\r' < out.sarif | grep -e '"executionSuccessful"' -e '"exitCode"'], [0],
+[          "executionSuccessful": false,
+          "exitCode": 1,
+])
+
+AT_CLEANUP
+
+AT_SETUP([-single-jar with -fsyntax-only and -E])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       PROCEDURE        DIVISION.
+           GOBACK.
+])
+
+# No Java file is generated, so neither javac nor jar runs
+AT_CHECK([${COBJ} -fsyntax-only -single-jar=x.jar prog.cbl], [0])
+AT_CHECK([${COBJ} -E -single-jar=x.jar prog.cbl], [0], [ignore])
+AT_CHECK([test ! -f x.jar], [0])
+
+AT_CLEANUP
