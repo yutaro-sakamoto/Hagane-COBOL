@@ -13,6 +13,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Bug Fixes
 
 - In the SARIF output of `cobj`, `executionSuccessful` is now `false` whenever `toolExecutionNotifications` has an `error`-level notification, for example when an input file does not exist. It was `true` for some of these errors. Compilation errors still leave it `true`.
+- `cobj --single-jar` now exits with status `1` when `javac` or `jar` fails. It exited with status `0` although no jar file was created. (#272)
+- `cobj --single-jar` no longer runs `javac` and `jar` together with `-fsyntax-only` or `-E`, which do not generate Java files. (#272)
 
 ## [3.1.0] - 2026-12-29
 
