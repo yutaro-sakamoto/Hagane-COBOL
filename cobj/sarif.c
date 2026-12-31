@@ -1018,9 +1018,10 @@ static void write_document(FILE *out, int status, int status_known) {
   const struct sarif_related *rel;
   int nrules, nnotifs, n, successful = !sarif_lost && !unexpected_exit;
 
+  /* An error-level notification means that the run failed (SARIF 2.1.0,
+     3.20.21).  Compilation errors are results and do not count. */
   for (item = notifications; item; item = item->next) {
-    if (item->is_error && !item->is_note &&
-        cb_diag_table[item->id].code >= 9000) {
+    if (item->is_error && !item->is_note) {
       successful = 0;
     }
   }

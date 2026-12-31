@@ -211,6 +211,57 @@ AT_CHECK([${COBJ} -fdiagnostics-sarif-file= prog.cbl], [1], [],
 
 AT_CLEANUP
 
+AT_SETUP([-fdiagnostics-format=sarif with an invalid input file])
+
+AT_DATA([default.cbl], [
+       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       PROCEDURE                   DIVISION.
+           GOBACK.
+])
+
+# An error-level notification means that the run failed
+AT_CHECK([${COBJ} -fsyntax-only -fdiagnostics-format=sarif missing.cbl 2> missing.sarif], [1])
+AT_CHECK([tr -d '\r' < missing.sarif | grep -e '"executionSuccessful"' -e '"exitCode"' -e '"results"'], [0],
+[          "executionSuccessful": false,
+          "exitCode": 1,
+      "results": @<:@@:>@
+])
+AT_CHECK([grep -c '"HGC1013"' missing.sarif], [0], [2
+])
+
+AT_CHECK([${COBJ} -fsyntax-only -fdiagnostics-format=sarif default.cbl 2> name.sarif], [1])
+AT_CHECK([grep -c '"HGC1014"' name.sarif], [0], [2
+])
+AT_CHECK([grep '"executionSuccessful": false' name.sarif > /dev/null], [0])
+
+# -MF without -MT
+AT_CHECK([cp default.cbl prog.cbl], [0])
+AT_CHECK([${COBJ} -MF d.dep -fsyntax-only -fdiagnostics-format=sarif prog.cbl 2> dep.sarif], [1])
+AT_CHECK([grep -c '"HGC1015"' dep.sarif], [0], [2
+])
+AT_CHECK([grep '"executionSuccessful": false' dep.sarif > /dev/null], [0])
+
+AT_CLEANUP
+
+AT_SETUP([SARIF options when the configuration cannot be loaded])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       PROCEDURE                   DIVISION.
+           GOBACK.
+])
+
+# The configuration is loaded while the command line is being processed:
+# the error is reported as text, and no document is written
+AT_CHECK([COB_CONFIG_DIR=nodir ${COBJ} -fsyntax-only -fdiagnostics-format=sarif -fdiagnostics-sarif-file=out.sarif prog.cbl 2> err.txt], [1])
+AT_CHECK([grep 'Error: failed to load the initial config file' err.txt > /dev/null], [0])
+AT_CHECK([grep '"version"' err.txt], [1])
+AT_CHECK([test ! -f out.sarif], [0])
+
+AT_CLEANUP
+
 AT_SETUP([-fdiagnostics-format=sarif keeps stderr to the document])
 
 AT_DATA([prog.cbl], [
