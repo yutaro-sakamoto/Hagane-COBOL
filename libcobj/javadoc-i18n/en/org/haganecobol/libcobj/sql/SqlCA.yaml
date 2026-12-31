@@ -19,10 +19,6 @@
   en: |-
     Private constructor to prevent instantiation of this utility class.
 - ja: |-
-    COBOL フィールド (SQLSTATE/SQLERRMC) のバイト表現に用いる文字コード。
-  en: |-
-    Character encoding used for the byte representation of COBOL fields (SQLSTATE/SQLERRMC).
-- ja: |-
     SQLERRMC エラーメッセージフィールドの最大長。
   en: |-
     Maximum length of the SQLERRMC error message field.
@@ -191,11 +187,12 @@
   en: |-
     the error message (truncated to {@link #SQLERRMC_LEN} bytes)
 - ja: |-
-    文字列を SHIFT-JIS でエンコードし、maxBytes バイト以内に収める。上限を超える場合は
+    文字列をランタイムの文字セット ({@link CobolCharset#CHARSET}) でエンコードし、maxBytes バイト以内に収める。上限を超える場合は
     多バイト文字を途中で分割しないよう、文字境界で切り詰める。
   en: |-
-    Encodes a string in SHIFT-JIS and fits it within maxBytes bytes. If it exceeds the limit, it is
-    truncated at a character boundary so that a multibyte character is not split in the middle.
+    Encodes a string in the runtime character set ({@link CobolCharset#CHARSET}) and fits it within maxBytes bytes.
+    If it exceeds the limit, it is truncated at a character boundary so that a multibyte character is
+    not split in the middle.
 - ja: |-
     エンコードする文字列
   en: |-
@@ -205,9 +202,9 @@
   en: |-
     the maximum number of bytes allowed
 - ja: |-
-    SHIFT-JIS バイト列 (maxBytes 以下、末尾の不完全な多バイト文字なし)
+    エンコード後のバイト列 (maxBytes 以下、末尾の不完全な多バイト文字なし)
   en: |-
-    the SHIFT-JIS byte array (at most maxBytes, with no incomplete multibyte character at the end)
+    the encoded byte array (at most maxBytes, with no incomplete multibyte character at the end)
 - ja: |-
     処理行数を保持する SQLERRD の 0 始まりインデックス。COBOL では {@code SQLERRD(3)} に対応し、
     直前の SQL 文が処理した行数 (INSERT/UPDATE/DELETE の影響行数、FETCH した行数など) が入る。

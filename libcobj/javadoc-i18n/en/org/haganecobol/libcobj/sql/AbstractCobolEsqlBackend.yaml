@@ -53,10 +53,6 @@
     operators enable). It is {@code protected} so that the {@code protected} hook implementations of
     subclasses (such as {@link CobolEsqlBackendPostgresql}) can also emit DB-specific logs.
 - ja: |-
-    COBOL 固定長フィールドのバイト表現に用いる文字コード（接続パラメータの取り出し用）。
-  en: |-
-    Character encoding used for the byte representation of COBOL fixed-length fields (for extracting connection parameters).
-- ja: |-
     デフォルト接続に付ける識別子。CONNECT では接続 ID を指定しないため、固定名を用いる。
   en: |-
     Identifier given to the default connection. Since CONNECT does not specify a connection ID, a fixed name is used.

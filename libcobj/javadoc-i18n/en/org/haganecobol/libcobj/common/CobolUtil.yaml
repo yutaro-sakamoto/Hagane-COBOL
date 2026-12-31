@@ -261,10 +261,10 @@
   en: |-
     the length of the name of the target item (in bytes)
 - ja: |-
-    参照修飾の境界チェックを行う。バイト配列の名前をSHIFT_JISの文字列に変換して処理する。
+    参照修飾の境界チェックを行う。バイト配列の名前をランタイムの文字セット({@link CobolCharset#CHARSET})で文字列に変換して処理する。
   en: |-
-    Performs a bound check of reference modification. Converts
-    the byte-array name to a SHIFT_JIS string before processing.
+    Performs a bound check of reference modification. Converts the byte-array name to a string
+    in the runtime character set ({@link CobolCharset#CHARSET}) before processing.
 - ja: |-
     参照修飾(reference modification)の開始位置と長さが項目の境界内に収まっているかをチェックする。<br>
     境界外の場合はCOB_EC_BOUND_REF_MOD例外を設定し、ランタイムエラーを出力して実行を停止する。
@@ -453,12 +453,12 @@
 - ja: |-
     ランタイムエラーメッセージを出力する。<br>
     ソースファイル名と行番号(判明している場合)を前置して、先頭に"libcobj: "を付けたメッセージを<br>
-    SHIFT_JISエンコードで標準エラー出力へ書き込む。
+    ランタイムの文字セット({@link CobolCharset#CHARSET})で標準エラー出力へ書き込む。
   en: |-
     Prints a runtime error message.<br>
     Writes the message, prefixed with the source file name and
     line number (if known) and starting with "libcobj: ",<br>
-    to standard error in SHIFT_JIS encoding.
+    to standard error in the runtime character set ({@link CobolCharset#CHARSET}).
 - ja: |-
     出力するエラーメッセージ
   en: |-
@@ -620,17 +620,17 @@
   en: |-
     the value of the environment variable, or null if it does not exist
 - ja: |-
-    文字列をSHIFT_JISエンコードのバイト配列に変換する。
+    文字列をランタイムの文字セット({@link CobolCharset#CHARSET})のバイト配列に変換する。
   en: |-
-    Converts a string to a SHIFT_JIS-encoded byte array.
+    Converts a string to a byte array in the runtime character set ({@link CobolCharset#CHARSET}).
 - ja: |-
     変換する文字列
   en: |-
     the string to convert
 - ja: |-
-    SHIFT_JISでエンコードしたバイト配列
+    ランタイムの文字セットでエンコードしたバイト配列
   en: |-
-    the byte array encoded in SHIFT_JIS
+    the byte array encoded in the runtime character set
 - ja: |-
     可変長引数で渡されたバイト列をバイト配列として返す。
   en: |-

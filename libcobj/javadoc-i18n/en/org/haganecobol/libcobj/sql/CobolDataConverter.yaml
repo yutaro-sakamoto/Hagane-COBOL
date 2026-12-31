@@ -186,10 +186,10 @@
     positioned at the range of {@code length} bytes starting at {@code index}.
 - ja: |-
     ストレージの内部配列の {@code index} から始まる {@code length} バイトを、スライスをコピーせずに
-    Shift-JIS としてデコードする。
+    ランタイムの文字セット ({@link CobolCharset#CHARSET}) でデコードする。
   en: |-
-    Decodes the {@code length} bytes starting at {@code index} in the internal array of the storage as
-    Shift-JIS, without copying the slice.
+    Decodes the {@code length} bytes starting at {@code index} in the internal array of the storage in
+    the runtime character set ({@link CobolCharset#CHARSET}), without copying the slice.
 - ja: |-
     VARYING ヘッダ (先頭 4 バイト) に格納されたビッグエンディアンの長さを読み取る。
   en: |-
@@ -306,9 +306,10 @@
   en: |-
     if a JDBC error occurs
 - ja: |-
-    ResultSet からカラムの値を SHIFT-JIS でエンコードしたバイト列として取り出す。
+    ResultSet からカラムの値をランタイムの文字セット ({@link CobolCharset#CHARSET}) でエンコードしたバイト列として取り出す。
   en: |-
-    Extracts a column value from a ResultSet as a byte array encoded in SHIFT-JIS.
+    Extracts a column value from a ResultSet as a byte array encoded in the runtime character set
+    ({@link CobolCharset#CHARSET}).
 - ja: |-
     現在の行に位置付けられた JDBC result set
   en: |-

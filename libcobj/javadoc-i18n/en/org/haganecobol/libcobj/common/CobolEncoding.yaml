@@ -11,6 +11,9 @@
   en: |-
     Represents UTF-8.
 - ja: |-
-    Shift_JISを表す
+    変換を行わず、ランタイムの文字セット({@link CobolCharset#CHARSET})のまま入出力することを表す。<br>
+    名前は環境変数COB_CHARSETの導入前(文字セットがShift_JIS固定だった頃)の後方互換のために残している。
   en: |-
-    Represents Shift_JIS.
+    Represents input and output in the runtime character set ({@link CobolCharset#CHARSET}) as is, without conversion.<br>
+    The name is kept for backward compatibility from before the environment variable COB_CHARSET
+    was introduced (when the character set was always Shift_JIS).

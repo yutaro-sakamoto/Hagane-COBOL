@@ -20,9 +20,12 @@
     The object holding various information about the variable
     (whether it is signed, whether COMP-3 is specified, etc.).
 - ja: |-
-    文字データの符号化に使用するShift_JIS文字セット
+    文字データの符号化に使用する文字セット。{@link CobolCharset#CHARSET}と同じで、環境変数COB_CHARSETで変更できる。
+    未設定の場合は後方互換のためShift_JISを使用する。
   en: |-
-    The Shift_JIS character set used to encode character data.
+    The character set used to encode character data. It is the same as {@link CobolCharset#CHARSET}
+    and can be changed with the environment variable COB_CHARSET.
+    If the variable is not set, Shift_JIS is used for backward compatibility.
 - ja: |-
     コンストラクタ
   en: |-
