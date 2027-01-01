@@ -133,7 +133,8 @@ cobj -fdiagnostics-sarif-file=PAYROLL.sarif PAYROLL.cbl
 
 - `ruleId`は、バージョンが変わっても変わらない固定のIDです。一覧は[cobj/diagnostic.def](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/cobj/diagnostic.def)にあります。
 - COBOLソースがShift_JISの場合も、出力は常にUTF-8です。
-- 不明なオプションなど、コマンドラインの処理中に見つかった誤りはテキストで報告します。
+- `executionSuccessful`は、`cobj`自体が正常に動作したかどうかを表します。コンパイルエラーがあっても`true`で、入力ファイルが存在しない場合や`javac`が失敗した場合などに`false`になります。`exitCode`が`0`であれば、コンパイルは成功しています。
+- 不明なオプションや、読み込めない設定ファイルなど、コマンドラインの処理中に見つかった誤りは、`-fdiagnostics-format=sarif`を指定していても標準エラー出力にテキストで報告します。その誤りで`cobj`が終了した場合は、`-fdiagnostics-sarif-file`のファイルも作成しません。
 
 ## MavenやGradleからlibcobjを使う
 

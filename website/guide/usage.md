@@ -134,7 +134,8 @@ For example, the following `PAYROLL.cbl` refers to `WS-GROS`, which is not defin
 
 - `ruleId` is a stable ID that does not change between versions. [cobj/diagnostic.def](https://github.com/yutaro-sakamoto/Hagane-COBOL/blob/main/cobj/diagnostic.def) lists all of them.
 - The document is always in UTF-8, also when the COBOL source is in Shift_JIS.
-- Errors found while the command line is being processed, such as an unknown option, are reported as text.
+- `executionSuccessful` tells whether `cobj` itself ran normally. It is `true` even if there are compilation errors, and `false` if, for example, an input file does not exist or `javac` fails. The compilation succeeded if `exitCode` is `0`.
+- Errors found while the command line is being processed, such as an unknown option or a configuration file that cannot be loaded, are reported as text on the standard error, even with `-fdiagnostics-format=sarif`. If `cobj` stops because of such an error, the file of `-fdiagnostics-sarif-file` is not written either.
 
 ## Use libcobj from Maven or Gradle
 
