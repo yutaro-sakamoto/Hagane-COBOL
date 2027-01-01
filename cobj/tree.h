@@ -37,6 +37,7 @@
 #define CB_PREFIX_FILE "h_"             /* file (cob_file) */
 #define CB_PREFIX_KEYS "k_"             /* file keys (struct cob_file_key []) */
 #define CB_PREFIX_LABEL "l_"            /* label */
+#define CB_PREFIX_GOTO "goto_"          /* target of an altered GO TO */
 #define CB_PREFIX_SEQUENCE "s_"         /* collating sequence */
 #define CB_PREFIX_STRING_LITERAL "str_" /* string literal */
 
@@ -89,6 +90,9 @@ enum cb_tag {
   CB_TAG_SWITCH,
 
   CB_TAG_EXEC_SQL, /* EXEC SQL statement */
+
+  CB_TAG_ALTER,         /* ALTER statement */
+  CB_TAG_SEGMENT_ENTRY, /* entry to an independent segment */
 };
 
 enum cb_alphabet_name_type {
@@ -686,11 +690,17 @@ struct cb_label {
   int id;
   int is_section;
   int is_entry;
+  int segment;          /* segment-number of a section */
+  cb_tree altered_goto; /* the GO TO statement changed by ALTER statements */
   unsigned char need_begin;
   unsigned char need_return;
   unsigned char is_global;
-  unsigned char spare;
+  unsigned char is_segment_entry; /* inserted by the compiler */
 };
+
+/* The sections whose segment-number is 50 or more are independent segments */
+#define CB_FIRST_INDEPENDENT_SEGMENT 50
+#define CB_LAST_INDEPENDENT_SEGMENT 99
 
 #define CB_LABEL(x) (CB_TREE_CAST(CB_TAG_LABEL, struct cb_label, x))
 #define CB_LABEL_P(x) (CB_TREE_TAG(x) == CB_TAG_LABEL)
@@ -1145,6 +1155,15 @@ struct cb_goto {
   struct cb_tree_common common;
   cb_tree target;
   cb_tree depending;
+  /* Whether this is a GO TO statement of the source, not a jump of another
+     statement such as EXIT.  Only GO TO statements can be altered, and target
+     is NULL for GO TO without procedure-name. */
+  int is_goto_statement;
+  /* The paragraph whose GO TO is changed by ALTER statements, or NULL.
+     If it is set, target is the initial target. */
+  struct cb_label *altered_paragraph;
+  /* References to the procedures that ALTER statements set as the target */
+  cb_tree altered_targets;
 };
 
 #define CB_GOTO(x) (CB_TREE_CAST(CB_TAG_GOTO, struct cb_goto, x))
@@ -1153,6 +1172,34 @@ struct cb_goto {
 extern cb_tree cb_build_goto(cb_tree target, cb_tree depending);
 extern cb_tree cb_build_java_continue(cb_tree target, cb_tree depending);
 extern cb_tree cb_build_java_break(cb_tree target, cb_tree depending);
+
+/*
+ * ALTER statement
+ */
+
+struct cb_alter {
+  struct cb_tree_common common;
+  cb_tree paragraph; /* reference to the paragraph that has the GO TO */
+  cb_tree target;    /* reference to the new target of the GO TO */
+};
+
+#define CB_ALTER(x) (CB_TREE_CAST(CB_TAG_ALTER, struct cb_alter, x))
+
+extern cb_tree cb_build_alter(cb_tree paragraph, cb_tree target);
+
+/*
+ * Entry to an independent segment by falling through from another segment
+ */
+
+struct cb_segment_entry {
+  struct cb_tree_common common;
+  int segment;
+};
+
+#define CB_SEGMENT_ENTRY(x)                                                    \
+  (CB_TREE_CAST(CB_TAG_SEGMENT_ENTRY, struct cb_segment_entry, x))
+
+extern cb_tree cb_build_segment_entry(int segment);
 
 /*
  * IF
@@ -1488,6 +1535,7 @@ struct cb_program {
   cb_tree file_list;
   cb_tree exec_list;
   cb_tree label_list;
+  cb_tree alter_list; /* ALTER statements */
   cb_tree reference_list;
   cb_tree alphabet_name_list;
   cb_tree class_name_list;
@@ -1698,6 +1746,11 @@ extern void cb_emit_divide(cb_tree dividend, cb_tree divisor, cb_tree quotient,
 extern void cb_emit_evaluate(cb_tree subject_list, cb_tree case_list);
 
 extern void cb_emit_goto(cb_tree target, cb_tree depending);
+extern void cb_emit_exit_goto(cb_tree exit_label);
+extern void cb_emit_alter(cb_tree paragraph, cb_tree target);
+extern int cb_get_segment_number(cb_tree x);
+extern int cb_label_segment(const struct cb_label *label);
+extern int cb_segment_has_altered_goto(struct cb_program *prog, int segment);
 extern void cb_emit_java_continue(void);
 extern void cb_emit_java_break(void);
 extern void cb_emit_exit(size_t goback);

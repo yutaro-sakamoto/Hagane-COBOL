@@ -3809,6 +3809,7 @@ section_header:
 	/* Begin a new section */
 	current_section = CB_LABEL (cb_build_label ($1, NULL));
 	current_section->is_section = 1;
+	current_section->segment = $3 ? cb_get_segment_number ($3) : 0;
 	current_paragraph = NULL;
 	emit_statement (CB_TREE (current_section));
   }
@@ -3868,7 +3869,8 @@ section_name:
 ;
 
 opt_segment:
-| LITERAL			{ /* ignore */ }
+  /* empty */			{ $$ = NULL; }
+| LITERAL			{ $$ = $1; }
 ;
 
 
@@ -4206,15 +4208,20 @@ allocate_returning:
  */
 
 alter_statement:
-  ALTER alter_options
-  {
-	cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("ALTER statement is obsolete and unsupported"));
-  }
+  ALTER				{ BEGIN_STATEMENT ("ALTER", 0); }
+  alter_options
 ;
 
 alter_options:
-| alter_options
+  alter_option
+| alter_options alter_option
+;
+
+alter_option:
   procedure_name TO _proceed_to procedure_name
+  {
+	cb_emit_alter ($1, $4);
+  }
 ;
 
 _proceed_to:	| PROCEED TO ;
@@ -4878,7 +4885,7 @@ exit_body:
 			current_section->exit_label_ref = plabel;
 			CB_LABEL (current_section->exit_label)->need_begin = 1;
 		}
-		cb_emit_goto (cb_list_init (current_section->exit_label_ref), NULL);
+		cb_emit_exit_goto (current_section->exit_label_ref);
 	}
   }
 | PARAGRAPH
@@ -4896,7 +4903,7 @@ exit_body:
 			current_paragraph->exit_label_ref = plabel;
 			CB_LABEL (current_paragraph->exit_label)->need_begin = 1;
 		}
-		cb_emit_goto (cb_list_init (current_paragraph->exit_label_ref), NULL);
+		cb_emit_exit_goto (current_paragraph->exit_label_ref);
 	}
   }
 ;

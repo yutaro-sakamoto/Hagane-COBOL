@@ -906,3 +906,41 @@ AT_CLEANUP
 ###
 ### Special name
 ###
+
+AT_SETUP([ALTER of an invalid procedure])
+
+AT_DATA([prog.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 N             PIC 9 VALUE 1.
+       PROCEDURE        DIVISION.
+       S1 SECTION.
+       P1.
+           ALTER P2 TO PROCEED TO P5.
+           ALTER P3 TO PROCEED TO P5.
+           ALTER P4 TO PROCEED TO P5.
+           ALTER S1 TO PROCEED TO P5.
+           ALTER P5 TO PROCEED TO P9.
+       P2.
+           DISPLAY "P2".
+       P3.
+           GO TO P1 P2 DEPENDING ON N.
+       P4.
+           GO TO P1.
+           DISPLAY "P4".
+       P5.
+           GO TO P1.
+])
+
+# The order of the messages does not matter
+AT_CHECK([${COMPILE} prog.cob 2>&1 | grep Error | LC_ALL=C sort], [0],
+[prog.cob:10: Error: 'P2' is not a paragraph with only a GO TO statement without DEPENDING ON
+prog.cob:11: Error: 'P3' is not a paragraph with only a GO TO statement without DEPENDING ON
+prog.cob:12: Error: 'P4' is not a paragraph with only a GO TO statement without DEPENDING ON
+prog.cob:13: Error: 'S1' is not a paragraph with only a GO TO statement without DEPENDING ON
+prog.cob:14: Error: 'P9' undefined
+])
+
+AT_CLEANUP

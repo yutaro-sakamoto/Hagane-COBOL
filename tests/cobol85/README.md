@@ -75,17 +75,11 @@ Extra tests:
 They are reported as `----- test skipped -----` in `report.txt` and are not counted in the summary.
 The programs and the reasons are as follows.
 
-## Programs that use the ALTER statement
+## Programs that use unsupported forms of the STOP statement
 
-Hagane COBOL does not support the ALTER statement, which is an obsolete element of COBOL 85.
-`cobj` rejects it with `ALTER statement is obsolete and unsupported`, so these programs cannot be compiled.
-
-| Program | What it tests |
+| Program | Problem |
 |---|---|
-| `SG102A`, `SG103A` | Segmentation (fixed and independent segments), using ALTER on paragraphs in segments |
-| `SG201A`, `SG202A`, `SG203A` | Level 2 segmentation, using ALTER on paragraphs in segments |
-| `OBNC2M` | Obsolete nucleus elements of COBOL 85, including ALTER |
-| `OBNC1M` | Obsolete nucleus elements of COBOL 85, including ALTER. It also uses `STOP` with a figurative constant (`STOP QUOTE`, `STOP ZERO`), which `cobj` does not accept, and `STOP literal`, which waits for a response from the operator |
+| `OBNC1M` | It uses `STOP` with a figurative constant (`STOP QUOTE`, `STOP ZERO`), which `cobj` does not accept, and `STOP literal`, which waits for a response from the operator |
 
 ## Programs that use GLOBAL with contained programs
 
@@ -119,3 +113,4 @@ The following programs were skipped in the past (in the `report.pl` inherited fr
 | `SQ207M` | Tests the vertical positioning of printer output. The 8 tests must be checked by inspecting the output, so they are counted as Inspect |
 | `IC222A` | `CALL ... ON EXCEPTION` / `ON OVERFLOW` was ignored and the program stopped when the called program did not exist (fixed in `cobj`) |
 | `IC223A`-`IC227A`, `IC235A`, `IC237A` | When a source file contained several programs, the Java class of a program also declared the data items of the other programs, and the generated code could not be compiled. In addition, when such source files were compiled together with `-jar`, some of the jar files were not created (both fixed in `cobj`) |
+| `SG102A`, `SG103A`, `SG201A`, `SG202A`, `SG203A`, `OBNC2M` | They use the ALTER statement, which `cobj` rejected (now supported, including the initial state of independent segments). `SG203A` also needed a fix of `PERFORM ... THRU` a section that is entered by `GO TO` one of its paragraphs |

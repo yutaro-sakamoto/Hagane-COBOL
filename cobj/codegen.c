@@ -77,6 +77,8 @@ static const char *excp_current_program_id = NULL;
 static const char *excp_current_section = NULL;
 static const char *excp_current_paragraph = NULL;
 static struct cb_program *current_prog;
+/* Segment-number of the section being output */
+static int current_segment = 0;
 
 extern int cb_default_byte_specified;
 extern unsigned char cb_default_byte;
@@ -192,9 +194,10 @@ static void create_label_id_map(struct cb_program *prog);
 static void destroy_label_id_map(void);
 
 static void joutput_label_variable(struct cb_label *label);
-static void joutput_label_variable_name(char *s, int key,
+static void joutput_label_variable_name(const char *prefix, char *s, int key,
                                         struct cb_label *section);
 static void joutput_label_variable_by_value(int value);
+static void joutput_goto_variable(struct cb_label *paragraph);
 
 static char *get_java_identifier_field(struct cb_field *f) {
   char *buf = malloc(COB_SMALL_BUFF);
@@ -3537,7 +3540,21 @@ static void joutput_call(struct cb_call *p) {
  * GO TO
  */
 
+/* Whether a transfer of control to the label has to put the segment of the
+   label in its initial state */
+static int enters_altered_segment(struct cb_label *label) {
+  return cb_label_segment(label) != current_segment &&
+         cb_segment_has_altered_goto(current_prog, cb_label_segment(label));
+}
+
+static void joutput_segment_init(struct cb_label *label) {
+  if (enters_altered_segment(label)) {
+    joutput_line("initSegment%d();", cb_label_segment(label));
+  }
+}
+
 static void joutput_goto_1(cb_tree x) {
+  joutput_segment_init(CB_LABEL(cb_ref(x)));
   joutput_prefix();
   joutput("if(true) return contList[");
   joutput_label_variable(CB_LABEL(cb_ref(x)));
@@ -3545,9 +3562,136 @@ static void joutput_goto_1(cb_tree x) {
   joutput_newline();
 }
 
+/* Set the GO TO statement changed by ALTER statements to its initial target */
+static void joutput_altered_goto_init(struct cb_goto *p) {
+  joutput_prefix();
+  joutput_goto_variable(p->altered_paragraph);
+  joutput(" = ");
+  if (p->target) {
+    joutput_label_variable(CB_LABEL(cb_ref(p->target)));
+    joutput(";\n");
+  } else {
+    joutput("-1; /* GO TO without procedure-name */\n");
+  }
+}
+
+/* Put all altered GO TO statements in their initial state */
+static void joutput_all_altered_gotos_init(struct cb_program *prog) {
+  cb_tree l;
+  int segment;
+
+  if (!prog->alter_list) {
+    return;
+  }
+  joutput_line("/* Initial targets of the altered GO TO statements */");
+  for (l = prog->exec_list; l; l = CB_CHAIN(l)) {
+    if (CB_LABEL_P(CB_VALUE(l)) && CB_LABEL(CB_VALUE(l))->altered_goto &&
+        cb_label_segment(CB_LABEL(CB_VALUE(l))) <
+            CB_FIRST_INDEPENDENT_SEGMENT) {
+      joutput_altered_goto_init(CB_GOTO(CB_LABEL(CB_VALUE(l))->altered_goto));
+    }
+  }
+  for (segment = CB_FIRST_INDEPENDENT_SEGMENT;
+       segment <= CB_LAST_INDEPENDENT_SEGMENT; segment++) {
+    if (cb_segment_has_altered_goto(prog, segment)) {
+      joutput_line("initSegment%d();", segment);
+    }
+  }
+  joutput_newline();
+}
+
+/* Declare the variables of the altered GO TO statements, and the methods that
+   put the independent segments in their initial state */
+static void joutput_altered_goto_members(struct cb_program *prog) {
+  cb_tree l;
+  int segment;
+
+  if (!prog->alter_list) {
+    return;
+  }
+  joutput_line("/* Current targets of the altered GO TO statements */");
+  for (l = prog->exec_list; l; l = CB_CHAIN(l)) {
+    if (CB_LABEL_P(CB_VALUE(l)) && CB_LABEL(CB_VALUE(l))->altered_goto) {
+      joutput_prefix();
+      joutput("private int ");
+      joutput_goto_variable(CB_LABEL(CB_VALUE(l)));
+      joutput(";\n");
+    }
+  }
+  joutput("\n");
+
+  for (segment = CB_FIRST_INDEPENDENT_SEGMENT;
+       segment <= CB_LAST_INDEPENDENT_SEGMENT; segment++) {
+    if (!cb_segment_has_altered_goto(prog, segment)) {
+      continue;
+    }
+    joutput_line("/* Initial state of the independent segment %d */", segment);
+    joutput_line("private void initSegment%d() {", segment);
+    joutput_indent_level += 2;
+    for (l = prog->exec_list; l; l = CB_CHAIN(l)) {
+      if (CB_LABEL_P(CB_VALUE(l)) && CB_LABEL(CB_VALUE(l))->altered_goto &&
+          cb_label_segment(CB_LABEL(CB_VALUE(l))) == segment) {
+        joutput_altered_goto_init(CB_GOTO(CB_LABEL(CB_VALUE(l))->altered_goto));
+      }
+    }
+    joutput_indent_level -= 2;
+    joutput_line("}");
+    joutput("\n");
+  }
+}
+
+/* GO TO statement that is changed by ALTER statements */
+static void joutput_altered_goto(struct cb_goto *p) {
+  cb_tree targets = p->altered_targets;
+  cb_tree l, l2;
+
+  if (p->target) {
+    targets = cb_cons(p->target, targets);
+  }
+  for (l = targets; l; l = CB_CHAIN(l)) {
+    struct cb_label *label = CB_LABEL(cb_ref(CB_VALUE(l)));
+    for (l2 = targets; l2 != l; l2 = CB_CHAIN(l2)) {
+      if (CB_LABEL(cb_ref(CB_VALUE(l2))) == label) {
+        break;
+      }
+    }
+    if (l2 == l && enters_altered_segment(label)) {
+      joutput_prefix();
+      joutput("if (");
+      joutput_goto_variable(p->altered_paragraph);
+      joutput(" == ");
+      joutput_label_variable(label);
+      joutput(") initSegment%d();\n", cb_label_segment(label));
+    }
+  }
+
+  joutput_prefix();
+  if (p->target) {
+    joutput("if(true)");
+  } else {
+    /* GO TO without procedure-name does nothing until it is altered */
+    joutput("if (");
+    joutput_goto_variable(p->altered_paragraph);
+    joutput(" >= 0)");
+  }
+  joutput(" return contList[");
+  joutput_goto_variable(p->altered_paragraph);
+  joutput("];\n");
+}
+
+static void joutput_alter(struct cb_alter *p) {
+  joutput_prefix();
+  joutput_goto_variable(CB_LABEL(cb_ref(p->paragraph)));
+  joutput(" = ");
+  joutput_label_variable(CB_LABEL(cb_ref(p->target)));
+  joutput(";\n");
+}
+
 static void joutput_goto(struct cb_goto *p) {
 
-  if (p->depending) {
+  if (p->altered_paragraph) {
+    joutput_altered_goto(p);
+  } else if (p->depending) {
     int i = 1;
     joutput_prefix();
     joutput("switch ((int)");
@@ -3562,6 +3706,8 @@ static void joutput_goto(struct cb_goto *p) {
       joutput_goto_1(CB_VALUE(l));
     }
     joutput_indent("}");
+  } else if (p->target == NULL && p->is_goto_statement) {
+    joutput_line("/* GO TO without procedure-name */");
   } else if (p->target == NULL) {
     needs_exit_prog = 1;
     if (cb_flag_implicit_init) {
@@ -3584,6 +3730,7 @@ static void joutput_goto(struct cb_goto *p) {
  */
 
 static void joutput_perform_call(struct cb_label *lb, struct cb_label *le) {
+  joutput_segment_init(lb);
   if (lb == le) {
     joutput_line("/* PERFORM %s */", lb->name);
     joutput_prefix();
@@ -3729,6 +3876,7 @@ static void joutput_sort_proc(struct cb_sort_proc *p) {
   struct cb_label *lb = CB_LABEL(cb_ref(CB_PAIR_X(p->body)));
   struct cb_label *le = CB_LABEL(cb_ref(CB_PAIR_Y(p->body)));
 
+  joutput_segment_init(lb);
   if (lb == le) {
     joutput_line("/* PERFORM %s */", lb->name);
     joutput_prefix();
@@ -4490,7 +4638,11 @@ static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
     joutput_line("},");
 
     // output comment
-    if (lp->is_section) {
+    if (lp->is_segment_entry) {
+      joutput_line("/* Fall through into the independent segment %d */",
+                   lp->segment);
+    } else if (lp->is_section) {
+      current_segment = lp->segment;
       if (strcmp((const char *)(lp->name), "MAIN SECTION")) {
         joutput_line("/* %s SECTION */", lp->name);
       } else {
@@ -4531,7 +4683,7 @@ static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
                  "CobolStopRunException {");
     joutput_indent_level += 2;
 
-    if (cb_flag_trace) {
+    if (cb_flag_trace && !lp->is_segment_entry) {
       if (lp->is_section) {
         if (strcmp((const char *)(lp->name), "MAIN SECTION")) {
           joutput_line("System.err.println(\"PROGRAM-ID: %s: %s SECTION\");",
@@ -4659,6 +4811,12 @@ static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
     break;
   case CB_TAG_GOTO:
     joutput_goto(CB_GOTO(x));
+    break;
+  case CB_TAG_ALTER:
+    joutput_alter(CB_ALTER(x));
+    break;
+  case CB_TAG_SEGMENT_ENTRY:
+    joutput_line("initSegment%d();", CB_SEGMENT_ENTRY(x)->segment);
     break;
   case CB_TAG_JAVA_CONTINUE:
     joutput_line("if(true) continue;");
@@ -5487,6 +5645,9 @@ static void joutput_internal_function(struct cb_program *prog,
     }
   }
 
+  if (!prog->flag_initial) {
+    joutput_all_altered_gotos_init(prog);
+  }
   joutput_line("this.initialized = true;");
   joutput_indent_level -= 2;
   joutput_line("}");
@@ -5574,6 +5735,7 @@ static void joutput_internal_function(struct cb_program *prog,
       joutput_file_initialization(CB_FILE(CB_VALUE(l)));
     }
     joutput_newline();
+    joutput_all_altered_gotos_init(prog);
   }
   // if (prog->local_storage) {
   //	if (local_cache) {
@@ -6804,9 +6966,9 @@ static void create_label_id_map(struct cb_program *prog) {
   append_label_id_map(CB_LABEL(cb_standard_error_handler));
 }
 
-static void joutput_label_variable_name(char *s, int key,
+static void joutput_label_variable_name(const char *prefix, char *s, int key,
                                         struct cb_label *section) {
-  joutput(CB_PREFIX_LABEL);
+  joutput("%s", prefix);
   if (s) {
     if (section && section->name) {
       const char *c;
@@ -6848,7 +7010,8 @@ static void joutput_label_variable_name(char *s, int key,
   }
 }
 
-static void joutput_label_variable(struct cb_label *label) {
+static void joutput_prefixed_label_variable(const char *prefix,
+                                            struct cb_label *label) {
   if (!label) {
     cb_diag_print(CB_DIAG_INTERNAL_COMPILER_ERROR,
                   "[internal error] label is null\n");
@@ -6858,7 +7021,7 @@ static void joutput_label_variable(struct cb_label *label) {
   struct cb_label_id_map *l;
   for (l = label_id_map_head; l; l = l->next) {
     if (l->key == id) {
-      joutput_label_variable_name(l->label_name, l->key, l->section);
+      joutput_label_variable_name(prefix, l->label_name, l->key, l->section);
       return;
     }
   }
@@ -6867,11 +7030,23 @@ static void joutput_label_variable(struct cb_label *label) {
                 CB_LABEL(label)->id, CB_LABEL(label)->name);
 }
 
+/* The constant that has the ID of the label */
+static void joutput_label_variable(struct cb_label *label) {
+  joutput_prefixed_label_variable(CB_PREFIX_LABEL, label);
+}
+
+/* The variable that has the current target of the altered GO TO statement of
+   the paragraph */
+static void joutput_goto_variable(struct cb_label *paragraph) {
+  joutput_prefixed_label_variable(CB_PREFIX_GOTO, paragraph);
+}
+
 static void joutput_label_variable_by_value(int value) {
   struct cb_label_id_map *l;
   for (l = label_id_map_head; l; l = l->next) {
     if (l->val == value) {
-      joutput_label_variable_name(l->label_name, l->key, l->section);
+      joutput_label_variable_name(CB_PREFIX_LABEL, l->label_name, l->key,
+                                  l->section);
       return;
     }
   }
@@ -6893,6 +7068,7 @@ static void destroy_label_id_map() {
 
 static void joutput_execution_list(struct cb_program *prog) {
   control_counter = 0;
+  current_segment = 0;
 
   joutput_line("public CobolControl[] contList = {");
   joutput_indent_level += 2;
@@ -7335,11 +7511,13 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
   for (label = label_id_map_head; label; label = label->next) {
     joutput_prefix();
     joutput("private final static int ");
-    joutput_label_variable_name(label->label_name, label->key, label->section);
+    joutput_label_variable_name(CB_PREFIX_LABEL, label->label_name, label->key,
+                                label->section);
     joutput(" = %d;\n", label->val);
   }
-  destroy_label_id_map();
   joutput("\n");
+  joutput_altered_goto_members(prog);
+  destroy_label_id_map();
 
   /* CALL cache */
   if (call_cache) {

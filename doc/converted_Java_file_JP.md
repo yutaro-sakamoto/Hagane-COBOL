@@ -355,6 +355,31 @@ CobolControl.perform(contList, l_SUB);
 
 ※ Javaコンパイラは明らかに到達不可能なコードをエラーとして扱う。上記のコードの`if(true)`はこのコンパイルエラーを回避するために生成されている。
 
+### ALTER文
+
+ALTER文は、GO TO文だけからなる段落について、そのGO TO文の行先を実行時に変更する。
+Hagane COBOLは、ALTER文の対象となる段落ごとに、現在の行先を保持する変数`goto_節__段落`を宣言する。
+例えば、S1 SECTIONの段落SW(`GO TO SW-A.`)を`ALTER SW TO PROCEED TO SW-B`で変更するプログラムは、以下のように変換される。
+
+```java
+// 変数の宣言
+private int goto_S1__SW;
+
+// 初期化処理(GO TO文に書かれた行先)
+goto_S1__SW = l_S1__SW_A;
+
+// ALTER SW TO PROCEED TO SW-B
+goto_S1__SW = l_S1__SW_B;
+
+// 段落SWのGO TO文
+if(true) return contList[goto_S1__SW];
+```
+
+ALTER文の対象とならないGO TO文の変換結果は変わらない。
+
+変更した行先はCALL文による呼び出しをまたいで保持されるが、CANCEL文の実行後や、INITIAL指定のプログラムの呼び出しごとに初期値へ戻る。
+また、節番号が50以上の節(独立セグメント)にある行先は、別のセグメントからそのセグメントへ制御が移るたびに、`initSegment50();`のようなメソッドの呼び出しで初期値へ戻る。
+
 ## 実行単位とスレッド
 
 変換後のJavaコードでは、`WORKING-STORAGE`等の変数は変換後のクラスのインスタンスが保持する。

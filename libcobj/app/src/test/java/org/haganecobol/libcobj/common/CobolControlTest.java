@@ -134,6 +134,86 @@ class CobolControlTest {
     }
 
     @Test
+    void performThroughStopsAtEndOfSectionEnteredWithoutItsHeader() throws Exception {
+        List<String> executed = new ArrayList<>();
+        Label[] contList =
+                contListOf(
+                        executed,
+                        LabelType.section, // L0: 範囲の開始
+                        LabelType.label, // L1: L0に属する段落
+                        LabelType.section, // L2: 範囲の終端となる節
+                        LabelType.label, // L3: L2に属する段落
+                        LabelType.label, // L4: L2に属する段落
+                        LabelType.section, // L5: 次の節(実行されない)
+                        LabelType.label);
+        // L1のGO TOで、節の見出しL2を経由せずにL4へ制御が移る状況を再現する
+        contList[1].next = contList[4];
+
+        CobolControl.performThrough(contList, 0, 2);
+
+        assertEquals(Arrays.asList("L0", "L1", "L4"), executed);
+    }
+
+    @Test
+    void performThroughContinuesWhenControlGoesBackFromTheEndSection() throws Exception {
+        List<String> executed = new ArrayList<>();
+        Label[] contList =
+                contListOf(
+                        executed,
+                        LabelType.section, // L0: 範囲の開始
+                        LabelType.label, // L1: L0に属する段落
+                        LabelType.section, // L2: 範囲の終端となる節
+                        LabelType.label, // L3: L2に属する段落
+                        LabelType.section); // L4: 次の節(実行されない)
+        // 1回目はL1からL3、L3からL1へGO TOで移り、2回目はどちらも次へ落ちる状況を再現する
+        contList[1] =
+                new Label(1, LabelType.label, "L1", executed) {
+                    @Override
+                    public CobolControl run() {
+                        super.run();
+                        return executed.contains("L3") ? contList[2] : contList[3];
+                    }
+                };
+        contList[3] =
+                new Label(3, LabelType.label, "L3", executed) {
+                    @Override
+                    public CobolControl run() {
+                        super.run();
+                        return executed.contains("L2") ? contList[4] : contList[1];
+                    }
+                };
+        contList[0].next = contList[1];
+        contList[2].next = contList[3];
+
+        CobolControl.performThrough(contList, 0, 2);
+
+        assertEquals(Arrays.asList("L0", "L1", "L3", "L1", "L2", "L3"), executed);
+    }
+
+    @Test
+    void performOnSectionFollowsGoToOutOfTheSection() throws Exception {
+        List<String> executed = new ArrayList<>();
+        Label[] contList =
+                contListOf(
+                        executed,
+                        LabelType.section, // L0: 対象の節
+                        LabelType.label, // L1: L0に属する段落
+                        LabelType.label, // L2: L0に属する段落(実行されない)
+                        LabelType.section, // L3: 別の節(実行されない)
+                        LabelType.label, // L4: L3に属する段落(実行されない)
+                        LabelType.section, // L5: GO TOの行先の節
+                        LabelType.label, // L6: L5に属する段落
+                        LabelType.section, // L7: L5の次の節
+                        LabelType.label); // L8: L7に属する段落
+        // L1のGO TOで別の節L5へ移る状況を再現する。L0の終わりを通過しないので、復帰しない
+        contList[1].next = contList[5];
+
+        CobolControl.perform(contList, 0);
+
+        assertEquals(Arrays.asList("L0", "L1", "L5", "L6", "L7", "L8"), executed);
+    }
+
+    @Test
     void performOnSectionRunsItsFollowingParagraphs() throws Exception {
         List<String> executed = new ArrayList<>();
         CobolControl[] contList =
