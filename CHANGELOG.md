@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - `cobj --single-jar` now exits with status `1` when `javac` or `jar` fails. It exited with status `0` although no jar file was created. (#272)
 - `cobj --single-jar` no longer runs `javac` and `jar` together with `-fsyntax-only` or `-E`, which do not generate Java files. (#272)
 - `PERFORM ... THRU` a section returns at the end of that section also when a `GO TO` enters the section without passing its header. Before, the execution continued with the next section. (#268)
+- When a `GO TO` leaves a section that is being performed, `PERFORM` no longer returns until control passes the end of the performed section, as in GnuCOBOL. Before, it returned at the next section header: a `GO TO` a section was not followed, and a `GO TO` a paragraph returned at the end of the section of that paragraph. (#268)
 
 ## [3.1.0] - 2026-12-29
 

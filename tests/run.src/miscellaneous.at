@@ -2950,3 +2950,81 @@ RETURNED
 ])
 
 AT_CLEANUP
+
+
+AT_SETUP([GO TO a paragraph out of a performed section])
+
+AT_DATA([prog.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       PROCEDURE        DIVISION.
+       MAIN-S SECTION.
+       M1.
+           PERFORM S.
+           DISPLAY "RETURNED".
+           STOP RUN.
+       S SECTION.
+       S1.
+           DISPLAY "S1".
+           GO TO E1.
+       S2.
+           DISPLAY "S2".
+       T SECTION.
+       T1.
+           DISPLAY "T1".
+       E SECTION.
+       E1.
+           DISPLAY "E1".
+       Z SECTION.
+       Z1.
+           DISPLAY "Z1".
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE} prog.cob])
+AT_CHECK([java prog], [0],
+[S1
+E1
+Z1
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([GO TO a section out of a performed section])
+
+AT_DATA([prog.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       PROCEDURE        DIVISION.
+       MAIN-S SECTION.
+       M1.
+           PERFORM S.
+           DISPLAY "RETURNED".
+           STOP RUN.
+       S SECTION.
+       S1.
+           DISPLAY "S1".
+           GO TO E.
+       S2.
+           DISPLAY "S2".
+       T SECTION.
+       T1.
+           DISPLAY "T1".
+       E SECTION.
+       E1.
+           DISPLAY "E1".
+       Z SECTION.
+       Z1.
+           DISPLAY "Z1".
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE} prog.cob])
+AT_CHECK([java prog], [0],
+[S1
+E1
+Z1
+])
+
+AT_CLEANUP

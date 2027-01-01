@@ -92,23 +92,17 @@ public abstract class CobolControl {
             }
         }
 
+        final CobolControl afterEnd = last + 1 < contList.length ? contList[last + 1] : null;
+
+        // 終端が節の場合は、最後の段落から次へ落ちたときだけ復帰する。GO TO文で節の外や前の段落へ
+        // 移ったときは、行先の実行を続ける
         int executedProgramId;
         do {
             executedProgramId = nextCont.contId;
             nextCont = nextCont.run();
-            // GO TO文で見出しを経由せずに終端の節へ入った場合も、節の終わりを通過したら復帰する
-            if (executedProgramId == last
-                    && last + 1 < contList.length
-                    && nextCont == contList[last + 1]) {
-                return;
-            }
-        } while (nextCont != null && executedProgramId != end);
-
-        if (endType == LabelType.section) {
-            while (nextCont != null && nextCont.type == LabelType.label) {
-                nextCont = nextCont.run();
-            }
-        }
+        } while (nextCont != null
+                && !(executedProgramId == last
+                        && (endType == LabelType.label || nextCont == afterEnd)));
     }
 
     /**
