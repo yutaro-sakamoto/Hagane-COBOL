@@ -3706,6 +3706,8 @@ static void joutput_goto(struct cb_goto *p) {
       joutput_goto_1(CB_VALUE(l));
     }
     joutput_indent("}");
+  } else if (p->target == NULL && p->is_goto_statement) {
+    joutput_line("/* GO TO without procedure-name */");
   } else if (p->target == NULL) {
     needs_exit_prog = 1;
     if (cb_flag_implicit_init) {

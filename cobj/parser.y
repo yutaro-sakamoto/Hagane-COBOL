@@ -4885,7 +4885,7 @@ exit_body:
 			current_section->exit_label_ref = plabel;
 			CB_LABEL (current_section->exit_label)->need_begin = 1;
 		}
-		cb_emit_goto (cb_list_init (current_section->exit_label_ref), NULL);
+		cb_emit_exit_goto (current_section->exit_label_ref);
 	}
   }
 | PARAGRAPH
@@ -4903,7 +4903,7 @@ exit_body:
 			current_paragraph->exit_label_ref = plabel;
 			CB_LABEL (current_paragraph->exit_label)->need_begin = 1;
 		}
-		cb_emit_goto (cb_list_init (current_paragraph->exit_label_ref), NULL);
+		cb_emit_exit_goto (current_paragraph->exit_label_ref);
 	}
   }
 ;

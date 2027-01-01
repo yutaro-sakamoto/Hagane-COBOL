@@ -1577,7 +1577,8 @@ int cb_segment_has_altered_goto(struct cb_program *prog, int segment) {
 static cb_tree find_alterable_goto(struct cb_program *prog,
                                    struct cb_label *paragraph) {
   cb_tree l;
-  struct cb_statement *s;
+  cb_tree body;
+  cb_tree x;
 
   for (l = prog->exec_list; l; l = CB_CHAIN(l)) {
     if (CB_VALUE(l) == CB_TREE(paragraph)) {
@@ -1588,19 +1589,20 @@ static cb_tree find_alterable_goto(struct cb_program *prog,
   if (!l || CB_TREE_TAG(CB_VALUE(l)) != CB_TAG_STATEMENT) {
     return NULL;
   }
-  s = CB_STATEMENT(CB_VALUE(l));
-  if (!s->name || strcmp(s->name, "GO TO") != 0) {
-    return NULL;
-  }
+  body = CB_STATEMENT(CB_VALUE(l))->body;
   l = CB_CHAIN(l);
   if (l && CB_TREE_TAG(CB_VALUE(l)) == CB_TAG_STATEMENT) {
     return NULL;
   }
-  if (!s->body) {
-    /* GO TO without procedure-name */
-    s->body = cb_list_init(cb_build_goto(NULL, NULL));
+  if (!body || !CB_LIST_P(body)) {
+    return NULL;
   }
-  return CB_GOTO(CB_VALUE(s->body))->depending ? NULL : CB_VALUE(s->body);
+  x = CB_VALUE(body);
+  if (!x || !CB_GOTO_P(x) || !CB_GOTO(x)->is_goto_statement ||
+      CB_GOTO(x)->depending) {
+    return NULL;
+  }
+  return x;
 }
 
 /* Connect ALTER statements to the GO TO statements that they change */
@@ -4131,23 +4133,33 @@ void cb_emit_free(cb_tree vars) {
  */
 
 void cb_emit_goto(cb_tree target, cb_tree depending) {
+  cb_tree x;
+
   if (target == cb_error_node) {
     return;
   }
   if (depending) {
     /* GO TO procedure-name ... DEPENDING ON identifier */
-    cb_emit(cb_build_goto(target, depending));
+    x = cb_build_goto(target, depending);
+  } else if (target == NULL) {
+    /* GO TO without procedure-name, which ALTER can give a target */
+    cb_verify(cb_goto_statement_without_name, "GO TO without procedure-name");
+    x = cb_build_goto(NULL, NULL);
+  } else if (CB_CHAIN(target)) {
+    cb_error_id(CB_DIAG_INVALID_GO_TO,
+                _("GO TO with multiple procedure-names"));
+    return;
   } else {
     /* GO TO procedure-name */
-    if (target == NULL) {
-      cb_verify(cb_goto_statement_without_name, "GO TO without procedure-name");
-    } else if (CB_CHAIN(target)) {
-      cb_error_id(CB_DIAG_INVALID_GO_TO,
-                  _("GO TO with multiple procedure-names"));
-    } else {
-      cb_emit(cb_build_goto(CB_VALUE(target), NULL));
-    }
+    x = cb_build_goto(CB_VALUE(target), NULL);
   }
+  CB_GOTO(x)->is_goto_statement = 1;
+  cb_emit(x);
+}
+
+/* Jump of EXIT SECTION and EXIT PARAGRAPH */
+void cb_emit_exit_goto(cb_tree exit_label) {
+  cb_emit(cb_build_goto(exit_label, NULL));
 }
 
 /*

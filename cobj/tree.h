@@ -1155,9 +1155,12 @@ struct cb_goto {
   struct cb_tree_common common;
   cb_tree target;
   cb_tree depending;
+  /* Whether this is a GO TO statement of the source, not a jump of another
+     statement such as EXIT.  Only GO TO statements can be altered, and target
+     is NULL for GO TO without procedure-name. */
+  int is_goto_statement;
   /* The paragraph whose GO TO is changed by ALTER statements, or NULL.
-     If it is set, target is the initial target, which is NULL for GO TO
-     without procedure-name. */
+     If it is set, target is the initial target. */
   struct cb_label *altered_paragraph;
   /* References to the procedures that ALTER statements set as the target */
   cb_tree altered_targets;
@@ -1743,6 +1746,7 @@ extern void cb_emit_divide(cb_tree dividend, cb_tree divisor, cb_tree quotient,
 extern void cb_emit_evaluate(cb_tree subject_list, cb_tree case_list);
 
 extern void cb_emit_goto(cb_tree target, cb_tree depending);
+extern void cb_emit_exit_goto(cb_tree exit_label);
 extern void cb_emit_alter(cb_tree paragraph, cb_tree target);
 extern int cb_get_segment_number(cb_tree x);
 extern int cb_label_segment(const struct cb_label *label);
