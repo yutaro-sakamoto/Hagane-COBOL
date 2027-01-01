@@ -1,0 +1,79 @@
+AT_SETUP([Class files of sections and paragraphs])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       DATA                        DIVISION.
+       WORKING-STORAGE             SECTION.
+       01  N                  PIC 9(01) VALUE 0.
+       PROCEDURE                   DIVISION.
+       MAIN-PROC SECTION.
+           PERFORM P-1.
+           PERFORM P-1 THRU P-2.
+           PERFORM SUB-PROC.
+           GO TO LAST-PROC.
+       SUB-PROC SECTION.
+       P-1.
+           ADD 1 TO N.
+           DISPLAY "P-1 " N.
+       P-2.
+           DISPLAY "P-2 " N.
+           IF N < 4
+               GO TO P-1
+           END-IF.
+       LAST-PROC SECTION.
+           DISPLAY "LAST".
+           STOP RUN.
+])
+
+AT_CHECK([${COBJ} prog.cbl])
+AT_CHECK([java prog], [0],
+[P-1 1
+P-1 2
+P-2 2
+P-1 3
+P-2 3
+P-1 4
+P-2 4
+LAST
+])
+AT_CHECK([ls | grep '^prog.*\.class$'], [0],
+[prog.class
+])
+
+AT_CLEANUP
+
+AT_SETUP([Program with many paragraphs])
+
+# More paragraphs than one switch statement of the translated program handles,
+# and more than an array initializer of Java can hold
+AT_CHECK([awk 'BEGIN {
+  print "       IDENTIFICATION DIVISION."
+  print "       PROGRAM-ID. prog."
+  print "       DATA DIVISION."
+  print "       WORKING-STORAGE SECTION."
+  print "       01 N PIC 9(5) VALUE 0."
+  print "       PROCEDURE DIVISION."
+  print "       MAIN-PROC."
+  print "           PERFORM P-500 THRU P-520."
+  print "           DISPLAY N."
+  print "           PERFORM P-4000."
+  print "           DISPLAY N."
+  print "           GO TO P-1."
+  for (i = 1; i <= 4000; i++) {
+    print "       P-" i "."
+    print "           ADD 1 TO N."
+  }
+  print "       END-PROC."
+  print "           DISPLAY N."
+  print "           STOP RUN."
+}' > prog.cbl])
+
+AT_CHECK([${COBJ} prog.cbl])
+AT_CHECK([java prog], [0],
+[00021
+00022
+04022
+])
+
+AT_CLEANUP

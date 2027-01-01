@@ -11,8 +11,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - The `ALTER` statement, which `cobj` rejected so far. `GO TO` statements in independent segments (segment-numbers 50 to 99) return to their initial targets whenever control enters the segment from another one. (#268)
 - Amazon Linux 2023 is supported again. It is tested before every release.
 
+### Changed
+
+- `cobj` translates each section and paragraph to a method instead of an anonymous class, so a program is normally compiled to a single class file. Programs translated by this version need the `libcobj.jar` of this version. Programs translated by earlier versions run with the new `libcobj.jar` without being translated again.
+
 ### Bug Fixes
 
+- Programs with thousands of sections and paragraphs no longer fail to compile with `code too large`.
 - In the SARIF output of `cobj`, `executionSuccessful` is now `false` whenever `toolExecutionNotifications` has an `error`-level notification, for example when an input file does not exist. It was `true` for some of these errors. Compilation errors still leave it `true`.
 - `cobj --single-jar` now exits with status `1` when `javac` or `jar` fails. It exited with status `0` although no jar file was created. (#272)
 - `cobj --single-jar` no longer runs `javac` and `jar` together with `-fsyntax-only` or `-E`, which do not generate Java files. (#272)

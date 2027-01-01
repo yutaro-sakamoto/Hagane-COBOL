@@ -19,6 +19,7 @@ SRC_FILES = \
 	./app/src/main/java/org/haganecobol/libcobj/common/GetInt.java \
 	./app/src/main/java/org/haganecobol/libcobj/common/CobolCheck.java \
 	./app/src/main/java/org/haganecobol/libcobj/common/CobolControl.java \
+	./app/src/main/java/org/haganecobol/libcobj/common/CobolProcedure.java \
 	./app/src/main/java/org/haganecobol/libcobj/common/CobolIntrinsic.java \
 	./app/src/main/java/org/haganecobol/libcobj/common/CobolString.java \
 	./app/src/main/java/org/haganecobol/libcobj/common/GetAbstractCobolField.java \

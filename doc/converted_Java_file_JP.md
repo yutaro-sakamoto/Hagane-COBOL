@@ -248,108 +248,88 @@ COBOLでは、PROCEDURE DIVISION内はSECTIONやPARAGRAPHによって、分割�
            DISPLAY "END".
 ```
 
-Hagane COBOLでは、SECTION内やPARAGRAPHで分割された処理を切り出し、それらをCobolControlクラスから派生した無名クラスに変換する。
-変換後の無名クラスは、PROCEDURE DIVISION内で記述された順番通りに、CobolControlクラスの配列に格納される。
+Hagane COBOLは、節(SECTION)と段落(PARAGRAPH)をそれぞれ1つのメソッドに変換する。
+メソッド名は`p_節__段落`(節そのものは`p_節`)であり、PROCEDURE DIVISION内で記述された順番通りに出力される。
+節の中で最初の段落より前に書かれた文は、`p_節_SECTION__DEFAULT_PARAGRAPH`という名前の段落のメソッドになる(上の例のMAIN SECTIONの処理)。
+また、各メソッドには出力順に1から始まるラベル番号が割り当てられ、`p_`を`l_`に置き換えた名前の定数として宣言される。
+ラベル番号1は、プログラムの入口のメソッド(上の例では`p_prog`)である。
+
+例えば、COBOLソースコード中のA-01とA-02の処理は以下のように変換される。
 
 ```java
-public CobolControl[] contList = {
-    //...
-    //...
-    new CobolControl(l_MAIN_SECTION__DEFAULT_PARAGRAPH, CobolControl.LabelType.label) {
-        // MAIN SECTIONの処理
-        //...
-    },
-    new CobolControl(l_SUB, CobolControl.LabelType.section) {
-        // SUB SECTIONの処理
-        //...
-    },
-    new CobolControl(l_SUB__A_01, CobolControl.LabelType.label) {
-        // A-01の処理
-        //...
-    },
-    new CobolControl(l_SUB__A_02, CobolControl.LabelType.label) {
-        // A-02の処理
-        //...
-    },
-    new CobolControl(l_LAST_PROC, CobolControl.LabelType.section) {
-        // LAST-PROC SECTIONの処理
-        //...
-    },
-    new CobolControl(l_LAST_PROC__LAST_MESSAGE, CobolControl.LabelType.label) {
-        // LAST-MESSAGEの処理
-        //...
-    }
+/* A-01 */
+private int p_SUB__A_01() throws CobolRuntimeException, CobolStopRunException {
+  /* prog.cbl:13: DISPLAY */
+  {
+    CobolTerminal.display (0, 1, 1, c_1);
+  }
+  /* prog.cbl:14: DISPLAY */
+  {
+    CobolTerminal.display (0, 1, 1, c_2);
+  }
+
+  return l_SUB__A_02;
 }
 
+/* A-02 */
+private int p_SUB__A_02() throws CobolRuntimeException, CobolStopRunException {
+  /* prog.cbl:16: DISPLAY */
+  {
+    CobolTerminal.display (0, 1, 1, c_3);
+  }
+
+  return l_LAST_PROC;
+}
 ```
 
-例えば、COBOLソースコード中のA-01の処理は以下のように変換される。
+メソッドの戻り値は、その段落・節の実行後に続けて実行すべきラベル番号である。
+続けて実行すべき処理が無い場合(手続き部の末尾に到達した場合等)は`NO_NEXT_LABEL`を返す。
+
+変換後のクラスは、libcobj.jarに含まれるインターフェース`CobolProcedure`を実装する。
+`runLabel`メソッドは、ラベル番号に対応するメソッドを呼び出す。
 
 ```java
-new CobolControl(l_SUB__A_01, CobolControl.LabelType.label) {
-  public CobolControl run() throws CobolRuntimeException, CobolStopRunException {
-    /* prog.cbl:13: DISPLAY */
-    {
-      CobolTerminal.display (0, 1, 1, c_1);
-    }
-    /* prog.cbl:14: DISPLAY */
-    {
-      CobolTerminal.display (0, 1, 1, c_2);
-    }
-
-    return contList[l_SUB__A_02];
+@Override
+public int runLabel(int label) throws CobolRuntimeException, CobolStopRunException {
+  switch (label) {
+    //...
+    case l_SUB: return p_SUB();
+    case l_SUB__A_01: return p_SUB__A_01();
+    case l_SUB__A_02: return p_SUB__A_02();
+    //...
+    default: throw new IllegalArgumentException("label: " + label);
   }
 }
 ```
 
-A-02の処理は以下のように変換される。
+ラベルの数が512を超えるプログラムでは、Javaのメソッドの大きさの制限を避けるため、
+`switch`文は512個ずつ`runLabel0`、`runLabel1`、…に分割され、`runLabel`はそれらを呼び出す。
 
-```java
-new CobolControl(l_SUB__A_02, CobolControl.LabelType.label) {
-  public CobolControl run() throws CobolRuntimeException, CobolStopRunException {
-    /* prog.cbl:16: DISPLAY */
-    {
-      CobolTerminal.display (0, 1, 1, c_3);
-    }
-
-    return contList[l_LAST_PROC];
-  }
-}
-```
-
-CobolControlクラスは、Hagane COBOLが提供するランタイムであるlibcobj.jarに含まれるクラスである。
-runメソッドに、実際の処理が記述され、その他必要な情報はメンバ変数に格納される。
-
-runメソッドの戻り値は、その段落・節の実行後に続けて実行すべきCobolControlである。
-続けて実行すべき処理が無い場合(手続き部の末尾に到達した場合等)は`null`を返す。
-生成されたコードでは、この戻り値が`null`になるまでrunメソッドを繰り返し呼び出すことで、
+`CobolProcedure`の`execEntry`メソッドは、`NO_NEXT_LABEL`が返されるまで`runLabel`を繰り返し呼び出すことで、
 段落・節の連続実行(フォールスルー)を実現している。
 
+PERFORM文は、終端の種類に応じて`CobolProcedure`の以下のメソッドの呼び出しに変換される。
+
+| メソッド | 対応するCOBOLの文 |
+| --- | --- |
+| `perform(段落)` | 段落を対象とする`PERFORM` |
+| `performThrough(開始, 段落)` | 段落を終端とする`PERFORM ... THRU ...` |
+| `performSection(開始, 最後の段落)` | 節を対象または終端とする`PERFORM`。2番目の引数は、終端の節に属する最後の段落 |
+
+GO TO文は、行先のラベル番号を返す`return`文に変換される。
+
 ```java
-public void execEntry(int start) throws CobolRuntimeException, CobolStopRunException {
-  CobolControl nextLabel = contList[start];
-  while(nextLabel != null) {
-    nextLabel = nextLabel.run();
-  }
-}
-```
+/* PERFORM A-01 */
+perform(l_SUB__A_01);
 
-CobolControlの配列contListを使って、PROCEDURE DIVISION内の処理を実行する。
+/* PERFORM A-02 */
+perform(l_SUB__A_02);
 
-Hagane COBOLでは、PERFORM文やGO TO文はCobolControlクラスの機能を利用して呼び出しやジャンプを実現するメソッドを用意している。
-PERFORM文やGO TO文はこれらのメソッドを呼び出すコードへと変換される。
-`CobolControl.perform`はその場で指定された段落・節を実行するstaticメソッドであり、
-`PERFORM ... THRU ...`文の場合は`CobolControl.performThrough`が使用される。
-```java
-CobolControl.perform(contList, l_SUB__A_01);
-
-CobolControl.perform(contList, l_SUB__A_02);
-
-CobolControl.perform(contList, l_SUB);
+/* PERFORM SUB */
+performSection(l_SUB, l_SUB__A_02);
 
 {
-  if(true) return contList[l_LAST_PROC          ];
-
+  if(true) return l_LAST_PROC;
 }
 ```
 
@@ -372,7 +352,7 @@ goto_S1__SW = l_S1__SW_A;
 goto_S1__SW = l_S1__SW_B;
 
 // 段落SWのGO TO文
-if(true) return contList[goto_S1__SW];
+if(true) return goto_S1__SW;
 ```
 
 ALTER文の対象とならないGO TO文の変換結果は変わらない。
@@ -439,12 +419,13 @@ libcobj.jarはHagane COBOLのランタイムであり、
 | CobolCallParams.java | CALL文で渡された引数の個数を実行単位ごとに保持するクラス。 |
 | CobolCheck.java | 実行時チェックに関する処理を実装するクラス。 |
 | CobolConstant.java | 様々な定数を定義するクラス。 |
-| CobolControl.java | セクションやラベル等の制御構造を実装するクラス。 |
+| CobolControl.java | Hagane COBOL 3.1.0以前で変換したプログラムの制御構造を実装するクラス。現在の変換結果では使用しない。 |
 | CobolExternal.java | EXTERNAL句実装のためのクラス。(実装は未完成) |
 | CobolFrame.java | 未使用のクラス。 |
 | CobolInspect.java | INSPECT文向けの機能を実装するクラス。 |
 | CobolIntrinsic.java | 組み込み関数を定義するクラス。 |
 | CobolModule.java | 実行時に様々な情報を保持するクラス。 |
+| CobolProcedure.java | 変換後のクラスが実装する、セクションやラベル等の制御構造のためのインターフェース。 |
 | CobolRunUnit.java | 実行単位(run unit)のライフサイクルを扱うクラス。実行単位の状態はスレッドごとに保持され、`CobolRunUnit.end`で破棄する。 |
 | CobolString.java | STRING文やUNSTRING文に関する処理を定義するクラス。 |
 | CobolUtil.java | 雑多な処理を定義するクラス。 |

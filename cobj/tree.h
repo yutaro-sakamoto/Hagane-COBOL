@@ -38,6 +38,7 @@
 #define CB_PREFIX_KEYS "k_"             /* file keys (struct cob_file_key []) */
 #define CB_PREFIX_LABEL "l_"            /* label */
 #define CB_PREFIX_GOTO "goto_"          /* target of an altered GO TO */
+#define CB_PREFIX_PROCEDURE "p_"        /* method of a section or paragraph */
 #define CB_PREFIX_SEQUENCE "s_"         /* collating sequence */
 #define CB_PREFIX_STRING_LITERAL "str_" /* string literal */
 

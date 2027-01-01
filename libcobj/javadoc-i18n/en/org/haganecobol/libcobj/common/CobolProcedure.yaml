@@ -1,0 +1,76 @@
+# Translations of the Javadoc comments. Generated and updated by
+# `./gradlew syncJavadocTranslations` in libcobj/.
+# Fill in `en` for each `ja`. Do not edit `ja` by hand:
+# it must match the Japanese text in the source file.
+- ja: |-
+    COBOLの手続き部を表すインターフェース<br>
+    COBOLプログラムから変換されたクラスが実装する。各段落・節は1つのメソッドに変換され、記述順に1から始まるラベル番号を持つ。<br>
+    段落・節のメソッドは続けて実行すべきラベル番号を返すことで、段落の連続実行(フォールスルー)とGO TO文を表現する。
+  en: |-
+    Interface representing a COBOL PROCEDURE DIVISION.<br>
+    Classes converted from COBOL programs implement it. Each paragraph or section is converted to one method,
+    and has a label number that starts from 1 in the order of the source code.<br>
+    The method of a paragraph or section returns the label number to execute next, which represents
+    consecutive execution of paragraphs (fall-through) and GO TO statements.
+- ja: |-
+    続けて実行すべき段落・節が無いことを表すラベル番号
+  en: |-
+    The label number meaning that there is no paragraph or section to execute next.
+- ja: |-
+    指定された段落・節を1つだけ実行する。
+  en: |-
+    Executes only the specified paragraph or section.
+- ja: |-
+    実行する段落・節のラベル番号
+  en: |-
+    the label number of the paragraph or section to execute
+- ja: |-
+    続けて実行すべき段落・節のラベル番号。続きがない場合は{@link #NO_NEXT_LABEL}
+  en: |-
+    the label number of the paragraph or section to execute next, or {@link #NO_NEXT_LABEL} if there is none
+- ja: |-
+    実行中に実行時例外が発生した場合
+  en: |-
+    if a runtime exception occurs during execution
+- ja: |-
+    実行中にSTOP RUNが実行された場合
+  en: |-
+    if STOP RUN is executed during execution
+- ja: |-
+    指定された段落・節から、続けて実行すべき段落・節が無くなるまで実行する。
+  en: |-
+    Executes from the specified paragraph or section until there is no paragraph or section to execute next.
+- ja: |-
+    実行を開始する段落・節のラベル番号
+  en: |-
+    the label number of the paragraph or section at which to start execution
+- ja: |-
+    段落を対象とするPERFORM文に相当し、指定された段落を実行する。
+  en: |-
+    Corresponds to a PERFORM statement of a paragraph; executes the specified paragraph.
+- ja: |-
+    実行する段落のラベル番号
+  en: |-
+    the label number of the paragraph to execute
+- ja: |-
+    段落を終端とするPERFORM ... THRU ...文に相当し、beginからendまでの段落・節を順に実行する。
+  en: |-
+    Corresponds to a PERFORM ... THRU ... statement that ends with a paragraph; executes
+    the paragraphs and sections from begin to end in order.
+- ja: |-
+    実行を終了する段落のラベル番号
+  en: |-
+    the label number of the paragraph at which to end execution
+- ja: |-
+    節を終端とするPERFORM文に相当し、beginから節の終わりまでの段落・節を順に実行する。<br>
+    節の最後の段落から次へ落ちたときだけ復帰する。GO TO文で節の外や前の段落へ移ったときは、行先の実行を続ける。
+  en: |-
+    Corresponds to a PERFORM statement that ends with a section; executes the paragraphs
+    and sections from begin to the end of the section in order.<br>
+    It returns only when control falls through from the last paragraph of the section. If a GO TO statement
+    leaves the section or goes back to an earlier paragraph, execution continues at the target.
+- ja: |-
+    終端の節の最後の段落のラベル番号。段落が無い節の場合は節自身のラベル番号
+  en: |-
+    the label number of the last paragraph of the section at the end of the range, or of the section
+    itself if it has no paragraphs

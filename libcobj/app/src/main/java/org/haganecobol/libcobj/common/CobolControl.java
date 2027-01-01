@@ -27,7 +27,8 @@ import org.haganecobol.libcobj.exceptions.CobolStopRunException;
  * {@link #run()}は実行後に続けて実行すべき次の制御を返すことで、段落の連続実行(フォールスルー)を表現する。<br>
  * 続けて実行すべき制御が無い場合は{@code null}を返す。<br>
  * PERFORM文は{@link #perform(CobolControl[], int)}および{@link #performThrough(CobolControl[], int,
- * int)}に変換され、GO TO文は移行先のCobolControlを{@link #run()}の戻り値として返すコードに変換される。
+ * int)}に変換され、GO TO文は移行先のCobolControlを{@link #run()}の戻り値として返すコードに変換される。<br>
+ * Hagane COBOL 3.1.0以前で変換したプログラムのために残している。現在の変換結果は{@link CobolProcedure}を使用する。
  */
 public abstract class CobolControl {
     /** 制御単位の種別(段落か節か)を表す列挙型 */

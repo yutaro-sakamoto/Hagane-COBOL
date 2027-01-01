@@ -8,7 +8,8 @@
     {@link #run()}は実行後に続けて実行すべき次の制御を返すことで、段落の連続実行(フォールスルー)を表現する。<br>
     続けて実行すべき制御が無い場合は{@code null}を返す。<br>
     PERFORM文は{@link #perform(CobolControl[], int)}および{@link #performThrough(CobolControl[], int,
-    int)}に変換され、GO TO文は移行先のCobolControlを{@link #run()}の戻り値として返すコードに変換される。
+    int)}に変換され、GO TO文は移行先のCobolControlを{@link #run()}の戻り値として返すコードに変換される。<br>
+    Hagane COBOL 3.1.0以前で変換したプログラムのために残している。現在の変換結果は{@link CobolProcedure}を使用する。
   en: |-
     Abstract class representing a single paragraph or section in the COBOL PROCEDURE DIVISION.<br>
     Each paragraph or section is represented as one CobolControl, and {@link #run()} executes that unit.<br>
@@ -17,7 +18,8 @@
     If there is no control to execute next, it returns {@code null}.<br>
     PERFORM statements are converted to {@link #perform(CobolControl[], int)} and
     {@link #performThrough(CobolControl[], int, int)}, and GO TO statements are converted
-    to code that returns the target CobolControl as the return value of {@link #run()}.
+    to code that returns the target CobolControl as the return value of {@link #run()}.<br>
+    This class is kept for programs converted by Hagane COBOL 3.1.0 or earlier. Programs converted now use {@link CobolProcedure}.
 - ja: |-
     制御単位の種別(段落か節か)を表す列挙型
   en: |-
