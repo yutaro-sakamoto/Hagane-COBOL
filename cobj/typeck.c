@@ -6813,6 +6813,10 @@ void cb_emit_stop_run(cb_tree x) {
                              cb_build_cast_integer(x)));
 }
 
+void cb_emit_stop_literal(cb_tree x) {
+  cb_emit(cb_build_funcall_1("CobolTerminal.stopLiteral", x));
+}
+
 /*
  * STRING statement
  */

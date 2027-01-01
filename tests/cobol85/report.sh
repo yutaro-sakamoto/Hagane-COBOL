@@ -43,11 +43,6 @@ esac
 # them is described in README.md ("Skipped Programs").
 is_skipped() {
     case "$1" in
-    # STOP with a figurative constant is not supported, and STOP literal
-    # waits for an operator response.
-    OBNC1M)
-        return 0
-        ;;
     # GLOBAL data items, files and USE GLOBAL declaratives are not shared
     # between a containing program and its contained programs.
     IC228A | IC233A | IC234A)
@@ -88,6 +83,63 @@ main_class() {
         esac
     done
     echo "$found"
+}
+
+# Run the main class $1 of OBNC1M and write its output to the file $2,
+# playing the operator who answers the STOP literal statements: continue
+# the program at the first 8 of them, and kill it at the last one
+# ("OPERATOR KILL OBNC1").  If the program goes on after the last one, it
+# replaces its report by a second one that has a failure.
+# Returns 0 if the program was waiting at the last STOP when it was killed,
+# with its report complete.
+run_obnc1m() {
+    # Remove the output of an earlier run too, which already has the message of
+    # the last STOP.
+    rm -f operator.done report.log "$2"
+    # Keep the pipe open after the 8 answers, because STOP literal does not
+    # wait at the end of the input.
+    {
+        printf '\n\n\n\n\n\n\n\n'
+        while [ ! -f operator.done ]; do sleep 1; done
+    } | java -cp "$CLASSPATH$classpath_sep./*" "$1" >"$2" &
+    java_pid=$!
+
+    killed=no
+    waited=0
+    while kill -0 "$java_pid" 2>/dev/null; do
+        if grep "OPERATOR KILL OBNC1" "$2" >/dev/null 2>&1; then
+            # A program that does not wait ends by itself in the meantime.
+            sleep 3
+            kill "$java_pid" 2>/dev/null && killed=yes
+            break
+        fi
+        if [ "$waited" -ge 120 ]; then
+            echo "OBNC1M did not reach its last STOP statement"
+            kill "$java_pid" 2>/dev/null
+            break
+        fi
+        sleep 1
+        waited=$((waited + 1))
+    done
+    # Close the pipe only after the JVM is gone.  It takes a moment to end, and
+    # the end of the input would continue the program in the meantime.
+    waited=0
+    while kill -0 "$java_pid" 2>/dev/null; do
+        [ "$waited" -eq 30 ] && kill -9 "$java_pid" 2>/dev/null
+        [ "$waited" -ge 40 ] && break
+        sleep 1
+        waited=$((waited + 1))
+    done
+    : >operator.done
+    wait "$java_pid"
+    java_result=$?
+    rm -f operator.done
+    if [ "$killed" = yes ]; then
+        # An incomplete report is the second one, cut off by the kill.
+        grep "TESTS WERE EXECUTED SUCCESSFULLY" report.log >/dev/null 2>&1
+        return
+    fi
+    return "$java_result"
 }
 
 num_progs=0
@@ -190,7 +242,11 @@ for source in $sources; do
     esac
 
     main=$(main_class "$exe")
-    if [ -f "$exe.DAT" ]; then
+    if [ "$exe" = OBNC1M ]; then
+        echo "java -cp \"\$CLASSPATH$classpath_sep./*\" $main (with a simulated operator)"
+        run_obnc1m "$main" "$exe.out"
+        exec_result=$?
+    elif [ -f "$exe.DAT" ]; then
         echo "java -cp \"\$CLASSPATH$classpath_sep./*\" $main < $exe.DAT"
         java -cp "$CLASSPATH$classpath_sep./*" "$main" <"$exe.DAT" >"$exe.out"
         exec_result=$?

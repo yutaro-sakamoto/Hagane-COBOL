@@ -80,6 +80,19 @@
   en: |-
     the COBOL variable in which the input data is stored
 - ja: |-
+    STOP literal文の実装. リテラルを標準出力に表示し, オペレータが標準入力に1行入力するまで待つ.
+
+    <p>入力された内容は使用しない. 標準入力が終端に達している場合は待たずに復帰する.
+  en: |-
+    Implementation of the STOP literal statement. Displays the literal on standard output
+    and waits until the operator enters a line on standard input.
+
+    <p>The entered line is not used. At the end of standard input, returns without waiting.
+- ja: |-
+    表示するリテラル
+  en: |-
+    the literal to display
+- ja: |-
     COB_DATE環境変数で設定された日時または現在時刻を返す. COB_DATE環境変数で設定された日時({@link
     CobolUtil#cobLocalTm})が存在する場合はその値を返し, 設定されていない場合は現在時刻を返す.
 

@@ -56,8 +56,16 @@ AT_DATA([prog.cob], [
             GOBACK.
 ])
 
+AT_DATA([skip.conf], [include "default.conf"
+stop-literal-statement: skip
+])
+
+AT_CHECK([${COMPILE_DEFAULT} -conf=skip.conf prog.cob])
+AT_CHECK([java prog < /dev/null], [0])
+
 AT_CHECK([${COMPILE_DEFAULT} prog.cob])
-AT_CHECK([java prog], [0])
+AT_CHECK([java prog < /dev/null], [0], [test
+])
 
 AT_CLEANUP
 

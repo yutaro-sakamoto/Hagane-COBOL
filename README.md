@@ -379,11 +379,11 @@ SQ           82       82     0     0    512    0       6      89   607   Sequent
 IX           39       39     0     0    507    0       1       0   508   Indexed file I-O tests
 ST           39       39     0     0    278    0       0       0   278   SORT sentence tests
 SG           10       10     0     0    310    0       0       0   310   Segment tests
-OB            6        6     0     0     32    0       0       0    32   Obsolete facilities tests
+OB            7        7     0     0     38    0       0       0    38   Obsolete facilities tests
 IF           42       42     0     0    732    0       0       0   732   Intrinsic Function tests
 RL           32       32     0     0   1827    0       5       0  1832   Relative file I-O tests
 ------ -------- -------- ----- -----  ----- ---- ------- ------- -----
-Total       378      378     0     0   9091    0      25     101  9217
+Total       379      379     0     0   9097    0      25     101  9223
 ```
 
 The programs that are skipped by the test driver, and the reasons, are listed in [tests/cobol85/README.md](tests/cobol85/README.md#skipped-programs).

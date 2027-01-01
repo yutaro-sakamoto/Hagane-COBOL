@@ -3028,3 +3028,83 @@ Z1
 ])
 
 AT_CLEANUP
+
+AT_SETUP([STOP literal])
+
+AT_DATA([prog.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 X             PIC X(3).
+       PROCEDURE        DIVISION.
+           STOP "PAUSE".
+           ACCEPT X.
+           DISPLAY "X=" X.
+           STOP QUOTE.
+           STOP ZERO.
+           STOP 7.
+           STOP 123456789987654321.
+           DISPLAY "END".
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE_DEFAULT} prog.cob])
+
+# One line of the input is read at each STOP
+AT_CHECK([printf 'go\nABC\n\n\n\n\n' | java prog], [0],
+[PAUSE
+X=ABC
+"
+0
+7
+123456789987654321
+END
+])
+
+# At the end of the input the program continues
+AT_CHECK([printf 'go\nABC\n' | java prog], [0],
+[PAUSE
+X=ABC
+"
+0
+7
+123456789987654321
+END
+])
+
+AT_CLEANUP
+
+AT_SETUP([STOP literal waits for the input])
+
+AT_DATA([prog.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       PROCEDURE        DIVISION.
+           STOP "PAUSE".
+           DISPLAY "AFTER".
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE_DEFAULT} prog.cob])
+
+# The answer is sent only after the literal is displayed, and nothing else
+# may be displayed until then
+AT_CHECK([
+{ n=0
+  until grep PAUSE out >/dev/null 2>&1 || test $n -ge 60; do
+    sleep 1; n=`expr $n + 1`
+  done
+  sleep 1
+  cp out before
+  echo
+} | java prog > out], [0])
+AT_CHECK([cat before], [0], [PAUSE
+])
+AT_CHECK([cat out], [0], [PAUSE
+AFTER
+])
+
+AT_CLEANUP

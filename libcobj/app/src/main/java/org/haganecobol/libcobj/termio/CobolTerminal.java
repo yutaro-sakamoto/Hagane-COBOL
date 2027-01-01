@@ -163,6 +163,22 @@ public class CobolTerminal {
         }
     }
 
+    /**
+     * STOP literal文の実装. リテラルを標準出力に表示し, オペレータが標準入力に1行入力するまで待つ.
+     *
+     * <p>入力された内容は使用しない. 標準入力が終端に達している場合は待たずに復帰する.
+     *
+     * @param f 表示するリテラル
+     */
+    public static void stopLiteral(AbstractCobolField f) {
+        display(true, true, f);
+        System.out.flush();
+        Scanner scanner = getStdinScanner();
+        if (scanner.hasNextLine()) {
+            scanner.nextLine();
+        }
+    }
+
     // Time
 
     /**

@@ -69,17 +69,17 @@ Extra tests:
 * `DB`: Debugging facilities tests
 * `RW`: REPORT SECTION tests
 
+# Programs that need an operator
+
+`OBNC1M` tests `STOP literal`, which displays a message and waits for the operator.
+`report.sh` plays the operator: it continues the program at the first 8 `STOP` statements and kills it at the last one (`OPERATOR KILL OBNC1`).
+If the program does not wait there, it writes a second report with a failure, which is then the one that is counted.
+
 # Skipped Programs
 
 `report.sh` neither compiles nor runs the programs listed in `is_skipped`.
 They are reported as `----- test skipped -----` in `report.txt` and are not counted in the summary.
 The programs and the reasons are as follows.
-
-## Programs that use unsupported forms of the STOP statement
-
-| Program | Problem |
-|---|---|
-| `OBNC1M` | It uses `STOP` with a figurative constant (`STOP QUOTE`, `STOP ZERO`), which `cobj` does not accept, and `STOP literal`, which waits for a response from the operator |
 
 ## Programs that use GLOBAL with contained programs
 
@@ -114,3 +114,4 @@ The following programs were skipped in the past (in the `report.pl` inherited fr
 | `IC222A` | `CALL ... ON EXCEPTION` / `ON OVERFLOW` was ignored and the program stopped when the called program did not exist (fixed in `cobj`) |
 | `IC223A`-`IC227A`, `IC235A`, `IC237A` | When a source file contained several programs, the Java class of a program also declared the data items of the other programs, and the generated code could not be compiled. In addition, when such source files were compiled together with `-jar`, some of the jar files were not created (both fixed in `cobj`) |
 | `SG102A`, `SG103A`, `SG201A`, `SG202A`, `SG203A`, `OBNC2M` | They use the ALTER statement, which `cobj` rejected (now supported, including the initial state of independent segments). `SG203A` also needed a fix of `PERFORM ... THRU` a section that is entered by `GO TO` one of its paragraphs |
+| `OBNC1M` | It uses `STOP literal`, which did nothing, and `STOP` with a figurative constant (`STOP QUOTE`, `STOP ZERO`), which `cobj` rejected (both now supported) |

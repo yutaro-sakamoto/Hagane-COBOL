@@ -525,7 +525,7 @@ libcobj.jarはHagane COBOLのランタイムであり、
 
 | ファイル名 | 説明 |
 | --- | --- |
-| CobolTerminal.java | DISPLAY文やACCEPT文に関する処理を定義するクラス。 |
+| CobolTerminal.java | DISPLAY文、ACCEPT文、STOP literal文に関する処理を定義するクラス。 |
 
 ### sqlディレクトリ
 `libcobj/app/src/main/java/org/haganecobol/libcobj/sql`に格納されているソースコードについて説明する。

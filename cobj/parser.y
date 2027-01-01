@@ -5900,9 +5900,11 @@ stop_statement:
   {
 	cb_emit_stop_run ($4);
   }
-| STOP LITERAL			{ BEGIN_STATEMENT ("STOP", 0); }
+| STOP stop_literal		{ BEGIN_STATEMENT ("STOP", 0); }
   {
-	cb_verify (cb_stop_literal_statement, "STOP literal");
+	if (cb_verify (cb_stop_literal_statement, "STOP literal")) {
+		cb_emit_stop_literal ($2);
+	}
   }
 ;
 
@@ -5910,6 +5912,15 @@ stop_returning:
   /* empty */		{ $$ = current_program->cb_return_code; }
 | RETURNING x		{ $$ = $2; }
 | GIVING x		{ $$ = $2; }
+;
+
+stop_literal:
+  LITERAL		{ $$ = $1; }
+| SPACE			{ $$ = cb_space; }
+| ZERO			{ $$ = cb_zero; }
+| QUOTE			{ $$ = cb_quote; }
+| HIGH_VALUE		{ $$ = cb_high; }
+| LOW_VALUE		{ $$ = cb_low; }
 ;
 
 

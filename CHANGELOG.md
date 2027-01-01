@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - The `ALTER` statement, which `cobj` rejected so far. `GO TO` statements in independent segments (segment-numbers 50 to 99) return to their initial targets whenever control enters the segment from another one. (#268)
 - Amazon Linux 2023 is supported again. It is tested before every release.
+- `STOP` with a literal displays the literal and waits until a line is read from the standard input. At the end of the input the program continues without waiting. So far the statement was compiled but did nothing. A figurative constant such as `STOP QUOTE` and `STOP ZERO`, which `cobj` rejected, is accepted too. Programs that contain the statement now stop there while the standard input is open; `stop-literal-statement: skip` in the configuration file ignores it as before. (#267)
 
 ### Bug Fixes
 
