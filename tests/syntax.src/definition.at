@@ -934,12 +934,13 @@ AT_DATA([prog.cob], [
            GO TO P1.
 ])
 
-AT_CHECK([${COMPILE} prog.cob 2>&1 | grep Error], [0],
-[prog.cob:14: Error: 'P9' undefined
-prog.cob:10: Error: 'P2' is not a paragraph with only a GO TO statement without DEPENDING ON
+# The order of the messages does not matter
+AT_CHECK([${COMPILE} prog.cob 2>&1 | grep Error | LC_ALL=C sort], [0],
+[prog.cob:10: Error: 'P2' is not a paragraph with only a GO TO statement without DEPENDING ON
 prog.cob:11: Error: 'P3' is not a paragraph with only a GO TO statement without DEPENDING ON
 prog.cob:12: Error: 'P4' is not a paragraph with only a GO TO statement without DEPENDING ON
 prog.cob:13: Error: 'S1' is not a paragraph with only a GO TO statement without DEPENDING ON
+prog.cob:14: Error: 'P9' undefined
 ])
 
 AT_CLEANUP
