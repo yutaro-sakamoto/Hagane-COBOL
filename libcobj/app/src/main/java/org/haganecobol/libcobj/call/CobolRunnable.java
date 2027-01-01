@@ -40,4 +40,13 @@ public interface CobolRunnable {
      * @return プログラムが実行中などでCANCELできない場合はtrue、CANCEL可能な場合はfalse
      */
     boolean isActive();
+
+    /**
+     * 実行中に再びCALLできるプログラム(RECURSIVEプログラム)かどうかを返す
+     *
+     * @return 再帰的に呼び出せる場合はtrue、そうでない場合はfalse
+     */
+    default boolean isRecursive() {
+        return false;
+    }
 }

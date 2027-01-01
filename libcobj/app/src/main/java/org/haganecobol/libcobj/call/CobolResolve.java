@@ -227,9 +227,10 @@ public class CobolResolve {
     private static final ThreadLocal<CallStackState> callStack =
             ThreadLocal.withInitial(CallStackState::new);
 
-    /** 現在のスレッドに紐づくCALLのキャッシュとコールスタックを破棄する。実行単位の終了時に呼び出す。 */
+    /** 現在のスレッドに紐づくCALLのキャッシュ、主プログラムの登録、コールスタックを破棄する。実行単位の終了時に呼び出す。 */
     public static void resetThreadState() {
         callTable.remove();
+        mainProgram.remove();
         callStack.remove();
     }
 
@@ -417,6 +418,12 @@ public class CobolResolve {
         }
         name = name.replaceAll("-", "__");
 
+        /* search the active main program, which is not in the cache */
+        CobolRunnable main = findMainProgram(name);
+        if (main != null) {
+            return main;
+        }
+
         /* search the cache */
         Map<String, CobolRunnable> table = callTable.get();
         if (table.containsKey(name)) {
@@ -427,6 +434,10 @@ public class CobolResolve {
             name = name.toLowerCase();
         } else if (name_convert == 2) {
             name = name.toUpperCase();
+        }
+        main = findMainProgram(name);
+        if (main != null) {
+            return main;
         }
 
         if (packageName != null) {
@@ -455,6 +466,68 @@ public class CobolResolve {
         // Not found
         String msg = "Program not found: " + name;
         throw new CobolRuntimeException(CobolExceptionId.COB_EC_PROGRAM_NOT_FOUND, msg);
+    }
+
+    /** 実行単位の主プログラム。CALLの対象になったときに、実行中のインスタンスを返すために使う。 */
+    private static final class MainProgram {
+        private final String name;
+        private final CobolRunnable runnable;
+
+        MainProgram(String name, CobolRunnable runnable) {
+            this.name = name;
+            this.runnable = runnable;
+        }
+    }
+
+    private static final ThreadLocal<MainProgram> mainProgram = new ThreadLocal<>();
+
+    /**
+     * 実行単位の主プログラムを登録する。モジュールスタックが空のときに、実行を始めるプログラムが呼び出す。<br>
+     * 主プログラムが再帰的にCALLされたときに、新しいインスタンスではなく実行中のインスタンスが見つかるようにする。
+     *
+     * @param name 主プログラムのクラス名(パッケージ名を含まない)
+     * @param runnable 主プログラムのインスタンス
+     */
+    public static void setMainProgram(String name, CobolRunnable runnable) {
+        mainProgram.set(new MainProgram(name, runnable));
+    }
+
+    private static CobolRunnable findMainProgram(String name) {
+        MainProgram main = mainProgram.get();
+        if (main == null || !main.name.equals(name) || !main.runnable.isActive()) {
+            return null;
+        }
+        return main.runnable;
+    }
+
+    /**
+     * RECURSIVEでないプログラムが実行中に再びCALLされることになる場合に例外をスローする。<br>
+     * ON EXCEPTION指定のあるCALL文が、プログラムを実行する前に呼び出す。
+     *
+     * @param runnable CALLの対象のプログラム
+     * @throws CobolRuntimeException 対象のプログラムがRECURSIVEでなく、実行中の場合にスローされる
+     */
+    public static void checkRecursiveCall(CobolRunnable runnable) throws CobolRuntimeException {
+        if (runnable != null && runnable.isActive() && !runnable.isRecursive()) {
+            throw new CobolRuntimeException(
+                    CobolExceptionId.COB_EC_PROGRAM_RECURSIVE_CALL,
+                    "recursive CALL of a program which is NOT RECURSIVE");
+        }
+    }
+
+    /**
+     * RECURSIVEでないプログラムが実行中に再びCALLされたときに、エラーを出力して実行単位を終了する。
+     *
+     * @param name CALLされたプログラムの名前
+     */
+    public static void recursiveCallError(String name) {
+        CobolCallStackList caller = callStack.get().currentCallStackList;
+        String callerName = caller == null ? null : caller.getName();
+        CobolUtil.runtimeError(
+                String.format(
+                        "error: recursive CALL from '%s' to '%s' which is NOT RECURSIVE",
+                        callerName == null ? "unknown" : callerName, name));
+        CobolStopRunException.throwSignal(1);
     }
 
     private static final Logger RESOLVE_LOG = Logger.getLogger(CobolResolve.class.getName());

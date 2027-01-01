@@ -688,6 +688,10 @@ CB_DIAGDEF (4098, CB_DIAG_INVALID_ALTER, "invalid-alter",
 	    CB_DIAG_RESULT, CB_DIAG_LEVEL_ERROR, NULL,
 	    N_("An ALTER statement names a procedure that it cannot change"))
 
+CB_DIAGDEF (4099, CB_DIAG_RECURSIVE_CALL, "recursive-call",
+	    CB_DIAG_RESULT, CB_DIAG_LEVEL_WARNING, NULL,
+	    N_("A program that is not declared RECURSIVE calls itself"))
+
 /* 5xxx dialect conformance */
 
 CB_DIAGDEF (5001, CB_DIAG_ARCHAIC_FEATURE, "archaic-feature",

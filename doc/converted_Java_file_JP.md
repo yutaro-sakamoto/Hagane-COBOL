@@ -380,6 +380,20 @@ ALTER文の対象とならないGO TO文の変換結果は変わらない。
 変更した行先はCALL文による呼び出しをまたいで保持されるが、CANCEL文の実行後や、INITIAL指定のプログラムの呼び出しごとに初期値へ戻る。
 また、節番号が50以上の節(独立セグメント)にある行先は、別のセグメントからそのセグメントへ制御が移るたびに、`initSegment50();`のようなメソッドの呼び出しで初期値へ戻る。
 
+## 再帰呼び出し
+
+変換後のクラスは、プログラムが実行中かどうかを変数`active`に保持し、`isActive`メソッドで返す。
+実行中のプログラムが再びCALL文で呼び出されたときの動作は、RECURSIVE指定の有無で異なる。
+
+* RECURSIVE指定のプログラムは、呼び出しごとに新しいインスタンスを生成して実行する。
+  `WORKING-STORAGE SECTION`と`FILE SECTION`の項目、ファイル、ALTER文が変更する行先は、
+  最初のインスタンス(変数`root`が参照する)のものを全ての呼び出しで共有する。
+  `LINKAGE SECTION`の項目は呼び出しごとに独立する。
+* RECURSIVE指定のないプログラムは、`CobolResolve.recursiveCallError`を呼び出し、エラーを出力して実行単位を終了する。
+  CALL文にON EXCEPTION指定がある場合は、呼び出す前に`CobolResolve.checkRecursiveCall`が例外をスローし、ON EXCEPTIONの処理を実行する。
+
+自分自身を名前で直接CALLするプログラムは、RECURSIVE指定がなくても警告を出力したうえでRECURSIVE指定とみなす。
+
 ## 実行単位とスレッド
 
 変換後のJavaコードでは、`WORKING-STORAGE`等の変数は変換後のクラスのインスタンスが保持する。
@@ -388,11 +402,12 @@ ALTER文の対象とならないGO TO文の変換結果は変わらない。
 このため、1つのJVM内の複数のスレッドが、それぞれ独立した実行単位として
 COBOLプログラムを同時に実行できる。
 
-変換後の各プログラムの`run_module`メソッドは、先頭で`CobolUtil.ensureInitialized()`を呼び出し、
+変換後の各プログラムの`run_module`メソッドは、プログラムが実行中であることを記録して`run_program`メソッドを呼び出す。
+プログラムの本体である`run_program`は、先頭で`CobolUtil.ensureInitialized()`を呼び出し、
 ランタイム設定が未初期化であれば初期化する。この初期化はJVM内で高々1回だけ実行される。
 
 `STOP RUN`の変換結果は`System.exit`を呼び出さない。
-`CobolStopRunException`または`CobolStopRunSignal`を捕捉した`run_module`は
+`CobolStopRunException`または`CobolStopRunSignal`を捕捉した`run_program`は
 `CobolStopRunException.handleAtFrame`を呼び出し、
 実行単位のルートでなければ`CobolStopRunSignal`を送出して呼び出し元のCOBOLプログラムへ巻き戻す。
 ルートであれば実行単位を終了(オープン中のファイルをクローズし、スレッドの状態を破棄)して返り値を返す。

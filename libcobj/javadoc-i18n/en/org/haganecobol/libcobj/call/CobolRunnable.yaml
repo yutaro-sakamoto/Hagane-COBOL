@@ -32,3 +32,11 @@
     プログラムが実行中などでCANCELできない場合はtrue、CANCEL可能な場合はfalse
   en: |-
     true if the program cannot be canceled (e.g. because it is running), false if it can be canceled
+- ja: |-
+    実行中に再びCALLできるプログラム(RECURSIVEプログラム)かどうかを返す
+  en: |-
+    Returns whether the program can be called again while it is active (a RECURSIVE program)
+- ja: |-
+    再帰的に呼び出せる場合はtrue、そうでない場合はfalse
+  en: |-
+    true if the program can be called recursively, false otherwise

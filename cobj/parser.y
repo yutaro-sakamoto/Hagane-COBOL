@@ -1081,7 +1081,6 @@ _init_or_recurs:
 | RECURSIVE
   {
 	current_program->flag_recursive = 1;
-	current_program->flag_initial = 1;
   }
 ;
 

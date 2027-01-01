@@ -3453,6 +3453,14 @@ void cb_emit_call(cb_tree prog, cb_tree cb_using, cb_tree returning,
         break;
       }
     }
+    if (!is_sys_call && !current_program->flag_recursive &&
+        !strcmp(cb_encode_program_id((char *)CB_LITERAL(prog)->data),
+                current_program->program_id)) {
+      cb_warning_x_id(
+          CB_DIAG_RECURSIVE_CALL, prog,
+          _("recursive program call - assuming RECURSIVE attribute"));
+      current_program->flag_recursive = 1;
+    }
   }
 
   cb_emit(cb_build_call(prog, cb_using, on_exception, not_on_exception,

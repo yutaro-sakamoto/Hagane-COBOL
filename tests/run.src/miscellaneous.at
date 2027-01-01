@@ -93,6 +93,536 @@ AT_CHECK([${COMPILE_MODULE} callee.cob], [1], [],
 AT_CLEANUP
 
 
+AT_SETUP([Recursive CALL of a RECURSIVE program])
+
+AT_DATA([callee.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      callee RECURSIVE.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 CNT           PIC 9 VALUE 0.
+       01 TBL.
+          05 ITM        PIC 9 OCCURS 3 TIMES.
+       LINKAGE          SECTION.
+       01 N             PIC 9.
+       PROCEDURE        DIVISION USING N.
+           ADD 1 TO CNT.
+           DISPLAY "IN  N=" N " CNT=" CNT
+           END-DISPLAY.
+           IF N > 1
+      * The item in WORKING-STORAGE is passed by reference
+               COMPUTE ITM(CNT) = N - 1
+               END-COMPUTE
+               CALL "callee" USING ITM(CNT)
+               END-CALL
+           END-IF.
+           DISPLAY "OUT N=" N " CNT=" CNT
+           END-DISPLAY.
+           EXIT PROGRAM.
+])
+
+AT_DATA([caller.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      caller.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 A             PIC 9 VALUE 3.
+       PROCEDURE        DIVISION.
+           CALL "callee" USING A
+           END-CALL.
+      * WORKING-STORAGE keeps its values also between these calls
+           MOVE 1 TO A.
+           CALL "callee" USING A
+           END-CALL.
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE_MODULE} callee.cob])
+AT_CHECK([${COMPILE} caller.cob])
+AT_CHECK([${RUN_MODULE} caller], [0],
+[IN  N=3 CNT=1
+IN  N=2 CNT=2
+IN  N=1 CNT=3
+OUT N=1 CNT=3
+OUT N=2 CNT=3
+OUT N=3 CNT=3
+IN  N=1 CNT=4
+OUT N=1 CNT=4
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([Recursive CALL with a file, an index and ALTER])
+
+AT_DATA([callee.cob], [
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. callee RECURSIVE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F ASSIGN "out.txt" ORGANIZATION LINE SEQUENTIAL
+             FILE STATUS ST.
+       DATA DIVISION.
+       FILE SECTION.
+       FD F.
+       01 R PIC X(1).
+       WORKING-STORAGE SECTION.
+       01 ST PIC XX.
+       01 D PIC 9 VALUE 0.
+       01 TB.
+          05 T PIC 9 OCCURS 3 INDEXED BY IX.
+       PROCEDURE DIVISION.
+       P0.
+           ADD 1 TO D.
+           IF D = 1 OPEN OUTPUT F SET IX TO 1
+             ALTER PA TO PROCEED TO PC
+           END-IF.
+           MOVE D TO R. WRITE R. DISPLAY "W" D " ST=" ST " IX=" IX.
+           SET IX UP BY 1.
+           IF D < 3 CALL "callee" END-IF.
+           DISPLAY "D=" D " IX=" IX " R=" R.
+           IF D = 3 CLOSE F ADD 1 TO D END-IF.
+           GO TO PA.
+       PA. GO TO PB.
+       PB. DISPLAY "PB". GO TO PX.
+       PC. DISPLAY "PC". ALTER PA TO PROCEED TO PB.
+       PX. EXIT PROGRAM.
+])
+
+AT_DATA([caller.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      caller.
+       PROCEDURE        DIVISION.
+           CALL "callee"
+           END-CALL.
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE_MODULE} callee.cob])
+AT_CHECK([${COMPILE} caller.cob])
+AT_CHECK([${RUN_MODULE} caller], [0],
+[W1 ST=00 IX=+000000001
+W2 ST=00 IX=+000000002
+W3 ST=00 IX=+000000003
+D=3 IX=+000000004 R=3
+PC
+D=4 IX=+000000004 R=3
+PB
+D=4 IX=+000000004 R=3
+PB
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([Recursive CALL with INDEXED and RELATIVE files])
+
+AT_DATA([callee.cob], [
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. callee RECURSIVE.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT XF ASSIGN "x1.idx" ORGANIZATION INDEXED
+             ACCESS DYNAMIC RECORD KEY XK ALTERNATE RECORD KEY XA
+             FILE STATUS ST.
+           SELECT RLF ASSIGN "x1.rel" ORGANIZATION RELATIVE
+             ACCESS DYNAMIC RELATIVE KEY RK FILE STATUS ST2.
+           SELECT SF ASSIGN "x1.srt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD XF.
+       01 XR.
+          05 XK PIC 9(3).
+          05 XA PIC X(3).
+       FD RLF.
+       01 RLR PIC X(4).
+       SD SF.
+       01 SR PIC 9(3).
+       WORKING-STORAGE SECTION.
+       01 ST PIC XX.
+       01 ST2 PIC XX.
+       01 RK PIC 9(3).
+       01 D PIC 9 VALUE 0.
+       01 EOF PIC 9 VALUE 0.
+       01 XV PIC X(4) EXTERNAL.
+       PROCEDURE DIVISION.
+       MAIN SECTION.
+           ADD 1 TO D.
+           IF D = 1 OPEN OUTPUT XF OPEN OUTPUT RLF END-IF.
+           MOVE D TO XK. MOVE "k" TO XA. MOVE D TO XA(2:1).
+           WRITE XR.
+           MOVE D TO RK. MOVE "rel" TO RLR. MOVE D TO RLR(4:1).
+           WRITE RLR.
+           DISPLAY "WR " D " " ST " " ST2.
+           IF D < 4 CALL "callee"
+           ELSE
+             CLOSE XF RLF
+             OPEN INPUT XF RLF
+             MOVE "extn" TO XV
+           END-IF.
+           IF D = 5 GO TO FIN.
+           READ XF NEXT AT END DISPLAY "EOF" END-READ.
+           MOVE XK TO RK.
+           READ RLF.
+           DISPLAY "RD " XR " " RLR " " ST ST2 " " XV.
+           IF XK = 4
+             MOVE 5 TO D
+             SORT SF ON DESCENDING KEY SR
+               INPUT PROCEDURE INP OUTPUT PROCEDURE OUTP
+             CLOSE XF RLF
+             STOP RUN
+           END-IF.
+       FIN.
+           EXIT PROGRAM.
+       INP SECTION.
+           MOVE 7 TO SR. RELEASE SR. MOVE 9 TO SR. RELEASE SR.
+           CALL "callee" ON EXCEPTION DISPLAY "NO" END-CALL.
+       OUTP SECTION.
+           RETURN SF AT END MOVE 1 TO EOF END-RETURN.
+           DISPLAY "S " SR " " EOF.
+])
+
+AT_DATA([caller.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      caller.
+       PROCEDURE        DIVISION.
+           CALL "callee"
+           END-CALL.
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE_MODULE} callee.cob])
+AT_CHECK([${COMPILE} caller.cob])
+AT_CHECK([${RUN_MODULE} caller], [0],
+[WR 1 00 00
+WR 2 00 00
+WR 3 00 00
+WR 4 00 00
+RD 001k1  rel1 0000 extn
+RD 002k2  rel2 0000 extn
+RD 003k3  rel3 0000 extn
+RD 004k4  rel4 0000 extn
+WR 6 48 48
+RD 001k1  rel1 0000 extn
+S 009 0
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([Recursive CALL with NUMBER-OF-CALL-PARAMETERS and CANCEL])
+
+AT_DATA([callee.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      callee RECURSIVE.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 CNT           PIC 9 VALUE 0.
+       01 P             PIC 9.
+       LINKAGE          SECTION.
+       01 N             PIC 9.
+       01 M             PIC 9.
+       PROCEDURE        DIVISION USING N M.
+           ADD 1 TO CNT.
+           IF CNT = 1
+               MOVE 2 TO P
+               CALL "callee" USING BY CONTENT P
+               END-CALL
+           ELSE
+      * The program is active
+               CANCEL "callee"
+           END-IF.
+           MOVE NUMBER-OF-CALL-PARAMETERS TO P.
+           DISPLAY "N=" N " CNT=" CNT " P=" P
+           END-DISPLAY.
+           EXIT PROGRAM.
+])
+
+AT_DATA([caller.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      caller.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 A             PIC 9 VALUE 1.
+       PROCEDURE        DIVISION.
+           CALL "callee" USING A A
+           END-CALL.
+           CALL "callee" USING A A
+           END-CALL.
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE_MODULE} callee.cob])
+AT_CHECK([${COMPILE} caller.cob])
+AT_CHECK([${RUN_MODULE} caller], [0],
+[N=2 CNT=2 P=1
+N=1 CNT=2 P=2
+N=2 CNT=2 P=1
+N=1 CNT=2 P=2
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([Recursive CALL of a RECURSIVE main program])
+
+AT_DATA([prog.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      prog RECURSIVE.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 CNT           PIC 9 VALUE 0.
+       PROCEDURE        DIVISION.
+           ADD 1 TO CNT.
+           DISPLAY "IN  CNT=" CNT
+           END-DISPLAY.
+           IF CNT < 3
+               CALL "prog"
+               END-CALL
+           END-IF.
+           DISPLAY "OUT CNT=" CNT
+           END-DISPLAY.
+           EXIT PROGRAM.
+])
+
+AT_DATA([Run.java], [
+public class Run {
+  public static void main(String... args) {
+    new prog().execute();
+  }
+}
+])
+
+AT_CHECK([${COMPILE} prog.cob])
+AT_CHECK([${RUN_MODULE} prog], [0],
+[IN  CNT=1
+IN  CNT=2
+IN  CNT=3
+OUT CNT=3
+OUT CNT=3
+OUT CNT=3
+])
+# The same when the program is called from Java
+AT_CHECK([javac Run.java], [0], [], [ignore])
+AT_CHECK([${RUN_MODULE} Run], [0],
+[IN  CNT=1
+IN  CNT=2
+IN  CNT=3
+OUT CNT=3
+OUT CNT=3
+OUT CNT=3
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([Recursive CALL of a program without RECURSIVE])
+
+AT_DATA([callee.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      callee.
+       DATA             DIVISION.
+       LINKAGE          SECTION.
+       01 N             PIC 9.
+       PROCEDURE        DIVISION USING N.
+           DISPLAY "N=" N
+           END-DISPLAY.
+           IF N > 1
+               SUBTRACT 1 FROM N
+               END-SUBTRACT
+               CALL "callee" USING BY CONTENT N
+               END-CALL
+           END-IF.
+           EXIT PROGRAM.
+])
+
+AT_DATA([caller.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      caller.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 A             PIC 9 VALUE 3.
+       PROCEDURE        DIVISION.
+           CALL "callee" USING A
+           END-CALL.
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE_MODULE} callee.cob], [0], [],
+[callee.cob:13: Warning: recursive program call - assuming RECURSIVE attribute
+   11 |                SUBTRACT 1 FROM N
+   12 |                END-SUBTRACT
+   13 >                CALL "callee" USING BY CONTENT N
+   14 |                END-CALL
+   15 |            END-IF.
+])
+AT_CHECK([${COMPILE} caller.cob])
+AT_CHECK([${RUN_MODULE} caller], [0],
+[N=3
+N=2
+N=1
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([Indirect recursive CALL without RECURSIVE])
+
+AT_DATA([sub1.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      sub1.
+       PROCEDURE        DIVISION.
+           DISPLAY "sub1"
+           END-DISPLAY.
+           CALL "sub2"
+           END-CALL.
+           DISPLAY "END OF sub1"
+           END-DISPLAY.
+           EXIT PROGRAM.
+])
+
+AT_DATA([sub2.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      sub2.
+       PROCEDURE        DIVISION.
+           DISPLAY "sub2"
+           END-DISPLAY.
+           CALL "sub1"
+           END-CALL.
+           DISPLAY "END OF sub2"
+           END-DISPLAY.
+           EXIT PROGRAM.
+])
+
+AT_DATA([caller.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      caller.
+       PROCEDURE        DIVISION.
+           DISPLAY "caller"
+           END-DISPLAY.
+           CALL "sub1"
+           END-CALL.
+           DISPLAY "END OF caller"
+           END-DISPLAY.
+           EXIT PROGRAM.
+])
+
+AT_CHECK([${COMPILE_MODULE} sub1.cob])
+AT_CHECK([${COMPILE_MODULE} sub2.cob])
+AT_CHECK([${COMPILE} caller.cob])
+AT_CHECK([${RUN_MODULE} caller], [1],
+[caller
+sub1
+sub2
+],
+[sub2.cob:7: libcobj: error: recursive CALL from 'sub2' to 'sub1' which is NOT RECURSIVE
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([Recursive CALL of the main program])
+
+AT_DATA([sub1.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      sub1.
+       PROCEDURE        DIVISION.
+           DISPLAY "sub1"
+           END-DISPLAY.
+           CALL "caller"
+           END-CALL.
+           DISPLAY "END OF sub1"
+           END-DISPLAY.
+           EXIT PROGRAM.
+])
+
+AT_DATA([caller.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      caller.
+       PROCEDURE        DIVISION.
+           DISPLAY "caller"
+           END-DISPLAY.
+           CALL "sub1"
+           END-CALL.
+           DISPLAY "END OF caller"
+           END-DISPLAY.
+           EXIT PROGRAM.
+])
+
+AT_CHECK([${COMPILE_MODULE} sub1.cob])
+AT_CHECK([${COMPILE} caller.cob])
+AT_CHECK([${RUN_MODULE} caller], [1],
+[caller
+sub1
+],
+[sub1.cob:7: libcobj: error: recursive CALL from 'sub1' to 'caller' which is NOT RECURSIVE
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([ON EXCEPTION of a recursive CALL])
+
+AT_DATA([sub1.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      sub1.
+       PROCEDURE        DIVISION.
+           DISPLAY "sub1"
+           END-DISPLAY.
+           CALL "sub2"
+           END-CALL.
+           DISPLAY "END OF sub1"
+           END-DISPLAY.
+           EXIT PROGRAM.
+])
+
+AT_DATA([sub2.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      sub2.
+       PROCEDURE        DIVISION.
+           DISPLAY "sub2"
+           END-DISPLAY.
+           CALL "sub1"
+               ON EXCEPTION
+                   DISPLAY "EXCEPTION"
+                   END-DISPLAY
+           END-CALL.
+           DISPLAY "END OF sub2"
+           END-DISPLAY.
+           EXIT PROGRAM.
+])
+
+AT_DATA([caller.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      caller.
+       PROCEDURE        DIVISION.
+           DISPLAY "caller"
+           END-DISPLAY.
+           CALL "sub1"
+           END-CALL.
+           DISPLAY "END OF caller"
+           END-DISPLAY.
+           EXIT PROGRAM.
+])
+
+AT_CHECK([${COMPILE_MODULE} sub1.cob])
+AT_CHECK([${COMPILE_MODULE} sub2.cob])
+AT_CHECK([${COMPILE} caller.cob])
+AT_CHECK([${RUN_MODULE} caller], [0],
+[caller
+sub1
+sub2
+EXCEPTION
+END OF sub2
+END OF sub1
+END OF caller
+])
+
+AT_CLEANUP
+
+
 AT_SETUP([EXTERNAL data item])
 
 AT_DATA([callee.cob], [
