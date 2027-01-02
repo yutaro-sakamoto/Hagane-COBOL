@@ -179,6 +179,7 @@ static void joutput_integer(cb_tree x);
 static void joutput_param(cb_tree x, int id);
 static void joutput_func_1(const char *name, cb_tree x);
 static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type);
+static void joutput_body(cb_tree x, enum joutput_stmt_type output_type);
 static void joutput_figurative(cb_tree x, struct cb_field *f, const int value);
 static void joutput_alphabet_name_initialization(struct cb_alphabet_name *p);
 const int L_initextern_addr = 2000000000;
@@ -2708,7 +2709,7 @@ static void joutput_initialize_one(struct cb_initialize *p, cb_tree x) {
       if (f->size == 1) {
         joutput_data(x);
         char *value_string = convert_byte_value_format(*(unsigned char *)buff);
-        joutput(".setByte(0, %s);", value_string);
+        joutput(".setByte(0, %s);\n", value_string);
         free(value_string);
       } else {
         int buffchar = *buff;
@@ -2739,7 +2740,7 @@ static void joutput_initialize_one(struct cb_initialize *p, cb_tree x) {
               joutput(", %d);\n", f->size - n);
               joutput_prefix();
               joutput_data(x);
-              joutput(".memset(%d, %d, %d);", f->size - n, buffchar, n);
+              joutput(".memset(%d, %d, %d);\n", f->size - n, buffchar, n);
               return;
             }
           }
@@ -3041,7 +3042,7 @@ static void joutput_search_all(cb_tree table, cb_tree stmt, cb_tree cond,
   joutput_cond(cond, 1);
   joutput(")\n");
   joutput_indent_level += 2;
-  joutput_stmt(when, JOUTPUT_STMT_DEFAULT);
+  joutput_body(when, JOUTPUT_STMT_DEFAULT);
   joutput_indent_level -= 2;
   joutput_line("else");
   joutput_indent("{");
@@ -3075,6 +3076,30 @@ static void joutput_search(struct cb_search *p) {
  * CALL
  */
 
+/* The prefix of the name of the Java local variable that holds an argument of a
+   CALL statement, or NULL if the argument does not need a variable */
+static const char *call_arg_variable_prefix(cb_tree arg) {
+  cb_tree x = CB_VALUE(arg);
+
+  switch (CB_PURPOSE_INT(arg)) {
+  case CB_CALL_BY_REFERENCE:
+    if (CB_NUMERIC_LITERAL_P(x) || CB_BINARY_OP_P(x)) {
+      return "content";
+    }
+    return CB_CAST_P(x) ? "ptr" : NULL;
+  case CB_CALL_BY_CONTENT:
+    if (CB_CAST_P(x)) {
+      return "ptr";
+    }
+    if (CB_TREE_TAG(x) != CB_TAG_INTRINSIC && x != cb_null) {
+      return "content";
+    }
+    return NULL;
+  default:
+    return NULL;
+  }
+}
+
 static void joutput_call(struct cb_call *p) {
   cb_tree x;
   cb_tree l;
@@ -3085,6 +3110,7 @@ static void joutput_call(struct cb_call *p) {
   int dynamic_link = 1;
   int sizes;
   int call_exception_block_opened = 0;
+  int block_opened = 0;
 
   retptr = 0;
   if (p->returning && CB_TREE_CLASS(p->returning) == CB_CLASS_POINTER) {
@@ -3119,38 +3145,26 @@ static void joutput_call(struct cb_call *p) {
   // TODO BY VALUE and BY CONTENT
   for (l = p->args, n = 1; l; l = CB_CHAIN(l), n++) {
     x = CB_VALUE(l);
-    switch (CB_PURPOSE_INT(l)) {
-    case CB_CALL_BY_REFERENCE:
-      if (CB_NUMERIC_LITERAL_P(x) || CB_BINARY_OP_P(x)) {
-        joutput_line("CobolDataStorage content_%d = new CobolDataStorage(8);",
-                     (int)n);
-      } else if (CB_CAST_P(x)) {
-        joutput_line("CobolDataStorage ptr_%d = new CobolDataStorage(8);",
-                     (int)n);
-      }
-      break;
-    case CB_CALL_BY_CONTENT:
-      if (CB_CAST_P(x)) {
-        joutput_line("CobolDataStorage ptr_%d = new CobolDataStorage(8);",
-                     (int)n);
-      } else if (CB_TREE_TAG(x) != CB_TAG_INTRINSIC && x != cb_null &&
-                 !(CB_CAST_P(x))) {
-        joutput_prefix();
-        joutput("CobolDataStorage content_%d = new CobolDataStorage (", (int)n);
-        if (CB_NUMERIC_LITERAL_P(x) || CB_BINARY_OP_P(x) || CB_CAST_P(x)) {
-          joutput("8");
-        } else {
-          if (CB_REF_OR_FIELD_P(x)) {
-            joutput("%d", (int)cb_field(x)->size);
-          } else {
-            joutput_size(x);
-          }
-        }
-        joutput(");");
-        joutput_newline();
-      }
-      break;
+    const char *prefix = call_arg_variable_prefix(l);
+    if (!prefix) {
+      continue;
     }
+    if (!block_opened) {
+      /* Limit the scope of the variables, whose names other CALL statements in
+         the same Java block use too */
+      joutput_indent("{");
+      block_opened = 1;
+    }
+    joutput_prefix();
+    joutput("CobolDataStorage %s_%d = new CobolDataStorage(", prefix, (int)n);
+    if (CB_NUMERIC_LITERAL_P(x) || CB_BINARY_OP_P(x) || CB_CAST_P(x)) {
+      joutput("8");
+    } else if (CB_REF_OR_FIELD_P(x)) {
+      joutput("%d", (int)cb_field(x)->size);
+    } else {
+      joutput_size(x);
+    }
+    joutput(");\n");
   }
   for (l = p->args, n = 1; l; l = CB_CHAIN(l), n++) {
     x = CB_VALUE(l);
@@ -3540,6 +3554,9 @@ static void joutput_call(struct cb_call *p) {
   if (call_exception_block_opened) {
     joutput_indent_level -= 2;
     joutput_line("}");
+  }
+  if (block_opened) {
+    joutput_indent("}");
   }
 }
 
@@ -4043,8 +4060,10 @@ static void joutput_switch(struct cb_switch *sw,
     if (flag_other_exists) {
       joutput_line("default:");
     }
+    joutput_indent_level += 2;
     joutput_stmt(stmt, output_type);
     joutput_line("break;");
+    joutput_indent_level -= 2;
   }
   joutput_indent_level -= 2;
   joutput_line("}");
@@ -4486,12 +4505,32 @@ static void joutput_exec_sql(struct cb_exec_sql *p) {
     break;
   }
 }
+
+/*
+ * Output the body of a Java if or else. joutput_stmt can output any number of
+ * Java statements for a list or a COBOL statement, so they need a block.
+ */
+static void joutput_body(cb_tree x, enum joutput_stmt_type output_type) {
+  int needs_block = x && (CB_LIST_P(x) || CB_TREE_TAG(x) == CB_TAG_STATEMENT);
+
+  if (needs_block) {
+    joutput_indent("{");
+  }
+  joutput_stmt(x, output_type);
+  if (needs_block) {
+    joutput_indent("}");
+  }
+}
+
+/*
+ * Output Java statements. They are not enclosed in a block, so a caller that
+ * needs a single Java statement has to use joutput_body.
+ */
 static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
   struct cb_statement *p;
   struct cb_label *lp;
   struct cb_assign *ap;
   struct cb_if *ip;
-  int putParen = 0;
 
   stack_id = 0;
   if (x == NULL) {
@@ -4801,7 +4840,7 @@ static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
     joutput(")\n");
     if (ip->stmt1) {
       joutput_indent_level += 2;
-      joutput_stmt(ip->stmt1, output_type);
+      joutput_body(ip->stmt1, output_type);
       joutput_indent_level -= 2;
     } else {
       joutput_line("  /* nothing */;");
@@ -4809,7 +4848,7 @@ static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
     if (ip->stmt2) {
       joutput_line("else");
       joutput_indent_level += 2;
-      joutput_stmt(ip->stmt2, output_type);
+      joutput_body(ip->stmt2, output_type);
       joutput_indent_level -= 2;
     }
     break;
@@ -4839,21 +4878,9 @@ static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
     joutput_switch(CB_SWITCH(x), output_type);
     break;
   case CB_TAG_LIST:
-    if (x && CB_TREE_TAG(CB_VALUE(x)) == CB_TAG_PERFORM) {
-      putParen = 0;
-    } else {
-      putParen = 1;
-      joutput_indent("{");
-    }
-
     for (; x; x = CB_CHAIN(x)) {
       joutput_stmt(CB_VALUE(x), output_type);
     }
-
-    if (putParen) {
-      joutput_indent("}");
-    }
-
     break;
   default:
     cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected tree tag %d\n",

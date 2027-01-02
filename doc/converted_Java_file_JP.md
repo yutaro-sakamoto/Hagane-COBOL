@@ -138,12 +138,11 @@ DISPLAY "HELLO".
 
 ```java
 /* a.cbl:6: DISPLAY */
-{
-  CobolTerminal.display (0, 1, 1, c_1);
-}
+CobolTerminal.display (0, 1, 1, c_1);
 ```
 
-このように各文はブロック`{}`で囲まれ、その上にコメントで元のCOBOLソースコードのファイル名・行番号と、変換されたメソッドの呼び出しを示すコメントが付けられる。
+このように各文の上には、元のCOBOLソースコードのファイル名・行番号と、文の種類を示すコメントが付けられる。
+ブロック`{}`は、`if`や`for`の本体、ローカル変数のスコープなど、Javaで必要な箇所にだけ出力される。
 
 ### 制御文
 IF文やPERFORM VARYING文は、それぞれJavaのif文やfor文に変換される。
@@ -158,23 +157,17 @@ IF文やPERFORM VARYING文は、それぞれJavaのif文やfor文に変換され
 ```
 
 ```java
-        /* a.cbl:6: IF */
-        {
-          if (((long)c_1.cmpInt (1) == 0L))
-            {
-              /* a.cbl:7: DISPLAY */
-              {
-                CobolTerminal.display (0, 1, 1, c_2);
-              }
-            }
-          else
-            {
-              /* a.cbl:9: DISPLAY */
-              {
-                CobolTerminal.display (0, 1, 1, c_3);
-              }
-            }
-        }
+/* a.cbl:6: IF */
+if (((long)c_1.cmpInt (1) == 0L))
+  {
+    /* a.cbl:7: DISPLAY */
+    CobolTerminal.display (0, 1, 1, c_2);
+  }
+else
+  {
+    /* a.cbl:9: DISPLAY */
+    CobolTerminal.display (0, 1, 1, c_3);
+  }
 ```
 
 以下はPERFORM VARYING文の変換例。
@@ -186,18 +179,13 @@ IF文やPERFORM VARYING文は、それぞれJavaのif文やfor文に変換され
 ```
 
 ```java
-for (;;)
-  {
-    if (((long)b_C.cmpNumdisp (1, 5) >  0L))
-      break;
-    {
-      /* a.cbl:8: DISPLAY */
-      {
-        CobolTerminal.display (0, 1, 1, f_C);
-      }
-    }
-    f_C.addInt (1);
-  }
+for(;;f_C.addInt (1))
+{
+  if (((long)b_C.cmpNumdisp (1, 5) >  0L))
+    break;
+  /* a.cbl:8: DISPLAY */
+  CobolTerminal.display (0, 1, 1, f_C);
+}
 ```
 
 ### CALL文
@@ -210,10 +198,28 @@ CALL文も、libcobj.jarに定義されたメソッドの呼び出しに変換�
 
 ```java
 /* a.cbl:6: CALL */
+CobolModule.getCurrentModule ().setParameters ();
+CobolCallParams.set(0);
+call_sub = CobolResolve.resolve(null, "sub", call_sub);
+b_RETURN_CODE.set (call_sub.run ());
+```
+
+`BY CONTENT`の引数など、引数用のローカル変数が必要なCALL文は、変数のスコープを限定するためにブロック`{}`で囲まれる。
+以下は`PIC 9(3)`の変数Aを渡す場合の変換例。
+
+```cobol
+       CALL "sub" USING BY CONTENT A.
+```
+
+```java
+/* a.cbl:7: CALL */
 {
-  CobolModule.getCurrentModule ().setParameters ();
-  call_sub = CobolResolve.resolve("sub", call_sub);
-  b_RETURN_CODE.set (call_sub.run ());
+  CobolDataStorage content_1 = new CobolDataStorage(3);
+  content_1.memcpy(b_A, 3);
+  CobolModule.getCurrentModule ().setParameters (f_A);
+  CobolCallParams.set(1);
+  call_sub = CobolResolve.resolve(null, "sub", call_sub);
+  b_RETURN_CODE.set (call_sub.run (content_1));
 }
 ```
 
@@ -260,13 +266,9 @@ Hagane COBOLは、節(SECTION)と段落(PARAGRAPH)をそれぞれ1つのメソ�
 /* A-01 */
 private int p_SUB__A_01() throws CobolRuntimeException, CobolStopRunException {
   /* prog.cbl:13: DISPLAY */
-  {
-    CobolTerminal.display (0, 1, 1, c_1);
-  }
+  CobolTerminal.display (0, 1, 1, c_1);
   /* prog.cbl:14: DISPLAY */
-  {
-    CobolTerminal.display (0, 1, 1, c_2);
-  }
+  CobolTerminal.display (0, 1, 1, c_2);
 
   return l_SUB__A_02;
 }
@@ -274,9 +276,7 @@ private int p_SUB__A_01() throws CobolRuntimeException, CobolStopRunException {
 /* A-02 */
 private int p_SUB__A_02() throws CobolRuntimeException, CobolStopRunException {
   /* prog.cbl:16: DISPLAY */
-  {
-    CobolTerminal.display (0, 1, 1, c_3);
-  }
+  CobolTerminal.display (0, 1, 1, c_3);
 
   return l_LAST_PROC;
 }
@@ -328,9 +328,8 @@ perform(l_SUB__A_02);
 /* PERFORM SUB */
 performSection(l_SUB, l_SUB__A_02);
 
-{
-  if(true) return l_LAST_PROC;
-}
+/* prog.cbl:10: GO TO */
+if(true) return l_LAST_PROC;
 ```
 
 ※ Javaコンパイラは明らかに到達不可能なコードをエラーとして扱う。上記のコードの`if(true)`はこのコンパイルエラーを回避するために生成されている。

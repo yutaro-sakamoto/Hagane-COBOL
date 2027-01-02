@@ -1,0 +1,73 @@
+AT_SETUP([Statements are not enclosed in redundant blocks])
+AT_KEYWORDS([codegen block])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. prog.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 A PIC 9(3) VALUE 1.
+       01 B PIC 9(3) VALUE 2.
+       01 G.
+         03 G1 PIC X.
+         03 G2 PIC X(12).
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "START".
+           COMPUTE A = A * B + 1.
+           INITIALIZE G REPLACING ALPHANUMERIC BY "ABC".
+           DISPLAY A " " G1 G2 "*".
+      * The ELSE belongs to the outer IF
+           IF A = 9
+             IF B = 2 DISPLAY "NG" END-IF
+           ELSE
+             DISPLAY "ELSE"
+             DISPLAY "ELSE 2"
+           END-IF.
+           PERFORM 2 TIMES
+             DISPLAY "LOOP"
+             ADD 1 TO A
+           END-PERFORM.
+      * The variables of the arguments have the same name in each CALL
+           CALL "sub" USING BY CONTENT A.
+           CALL "sub" USING BY CONTENT B
+             ON EXCEPTION DISPLAY "NG"
+           END-CALL.
+           CALL "sub" USING A.
+           STOP RUN.
+])
+
+AT_DATA([sub.cbl], [
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. sub.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 X PIC 9(3).
+       PROCEDURE DIVISION USING X.
+           DISPLAY "SUB " X.
+           MOVE 0 TO X.
+           EXIT PROGRAM.
+])
+
+AT_CHECK([${COBJ} prog.cbl sub.cbl])
+AT_CHECK([java prog], [0],
+[START
+003 AABC         *
+ELSE
+ELSE 2
+LOOP
+LOOP
+SUB 005
+SUB 002
+SUB 005
+])
+
+# Only the CALL statements that declare local variables have a block
+AT_CHECK([grep -A 1 '/\* prog.cbl:.* \*/' prog.java | grep -c '^ *{'], [0],
+[2
+])
+AT_CHECK([grep -A 2 '^ *{' prog.java | grep -c 'CobolDataStorage content_1 = '], [0],
+[2
+])
+
+AT_CLEANUP
