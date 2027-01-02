@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2021-2022 TOKYO SYSTEM HOUSE Co., Ltd.
+ * Copyright (C) 2027 Yutaro Sakamoto
  *
  * This library is free software; you can redistribute it and/or
  * modify it under the terms of the GNU Lesser General Public License
