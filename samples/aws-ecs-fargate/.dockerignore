@@ -1,0 +1,4 @@
+# Only what the Dockerfile copies
+*
+!cobol
+!scripts/job-entrypoint.sh

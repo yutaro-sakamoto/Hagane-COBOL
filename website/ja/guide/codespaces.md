@@ -34,7 +34,22 @@ java HELLO
 `cobj`は`HELLO.cbl`を`HELLO.java`に変換し、`HELLO.class`にコンパイルします。
 生成されたJavaプログラムは、`HELLO.java`を開くと確認できます。
 
-## 3. 自分のプログラムを書く
+## 3. COBOLバッチのトレースを見る
+
+`samples/playground/telemetry`は、埋め込みSQLでPostgreSQLを使う6本のCOBOLプログラムからなる小さなバッチを実行し、その様子を[OpenTelemetry](https://opentelemetry.io/)で記録するサンプルです。
+3.1.0より新しいバージョンのHagane COBOLが必要です。
+
+```bash
+cd samples/playground/telemetry # リポジトリのトップディレクトリから
+./run.sh
+```
+
+最後に表示されるリンクを開くと、トレースビューアのJaegerで、プログラムの呼び出し関係、それぞれの所要時間、発行したSQL文、ファイルごとの処理件数を確認できます。
+続けて`./run.sh --missing-file`を実行すると、異常終了したときの見え方も確認できます。
+
+同じバッチをAWSで動かす手順は[AWSで動かす](./aws)にあります。
+
+## 4. 自分のプログラムを書く
 
 `HELLO.cbl`を編集するか、同じディレクトリに自分のCOBOLファイルを追加して、同じようにコンパイルします。
 ファイルエクスプローラーにドラッグすれば、手元のファイルをアップロードできます。

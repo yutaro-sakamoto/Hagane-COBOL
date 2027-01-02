@@ -1,0 +1,6 @@
+STORE                ORDERS               AMOUNT
+NGY1 NAGOYA               3               11,920
+OSK1 OSAKA                1                2,352
+TKY1 TOKYO EAST           3                9,260
+TKY2 TOKYO WEST           2               19,320
+TOTAL                     9               42,852

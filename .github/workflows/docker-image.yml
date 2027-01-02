@@ -158,6 +158,25 @@ jobs:
               echo "$output"
               echo "$output" | grep -q "HELLO WORLD!"
 
+          # The playground of the next release: .devcontainer/playground with
+          # this image in place of the published one
+          - name: Run the telemetry sample in the playground
+            run: |
+              docker build -t playground \
+                --build-arg CHARSET="${{ matrix.variant == 'utf8' && 'utf8' || 'sjis' }}" \
+                --build-context "ghcr.io/yutaro-sakamoto/hagane-cobol:latest${{ matrix.tag-suffix }}=docker-image://$IMAGE_NAME:$IMAGE_TAG" \
+                .devcontainer/playground
+              docker run --rm -v "$PWD/samples:/samples" playground \
+                bash -c 'cd /samples/playground/telemetry && ./run.sh && ./run.sh --missing-file && ./run.sh --bad-date' 2>&1 | tee telemetry.txt
+              grep "ORDERS-VALID 9" telemetry.txt
+              grep "File does not exist" telemetry.txt
+              grep "SQL ERROR" telemetry.txt
+              [ "$(grep -c "Open the trace: http" telemetry.txt)" = 3 ]
+
+          - name: Run the test of the ECS sample
+            run: |
+              HAGANE_COBOL_IMAGE="$IMAGE_NAME:$IMAGE_TAG" samples/aws-ecs-fargate/scripts/test.sh
+
           # The push job needs both images at once to control the push order,
           # so hand them over as artifacts instead of pushing from the build
           # jobs. "docker save" embeds the image tag in the tarball, so the

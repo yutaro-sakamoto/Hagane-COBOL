@@ -6,6 +6,15 @@
             "CHARSET": "sjis"
         }
     },
+    "forwardPorts": [
+        16686
+    ],
+    "portsAttributes": {
+        "16686": {
+            "label": "Jaeger (samples/playground/telemetry)",
+            "onAutoForward": "silent"
+        }
+    },
     "customizations": {
         "vscode": {
             "extensions": [

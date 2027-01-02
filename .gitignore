@@ -118,3 +118,4 @@ website/.vitepress/dist/
 # samples/playground で cobj が生成するファイル
 /samples/playground/*/*.java
 /samples/playground/*/*.class
+/samples/playground/telemetry/build/

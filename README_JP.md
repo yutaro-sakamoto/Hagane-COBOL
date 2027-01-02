@@ -36,6 +36,10 @@ GitHubの個人アカウントには[毎月の無料枠](<https://docs.github.co
 保存しているだけでもストレージの枠を使うため、不要になったcodespaceは[削除](https://github.com/codespaces)してください。
 詳しくは[Webサイト](https://haganecobol.org/ja/guide/codespaces)をご覧ください。
 
+## AWSで動かす
+
+[samples/aws-ecs-fargate](samples/aws-ecs-fargate/README_JP.md)は、埋め込みSQLを使うCOBOLのバッチをAmazon ECS、AWS Fargate、Aurora PostgreSQLで動かすサンプルです。Javaで書いたインフラ(AWS CDK)、GitHub ActionsのCI/CDパイプライン、OpenTelemetryによるトレースが揃っています。同じバッチのトレースは、codespaceで`samples/playground/telemetry/run.sh`を実行すれば、先にブラウザで確認できます。トレースには3.1.0より新しいバージョンが必要です。
+
 ## opensource COBOL 4JからHagane COBOLへの名称変更
 
 Hagane COBOLは、これまで[opensource COBOL 4J](https://github.com/opensourcecobol/opensourcecobol4j)のフォークとしてこのリポジトリで開発されてきました。

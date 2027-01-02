@@ -1,0 +1,67 @@
+# The CI/CD pipeline of the order batch. A pull request runs the tests; a push
+# to main runs them, deploys the batch and runs it once on AWS.
+#
+# Only the sign-in to AWS and the set-up of the tools are specific to GitHub
+# Actions. The rest is Maven, the CDK and the scripts of scripts/, which any
+# other CI/CD service can run in the same way (see README.md).
+#
+# Variables of the repository: AWS_REGION, AWS_DEPLOY_ROLE_ARN
+name: Order batch
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: "21"
+          cache: maven
+
+      - name: Check the scripts, the Dockerfile and the workflows
+        run: scripts/lint.sh
+
+      - name: Run the batch and compare its output with the expected output
+        run: scripts/test.sh
+
+      - name: Test and analyze the infrastructure code
+        run: scripts/check-infra.sh
+
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    # The role on AWS accepts only this environment. Add reviewers to it to
+    # approve each deployment.
+    environment: production
+    concurrency: production
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: corretto
+          java-version: "21"
+          cache: maven
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Deploy
+        run: scripts/cdk.sh deploy OrderBatch --require-approval never
+
+      - name: Run the batch on AWS and check its output
+        run: scripts/run-job.sh

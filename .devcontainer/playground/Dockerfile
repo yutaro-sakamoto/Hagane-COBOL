@@ -13,14 +13,17 @@ FROM ghcr.io/yutaro-sakamoto/hagane-cobol:latest-utf8 AS utf8-base
 
 FROM ${CHARSET}-base
 
+# postgresql-server: the database of samples/playground/telemetry
 # hadolint ignore=DL3041
-RUN microdnf install -y \
+RUN microdnf module enable -y postgresql:16 \
+    && microdnf install -y \
         findutils \
         git \
         gzip \
         less \
         libstdc++ \
         openssh-clients \
+        postgresql-server \
         procps-ng \
         tar \
         which \

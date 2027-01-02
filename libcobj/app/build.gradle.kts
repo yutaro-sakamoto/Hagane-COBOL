@@ -246,6 +246,12 @@ dependencies {
     testImplementation("com.github.valfirst:slf4j-test:3.0.3")
     implementation("org.postgresql:postgresql:42.7.15")
 
+    // OpenTelemetry tracing (enabled at run time with COB_OTEL_ENABLED=Y).
+    // Only the API is bundled. The SDK and exporters are provided by the
+    // OpenTelemetry Java agent or by the host application.
+    implementation("io.opentelemetry:opentelemetry-api:1.68.0")
+    testImplementation("io.opentelemetry:opentelemetry-sdk-testing:1.68.0")
+
     // Only used by the tool that translates the Javadoc. Not part of libcobj.jar.
     "javadocI18nImplementation"("org.yaml:snakeyaml:2.7")
     "javadocI18nTestImplementation"("org.junit.jupiter:junit-jupiter:6.1.3")

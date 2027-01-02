@@ -22,6 +22,7 @@ import org.haganecobol.libcobj.call.CobolResolve;
 import org.haganecobol.libcobj.common.CobolModule;
 import org.haganecobol.libcobj.common.CobolRunUnit;
 import org.haganecobol.libcobj.data.CobolDataStorage;
+import org.haganecobol.libcobj.telemetry.CobolTelemetry;
 
 /** STOP RUNの呼び出し時にスローされる例外。返り値を保持する。 */
 public final class CobolStopRunException extends Exception {
@@ -118,6 +119,7 @@ public final class CobolStopRunException extends Exception {
      * @throws CobolStopRunSignal 実行単位のルートでない場合
      */
     public static int handleAtFrame(int returnCode) {
+        CobolTelemetry.stopRun(returnCode);
         CobolResolve.popCallStackList();
         CobolModule.pop();
         if (CobolModule.getStackDepth() > 0) {

@@ -39,6 +39,7 @@ import org.haganecobol.libcobj.data.CobolDataStorage;
 import org.haganecobol.libcobj.exceptions.CobolExceptionId;
 import org.haganecobol.libcobj.exceptions.CobolRuntimeException;
 import org.haganecobol.libcobj.exceptions.CobolStopRunException;
+import org.haganecobol.libcobj.telemetry.CobolTelemetry;
 
 /** INDEXED, RELATIVE, SEQUENTIAL, LINE SEQUENTIAL等のCOBOLの ファイルを実装するための基底クラス */
 public class CobolFile {
@@ -486,6 +487,18 @@ public class CobolFile {
 
     /** {@code SELECT}句で指定されたファイル名。 */
     public String select_name;
+
+    /** OPENしてから正常に読み込んだレコード数(トレースでCLOSEのスパンに記録する) */
+    private long recordsRead;
+
+    /** OPENしてから正常に書き込んだレコード数(トレースでCLOSEのスパンに記録する) */
+    private long recordsWritten;
+
+    /** OPENしてから正常に書き換えたレコード数(トレースでCLOSEのスパンに記録する) */
+    private long recordsRewritten;
+
+    /** OPENしてから正常に削除したレコード数(トレースでCLOSEのスパンに記録する) */
+    private long recordsDeleted;
 
     /** 直近の入出力のファイル状態を2バイトの数字の文字で保持するバッファ。 */
     public byte[] file_status;
@@ -1019,13 +1032,41 @@ public class CobolFile {
     }
 
     /**
+     * OPEN文を実行する。トレースが有効であれば、操作をOpenTelemetryのスパンとして記録する。
+     *
+     * @param mode オープンモード
+     * @param sharing 共有モード
+     * @param fnstatus FILE STATUSに指定したデータ項目(無ければnull)
+     */
+    public void open(int mode, int sharing, AbstractCobolField fnstatus) {
+        Object span = CobolTelemetry.fileStart("OPEN", false, this.select_name);
+        if (span == null) {
+            openImpl(mode, sharing, fnstatus);
+        } else {
+            try {
+                openImpl(mode, sharing, fnstatus);
+            } catch (RuntimeException | Error e) {
+                CobolTelemetry.fileEnd(span, null, e);
+                throw e;
+            }
+        }
+        if (this.file_status[0] == '0') {
+            this.recordsRead = 0;
+            this.recordsWritten = 0;
+            this.recordsRewritten = 0;
+            this.recordsDeleted = 0;
+        }
+        CobolTelemetry.fileEnd(span, this.file_status, null);
+    }
+
+    /**
      * COBOLの{@code OPEN}文を実行する。オープンモードと状態を検査し、ファイル名の対応付けを行ってから{@link #open_}でファイルを開き、結果のファイル状態を設定する。
      *
      * @param mode オープンモード（{@code COB_OPEN_*}）
      * @param sharing 共有の指定。0の場合は{@code OUTPUT}以外のオープンモードで共有ロックを、それ以外は排他ロックを取得する（{@code /dev/}以下のファイルはロックしない）
      * @param fnstatus ファイル状態を格納する{@code FILE STATUS}のデータ項目。nullでもよい
      */
-    public void open(int mode, int sharing, AbstractCobolField fnstatus) {
+    private void openImpl(int mode, int sharing, AbstractCobolField fnstatus) {
         String openMode = openModeToString(mode);
         if (invokeFun(COB_IO_OPEN, this, null, null, fnstatus, openMode, null, null) != 0) {
             this.last_open_mode = (char) Integer.parseInt(openMode);
@@ -1373,12 +1414,45 @@ public class CobolFile {
     }
 
     /**
+     * CLOSE文を実行する。トレースが有効であれば、操作をOpenTelemetryのスパンとして記録する。
+     *
+     * @param opt CLOSEのオプション
+     * @param fnstatus FILE STATUSに指定したデータ項目(無ければnull)
+     */
+    public void close(int opt, AbstractCobolField fnstatus) {
+        Object span = CobolTelemetry.fileStart("CLOSE", false, this.select_name);
+        if (span == null) {
+            closeImpl(opt, fnstatus);
+        } else {
+            try {
+                closeImpl(opt, fnstatus);
+            } catch (RuntimeException | Error e) {
+                CobolTelemetry.fileEnd(span, null, e);
+                throw e;
+            }
+        }
+        if (this.file_status[0] == '0') {
+            CobolTelemetry.fileRecordCounts(
+                    span,
+                    this.recordsRead,
+                    this.recordsWritten,
+                    this.recordsRewritten,
+                    this.recordsDeleted);
+            this.recordsRead = 0;
+            this.recordsWritten = 0;
+            this.recordsRewritten = 0;
+            this.recordsDeleted = 0;
+        }
+        CobolTelemetry.fileEnd(span, this.file_status, null);
+    }
+
+    /**
      * COBOLの{@code CLOSE}文を実行する。オープンしていなければファイル状態{@code 42}を設定し、それ以外は{@link #close_}でファイルを閉じて結果のファイル状態を設定する。
      *
      * @param opt {@code CLOSE}のオプション（{@code COB_CLOSE_*}）
      * @param fnstatus ファイル状態を格納する{@code FILE STATUS}のデータ項目。nullでもよい
      */
-    public void close(int opt, AbstractCobolField fnstatus) {
+    private void closeImpl(int opt, AbstractCobolField fnstatus) {
         String openMode = openModeToString(this.last_open_mode);
         if (invokeFun(COB_IO_CLOSE, this, null, null, fnstatus, openMode, null, null) != 0) {
             this.last_open_mode = (char) Integer.parseInt(openMode);
@@ -1455,13 +1529,35 @@ public class CobolFile {
     }
 
     /**
+     * START文を実行する。トレースが有効であれば、操作をOpenTelemetryのスパンとして記録する。
+     *
+     * @param cond 位置付けの条件
+     * @param key キー項目
+     * @param fnstatus FILE STATUSに指定したデータ項目(無ければnull)
+     */
+    public void start(int cond, AbstractCobolField key, AbstractCobolField fnstatus) {
+        Object span = CobolTelemetry.fileStart("START", true, this.select_name);
+        if (span == null) {
+            startImpl(cond, key, fnstatus);
+        } else {
+            try {
+                startImpl(cond, key, fnstatus);
+            } catch (RuntimeException | Error e) {
+                CobolTelemetry.fileEnd(span, null, e);
+                throw e;
+            }
+        }
+        CobolTelemetry.fileEnd(span, this.file_status, null);
+    }
+
+    /**
      * COBOLの{@code START}文を実行する。オープンモードとアクセスモードを検査してから{@link #start_}を呼び出し、結果のファイル状態を設定する。
      *
      * @param cond 比較条件（{@code COB_EQ}などの{@code START}/{@code READ}の比較条件）
      * @param key 比較に使用するキー
      * @param fnstatus ファイル状態を格納する{@code FILE STATUS}のデータ項目。nullでもよい
      */
-    public void start(int cond, AbstractCobolField key, AbstractCobolField fnstatus) {
+    private void startImpl(int cond, AbstractCobolField key, AbstractCobolField fnstatus) {
         String openMode = openModeToString(this.last_open_mode);
         String startCond = String.format("%01d", cond);
         if (invokeFun(COB_IO_START, this, null, null, fnstatus, openMode, startCond, null) != 0) {
@@ -1518,13 +1614,38 @@ public class CobolFile {
     }
 
     /**
+     * READ文を実行する。トレースが有効であれば、操作をOpenTelemetryのスパンとして記録する。
+     *
+     * @param key キー項目(無ければnull)
+     * @param fnstatus FILE STATUSに指定したデータ項目(無ければnull)
+     * @param readOpts READのオプション
+     */
+    public void read(AbstractCobolField key, AbstractCobolField fnstatus, int readOpts) {
+        Object span = CobolTelemetry.fileStart("READ", true, this.select_name);
+        if (span == null) {
+            readImpl(key, fnstatus, readOpts);
+        } else {
+            try {
+                readImpl(key, fnstatus, readOpts);
+            } catch (RuntimeException | Error e) {
+                CobolTelemetry.fileEnd(span, null, e);
+                throw e;
+            }
+        }
+        if (this.file_status[0] == '0') {
+            this.recordsRead++;
+        }
+        CobolTelemetry.fileEnd(span, this.file_status, null);
+    }
+
+    /**
      * COBOLの{@code READ}文を実行する。ファイルの状態とオープンモードを検査し、ロックの指定を調整してから、キーがあれば{@link #read_}を、無ければ{@link #readNext}を呼び出し、結果のファイル状態を設定する。
      *
      * @param key 読み込むレコードのキー。順次読み込みの場合はnull
      * @param fnstatus ファイル状態を格納する{@code FILE STATUS}のデータ項目。nullでもよい
      * @param readOpts {@code READ}のオプション（{@code COB_READ_*}の論理和）
      */
-    public void read(AbstractCobolField key, AbstractCobolField fnstatus, int readOpts) {
+    private void readImpl(AbstractCobolField key, AbstractCobolField fnstatus, int readOpts) {
         byte[] sbuff = new byte[3];
         String openMode = openModeToString(this.last_open_mode);
         String readOptStr = readOptsToString(readOpts);
@@ -1668,6 +1789,34 @@ public class CobolFile {
     }
 
     /**
+     * WRITE文を実行する。トレースが有効であれば、操作をOpenTelemetryのスパンとして記録する。
+     *
+     * @param rec レコード
+     * @param opt WRITEのオプション
+     * @param fnstatus FILE STATUSに指定したデータ項目(無ければnull)
+     * @throws CobolStopRunException STOP RUNが発生した場合
+     */
+    public void write(AbstractCobolField rec, int opt, AbstractCobolField fnstatus)
+            throws CobolStopRunException {
+        Object span = CobolTelemetry.fileStart("WRITE", true, this.select_name);
+        if (span == null) {
+            writeImpl(rec, opt, fnstatus);
+        } else {
+            try {
+                writeImpl(rec, opt, fnstatus);
+            } catch (CobolStopRunException | RuntimeException | Error e) {
+                // WRITE中のCobolStopRunExceptionはランタイムエラーによる異常終了なので、エラーとする
+                CobolTelemetry.fileEnd(span, null, e);
+                throw e;
+            }
+        }
+        if (this.file_status[0] == '0') {
+            this.recordsWritten++;
+        }
+        CobolTelemetry.fileEnd(span, this.file_status, null);
+    }
+
+    /**
      * COBOLの{@code WRITE}文を実行する。オープンモードとレコード長を検査してから{@link #write_}を呼び出し、結果のファイル状態を設定する。順次アクセスで{@code I-O}モードのファイルに対し、{@code WRITE}を{@code REWRITE}とみなす設定が有効な場合は{@link #rewrite}を実行する。
      *
      * @param rec 書き込むレコード
@@ -1675,12 +1824,13 @@ public class CobolFile {
      * @param fnstatus ファイル状態を格納する{@code FILE STATUS}のデータ項目。nullでもよい
      * @throws CobolStopRunException 書き込み中に実行が停止された場合
      */
-    public void write(AbstractCobolField rec, int opt, AbstractCobolField fnstatus)
+    private void writeImpl(AbstractCobolField rec, int opt, AbstractCobolField fnstatus)
             throws CobolStopRunException {
         if (this.access_mode == COB_ACCESS_SEQUENTIAL
                 && this.last_open_mode == COB_OPEN_I_O
                 && CobolUtil.cob_io_rewwrite_assumed()) {
-            this.rewrite(rec, opt, fnstatus);
+            // 公開メソッドのrewriteを呼ぶと、トレースのスパンとレコード数が二重になる
+            this.rewriteImpl(rec, opt, fnstatus);
             return;
         }
 
@@ -1788,13 +1938,38 @@ public class CobolFile {
     }
 
     /**
+     * REWRITE文を実行する。トレースが有効であれば、操作をOpenTelemetryのスパンとして記録する。
+     *
+     * @param rec レコード
+     * @param opt REWRITEのオプション
+     * @param fnstatus FILE STATUSに指定したデータ項目(無ければnull)
+     */
+    public void rewrite(AbstractCobolField rec, int opt, AbstractCobolField fnstatus) {
+        Object span = CobolTelemetry.fileStart("REWRITE", true, this.select_name);
+        if (span == null) {
+            rewriteImpl(rec, opt, fnstatus);
+        } else {
+            try {
+                rewriteImpl(rec, opt, fnstatus);
+            } catch (RuntimeException | Error e) {
+                CobolTelemetry.fileEnd(span, null, e);
+                throw e;
+            }
+        }
+        if (this.file_status[0] == '0') {
+            this.recordsRewritten++;
+        }
+        CobolTelemetry.fileEnd(span, this.file_status, null);
+    }
+
+    /**
      * COBOLの{@code REWRITE}文を実行する。オープンモード、直前の{@code READ}、レコード長を検査してから{@link #rewrite_}を呼び出し、結果のファイル状態を設定する。
      *
      * @param rec 書き換えるレコード
      * @param opt {@code REWRITE}のオプション（{@code COB_WRITE_LOCK}など）
      * @param fnstatus ファイル状態を格納する{@code FILE STATUS}のデータ項目。nullでもよい
      */
-    public void rewrite(AbstractCobolField rec, int opt, AbstractCobolField fnstatus) {
+    private void rewriteImpl(AbstractCobolField rec, int opt, AbstractCobolField fnstatus) {
         String openMode = openModeToString(this.last_open_mode);
         if (invokeFun(COB_IO_REWRITE, this, null, null, fnstatus, openMode, null, null) != 0) {
             this.last_open_mode = (char) Integer.parseInt(openMode);
@@ -1859,11 +2034,34 @@ public class CobolFile {
     }
 
     /**
+     * DELETE文を実行する。トレースが有効であれば、操作をOpenTelemetryのスパンとして記録する。
+     *
+     * @param fnstatus FILE STATUSに指定したデータ項目(無ければnull)
+     */
+    public void delete(AbstractCobolField fnstatus) {
+        Object span = CobolTelemetry.fileStart("DELETE", true, this.select_name);
+        if (span == null) {
+            deleteImpl(fnstatus);
+        } else {
+            try {
+                deleteImpl(fnstatus);
+            } catch (RuntimeException | Error e) {
+                CobolTelemetry.fileEnd(span, null, e);
+                throw e;
+            }
+        }
+        if (this.file_status[0] == '0') {
+            this.recordsDeleted++;
+        }
+        CobolTelemetry.fileEnd(span, this.file_status, null);
+    }
+
+    /**
      * COBOLの{@code DELETE}文を実行する。オープンモードと直前の{@code READ}を検査してから{@link #delete_}を呼び出し、結果のファイル状態を設定する。
      *
      * @param fnstatus ファイル状態を格納する{@code FILE STATUS}のデータ項目。nullでもよい
      */
-    public void delete(AbstractCobolField fnstatus) {
+    private void deleteImpl(AbstractCobolField fnstatus) {
         String openMode = openModeToString(this.last_open_mode);
         if (invokeFun(COB_IO_DELETE, this, null, null, fnstatus, openMode, null, null) != 0) {
             return;

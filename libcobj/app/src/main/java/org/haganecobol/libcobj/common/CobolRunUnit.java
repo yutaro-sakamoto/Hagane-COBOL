@@ -29,6 +29,7 @@ import org.haganecobol.libcobj.file.CobolFile;
 import org.haganecobol.libcobj.file.CobolFileSort;
 import org.haganecobol.libcobj.file.CobolIndexedFile;
 import org.haganecobol.libcobj.sql.CobolEsql;
+import org.haganecobol.libcobj.telemetry.CobolTelemetry;
 import org.haganecobol.libcobj.termio.CobolTerminal;
 
 /**
@@ -81,5 +82,6 @@ public final class CobolRunUnit {
         CobolSystemRoutine.resetThreadState();
         CobolEsql.resetThreadState();
         CobolStopRunException.resetThreadState();
+        CobolTelemetry.resetThreadState();
     }
 }

@@ -1,0 +1,172 @@
+# Translations of the Javadoc comments. Generated and updated by
+# `./gradlew syncJavadocTranslations` in libcobj/.
+# Fill in `en` for each `ja`. Do not edit `ja` by hand:
+# it must match the Japanese text in the source file.
+- ja: |-
+    OpenTelemetry APIを使ってスパンを作る実装。{@link CobolTelemetry}からのみ使用する。
+
+    <p>プログラムのスパンはOpenTelemetryのスレッドローカルなコンテキスト({@link Context#current()})に 登録せず、自前のスタックで管理して親を明示する。
+    COBOLプログラムが例外で抜けて後始末が行われなかった場合でも、 スレッドプールのスレッドにコンテキストが残り、ホストアプリケーションの無関係なスパンが
+    COBOLのスパンの子になってしまうことを防ぐためである。 埋め込みSQLの実行中だけは{@link #activate()}で現在のプログラムのスパンをコンテキストに登録し、
+    JDBCの計装(OpenTelemetry Java agentなど)が作るスパンをその子にする。
+    ファイル操作のスパンも、操作の実行中だけコンテキストに登録する(INDEXEDファイルが内部で使うSQLiteへの JDBCのスパンをその子にするため)。
+  en: |-
+    The implementation that creates spans with the OpenTelemetry API. Used only by {@link CobolTelemetry}.
+
+    <p>Program spans are not registered in the thread-local context of OpenTelemetry ({@link
+    Context#current()}); they are kept on a stack of this class, and the parents are given explicitly.
+    Otherwise, when a COBOL program exits with an exception and nothing cleans up, the context would stay
+    on the thread of a thread pool, and unrelated spans of the host application would become children of
+    the COBOL span. Only while embedded SQL runs, {@link #activate()} registers the span of the current
+    program in the context, so that the spans created by the JDBC instrumentation (such as the
+    OpenTelemetry Java agent) become its children. The span of a file operation is also registered in the
+    context only while the operation runs (so that the JDBC spans for the SQLite database used internally
+    by INDEXED files become its children).
+- ja: |-
+    計装ライブラリ名
+  en: |-
+    The name of the instrumentation library.
+- ja: |-
+    ランタイムエラーを記録するスパンイベントの名前
+  en: |-
+    The name of the span event that records a runtime error.
+- ja: |-
+    SDKが登録されていないときの警告
+  en: |-
+    The warning printed when no SDK is registered.
+- ja: |-
+    実行中のプログラム1つ分のスパンと、それを含むコンテキスト
+  en: |-
+    The span of one running program and the context that contains it.
+- ja: |-
+    実行単位のルートで、開始時にホストアプリケーションの有効なスパンが親だったならtrue
+  en: |-
+    true for the root of the run unit if a valid span of the host application was its parent when it started
+- ja: |-
+    実行中のファイル操作のスパンと、それを現在のコンテキストにしたスコープ
+  en: |-
+    The span of a running file operation and the scope that made it the current context.
+- ja: |-
+    スレッドごとのトレースの状態
+  en: |-
+    The tracing state of each thread.
+- ja: |-
+    実行中のプログラムのスタック
+  en: |-
+    The stack of the running programs.
+- ja: |-
+    最後に終了した実行単位のルートのプログラムのコンテキスト。 ルートのプログラムが復帰した後に行われる暗黙のCLOSEなどのスパンを同じトレースに含めるために使う。
+  en: |-
+    The context of the root program of the run unit that ended last. Used to put the spans of work done after the root program returned, such as implicit CLOSEs, in the same trace.
+- ja: |-
+    実行中の実行単位でSTOP RUNを記録済みならtrue(巻き戻される呼び出し元には記録しない)
+  en: |-
+    true if STOP RUN has been recorded in the running run unit (it is not recorded on the callers being unwound)
+- ja: |-
+    テストなどで明示的に指定されたTracer。nullならGlobalOpenTelemetryから取得する
+  en: |-
+    The Tracer given explicitly, for example in tests. If null, it is taken from GlobalOpenTelemetry.
+- ja: |-
+    GlobalOpenTelemetryが設定された後に取得したTracer
+  en: |-
+    The Tracer obtained after GlobalOpenTelemetry was set.
+- ja: |-
+    環境変数TRACEPARENT/TRACESTATEから取り出した親コンテキスト。無ければnull。<br>
+    COBOLのランタイム設定ではなくプロセスの起動元が渡すものなので、SET ENVIRONMENTの影響を受けない System.getenvで読む。
+  en: |-
+    The parent context extracted from the environment variables TRACEPARENT/TRACESTATE, or null if there is none.<br> They are passed by whatever started the process and are not settings of the COBOL runtime, so they are read with System.getenv, which SET ENVIRONMENT does not affect.
+- ja: |-
+    {@link #NO_SDK_WARNING}を出力済みならtrue
+  en: |-
+    true if {@link #NO_SDK_WARNING} has been printed
+- ja: |-
+    GlobalOpenTelemetryを使い、環境変数TRACEPARENT/TRACESTATEを親コンテキストとして作成する。
+  en: |-
+    Creates an instance that uses GlobalOpenTelemetry, with the environment variables TRACEPARENT/TRACESTATE as the parent context.
+- ja: |-
+    OpenTelemetry APIが無いか、1.57より古い場合
+  en: |-
+    if the OpenTelemetry API is missing or older than 1.57
+- ja: |-
+    指定したTracerと親コンテキストを使って作成する。テストで使用する。
+  en: |-
+    Creates an instance with the given Tracer and parent context. Used in tests.
+- ja: |-
+    スパンを作るTracer。nullならGlobalOpenTelemetryから取得する
+  en: |-
+    the Tracer that creates the spans; if null, it is taken from GlobalOpenTelemetry
+- ja: |-
+    外部から引き継ぐ親コンテキスト。無ければnull
+  en: |-
+    the parent context taken over from outside, or null if there is none
+- ja: |-
+    スパンを作るTracerを返す。<br>
+    GlobalOpenTelemetryが未設定の間は{@link GlobalOpenTelemetry#get()}を呼ばない。
+    呼ぶとnoopの実装が登録されてしまい、ホストアプリケーションが後からSDKを登録できなくなるためである。
+  en: |-
+    Returns the Tracer that creates the spans.<br> {@link GlobalOpenTelemetry#get()} is not called while GlobalOpenTelemetry is not set, because the call would register the no-op implementation and the host application could no longer register an SDK.
+- ja: |-
+    新しいスパンの親にするコンテキストを返す。
+  en: |-
+    Returns the context to use as the parent of a new span.
+- ja: |-
+    現在のスレッドの状態
+  en: |-
+    the state of the current thread
+- ja: |-
+    実行中のプログラムがあればそのコンテキスト、無ければ呼び出し元の現在のコンテキスト。
+        呼び出し元に有効なスパンが無く環境変数TRACEPARENTがあれば、そのコンテキスト
+  en: |-
+    the context of the running program if there is one, otherwise the current context of the caller. If the caller has no valid span and the environment variable TRACEPARENT is set, the context it gives
+- ja: |-
+    ホストアプリケーションの現在のスパンが、実行中のフレームとは別のトレースに属するかを返す。<br>
+    実行単位のルートがホストのスパンの下で開始した場合だけ判定する。 ホストのスパンが無い場合、COBOLから呼んだJavaが作るスパンは新しいトレースになるため、
+    実行中のフレームを誤って捨ててしまう。
+  en: |-
+    Returns whether the current span of the host application belongs to a different trace from the running frames.<br> This is checked only if the root of the run unit started under a span of the host. Without a host span, a span created by Java code called from COBOL starts a new trace, and the running frames would be discarded by mistake.
+- ja: |-
+    実行単位のルートのフレーム
+  en: |-
+    the frame of the root of the run unit
+- ja: |-
+    実行中の最も内側のフレーム
+  en: |-
+    the innermost running frame
+- ja: |-
+    別のトレースのスパンが現在のコンテキストにあればtrue
+  en: |-
+    true if the current context has a span of a different trace
+- ja: |-
+    SDKが登録されないままルートのプログラムが終了したら、一度だけ警告する。
+  en: |-
+    Warns once if the root program ended without an SDK having been registered.
+- ja: |-
+    実行中のプログラムのスパンを現在のコンテキストにする。<br>
+    実行中のプログラムが無ければ、最後に終了した実行単位のルートのプログラムのスパンを使う
+    (実行単位の終了時に行う埋め込みSQLの後始末を同じトレースに含めるため)。
+  en: |-
+    Makes the span of the running program the current context.<br> If no program is running, the span of the root program of the run unit that ended last is used (to put the cleanup of embedded SQL at the end of the run unit in the same trace).
+- ja: |-
+    元のコンテキストに戻すためのスコープ。対象のスパンが無ければnull
+  en: |-
+    the scope that restores the original context, or null if there is no span to use
+- ja: |-
+    環境変数TRACEPARENT/TRACESTATEから親コンテキストを取り出す。
+  en: |-
+    Extracts the parent context from the environment variables TRACEPARENT/TRACESTATE.
+- ja: |-
+    親コンテキスト。環境変数が無いか不正な場合はnull
+  en: |-
+    the parent context, or null if the environment variables are missing or invalid
+- ja: |-
+    W3C Trace Contextのヘッダから親コンテキストを取り出す。
+  en: |-
+    Extracts the parent context from the headers of W3C Trace Context.
+- ja: |-
+    traceparent/tracestateを含むマップ
+  en: |-
+    a map that contains traceparent/tracestate
+- ja: |-
+    親コンテキスト。有効なスパンコンテキストが無ければnull
+  en: |-
+    the parent context, or null if there is no valid span context
