@@ -285,6 +285,79 @@ INNER-X = def
 AT_CLEANUP
 
 
+AT_SETUP([LOCAL-STORAGE in a RECURSIVE program])
+
+AT_DATA([callee.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      callee RECURSIVE.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 WRK-CNT       PIC 9 VALUE 0.
+       LOCAL-STORAGE    SECTION.
+       01 LCL-N         PIC 9 VALUE 7.
+       01 LCL-NEXT      PIC 9.
+       01 LCL-GRP.
+          05 LCL-A      PIC X VALUE "a".
+          05 LCL-ITM    PIC 9 OCCURS 3 TIMES VALUE 0.
+       01 LCL-R REDEFINES LCL-GRP.
+          05 FILLER     PIC X.
+          05 LCL-R-NUM  PIC 9(3).
+       LINKAGE          SECTION.
+       01 N             PIC 9.
+       PROCEDURE        DIVISION USING N.
+           ADD 1 TO WRK-CNT.
+           DISPLAY "IN  N=" N " CNT=" WRK-CNT " LCL=" LCL-N LCL-NEXT
+                   " GRP=" LCL-GRP
+           END-DISPLAY.
+           MOVE N TO LCL-N.
+           MOVE "z" TO LCL-A.
+           MOVE N TO LCL-ITM(N).
+           IF N > 1
+      * The LOCAL-STORAGE item of the caller is passed by reference
+               COMPUTE LCL-NEXT = N - 1
+               END-COMPUTE
+               CALL "callee" USING LCL-NEXT
+               END-CALL
+           END-IF.
+           DISPLAY "OUT N=" N " CNT=" WRK-CNT " LCL=" LCL-N LCL-NEXT
+                   " GRP=" LCL-GRP " R=" LCL-R-NUM
+           END-DISPLAY.
+      * Change the item of the caller
+           MOVE 9 TO N.
+           EXIT PROGRAM.
+])
+
+AT_DATA([caller.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      caller.
+       DATA             DIVISION.
+       WORKING-STORAGE  SECTION.
+       01 A             PIC 9 VALUE 3.
+       PROCEDURE        DIVISION.
+           CALL "callee" USING A
+           END-CALL.
+           MOVE 1 TO A.
+           CALL "callee" USING A
+           END-CALL.
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE_MODULE} callee.cob])
+AT_CHECK([${COMPILE} caller.cob])
+AT_CHECK([${RUN_MODULE} caller], [0],
+[IN  N=3 CNT=1 LCL=70 GRP=a000
+IN  N=2 CNT=2 LCL=70 GRP=a000
+IN  N=1 CNT=3 LCL=70 GRP=a000
+OUT N=1 CNT=3 LCL=10 GRP=z100 R=100
+OUT N=2 CNT=3 LCL=29 GRP=z020 R=020
+OUT N=3 CNT=3 LCL=39 GRP=z003 R=003
+IN  N=1 CNT=4 LCL=70 GRP=a000
+OUT N=1 CNT=4 LCL=10 GRP=z100 R=100
+])
+
+AT_CLEANUP
+
+
 AT_SETUP([Recursive CALL of a RECURSIVE program])
 
 AT_DATA([callee.cob], [

@@ -5744,8 +5744,9 @@ static void joutput_internal_function(struct cb_program *prog,
   }
   /* LOCAL-STORAGE SECTIONの項目はプログラムに入る度に初期化する。
    * 記憶域自体はWORKING-STORAGE SECTIONの項目と同じくJavaのメンバ変数として
-   * 確保されるが、値は呼び出しの度にVALUE句(VALUE句がない場合は既定値)で
-   * 初期化されるため、呼び出し間で値は引き継がれない。 */
+   * 確保され、再帰呼び出しではインスタンスごとに独立する。値は呼び出しの度に
+   * VALUE句(VALUE句がない場合は既定値)で初期化されるため、呼び出し間で
+   * 引き継がれない。 */
   if (prog->local_storage) {
     joutput_line("/* Initialize LOCAL-STORAGE SECTION */");
     joutput_initial_values(prog->local_storage, 1);
@@ -6643,9 +6644,9 @@ static void joutput_alphabet_name_definition(struct cb_alphabet_name *p) {
  * プログラムの実行中に再びCALLされると、呼び出しごとに新しいインスタンスを作って
  * 実行する。WORKING-STORAGE SECTIONとFILE
  * SECTIONの項目、ファイルは全ての呼び出しで
- * 共有するため、最初のインスタンス(root)のものを参照する。LINKAGE
- * SECTIONの項目や
- * 計算用のCobolDecimalなど、ここで共有しないものは呼び出しごとに独立する。
+ * 共有するため、最初のインスタンス(root)のものを参照する。LOCAL-STORAGE
+ * SECTIONとLINKAGE SECTIONの項目や、計算用のCobolDecimalなど、ここで共有しない
+ * ものは呼び出しごとに独立する。
  * ALTER文が変更するGO TOの行き先はrootのものを直接参照する
  * (joutput_goto_variable)。
  */
@@ -6669,7 +6670,7 @@ static void joutput_recursive_constructor(struct cb_program *prog) {
 
   joutput_line("/* Items shared by all activations of the program */");
   for (blp = base_cache; blp; blp = blp->next) {
-    if (blp->f == call_params) {
+    if (blp->f == call_params || blp->f->storage == CB_STORAGE_LOCAL) {
       continue;
     }
     char *base_name = get_java_identifier_base(blp->f);
@@ -6680,6 +6681,7 @@ static void joutput_recursive_constructor(struct cb_program *prog) {
     for (i = 0; i < data_storage_cache_count; ++i) {
       struct data_storage_list *entry = sorted_data_storage_cache[i];
       if (entry->top->storage == CB_STORAGE_LINKAGE ||
+          entry->top->storage == CB_STORAGE_LOCAL ||
           entry->top == call_params) {
         continue;
       }
@@ -6692,7 +6694,8 @@ static void joutput_recursive_constructor(struct cb_program *prog) {
   }
   for (k = field_cache; k; k = k->next) {
     /* The data address of these items is set whenever they are referenced */
-    if (k->f->flag_local || k->f == call_params) {
+    if (k->f->flag_local || k->f->storage == CB_STORAGE_LOCAL ||
+        k->f == call_params) {
       continue;
     }
     char *field_name = get_java_identifier_field(k->f);

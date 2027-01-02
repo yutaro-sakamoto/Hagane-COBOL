@@ -423,9 +423,11 @@ LINKAGE SECTIONの項目やBASED項目のように、記憶領域が実行中に
 * RECURSIVE指定のプログラムは、呼び出しごとに新しいインスタンスを生成して実行する。
   `WORKING-STORAGE SECTION`と`FILE SECTION`の項目、ファイル、ALTER文が変更する行先は、
   最初のインスタンス(変数`root`が参照する)のものを全ての呼び出しで共有する。
-  `LINKAGE SECTION`の項目は呼び出しごとに独立する。
+  `LOCAL-STORAGE SECTION`と`LINKAGE SECTION`の項目は呼び出しごとに独立する。
 * RECURSIVE指定のないプログラムは、`CobolResolve.recursiveCallError`を呼び出し、エラーを出力して実行単位を終了する。
   CALL文にON EXCEPTION指定がある場合は、呼び出す前に`CobolResolve.checkRecursiveCall`が例外をスローし、ON EXCEPTIONの処理を実行する。
+
+`LOCAL-STORAGE SECTION`の項目は、再帰呼び出しかどうかによらず、プログラムが呼び出されるたびに`VALUE`句の値(`VALUE`句がなければ既定値)で初期化される。
 
 自分自身を名前で直接CALLするプログラムは、RECURSIVE指定がなくても警告を出力したうえでRECURSIVE指定とみなす。
 
