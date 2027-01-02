@@ -359,6 +359,62 @@ ALTER文の対象とならないGO TO文の変換結果は変わらない。
 変更した行先はCALL文による呼び出しをまたいで保持されるが、CANCEL文の実行後や、INITIAL指定のプログラムの呼び出しごとに初期値へ戻る。
 また、節番号が50以上の節(独立セグメント)にある行先は、別のセグメントからそのセグメントへ制御が移るたびに、`initSegment50();`のようなメソッドの呼び出しで初期値へ戻る。
 
+### 式の中で文が必要な処理
+
+以下の処理は、Javaの式の中で複数の文を実行する必要がある。Hagane COBOLはこれらの文を名前のついた`private`メソッドに変換し、式の中ではそのメソッドを呼び出す。
+
+| メソッド名 | 対象 |
+| --- | --- |
+| `compare_番号` | `IF I * 2 > 6`のような、算術式を含む条件。比較結果の正負を表す`int`型の値を返す |
+| `checked_項目名_番号` | `-debug`オプションなどで、添字や部分参照を検査する参照。検査の後、参照する項目を返す |
+
+番号は、プログラムごとに1から始まる通し番号である。
+これらのメソッドは、呼び出し元の段落・節のメソッドの直後に出力される。
+
+例えば、以下のCOBOLソースコードを`-debug`オプション付きで変換する場合を考える。
+
+```cobol
+       MAIN-PROC.
+           IF I * 2 > 6
+               DISPLAY E(I)
+           END-IF.
+```
+
+変換後のJavaコードは以下のようになる(ソースコードの位置を記録する`CobolUtil.setLocation`の呼び出しは省略した)。
+
+```java
+/* MAIN-PROC */
+private int p_MAIN_SECTION__MAIN_PROC() throws CobolRuntimeException, CobolStopRunException {
+  /* prog.cbl:10: IF */
+  if (((long)compare_1() >  0L))
+    {
+      /* prog.cbl:11: DISPLAY */
+      CobolTerminal.display (0, 1, 1, checked_E__T_2());
+    }
+
+  return NO_NEXT_LABEL; /* no more control to run */
+}
+
+private int compare_1() throws CobolStopRunException {
+  f_I.checkNumeric (str_0_I);
+  d0.set (b_I.getNumdisp(1));
+  d2.set (2);
+  d0.mul (d2);
+  d1.set (6);
+  return d0.compareTo (d1);
+}
+
+private AbstractCobolField checked_E__T_2() throws CobolStopRunException {
+  CobolCheck.checkSubscript (b_I.getNumdisp(1), 1, 3, str_1_E, 1);
+  return CobolFieldFactory.makeCobolField(2, b_E__T.getSubDataStorage(2 * (b_I.getNumdisp(1) - 1)), a_2_NumericDisplay_Digits2_Scale0);
+}
+```
+
+無名クラスやラムダ式は出力しないので、1つのプログラムは常に1つのクラスファイルになる。
+
+LINKAGE SECTIONの項目やBASED項目のように、記憶領域が実行中に変わる項目の参照は、`f_B.attachDataStorage(b_B)`のように変換される。
+`attachDataStorage`は、項目に現在の記憶領域を設定し、その項目自身を返す。
+
 ## 実行単位とスレッド
 
 変換後のJavaコードでは、`WORKING-STORAGE`等の変数は変換後のクラスのインスタンスが保持する。
@@ -427,8 +483,6 @@ libcobj.jarはHagane COBOLのランタイムであり、
 | CobolRunUnit.java | 実行単位(run unit)のライフサイクルを扱うクラス。実行単位の状態はスレッドごとに保持され、`CobolRunUnit.end`で破棄する。 |
 | CobolString.java | STRING文やUNSTRING文に関する処理を定義するクラス。 |
 | CobolUtil.java | 雑多な処理を定義するクラス。 |
-| GetAbstractCobolField.java | AbstractCobolFieldを返すメソッドrunを実装したインターフェース。 |
-| GetInt.java | AbstractCobolFieldを返すメソッドrunを実装したインターフェース。 |
 
 ### dataディレクトリ
 `libcobj/app/src/main/java/org/haganecobol/libcobj/data`に格納されているソースコードについて説明する。

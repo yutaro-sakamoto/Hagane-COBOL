@@ -44,6 +44,12 @@
   en: |-
     the object that handles the byte array storing the data to set
 - ja: |-
+    メンバ変数dataStorageを設定し、この変数自身を返す。<br>
+    変換後のプログラムが、記憶領域が実行中に変わる項目(BASED項目など)を参照する式で用いる。
+  en: |-
+    Sets the member variable dataStorage and returns this field itself.<br>
+    Translated programs use it in expressions that refer to an item whose storage changes at run time (such as a BASED item).
+- ja: |-
     メンバ変数attributeのsetter
   en: |-
     Setter for the member variable attribute.

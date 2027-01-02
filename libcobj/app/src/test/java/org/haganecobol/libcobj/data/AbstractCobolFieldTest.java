@@ -61,6 +61,21 @@ class AbstractCobolFieldTest {
     }
 
     @Test
+    void attachDataStorageReplacesTheStorageAndReturnsTheField() {
+        AbstractCobolField field =
+                CobolFieldFactory.makeCobolField(
+                        3,
+                        new CobolDataStorage("ABC"),
+                        new CobolFieldAttribute(
+                                CobolFieldAttribute.COB_TYPE_ALPHANUMERIC, 0, 0, 0, null));
+        CobolDataStorage storage = new CobolDataStorage("XYZ");
+
+        assertSame(field, field.attachDataStorage(storage));
+        assertSame(storage, field.getDataStorage());
+        assertEquals("XYZ", field.getString());
+    }
+
+    @Test
     void propertiesCanBeReplaced() {
         AbstractCobolField f = alnum("ABC");
         assertFalse(f.isOmitted());

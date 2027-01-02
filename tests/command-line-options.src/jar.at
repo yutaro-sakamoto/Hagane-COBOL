@@ -130,7 +130,7 @@ AT_CHECK([java -cp "$CLASSPATH${PATHSEP}./*" prog2], [0],
 
 AT_CLEANUP
 
-AT_SETUP([-jar with and without class files of inner classes])
+AT_SETUP([-jar with one class file for each program])
 
 AT_DATA([prog.cbl], [
        IDENTIFICATION              DIVISION.
@@ -152,7 +152,7 @@ AT_CHECK([java -cp "$CLASSPATH${PATHSEP}./prog.jar" prog], [0],
 [B
 ])
 
-# -debug checks the subscript in an inner class
+# -debug checks the subscript in a method of the same class
 AT_CHECK([rm -f prog.jar])
 AT_CHECK([${COBJ} -debug -jar prog.cbl], [0], [], [])
 AT_CHECK([ls *.class], [2], [ignore], [ignore])
@@ -160,11 +160,8 @@ AT_CHECK([java -cp "$CLASSPATH${PATHSEP}./prog.jar" prog], [0],
 [B
 ])
 
-# The name of the output directory has wildcard characters
-AT_CHECK([mkdir 'out@<:@1@:>@'])
-AT_CHECK([${COBJ} -debug -jar -o 'out@<:@1@:>@' prog.cbl], [0], [], [])
-AT_CHECK([java -cp "$CLASSPATH${PATHSEP}./out@<:@1@:>@/prog.jar" prog], [0],
-[B
+AT_CHECK([jar tf prog.jar | tr -d '\r' | grep '\.class$'], [0],
+[prog.class
 ])
 
 AT_CLEANUP

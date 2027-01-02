@@ -43,6 +43,72 @@ AT_CHECK([ls | grep '^prog.*\.class$'], [0],
 
 AT_CLEANUP
 
+AT_SETUP([Class files of run-time checks and conditions])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       DATA                        DIVISION.
+       WORKING-STORAGE             SECTION.
+       01  T.
+         03  E                PIC 9(02) OCCURS 3.
+         03  X                PIC X(05) VALUE "ABCDE".
+       01  I                  PIC 9(01) VALUE 1.
+       01  J.
+         03  K                PIC 9(01) OCCURS 3.
+       LINKAGE                     SECTION.
+       01  B                  PIC X(03) BASED.
+       PROCEDURE                   DIVISION.
+       MAIN-PROC SECTION.
+           MOVE 1 TO K(1).
+           MOVE 3 TO K(2).
+           MOVE 2 TO K(3).
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I * 2 > 6
+               COMPUTE E(I) = I * 10
+           END-PERFORM.
+           MOVE 2 TO I.
+      *    The check of a subscript is in the check of another item
+           DISPLAY E(K(I)).
+           DISPLAY X(K(I):I).
+           IF E(I) + 10 = E(K(I)) AND NOT E(1) * 2 = E(K(I))
+               DISPLAY "OK"
+           ELSE
+               DISPLAY "NG"
+           END-IF.
+           EVALUATE TRUE
+               WHEN E(I) * 2 < 40
+                   DISPLAY "NG"
+               WHEN E(I) * 2 = 40
+                   DISPLAY "OK"
+           END-EVALUATE.
+           SET ADDRESS OF B TO ADDRESS OF X.
+           DISPLAY B.
+           PERFORM SUB-PROC.
+           STOP RUN.
+       SUB-PROC SECTION.
+           MOVE 4 TO I.
+           DISPLAY "BEFORE".
+           DISPLAY E(I).
+           DISPLAY "NOT REACHED".
+])
+
+AT_CHECK([${COBJ} -debug prog.cbl])
+AT_CHECK([java prog], [1],
+[30
+CD
+OK
+OK
+ABC
+BEFORE
+],
+[prog.cbl:44: libcobj: Subscript of 'E' out of bounds: 4
+])
+AT_CHECK([ls | grep '^prog.*\.class$'], [0],
+[prog.class
+])
+
+AT_CLEANUP
+
 AT_SETUP([Program with many paragraphs])
 
 # More paragraphs than one switch statement of the translated program handles,
