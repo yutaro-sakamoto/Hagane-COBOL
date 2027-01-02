@@ -610,6 +610,24 @@ public class CobolFile {
         this.linorkeyptr = ptr;
     }
 
+    /**
+     * 割り当て名（ファイルパス）を保持するフィールドを設定する。次に{@code OPEN}するときから使われる。
+     *
+     * @param assign 割り当て名を保持するフィールド
+     */
+    public void setAssign(AbstractCobolField assign) {
+        this.assign = assign;
+    }
+
+    /**
+     * 可変長レコードの現在のレコード長を保持するフィールドを設定する。
+     *
+     * @param recordSize 現在のレコード長を保持するフィールド。指定が無い場合はnull
+     */
+    public void setRecordSize(AbstractCobolField recordSize) {
+        this.record_size = recordSize;
+    }
+
     /** 属性を設定せずにインスタンスを構築する。 */
     public CobolFile() {}
 

@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 
 - The `ALTER` statement, which `cobj` rejected so far. `GO TO` statements in independent segments (segment-numbers 50 to 99) return to their initial targets whenever control enters the segment from another one. (#268)
+- `LOCAL-STORAGE SECTION`, which `cobj` rejected so far. Its items are initialized every time the program is called, and each recursive call of a program has its own items. (#26)
 - Amazon Linux 2023 is supported again. It is tested before every release.
 
 ### Breaking Changes

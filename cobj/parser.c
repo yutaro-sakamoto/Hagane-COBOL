@@ -2028,114 +2028,114 @@ static const yytype_int16 yyrline[] =
     3086,  3087,  3090,  3090,  3093,  3100,  3101,  3106,  3116,  3123,
     3126,  3127,  3128,  3135,  3142,  3167,  3171,  3171,  3176,  3177,
     3181,  3182,  3185,  3186,  3199,  3211,  3231,  3244,  3254,  3256,
-    3255,  3276,  3277,  3277,  3290,  3292,  3291,  3303,  3304,  3308,
-    3309,  3318,  3325,  3328,  3332,  3336,  3337,  3338,  3345,  3346,
-    3350,  3353,  3353,  3356,  3357,  3363,  3368,  3369,  3372,  3373,
-    3376,  3377,  3380,  3381,  3384,  3385,  3389,  3390,  3391,  3395,
-    3396,  3399,  3400,  3404,  3408,  3409,  3413,  3414,  3415,  3416,
-    3417,  3418,  3419,  3420,  3421,  3422,  3423,  3424,  3425,  3426,
-    3427,  3428,  3432,  3436,  3437,  3438,  3439,  3440,  3441,  3442,
-    3446,  3450,  3451,  3452,  3456,  3457,  3461,  3465,  3470,  3474,
-    3478,  3482,  3483,  3487,  3488,  3492,  3493,  3494,  3497,  3497,
-    3497,  3500,  3504,  3507,  3507,  3510,  3517,  3518,  3518,  3528,
-    3530,  3544,  3529,  3571,  3573,  3572,  3579,  3578,  3587,  3588,
-    3593,  3600,  3602,  3606,  3616,  3618,  3626,  3634,  3663,  3694,
-    3696,  3706,  3711,  3722,  3723,  3723,  3750,  3751,  3755,  3756,
-    3757,  3758,  3774,  3786,  3818,  3855,  3867,  3871,  3872,  3881,
-    3885,  3881,  3898,  3919,  3923,  3924,  3925,  3926,  3927,  3928,
-    3929,  3930,  3931,  3932,  3933,  3934,  3935,  3936,  3937,  3938,
-    3939,  3940,  3941,  3942,  3943,  3944,  3945,  3946,  3947,  3948,
-    3949,  3950,  3951,  3952,  3953,  3954,  3955,  3956,  3957,  3958,
-    3959,  3960,  3961,  3962,  3963,  3964,  3965,  3966,  3967,  3968,
-    3969,  3970,  3971,  3972,  3973,  3996,  3995,  4008,  4012,  4016,
-    4020,  4024,  4028,  4032,  4036,  4040,  4044,  4048,  4052,  4056,
-    4060,  4064,  4068,  4072,  4079,  4080,  4081,  4082,  4083,  4084,
-    4088,  4092,  4093,  4096,  4097,  4101,  4102,  4106,  4107,  4108,
-    4109,  4110,  4111,  4112,  4113,  4117,  4121,  4125,  4130,  4131,
-    4132,  4133,  4134,  4135,  4139,  4140,  4149,  4149,  4155,  4159,
-    4163,  4169,  4170,  4174,  4175,  4184,  4184,  4189,  4193,  4200,
-    4201,  4210,  4210,  4215,  4216,  4220,  4226,  4226,  4234,  4234,
-    4244,  4246,  4245,  4254,  4255,  4260,  4267,  4274,  4276,  4280,
-    4288,  4299,  4300,  4301,  4306,  4310,  4309,  4321,  4325,  4324,
-    4335,  4336,  4345,  4345,  4349,  4350,  4354,  4366,  4366,  4370,
-    4371,  4382,  4383,  4384,  4385,  4386,  4389,  4389,  4397,  4397,
-    4403,  4410,  4411,  4414,  4414,  4421,  4434,  4447,  4447,  4458,
-    4459,  4468,  4468,  4488,  4487,  4500,  4504,  4508,  4512,  4516,
-    4520,  4524,  4529,  4533,  4540,  4541,  4542,  4546,  4547,  4552,
-    4553,  4554,  4555,  4556,  4557,  4558,  4559,  4560,  4561,  4565,
-    4569,  4573,  4578,  4579,  4583,  4584,  4593,  4593,  4599,  4603,
-    4607,  4611,  4615,  4622,  4623,  4632,  4632,  4654,  4653,  4672,
-    4673,  4684,  4693,  4698,  4706,  4735,  4736,  4742,  4741,  4757,
-    4761,  4760,  4775,  4776,  4781,  4782,  4793,  4822,  4823,  4824,
-    4827,  4828,  4832,  4833,  4842,  4842,  4847,  4848,  4856,  4864,
-    4872,  4890,  4915,  4915,  4928,  4928,  4941,  4941,  4950,  4954,
-    4967,  4967,  4980,  4982,  4980,  4993,  4998,  5002,  5001,  5015,
-    5016,  5025,  5025,  5033,  5034,  5038,  5039,  5040,  5044,  5045,
-    5050,  5051,  5056,  5060,  5061,  5062,  5063,  5064,  5065,  5066,
-    5070,  5071,  5080,  5080,  5093,  5092,  5102,  5103,  5104,  5108,
-    5109,  5113,  5114,  5115,  5121,  5121,  5126,  5127,  5131,  5132,
-    5133,  5134,  5135,  5136,  5142,  5146,  5147,  5151,  5156,  5160,
-    5161,  5162,  5163,  5164,  5168,  5194,  5207,  5208,  5212,  5212,
-    5220,  5220,  5230,  5230,  5235,  5239,  5251,  5251,  5257,  5261,
-    5268,  5269,  5278,  5278,  5282,  5283,  5297,  5298,  5299,  5300,
-    5304,  5305,  5309,  5310,  5311,  5323,  5323,  5328,  5333,  5332,
-    5342,  5349,  5350,  5354,  5359,  5368,  5371,  5375,  5380,  5387,
-    5394,  5395,  5399,  5400,  5405,  5417,  5417,  5444,  5445,  5449,
-    5450,  5454,  5458,  5462,  5466,  5473,  5474,  5480,  5481,  5482,
-    5486,  5487,  5496,  5496,  5511,  5511,  5522,  5523,  5532,  5532,
-    5549,  5550,  5554,  5561,  5562,  5571,  5584,  5584,  5590,  5595,
-    5594,  5605,  5606,  5610,  5612,  5611,  5622,  5623,  5628,  5627,
-    5638,  5639,  5648,  5648,  5653,  5654,  5655,  5656,  5657,  5663,
-    5672,  5676,  5685,  5692,  5693,  5699,  5700,  5704,  5713,  5714,
-    5718,  5722,  5734,  5734,  5740,  5739,  5756,  5759,  5780,  5781,
-    5784,  5785,  5789,  5790,  5795,  5800,  5808,  5820,  5825,  5833,
-    5849,  5850,  5849,  5870,  5871,  5879,  5880,  5881,  5882,  5883,
-    5887,  5888,  5897,  5897,  5902,  5902,  5909,  5910,  5911,  5920,
-    5920,  5929,  5930,  5934,  5935,  5936,  5940,  5941,  5945,  5946,
-    5955,  5955,  5961,  5965,  5969,  5976,  5977,  5986,  5993,  5994,
-    6002,  6002,  6015,  6015,  6031,  6031,  6040,  6042,  6043,  6052,
-    6052,  6062,  6063,  6068,  6069,  6074,  6081,  6082,  6087,  6094,
-    6095,  6099,  6100,  6104,  6105,  6109,  6110,  6119,  6120,  6121,
-    6125,  6149,  6152,  6160,  6170,  6175,  6180,  6185,  6192,  6193,
-    6196,  6197,  6201,  6201,  6205,  6205,  6209,  6209,  6212,  6213,
-    6217,  6224,  6225,  6229,  6241,  6241,  6258,  6259,  6264,  6267,
-    6271,  6275,  6282,  6283,  6286,  6287,  6288,  6292,  6293,  6306,
-    6314,  6321,  6323,  6322,  6332,  6334,  6333,  6348,  6352,  6354,
-    6353,  6364,  6366,  6365,  6382,  6388,  6390,  6389,  6399,  6401,
-    6400,  6416,  6421,  6426,  6436,  6435,  6447,  6446,  6462,  6467,
-    6472,  6482,  6481,  6493,  6492,  6507,  6508,  6512,  6517,  6522,
-    6532,  6531,  6543,  6542,  6559,  6562,  6574,  6581,  6588,  6588,
-    6598,  6599,  6601,  6602,  6603,  6604,  6605,  6606,  6608,  6609,
-    6610,  6611,  6612,  6613,  6615,  6616,  6618,  6619,  6620,  6623,
-    6625,  6626,  6627,  6629,  6630,  6631,  6633,  6634,  6636,  6637,
-    6638,  6639,  6640,  6642,  6643,  6644,  6645,  6646,  6647,  6649,
-    6650,  6651,  6652,  6653,  6654,  6656,  6657,  6660,  6660,  6660,
-    6661,  6661,  6662,  6662,  6663,  6663,  6663,  6664,  6664,  6664,
-    6669,  6670,  6673,  6674,  6675,  6679,  6680,  6681,  6682,  6683,
-    6684,  6685,  6686,  6687,  6698,  6710,  6725,  6726,  6731,  6737,
-    6759,  6779,  6783,  6799,  6813,  6814,  6819,  6825,  6826,  6831,
-    6840,  6841,  6842,  6846,  6857,  6858,  6862,  6872,  6873,  6877,
-    6878,  6882,  6883,  6889,  6909,  6910,  6914,  6915,  6919,  6920,
-    6924,  6925,  6926,  6927,  6928,  6929,  6930,  6931,  6932,  6936,
-    6937,  6938,  6939,  6940,  6941,  6942,  6946,  6947,  6951,  6952,
-    6956,  6957,  6961,  6962,  6973,  6974,  6978,  6979,  6980,  6984,
-    6985,  6986,  6994,  6998,  6999,  7000,  7001,  7005,  7006,  7010,
-    7020,  7034,  7057,  7069,  7070,  7080,  7081,  7085,  7086,  7087,
-    7088,  7089,  7090,  7091,  7099,  7103,  7107,  7111,  7115,  7119,
-    7123,  7127,  7131,  7135,  7139,  7143,  7150,  7151,  7152,  7156,
-    7157,  7161,  7162,  7167,  7174,  7181,  7191,  7198,  7208,  7215,
-    7229,  7239,  7240,  7244,  7245,  7249,  7250,  7254,  7255,  7256,
-    7260,  7261,  7265,  7266,  7270,  7271,  7275,  7276,  7283,  7283,
-    7284,  7284,  7285,  7285,  7286,  7286,  7288,  7288,  7289,  7289,
-    7290,  7290,  7291,  7291,  7292,  7292,  7293,  7293,  7294,  7294,
-    7295,  7295,  7296,  7296,  7297,  7297,  7298,  7298,  7299,  7299,
-    7300,  7300,  7301,  7301,  7302,  7302,  7303,  7303,  7304,  7304,
-    7305,  7305,  7305,  7306,  7306,  7307,  7307,  7307,  7308,  7308,
-    7309,  7309,  7310,  7310,  7311,  7311,  7312,  7312,  7313,  7313,
-    7314,  7314,  7314,  7315,  7315,  7316,  7316,  7317,  7317,  7318,
-    7318,  7319,  7319,  7320,  7320,  7321,  7321,  7321,  7322,  7322,
-    7323,  7323,  7324,  7324,  7325,  7325,  7326,  7326,  7327,  7327,
-    7328,  7328,  7330,  7330,  7331,  7331,  7338
+    3255,  3275,  3276,  3276,  3289,  3291,  3290,  3302,  3303,  3307,
+    3308,  3317,  3324,  3327,  3331,  3335,  3336,  3337,  3344,  3345,
+    3349,  3352,  3352,  3355,  3356,  3362,  3367,  3368,  3371,  3372,
+    3375,  3376,  3379,  3380,  3383,  3384,  3388,  3389,  3390,  3394,
+    3395,  3398,  3399,  3403,  3407,  3408,  3412,  3413,  3414,  3415,
+    3416,  3417,  3418,  3419,  3420,  3421,  3422,  3423,  3424,  3425,
+    3426,  3427,  3431,  3435,  3436,  3437,  3438,  3439,  3440,  3441,
+    3445,  3449,  3450,  3451,  3455,  3456,  3460,  3464,  3469,  3473,
+    3477,  3481,  3482,  3486,  3487,  3491,  3492,  3493,  3496,  3496,
+    3496,  3499,  3503,  3506,  3506,  3509,  3516,  3517,  3517,  3527,
+    3529,  3543,  3528,  3570,  3572,  3571,  3578,  3577,  3586,  3587,
+    3592,  3599,  3601,  3605,  3615,  3617,  3625,  3633,  3662,  3693,
+    3695,  3705,  3710,  3721,  3722,  3722,  3749,  3750,  3754,  3755,
+    3756,  3757,  3773,  3785,  3817,  3854,  3866,  3870,  3871,  3880,
+    3884,  3880,  3897,  3918,  3922,  3923,  3924,  3925,  3926,  3927,
+    3928,  3929,  3930,  3931,  3932,  3933,  3934,  3935,  3936,  3937,
+    3938,  3939,  3940,  3941,  3942,  3943,  3944,  3945,  3946,  3947,
+    3948,  3949,  3950,  3951,  3952,  3953,  3954,  3955,  3956,  3957,
+    3958,  3959,  3960,  3961,  3962,  3963,  3964,  3965,  3966,  3967,
+    3968,  3969,  3970,  3971,  3972,  3995,  3994,  4007,  4011,  4015,
+    4019,  4023,  4027,  4031,  4035,  4039,  4043,  4047,  4051,  4055,
+    4059,  4063,  4067,  4071,  4078,  4079,  4080,  4081,  4082,  4083,
+    4087,  4091,  4092,  4095,  4096,  4100,  4101,  4105,  4106,  4107,
+    4108,  4109,  4110,  4111,  4112,  4116,  4120,  4124,  4129,  4130,
+    4131,  4132,  4133,  4134,  4138,  4139,  4148,  4148,  4154,  4158,
+    4162,  4168,  4169,  4173,  4174,  4183,  4183,  4188,  4192,  4199,
+    4200,  4209,  4209,  4214,  4215,  4219,  4225,  4225,  4233,  4233,
+    4243,  4245,  4244,  4253,  4254,  4259,  4266,  4273,  4275,  4279,
+    4287,  4298,  4299,  4300,  4305,  4309,  4308,  4320,  4324,  4323,
+    4334,  4335,  4344,  4344,  4348,  4349,  4353,  4365,  4365,  4369,
+    4370,  4381,  4382,  4383,  4384,  4385,  4388,  4388,  4396,  4396,
+    4402,  4409,  4410,  4413,  4413,  4420,  4433,  4446,  4446,  4457,
+    4458,  4467,  4467,  4487,  4486,  4499,  4503,  4507,  4511,  4515,
+    4519,  4523,  4528,  4532,  4539,  4540,  4541,  4545,  4546,  4551,
+    4552,  4553,  4554,  4555,  4556,  4557,  4558,  4559,  4560,  4564,
+    4568,  4572,  4577,  4578,  4582,  4583,  4592,  4592,  4598,  4602,
+    4606,  4610,  4614,  4621,  4622,  4631,  4631,  4653,  4652,  4671,
+    4672,  4683,  4692,  4697,  4705,  4734,  4735,  4741,  4740,  4756,
+    4760,  4759,  4774,  4775,  4780,  4781,  4792,  4821,  4822,  4823,
+    4826,  4827,  4831,  4832,  4841,  4841,  4846,  4847,  4855,  4863,
+    4871,  4889,  4914,  4914,  4927,  4927,  4940,  4940,  4949,  4953,
+    4966,  4966,  4979,  4981,  4979,  4992,  4997,  5001,  5000,  5014,
+    5015,  5024,  5024,  5032,  5033,  5037,  5038,  5039,  5043,  5044,
+    5049,  5050,  5055,  5059,  5060,  5061,  5062,  5063,  5064,  5065,
+    5069,  5070,  5079,  5079,  5092,  5091,  5101,  5102,  5103,  5107,
+    5108,  5112,  5113,  5114,  5120,  5120,  5125,  5126,  5130,  5131,
+    5132,  5133,  5134,  5135,  5141,  5145,  5146,  5150,  5155,  5159,
+    5160,  5161,  5162,  5163,  5167,  5193,  5206,  5207,  5211,  5211,
+    5219,  5219,  5229,  5229,  5234,  5238,  5250,  5250,  5256,  5260,
+    5267,  5268,  5277,  5277,  5281,  5282,  5296,  5297,  5298,  5299,
+    5303,  5304,  5308,  5309,  5310,  5322,  5322,  5327,  5332,  5331,
+    5341,  5348,  5349,  5353,  5358,  5367,  5370,  5374,  5379,  5386,
+    5393,  5394,  5398,  5399,  5404,  5416,  5416,  5443,  5444,  5448,
+    5449,  5453,  5457,  5461,  5465,  5472,  5473,  5479,  5480,  5481,
+    5485,  5486,  5495,  5495,  5510,  5510,  5521,  5522,  5531,  5531,
+    5548,  5549,  5553,  5560,  5561,  5570,  5583,  5583,  5589,  5594,
+    5593,  5604,  5605,  5609,  5611,  5610,  5621,  5622,  5627,  5626,
+    5637,  5638,  5647,  5647,  5652,  5653,  5654,  5655,  5656,  5662,
+    5671,  5675,  5684,  5691,  5692,  5698,  5699,  5703,  5712,  5713,
+    5717,  5721,  5733,  5733,  5739,  5738,  5755,  5758,  5779,  5780,
+    5783,  5784,  5788,  5789,  5794,  5799,  5807,  5819,  5824,  5832,
+    5848,  5849,  5848,  5869,  5870,  5878,  5879,  5880,  5881,  5882,
+    5886,  5887,  5896,  5896,  5901,  5901,  5908,  5909,  5910,  5919,
+    5919,  5928,  5929,  5933,  5934,  5935,  5939,  5940,  5944,  5945,
+    5954,  5954,  5960,  5964,  5968,  5975,  5976,  5985,  5992,  5993,
+    6001,  6001,  6014,  6014,  6030,  6030,  6039,  6041,  6042,  6051,
+    6051,  6061,  6062,  6067,  6068,  6073,  6080,  6081,  6086,  6093,
+    6094,  6098,  6099,  6103,  6104,  6108,  6109,  6118,  6119,  6120,
+    6124,  6148,  6151,  6159,  6169,  6174,  6179,  6184,  6191,  6192,
+    6195,  6196,  6200,  6200,  6204,  6204,  6208,  6208,  6211,  6212,
+    6216,  6223,  6224,  6228,  6240,  6240,  6257,  6258,  6263,  6266,
+    6270,  6274,  6281,  6282,  6285,  6286,  6287,  6291,  6292,  6305,
+    6313,  6320,  6322,  6321,  6331,  6333,  6332,  6347,  6351,  6353,
+    6352,  6363,  6365,  6364,  6381,  6387,  6389,  6388,  6398,  6400,
+    6399,  6415,  6420,  6425,  6435,  6434,  6446,  6445,  6461,  6466,
+    6471,  6481,  6480,  6492,  6491,  6506,  6507,  6511,  6516,  6521,
+    6531,  6530,  6542,  6541,  6558,  6561,  6573,  6580,  6587,  6587,
+    6597,  6598,  6600,  6601,  6602,  6603,  6604,  6605,  6607,  6608,
+    6609,  6610,  6611,  6612,  6614,  6615,  6617,  6618,  6619,  6622,
+    6624,  6625,  6626,  6628,  6629,  6630,  6632,  6633,  6635,  6636,
+    6637,  6638,  6639,  6641,  6642,  6643,  6644,  6645,  6646,  6648,
+    6649,  6650,  6651,  6652,  6653,  6655,  6656,  6659,  6659,  6659,
+    6660,  6660,  6661,  6661,  6662,  6662,  6662,  6663,  6663,  6663,
+    6668,  6669,  6672,  6673,  6674,  6678,  6679,  6680,  6681,  6682,
+    6683,  6684,  6685,  6686,  6697,  6709,  6724,  6725,  6730,  6736,
+    6758,  6778,  6782,  6798,  6812,  6813,  6818,  6824,  6825,  6830,
+    6839,  6840,  6841,  6845,  6856,  6857,  6861,  6871,  6872,  6876,
+    6877,  6881,  6882,  6888,  6908,  6909,  6913,  6914,  6918,  6919,
+    6923,  6924,  6925,  6926,  6927,  6928,  6929,  6930,  6931,  6935,
+    6936,  6937,  6938,  6939,  6940,  6941,  6945,  6946,  6950,  6951,
+    6955,  6956,  6960,  6961,  6972,  6973,  6977,  6978,  6979,  6983,
+    6984,  6985,  6993,  6997,  6998,  6999,  7000,  7004,  7005,  7009,
+    7019,  7033,  7056,  7068,  7069,  7079,  7080,  7084,  7085,  7086,
+    7087,  7088,  7089,  7090,  7098,  7102,  7106,  7110,  7114,  7118,
+    7122,  7126,  7130,  7134,  7138,  7142,  7149,  7150,  7151,  7155,
+    7156,  7160,  7161,  7166,  7173,  7180,  7190,  7197,  7207,  7214,
+    7228,  7238,  7239,  7243,  7244,  7248,  7249,  7253,  7254,  7255,
+    7259,  7260,  7264,  7265,  7269,  7270,  7274,  7275,  7282,  7282,
+    7283,  7283,  7284,  7284,  7285,  7285,  7287,  7287,  7288,  7288,
+    7289,  7289,  7290,  7290,  7291,  7291,  7292,  7292,  7293,  7293,
+    7294,  7294,  7295,  7295,  7296,  7296,  7297,  7297,  7298,  7298,
+    7299,  7299,  7300,  7300,  7301,  7301,  7302,  7302,  7303,  7303,
+    7304,  7304,  7304,  7305,  7305,  7306,  7306,  7306,  7307,  7307,
+    7308,  7308,  7309,  7309,  7310,  7310,  7311,  7311,  7312,  7312,
+    7313,  7313,  7313,  7314,  7314,  7315,  7315,  7316,  7316,  7317,
+    7317,  7318,  7318,  7319,  7319,  7320,  7320,  7320,  7321,  7321,
+    7322,  7322,  7323,  7323,  7324,  7324,  7325,  7325,  7326,  7326,
+    7327,  7327,  7329,  7329,  7330,  7330,  7337
 };
 #endif
 
@@ -7883,100 +7883,99 @@ yyreduce:
   case 479: /* $@25: %empty  */
 #line 3256 "parser.y"
   {
-	cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("LOCAL-STORAGE SECTION is not supported"));
 	current_storage = CB_STORAGE_LOCAL;
 	if (current_program->nested_level) {
 		cb_error_id (CB_DIAG_NESTED_PROGRAM_RESTRICTION, _("LOCAL-STORAGE not allowed in nested programs"));
 	}
   }
-#line 7893 "parser.c"
+#line 7892 "parser.c"
     break;
 
   case 480: /* local_storage_section: "LOCAL-STORAGE" SECTION '.' $@25 record_description_list  */
-#line 3264 "parser.y"
+#line 3263 "parser.y"
   {
 	if (yyvsp[0]) {
 		current_program->local_storage = CB_FIELD (yyvsp[0]);
 	}
   }
-#line 7903 "parser.c"
+#line 7902 "parser.c"
     break;
 
   case 482: /* $@26: %empty  */
-#line 3277 "parser.y"
+#line 3276 "parser.y"
                                 { current_storage = CB_STORAGE_LINKAGE; }
-#line 7909 "parser.c"
+#line 7908 "parser.c"
     break;
 
   case 483: /* linkage_section: LINKAGE SECTION '.' $@26 record_description_list  */
-#line 3279 "parser.y"
+#line 3278 "parser.y"
   {
 	if (yyvsp[0]) {
 		current_program->linkage_storage = CB_FIELD (yyvsp[0]);
 	}
   }
-#line 7919 "parser.c"
+#line 7918 "parser.c"
     break;
 
   case 485: /* $@27: %empty  */
-#line 3292 "parser.y"
+#line 3291 "parser.y"
   {
 	cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("REPORT SECTION not supported"));
 	current_storage = CB_STORAGE_REPORT;
   }
-#line 7928 "parser.c"
+#line 7927 "parser.c"
     break;
 
   case 492: /* report_description_options: %empty  */
-#line 3325 "parser.y"
+#line 3324 "parser.y"
   {
 	cb_warning_id (CB_DIAG_UNSUPPORTED_FEATURE, _("Report description using defaults"));
   }
-#line 7936 "parser.c"
+#line 7935 "parser.c"
     break;
 
   case 494: /* report_description_option: _is GLOBAL  */
-#line 3333 "parser.y"
+#line 3332 "parser.y"
   {
 	cb_error_id (CB_DIAG_CONFLICTING_CLAUSES, _("GLOBAL is not allowed with RD"));
   }
-#line 7944 "parser.c"
+#line 7943 "parser.c"
     break;
 
   case 503: /* identifier_list: identifier  */
-#line 3356 "parser.y"
+#line 3355 "parser.y"
                                 { yyval = cb_list_init (yyvsp[0]); }
-#line 7950 "parser.c"
+#line 7949 "parser.c"
     break;
 
   case 504: /* identifier_list: identifier_list identifier  */
-#line 3357 "parser.y"
+#line 3356 "parser.y"
                                 { yyval = cb_list_add (yyvsp[-1], yyvsp[0]); }
-#line 7956 "parser.c"
+#line 7955 "parser.c"
     break;
 
   case 526: /* report_group_option: type_clause  */
-#line 3413 "parser.y"
+#line 3412 "parser.y"
               { cb_warning_id (CB_DIAG_UNSUPPORTED_FEATURE, _("looking for Report line TYPE")); }
-#line 7962 "parser.c"
+#line 7961 "parser.c"
     break;
 
   case 577: /* $@28: %empty  */
-#line 3518 "parser.y"
+#line 3517 "parser.y"
                                 { current_storage = CB_STORAGE_SCREEN; }
-#line 7968 "parser.c"
+#line 7967 "parser.c"
     break;
 
   case 578: /* screen_section: SCREEN SECTION '.' $@28  */
-#line 3519 "parser.y"
+#line 3518 "parser.y"
   {
 	cb_error_id (CB_DIAG_UNSUPPORTED_FEATURE, _("SCREEN SECTION is not supported"));
   }
-#line 7976 "parser.c"
+#line 7975 "parser.c"
     break;
 
   case 580: /* $@29: %empty  */
-#line 3530 "parser.y"
+#line 3529 "parser.y"
   {
 	/* SQLCA は実際の埋め込み SQL を最初に検出した時点で注入する
 	   (esql_inject_sqlca。下記 exec_sql_statement を参照)。
@@ -7990,11 +7989,11 @@ yyreduce:
 	cb_define_system_name ("SYSERR");
 	cb_set_in_procedure ();
   }
-#line 7994 "parser.c"
+#line 7993 "parser.c"
     break;
 
   case 581: /* $@30: %empty  */
-#line 3544 "parser.y"
+#line 3543 "parser.y"
   {
 	if (current_program->flag_main && !current_program->flag_chained && yyvsp[-4]) {
 		cb_error_id (CB_DIAG_EXECUTABLE_WITH_USING, _("Executable program requested but PROCEDURE/ENTRY has USING clause"));
@@ -8004,11 +8003,11 @@ yyreduce:
 		emit_entry (current_program->source_name, 1, yyvsp[-4]);
 	}
   }
-#line 8008 "parser.c"
+#line 8007 "parser.c"
     break;
 
   case 582: /* procedure_division: PROCEDURE DIVISION procedure_using_chaining procedure_returning '.' $@29 procedure_declaratives $@30 procedure_list  */
-#line 3554 "parser.y"
+#line 3553 "parser.y"
   {
 	if (current_paragraph) {
 		if (current_paragraph->exit_label) {
@@ -8023,76 +8022,76 @@ yyreduce:
 		emit_statement (cb_build_perform_exit (current_section));
 	}
   }
-#line 8027 "parser.c"
+#line 8026 "parser.c"
     break;
 
   case 583: /* procedure_using_chaining: %empty  */
-#line 3571 "parser.y"
+#line 3570 "parser.y"
                                 { yyval = NULL; }
-#line 8033 "parser.c"
+#line 8032 "parser.c"
     break;
 
   case 584: /* $@31: %empty  */
-#line 3573 "parser.y"
+#line 3572 "parser.y"
   {
 	call_mode = CB_CALL_BY_REFERENCE;
 	size_mode = CB_SIZE_4;
   }
-#line 8042 "parser.c"
+#line 8041 "parser.c"
     break;
 
   case 585: /* procedure_using_chaining: USING $@31 procedure_param_list  */
-#line 3577 "parser.y"
+#line 3576 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 8048 "parser.c"
+#line 8047 "parser.c"
     break;
 
   case 586: /* $@32: %empty  */
-#line 3579 "parser.y"
+#line 3578 "parser.y"
   {
 	call_mode = CB_CALL_BY_REFERENCE;
 	current_program->flag_chained = 1;
   }
-#line 8057 "parser.c"
+#line 8056 "parser.c"
     break;
 
   case 587: /* procedure_using_chaining: CHAINING $@32 procedure_param_list  */
-#line 3583 "parser.y"
+#line 3582 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 8063 "parser.c"
+#line 8062 "parser.c"
     break;
 
   case 588: /* procedure_param_list: procedure_param  */
-#line 3587 "parser.y"
+#line 3586 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 8069 "parser.c"
+#line 8068 "parser.c"
     break;
 
   case 589: /* procedure_param_list: procedure_param_list procedure_param  */
-#line 3589 "parser.y"
+#line 3588 "parser.y"
                                 { yyval = cb_list_append (yyvsp[-1], yyvsp[0]); }
-#line 8075 "parser.c"
+#line 8074 "parser.c"
     break;
 
   case 590: /* procedure_param: procedure_type size_optional procedure_optional "Identifier"  */
-#line 3594 "parser.y"
+#line 3593 "parser.y"
   {
 	yyval = cb_build_pair (cb_int (call_mode), cb_build_identifier (yyvsp[0]));
 	CB_SIZES (yyval) = size_mode;
   }
-#line 8084 "parser.c"
+#line 8083 "parser.c"
     break;
 
   case 592: /* procedure_type: _by REFERENCE  */
-#line 3603 "parser.y"
+#line 3602 "parser.y"
   {
 	call_mode = CB_CALL_BY_REFERENCE;
   }
-#line 8092 "parser.c"
+#line 8091 "parser.c"
     break;
 
   case 593: /* procedure_type: _by VALUE  */
-#line 3607 "parser.y"
+#line 3606 "parser.y"
   {
 	if (current_program->flag_chained) {
 		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("BY VALUE not allowed in CHAINED program"));
@@ -8100,11 +8099,11 @@ yyreduce:
 		call_mode = CB_CALL_BY_VALUE;
 	}
   }
-#line 8104 "parser.c"
+#line 8103 "parser.c"
     break;
 
   case 595: /* size_optional: SIZE _is AUTO  */
-#line 3619 "parser.y"
+#line 3618 "parser.y"
   {
 	if (call_mode != CB_CALL_BY_VALUE) {
 		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("SIZE only allowed for BY VALUE items"));
@@ -8112,11 +8111,11 @@ yyreduce:
 		size_mode = CB_SIZE_AUTO;
 	}
   }
-#line 8116 "parser.c"
+#line 8115 "parser.c"
     break;
 
   case 596: /* size_optional: SIZE _is DEFAULT  */
-#line 3627 "parser.y"
+#line 3626 "parser.y"
   {
 	if (call_mode != CB_CALL_BY_VALUE) {
 		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("SIZE only allowed for BY VALUE items"));
@@ -8124,11 +8123,11 @@ yyreduce:
 		size_mode = CB_SIZE_4;
 	}
   }
-#line 8128 "parser.c"
+#line 8127 "parser.c"
     break;
 
   case 597: /* size_optional: UNSIGNED SIZE _is integer  */
-#line 3635 "parser.y"
+#line 3634 "parser.y"
   {
 	unsigned char *s = CB_LITERAL (yyvsp[0])->data;
 
@@ -8157,11 +8156,11 @@ yyreduce:
 		}
 	}
   }
-#line 8161 "parser.c"
+#line 8160 "parser.c"
     break;
 
   case 598: /* size_optional: SIZE _is integer  */
-#line 3664 "parser.y"
+#line 3663 "parser.y"
   {
 	unsigned char *s = CB_LITERAL (yyvsp[0])->data;
 
@@ -8190,31 +8189,31 @@ yyreduce:
 		}
 	}
   }
-#line 8194 "parser.c"
+#line 8193 "parser.c"
     break;
 
   case 600: /* procedure_optional: OPTIONAL  */
-#line 3697 "parser.y"
+#line 3696 "parser.y"
   {
 	if (call_mode != CB_CALL_BY_REFERENCE) {
 		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("OPTIONAL only allowed for BY REFERENCE items"));
 	}
   }
-#line 8204 "parser.c"
+#line 8203 "parser.c"
     break;
 
   case 601: /* procedure_returning: %empty  */
-#line 3706 "parser.y"
+#line 3705 "parser.y"
   {
 	if (current_program->prog_type == CB_FUNCTION_TYPE) {
 		cb_error_id (CB_DIAG_RETURNING_REQUIRED, _("RETURNING clause is required for a FUNCTION"));
 	}
   }
-#line 8214 "parser.c"
+#line 8213 "parser.c"
     break;
 
   case 602: /* procedure_returning: RETURNING "Identifier"  */
-#line 3712 "parser.y"
+#line 3711 "parser.y"
   {
 	if (cb_ref (yyvsp[0]) != cb_error_node) {
 		current_program->returning = yyvsp[0];
@@ -8223,17 +8222,17 @@ yyreduce:
 		}
 	}
   }
-#line 8227 "parser.c"
+#line 8226 "parser.c"
     break;
 
   case 604: /* $@33: %empty  */
-#line 3723 "parser.y"
+#line 3722 "parser.y"
                         { in_declaratives = 1; }
-#line 8233 "parser.c"
+#line 8232 "parser.c"
     break;
 
   case 605: /* procedure_declaratives: DECLARATIVES '.' $@33 procedure_list END DECLARATIVES '.'  */
-#line 3726 "parser.y"
+#line 3725 "parser.y"
   {
 	in_declaratives = 0;
 	if (current_paragraph) {
@@ -8251,11 +8250,11 @@ yyreduce:
 		current_section = NULL;
 	}
   }
-#line 8255 "parser.c"
+#line 8254 "parser.c"
     break;
 
   case 611: /* procedure: statements '.'  */
-#line 3759 "parser.y"
+#line 3758 "parser.y"
   {
 	if (next_label_list) {
 		cb_tree label;
@@ -8271,19 +8270,19 @@ yyreduce:
 	}
 	/* check_unreached = 0; */
   }
-#line 8275 "parser.c"
+#line 8274 "parser.c"
     break;
 
   case 612: /* procedure: error  */
-#line 3775 "parser.y"
+#line 3774 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 8283 "parser.c"
+#line 8282 "parser.c"
     break;
 
   case 613: /* section_header: section_name SECTION opt_segment '.'  */
-#line 3787 "parser.y"
+#line 3786 "parser.y"
   {
 	non_const_word = 0;
 	check_unreached = 0;
@@ -8312,11 +8311,11 @@ yyreduce:
 	current_paragraph = NULL;
 	emit_statement (CB_TREE (current_section));
   }
-#line 8316 "parser.c"
+#line 8315 "parser.c"
     break;
 
   case 614: /* paragraph_header: "Identifier" '.'  */
-#line 3819 "parser.y"
+#line 3818 "parser.y"
   {
 	cb_tree label;
 
@@ -8350,11 +8349,11 @@ yyreduce:
 	}
 	emit_statement (CB_TREE (current_paragraph));
   }
-#line 8354 "parser.c"
+#line 8353 "parser.c"
     break;
 
   case 615: /* invalid_statement: section_name  */
-#line 3856 "parser.y"
+#line 3855 "parser.y"
   {
 	non_const_word = 0;
 	check_unreached = 0;
@@ -8363,57 +8362,57 @@ yyreduce:
 	}
 	YYERROR;
   }
-#line 8367 "parser.c"
+#line 8366 "parser.c"
     break;
 
   case 616: /* section_name: "Identifier"  */
-#line 3867 "parser.y"
+#line 3866 "parser.y"
                                 { yyval = cb_build_section_name (yyvsp[0], 0); }
-#line 8373 "parser.c"
+#line 8372 "parser.c"
     break;
 
   case 617: /* opt_segment: %empty  */
-#line 3871 "parser.y"
+#line 3870 "parser.y"
                                 { yyval = NULL; }
-#line 8379 "parser.c"
+#line 8378 "parser.c"
     break;
 
   case 618: /* opt_segment: "Literal"  */
-#line 3872 "parser.y"
+#line 3871 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 8385 "parser.c"
+#line 8384 "parser.c"
     break;
 
   case 619: /* @34: %empty  */
-#line 3881 "parser.y"
+#line 3880 "parser.y"
   {
 	yyval = current_program->exec_list;
 	current_program->exec_list = NULL;
   }
-#line 8394 "parser.c"
+#line 8393 "parser.c"
     break;
 
   case 620: /* @35: %empty  */
-#line 3885 "parser.y"
+#line 3884 "parser.y"
   {
 	yyval = CB_TREE (current_statement);
 	current_statement = NULL;
   }
-#line 8403 "parser.c"
+#line 8402 "parser.c"
     break;
 
   case 621: /* statement_list: @34 @35 statements  */
-#line 3890 "parser.y"
+#line 3889 "parser.y"
   {
 	yyval = cb_list_reverse (current_program->exec_list);
 	current_program->exec_list = yyvsp[-2];
 	current_statement = CB_STATEMENT (yyvsp[-1]);
   }
-#line 8413 "parser.c"
+#line 8412 "parser.c"
     break;
 
   case 622: /* statements: %empty  */
-#line 3898 "parser.y"
+#line 3897 "parser.y"
   {
 	cb_tree label;
 
@@ -8434,11 +8433,11 @@ yyreduce:
 			cb_cons (CB_TREE (current_paragraph), current_section->children);
 	}
   }
-#line 8438 "parser.c"
+#line 8437 "parser.c"
     break;
 
   case 674: /* statement: "NEXT SENTENCE"  */
-#line 3974 "parser.y"
+#line 3973 "parser.y"
   {
 	if (cb_verify (cb_next_sentence_phrase, "NEXT SENTENCE")) {
 		cb_tree label;
@@ -8452,11 +8451,11 @@ yyreduce:
 	}
 	check_unreached = 0;
   }
-#line 8456 "parser.c"
+#line 8455 "parser.c"
     break;
 
   case 675: /* $@36: %empty  */
-#line 3996 "parser.y"
+#line 3995 "parser.y"
   {
 	BEGIN_STATEMENT ("ACCEPT", TERM_ACCEPT);
 	dispattrs = 0;
@@ -8464,495 +8463,495 @@ yyreduce:
 	bgc = NULL;
 	scroll = NULL;
   }
-#line 8468 "parser.c"
+#line 8467 "parser.c"
     break;
 
   case 677: /* accept_body: identifier opt_at_line_column opt_accp_attr on_accp_exception  */
-#line 4009 "parser.y"
+#line 4008 "parser.y"
   {
 	cb_emit_accept (yyvsp[-3], yyvsp[-2], fgc, bgc, scroll, dispattrs);
   }
-#line 8476 "parser.c"
+#line 8475 "parser.c"
     break;
 
   case 678: /* accept_body: identifier FROM ESCAPE KEY  */
-#line 4013 "parser.y"
+#line 4012 "parser.y"
   {
 	PENDING ("ACCEPT .. FROM ESCAPE KEY");
   }
-#line 8484 "parser.c"
+#line 8483 "parser.c"
     break;
 
   case 679: /* accept_body: identifier FROM LINES  */
-#line 4017 "parser.y"
+#line 4016 "parser.y"
   {
 	cb_emit_accept_line_or_col (yyvsp[-2], 0);
   }
-#line 8492 "parser.c"
+#line 8491 "parser.c"
     break;
 
   case 680: /* accept_body: identifier FROM COLUMNS  */
-#line 4021 "parser.y"
+#line 4020 "parser.y"
   {
 	cb_emit_accept_line_or_col (yyvsp[-2], 1);
   }
-#line 8500 "parser.c"
+#line 8499 "parser.c"
     break;
 
   case 681: /* accept_body: identifier FROM DATE  */
-#line 4025 "parser.y"
+#line 4024 "parser.y"
   {
 	cb_emit_accept_date (yyvsp[-2]);
   }
-#line 8508 "parser.c"
+#line 8507 "parser.c"
     break;
 
   case 682: /* accept_body: identifier FROM DATE YYYYMMDD  */
-#line 4029 "parser.y"
+#line 4028 "parser.y"
   {
 	cb_emit_accept_date_yyyymmdd (yyvsp[-3]);
   }
-#line 8516 "parser.c"
+#line 8515 "parser.c"
     break;
 
   case 683: /* accept_body: identifier FROM DAY  */
-#line 4033 "parser.y"
+#line 4032 "parser.y"
   {
 	cb_emit_accept_day (yyvsp[-2]);
   }
-#line 8524 "parser.c"
+#line 8523 "parser.c"
     break;
 
   case 684: /* accept_body: identifier FROM DAY YYYYDDD  */
-#line 4037 "parser.y"
+#line 4036 "parser.y"
   {
 	cb_emit_accept_day_yyyyddd (yyvsp[-3]);
   }
-#line 8532 "parser.c"
+#line 8531 "parser.c"
     break;
 
   case 685: /* accept_body: identifier FROM "DAY-OF-WEEK"  */
-#line 4041 "parser.y"
+#line 4040 "parser.y"
   {
 	cb_emit_accept_day_of_week (yyvsp[-2]);
   }
-#line 8540 "parser.c"
+#line 8539 "parser.c"
     break;
 
   case 686: /* accept_body: identifier FROM TIME  */
-#line 4045 "parser.y"
+#line 4044 "parser.y"
   {
 	cb_emit_accept_time (yyvsp[-2]);
   }
-#line 8548 "parser.c"
+#line 8547 "parser.c"
     break;
 
   case 687: /* accept_body: identifier FROM "COMMAND-LINE"  */
-#line 4049 "parser.y"
+#line 4048 "parser.y"
   {
 	cb_emit_accept_command_line (yyvsp[-2]);
   }
-#line 8556 "parser.c"
+#line 8555 "parser.c"
     break;
 
   case 688: /* accept_body: identifier FROM "ENVIRONMENT-VALUE" on_accp_exception  */
-#line 4053 "parser.y"
+#line 4052 "parser.y"
   {
 	cb_emit_accept_environment (yyvsp[-3]);
   }
-#line 8564 "parser.c"
+#line 8563 "parser.c"
     break;
 
   case 689: /* accept_body: identifier FROM ENVIRONMENT simple_value on_accp_exception  */
-#line 4057 "parser.y"
+#line 4056 "parser.y"
   { 
 	cb_emit_get_environment (yyvsp[-1], yyvsp[-4]);
   }
-#line 8572 "parser.c"
+#line 8571 "parser.c"
     break;
 
   case 690: /* accept_body: identifier FROM "ARGUMENT-NUMBER"  */
-#line 4061 "parser.y"
+#line 4060 "parser.y"
   {
 	cb_emit_accept_arg_number (yyvsp[-2]);
   }
-#line 8580 "parser.c"
+#line 8579 "parser.c"
     break;
 
   case 691: /* accept_body: identifier FROM "ARGUMENT-VALUE" on_accp_exception  */
-#line 4065 "parser.y"
+#line 4064 "parser.y"
   {
 	cb_emit_accept_arg_value (yyvsp[-3]);
   }
-#line 8588 "parser.c"
+#line 8587 "parser.c"
     break;
 
   case 692: /* accept_body: identifier FROM mnemonic_name  */
-#line 4069 "parser.y"
+#line 4068 "parser.y"
   {
 	cb_emit_accept_mnemonic (yyvsp[-2], yyvsp[0]);
   }
-#line 8596 "parser.c"
+#line 8595 "parser.c"
     break;
 
   case 693: /* accept_body: identifier FROM "Identifier"  */
-#line 4073 "parser.y"
+#line 4072 "parser.y"
   {
 	cb_emit_accept_name (yyvsp[-2], yyvsp[0]);
   }
-#line 8604 "parser.c"
+#line 8603 "parser.c"
     break;
 
   case 694: /* opt_at_line_column: %empty  */
-#line 4079 "parser.y"
+#line 4078 "parser.y"
                                 { yyval = NULL; }
-#line 8610 "parser.c"
+#line 8609 "parser.c"
     break;
 
   case 695: /* opt_at_line_column: _at line_number column_number  */
-#line 4080 "parser.y"
+#line 4079 "parser.y"
                                 { yyval = cb_build_pair (yyvsp[-1], yyvsp[0]); }
-#line 8616 "parser.c"
+#line 8615 "parser.c"
     break;
 
   case 696: /* opt_at_line_column: _at column_number line_number  */
-#line 4081 "parser.y"
+#line 4080 "parser.y"
                                 { yyval = cb_build_pair (yyvsp[0], yyvsp[-1]); }
-#line 8622 "parser.c"
+#line 8621 "parser.c"
     break;
 
   case 697: /* opt_at_line_column: _at line_number  */
-#line 4082 "parser.y"
+#line 4081 "parser.y"
                                 { yyval = cb_build_pair (yyvsp[0], NULL); }
-#line 8628 "parser.c"
+#line 8627 "parser.c"
     break;
 
   case 698: /* opt_at_line_column: _at column_number  */
-#line 4083 "parser.y"
+#line 4082 "parser.y"
                                 { yyval = cb_build_pair (NULL, yyvsp[0]); }
-#line 8634 "parser.c"
+#line 8633 "parser.c"
     break;
 
   case 699: /* opt_at_line_column: AT simple_value  */
-#line 4084 "parser.y"
+#line 4083 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 8640 "parser.c"
+#line 8639 "parser.c"
     break;
 
   case 700: /* line_number: LINE _number id_or_lit  */
-#line 4088 "parser.y"
+#line 4087 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 8646 "parser.c"
+#line 8645 "parser.c"
     break;
 
   case 701: /* column_number: COLUMN _number id_or_lit  */
-#line 4092 "parser.y"
+#line 4091 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 8652 "parser.c"
+#line 8651 "parser.c"
     break;
 
   case 702: /* column_number: POSITION _number id_or_lit  */
-#line 4093 "parser.y"
+#line 4092 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 8658 "parser.c"
+#line 8657 "parser.c"
     break;
 
   case 707: /* accp_attr: BELL  */
-#line 4106 "parser.y"
+#line 4105 "parser.y"
                 { dispattrs |= COB_SCREEN_BELL; }
-#line 8664 "parser.c"
+#line 8663 "parser.c"
     break;
 
   case 708: /* accp_attr: BLINK  */
-#line 4107 "parser.y"
+#line 4106 "parser.y"
                 { dispattrs |= COB_SCREEN_BLINK; }
-#line 8670 "parser.c"
+#line 8669 "parser.c"
     break;
 
   case 709: /* accp_attr: HIGHLIGHT  */
-#line 4108 "parser.y"
+#line 4107 "parser.y"
                 { dispattrs |= COB_SCREEN_HIGHLIGHT; }
-#line 8676 "parser.c"
+#line 8675 "parser.c"
     break;
 
   case 710: /* accp_attr: LOWLIGHT  */
-#line 4109 "parser.y"
+#line 4108 "parser.y"
                 { dispattrs |= COB_SCREEN_LOWLIGHT; }
-#line 8682 "parser.c"
+#line 8681 "parser.c"
     break;
 
   case 711: /* accp_attr: "REVERSE-VIDEO"  */
-#line 4110 "parser.y"
+#line 4109 "parser.y"
                 { dispattrs |= COB_SCREEN_REVERSE; }
-#line 8688 "parser.c"
+#line 8687 "parser.c"
     break;
 
   case 712: /* accp_attr: UNDERLINE  */
-#line 4111 "parser.y"
+#line 4110 "parser.y"
                 { dispattrs |= COB_SCREEN_UNDERLINE; }
-#line 8694 "parser.c"
+#line 8693 "parser.c"
     break;
 
   case 713: /* accp_attr: OVERLINE  */
-#line 4112 "parser.y"
+#line 4111 "parser.y"
                 { dispattrs |= COB_SCREEN_OVERLINE; }
-#line 8700 "parser.c"
+#line 8699 "parser.c"
     break;
 
   case 714: /* accp_attr: "FOREGROUND-COLOR" _is num_id_or_lit  */
-#line 4114 "parser.y"
+#line 4113 "parser.y"
   {
 	fgc = yyvsp[0];
   }
-#line 8708 "parser.c"
+#line 8707 "parser.c"
     break;
 
   case 715: /* accp_attr: "BACKGROUND-COLOR" _is num_id_or_lit  */
-#line 4118 "parser.y"
+#line 4117 "parser.y"
   {
 	bgc = yyvsp[0];
   }
-#line 8716 "parser.c"
+#line 8715 "parser.c"
     break;
 
   case 716: /* accp_attr: SCROLL UP _opt_scroll_lines  */
-#line 4122 "parser.y"
+#line 4121 "parser.y"
   {
 	scroll = yyvsp[0];
   }
-#line 8724 "parser.c"
+#line 8723 "parser.c"
     break;
 
   case 717: /* accp_attr: SCROLL DOWN _opt_scroll_lines  */
-#line 4126 "parser.y"
+#line 4125 "parser.y"
   {
 	dispattrs |= COB_SCREEN_SCROLL_DOWN;
 	scroll = yyvsp[0];
   }
-#line 8733 "parser.c"
+#line 8732 "parser.c"
     break;
 
   case 718: /* accp_attr: AUTO  */
-#line 4130 "parser.y"
+#line 4129 "parser.y"
                 { dispattrs |= COB_SCREEN_AUTO; }
-#line 8739 "parser.c"
+#line 8738 "parser.c"
     break;
 
   case 719: /* accp_attr: FULL  */
-#line 4131 "parser.y"
+#line 4130 "parser.y"
                 { dispattrs |= COB_SCREEN_FULL; }
-#line 8745 "parser.c"
+#line 8744 "parser.c"
     break;
 
   case 720: /* accp_attr: REQUIRED  */
-#line 4132 "parser.y"
+#line 4131 "parser.y"
                 { dispattrs |= COB_SCREEN_REQUIRED; }
-#line 8751 "parser.c"
+#line 8750 "parser.c"
     break;
 
   case 721: /* accp_attr: SECURE  */
-#line 4133 "parser.y"
+#line 4132 "parser.y"
                 { dispattrs |= COB_SCREEN_SECURE; }
-#line 8757 "parser.c"
+#line 8756 "parser.c"
     break;
 
   case 722: /* accp_attr: UPDATE  */
-#line 4134 "parser.y"
+#line 4133 "parser.y"
                 { dispattrs |= COB_SCREEN_UPDATE; }
-#line 8763 "parser.c"
+#line 8762 "parser.c"
     break;
 
   case 723: /* accp_attr: PROMPT  */
-#line 4135 "parser.y"
+#line 4134 "parser.y"
                 { dispattrs |= COB_SCREEN_PROMPT; }
-#line 8769 "parser.c"
+#line 8768 "parser.c"
     break;
 
   case 724: /* end_accept: %empty  */
-#line 4139 "parser.y"
+#line 4138 "parser.y"
                                 { terminator_warning (TERM_ACCEPT); }
-#line 8775 "parser.c"
+#line 8774 "parser.c"
     break;
 
   case 725: /* end_accept: "END-ACCEPT"  */
-#line 4140 "parser.y"
+#line 4139 "parser.y"
                                 { terminator_clear (TERM_ACCEPT); }
-#line 8781 "parser.c"
+#line 8780 "parser.c"
     break;
 
   case 726: /* $@37: %empty  */
-#line 4149 "parser.y"
+#line 4148 "parser.y"
                                 { BEGIN_STATEMENT ("ADD", TERM_ADD); }
-#line 8787 "parser.c"
+#line 8786 "parser.c"
     break;
 
   case 728: /* add_body: x_list TO arithmetic_x_list on_size_error  */
-#line 4156 "parser.y"
+#line 4155 "parser.y"
   {
 	cb_emit_arithmetic (yyvsp[-1], '+', cb_build_binary_list (yyvsp[-3], '+'));
   }
-#line 8795 "parser.c"
+#line 8794 "parser.c"
     break;
 
   case 729: /* add_body: x_list add_to GIVING arithmetic_x_list on_size_error  */
-#line 4160 "parser.y"
+#line 4159 "parser.y"
   {
 	cb_emit_arithmetic (yyvsp[-1], 0, cb_build_binary_list (yyvsp[-4], '+'));
   }
-#line 8803 "parser.c"
+#line 8802 "parser.c"
     break;
 
   case 730: /* add_body: CORRESPONDING identifier TO identifier flag_rounded on_size_error  */
-#line 4164 "parser.y"
+#line 4163 "parser.y"
   {
 	cb_emit_corresponding (cb_build_add, yyvsp[-2], yyvsp[-4], yyvsp[-1]);
   }
-#line 8811 "parser.c"
+#line 8810 "parser.c"
     break;
 
   case 732: /* add_to: TO x  */
-#line 4170 "parser.y"
+#line 4169 "parser.y"
                                 { cb_list_add (yyvsp[-2], yyvsp[0]); }
-#line 8817 "parser.c"
+#line 8816 "parser.c"
     break;
 
   case 733: /* end_add: %empty  */
-#line 4174 "parser.y"
+#line 4173 "parser.y"
                                 { terminator_warning (TERM_ADD); }
-#line 8823 "parser.c"
+#line 8822 "parser.c"
     break;
 
   case 734: /* end_add: "END-ADD"  */
-#line 4175 "parser.y"
+#line 4174 "parser.y"
                                 { terminator_clear (TERM_ADD); }
-#line 8829 "parser.c"
+#line 8828 "parser.c"
     break;
 
   case 735: /* $@38: %empty  */
-#line 4184 "parser.y"
+#line 4183 "parser.y"
                                 { BEGIN_STATEMENT ("ALLOCATE", 0); }
-#line 8835 "parser.c"
+#line 8834 "parser.c"
     break;
 
   case 737: /* allocate_body: "Identifier" flag_initialized allocate_returning  */
-#line 4190 "parser.y"
+#line 4189 "parser.y"
   {
 	cb_emit_allocate (yyvsp[-2], yyvsp[0], NULL, yyvsp[-1]);
   }
-#line 8843 "parser.c"
+#line 8842 "parser.c"
     break;
 
   case 738: /* allocate_body: expr CHARACTERS flag_initialized RETURNING target_x  */
-#line 4194 "parser.y"
+#line 4193 "parser.y"
   {
 	cb_emit_allocate (NULL, yyvsp[0], yyvsp[-4], yyvsp[-2]);
   }
-#line 8851 "parser.c"
+#line 8850 "parser.c"
     break;
 
   case 739: /* allocate_returning: %empty  */
-#line 4200 "parser.y"
+#line 4199 "parser.y"
                                 { yyval = NULL; }
-#line 8857 "parser.c"
+#line 8856 "parser.c"
     break;
 
   case 740: /* allocate_returning: RETURNING target_x  */
-#line 4201 "parser.y"
+#line 4200 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 8863 "parser.c"
+#line 8862 "parser.c"
     break;
 
   case 741: /* $@39: %empty  */
-#line 4210 "parser.y"
+#line 4209 "parser.y"
                                 { BEGIN_STATEMENT ("ALTER", 0); }
-#line 8869 "parser.c"
+#line 8868 "parser.c"
     break;
 
   case 745: /* alter_option: procedure_name TO _proceed_to procedure_name  */
-#line 4221 "parser.y"
+#line 4220 "parser.y"
   {
 	cb_emit_alter (yyvsp[-3], yyvsp[0]);
   }
-#line 8877 "parser.c"
+#line 8876 "parser.c"
     break;
 
   case 748: /* $@40: %empty  */
-#line 4234 "parser.y"
+#line 4233 "parser.y"
                                 { BEGIN_STATEMENT ("CALL", TERM_CALL); }
-#line 8883 "parser.c"
+#line 8882 "parser.c"
     break;
 
   case 749: /* call_statement: CALL $@40 id_or_lit_or_func call_using call_returning call_on_exception call_not_on_exception end_call  */
-#line 4238 "parser.y"
+#line 4237 "parser.y"
   {
 	cb_emit_call (yyvsp[-5], yyvsp[-4], yyvsp[-3], yyvsp[-2], yyvsp[-1]);
   }
-#line 8891 "parser.c"
+#line 8890 "parser.c"
     break;
 
   case 750: /* call_using: %empty  */
-#line 4244 "parser.y"
+#line 4243 "parser.y"
                                 { yyval = NULL; }
-#line 8897 "parser.c"
+#line 8896 "parser.c"
     break;
 
   case 751: /* $@41: %empty  */
-#line 4246 "parser.y"
+#line 4245 "parser.y"
   {
 	call_mode = CB_CALL_BY_REFERENCE;
 	size_mode = CB_SIZE_4;
   }
-#line 8906 "parser.c"
+#line 8905 "parser.c"
     break;
 
   case 752: /* call_using: USING $@41 call_param_list  */
-#line 4250 "parser.y"
+#line 4249 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 8912 "parser.c"
+#line 8911 "parser.c"
     break;
 
   case 753: /* call_param_list: call_param  */
-#line 4254 "parser.y"
+#line 4253 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 8918 "parser.c"
+#line 8917 "parser.c"
     break;
 
   case 754: /* call_param_list: call_param_list call_param  */
-#line 4256 "parser.y"
+#line 4255 "parser.y"
                                 { yyval = cb_list_append (yyvsp[-1], yyvsp[0]); }
-#line 8924 "parser.c"
+#line 8923 "parser.c"
     break;
 
   case 755: /* call_param: call_type OMITTED  */
-#line 4261 "parser.y"
+#line 4260 "parser.y"
   {
 	if (call_mode != CB_CALL_BY_REFERENCE) {
 		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("OMITTED only allowed with BY REFERENCE"));
 	}
 	yyval = cb_build_pair (cb_int (call_mode), cb_null);
   }
-#line 8935 "parser.c"
+#line 8934 "parser.c"
     break;
 
   case 756: /* call_param: call_type size_optional x  */
-#line 4268 "parser.y"
+#line 4267 "parser.y"
   {
 	yyval = cb_build_pair (cb_int (call_mode), yyvsp[0]);
 	CB_SIZES (yyval) = size_mode;
   }
-#line 8944 "parser.c"
+#line 8943 "parser.c"
     break;
 
   case 758: /* call_type: _by REFERENCE  */
-#line 4277 "parser.y"
+#line 4276 "parser.y"
   {
 	call_mode = CB_CALL_BY_REFERENCE;
   }
-#line 8952 "parser.c"
+#line 8951 "parser.c"
     break;
 
   case 759: /* call_type: _by CONTENT  */
-#line 4281 "parser.y"
+#line 4280 "parser.y"
   {
 	if (current_program->flag_chained) {
 		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("BY CONTENT not allowed in CHAINED program"));
@@ -8960,11 +8959,11 @@ yyreduce:
 		call_mode = CB_CALL_BY_CONTENT;
 	}
   }
-#line 8964 "parser.c"
+#line 8963 "parser.c"
     break;
 
   case 760: /* call_type: _by VALUE  */
-#line 4289 "parser.y"
+#line 4288 "parser.y"
   {
 	if (current_program->flag_chained) {
 		cb_error_id (CB_DIAG_INVALID_PARAMETER_MODE, _("BY VALUE not allowed in CHAINED program"));
@@ -8972,236 +8971,236 @@ yyreduce:
 		call_mode = CB_CALL_BY_VALUE;
 	}
   }
-#line 8976 "parser.c"
+#line 8975 "parser.c"
     break;
 
   case 761: /* call_returning: %empty  */
-#line 4299 "parser.y"
+#line 4298 "parser.y"
                                 { yyval = NULL; }
-#line 8982 "parser.c"
+#line 8981 "parser.c"
     break;
 
   case 762: /* call_returning: RETURNING identifier  */
-#line 4300 "parser.y"
+#line 4299 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 8988 "parser.c"
+#line 8987 "parser.c"
     break;
 
   case 763: /* call_returning: GIVING identifier  */
-#line 4301 "parser.y"
+#line 4300 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 8994 "parser.c"
+#line 8993 "parser.c"
     break;
 
   case 764: /* call_on_exception: %empty  */
-#line 4306 "parser.y"
+#line 4305 "parser.y"
   {
 	yyval = NULL;
   }
-#line 9002 "parser.c"
+#line 9001 "parser.c"
     break;
 
   case 765: /* $@42: %empty  */
-#line 4310 "parser.y"
+#line 4309 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 9010 "parser.c"
+#line 9009 "parser.c"
     break;
 
   case 766: /* call_on_exception: exception_or_overflow $@42 statement_list  */
-#line 4314 "parser.y"
+#line 4313 "parser.y"
   {
 	yyval = yyvsp[0];
   }
-#line 9018 "parser.c"
+#line 9017 "parser.c"
     break;
 
   case 767: /* call_not_on_exception: %empty  */
-#line 4321 "parser.y"
+#line 4320 "parser.y"
   {
 	yyval = NULL;
   }
-#line 9026 "parser.c"
+#line 9025 "parser.c"
     break;
 
   case 768: /* $@43: %empty  */
-#line 4325 "parser.y"
+#line 4324 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 9034 "parser.c"
+#line 9033 "parser.c"
     break;
 
   case 769: /* call_not_on_exception: not_exception_or_overflow $@43 statement_list  */
-#line 4329 "parser.y"
+#line 4328 "parser.y"
   {
 	yyval = yyvsp[0];
   }
-#line 9042 "parser.c"
+#line 9041 "parser.c"
     break;
 
   case 770: /* end_call: %empty  */
-#line 4335 "parser.y"
+#line 4334 "parser.y"
                                 { terminator_warning (TERM_CALL); }
-#line 9048 "parser.c"
+#line 9047 "parser.c"
     break;
 
   case 771: /* end_call: "END-CALL"  */
-#line 4336 "parser.y"
+#line 4335 "parser.y"
                                 { terminator_clear (TERM_CALL); }
-#line 9054 "parser.c"
+#line 9053 "parser.c"
     break;
 
   case 772: /* $@44: %empty  */
-#line 4345 "parser.y"
+#line 4344 "parser.y"
                                 { BEGIN_STATEMENT ("CANCEL", 0); }
-#line 9060 "parser.c"
+#line 9059 "parser.c"
     break;
 
   case 775: /* cancel_list: cancel_list id_or_lit  */
-#line 4351 "parser.y"
+#line 4350 "parser.y"
   {
 	cb_emit_cancel (yyvsp[0]);
   }
-#line 9068 "parser.c"
+#line 9067 "parser.c"
     break;
 
   case 776: /* cancel_list: ALL  */
-#line 4355 "parser.y"
+#line 4354 "parser.y"
   {
 	cb_emit_cancel_all ();
   }
-#line 9076 "parser.c"
+#line 9075 "parser.c"
     break;
 
   case 777: /* $@45: %empty  */
-#line 4366 "parser.y"
+#line 4365 "parser.y"
                                 { BEGIN_STATEMENT ("CLOSE", 0); }
-#line 9082 "parser.c"
+#line 9081 "parser.c"
     break;
 
   case 780: /* close_list: close_list file_name close_option  */
-#line 4373 "parser.y"
+#line 4372 "parser.y"
   {
 	BEGIN_IMPLICIT_STATEMENT (yyvsp[-1]);
 	if (yyvsp[-1] != cb_error_node) {
 		cb_emit_close (yyvsp[-1], yyvsp[0]);
 	}
   }
-#line 9093 "parser.c"
+#line 9092 "parser.c"
     break;
 
   case 781: /* close_option: %empty  */
-#line 4382 "parser.y"
+#line 4381 "parser.y"
                                 { yyval = cb_int_flag (COB_CLOSE_NORMAL, CB_INT_FLAG_CLOSE); }
-#line 9099 "parser.c"
+#line 9098 "parser.c"
     break;
 
   case 782: /* close_option: reel_or_unit  */
-#line 4383 "parser.y"
+#line 4382 "parser.y"
                                 { yyval = cb_int_flag (COB_CLOSE_UNIT, CB_INT_FLAG_CLOSE); }
-#line 9105 "parser.c"
+#line 9104 "parser.c"
     break;
 
   case 783: /* close_option: reel_or_unit _for REMOVAL  */
-#line 4384 "parser.y"
+#line 4383 "parser.y"
                                 { yyval = cb_int_flag (COB_CLOSE_UNIT_REMOVAL, CB_INT_FLAG_CLOSE); }
-#line 9111 "parser.c"
+#line 9110 "parser.c"
     break;
 
   case 784: /* close_option: _with NO REWIND  */
-#line 4385 "parser.y"
+#line 4384 "parser.y"
                                 { yyval = cb_int_flag (COB_CLOSE_NO_REWIND, CB_INT_FLAG_CLOSE); }
-#line 9117 "parser.c"
+#line 9116 "parser.c"
     break;
 
   case 785: /* close_option: _with LOCK  */
-#line 4386 "parser.y"
+#line 4385 "parser.y"
                                 { yyval = cb_int_flag (COB_CLOSE_LOCK, CB_INT_FLAG_CLOSE); }
-#line 9123 "parser.c"
+#line 9122 "parser.c"
     break;
 
   case 788: /* $@46: %empty  */
-#line 4397 "parser.y"
+#line 4396 "parser.y"
                                 { BEGIN_STATEMENT ("COMPUTE", TERM_COMPUTE); }
-#line 9129 "parser.c"
+#line 9128 "parser.c"
     break;
 
   case 790: /* compute_body: arithmetic_x_list comp_equal expr on_size_error  */
-#line 4404 "parser.y"
+#line 4403 "parser.y"
   {
 	cb_emit_arithmetic (yyvsp[-3], 0, yyvsp[-1]);
   }
-#line 9137 "parser.c"
+#line 9136 "parser.c"
     break;
 
   case 791: /* end_compute: %empty  */
-#line 4410 "parser.y"
+#line 4409 "parser.y"
                                 { terminator_warning (TERM_COMPUTE); }
-#line 9143 "parser.c"
+#line 9142 "parser.c"
     break;
 
   case 792: /* end_compute: "END-COMPUTE"  */
-#line 4411 "parser.y"
+#line 4410 "parser.y"
                                 { terminator_clear (TERM_COMPUTE); }
-#line 9149 "parser.c"
+#line 9148 "parser.c"
     break;
 
   case 795: /* commit_statement: COMMIT  */
-#line 4422 "parser.y"
+#line 4421 "parser.y"
   {
 	BEGIN_STATEMENT ("COMMIT", 0);
 	cb_emit_commit ();
   }
-#line 9158 "parser.c"
+#line 9157 "parser.c"
     break;
 
   case 796: /* continue_statement: CONTINUE  */
-#line 4435 "parser.y"
+#line 4434 "parser.y"
   {
 	BEGIN_STATEMENT ("CONTINUE", 0);
 	cb_emit_continue ();
   }
-#line 9167 "parser.c"
+#line 9166 "parser.c"
     break;
 
   case 797: /* $@47: %empty  */
-#line 4447 "parser.y"
+#line 4446 "parser.y"
                                 { BEGIN_STATEMENT ("DELETE", TERM_DELETE); }
-#line 9173 "parser.c"
+#line 9172 "parser.c"
     break;
 
   case 798: /* delete_statement: DELETE $@47 file_name _record opt_invalid_key end_delete  */
-#line 4450 "parser.y"
+#line 4449 "parser.y"
   {
 	if (yyvsp[-3] != cb_error_node) {
 		cb_emit_delete (yyvsp[-3]);
 	}
   }
-#line 9183 "parser.c"
+#line 9182 "parser.c"
     break;
 
   case 799: /* end_delete: %empty  */
-#line 4458 "parser.y"
+#line 4457 "parser.y"
                                 { terminator_warning (TERM_DELETE); }
-#line 9189 "parser.c"
+#line 9188 "parser.c"
     break;
 
   case 800: /* end_delete: "END-DELETE"  */
-#line 4459 "parser.y"
+#line 4458 "parser.y"
                                 { terminator_clear (TERM_DELETE); }
-#line 9195 "parser.c"
+#line 9194 "parser.c"
     break;
 
   case 801: /* $@48: %empty  */
-#line 4468 "parser.y"
+#line 4467 "parser.y"
                                   { BEGIN_STATEMENT ("DELETE-FILE", 0); }
-#line 9201 "parser.c"
+#line 9200 "parser.c"
     break;
 
   case 802: /* delete_file_statement: DELETE $@48 "FILE" file_name_list  */
-#line 4470 "parser.y"
+#line 4469 "parser.y"
   {
 	cb_tree l;
 	for (l = yyvsp[0]; l; l = CB_CHAIN (l)) {
@@ -9211,11 +9210,11 @@ yyreduce:
 		}
 	}
   }
-#line 9215 "parser.c"
+#line 9214 "parser.c"
     break;
 
   case 803: /* $@49: %empty  */
-#line 4488 "parser.y"
+#line 4487 "parser.y"
   {
 	BEGIN_STATEMENT ("DISPLAY", TERM_DISPLAY);
 	dispattrs = 0;
@@ -9223,277 +9222,277 @@ yyreduce:
 	bgc = NULL;
 	scroll = NULL;
   }
-#line 9227 "parser.c"
+#line 9226 "parser.c"
     break;
 
   case 805: /* display_body: id_or_lit "UPON ENVIRONMENT-NAME" on_disp_exception  */
-#line 4501 "parser.y"
+#line 4500 "parser.y"
   {
 	cb_emit_env_name (yyvsp[-2]);
   }
-#line 9235 "parser.c"
+#line 9234 "parser.c"
     break;
 
   case 806: /* display_body: id_or_lit "UPON ENVIRONMENT-VALUE" on_disp_exception  */
-#line 4505 "parser.y"
+#line 4504 "parser.y"
   {
 	cb_emit_env_value (yyvsp[-2]);
   }
-#line 9243 "parser.c"
+#line 9242 "parser.c"
     break;
 
   case 807: /* display_body: id_or_lit "UPON ARGUMENT-NUMBER" on_disp_exception  */
-#line 4509 "parser.y"
+#line 4508 "parser.y"
   {
 	cb_emit_arg_number (yyvsp[-2]);
   }
-#line 9251 "parser.c"
+#line 9250 "parser.c"
     break;
 
   case 808: /* display_body: id_or_lit "UPON COMMAND-LINE" on_disp_exception  */
-#line 4513 "parser.y"
+#line 4512 "parser.y"
   {
 	cb_emit_command_line (yyvsp[-2]);
   }
-#line 9259 "parser.c"
+#line 9258 "parser.c"
     break;
 
   case 809: /* display_body: x_list opt_at_line_column with_clause on_disp_exception  */
-#line 4517 "parser.y"
+#line 4516 "parser.y"
   {
 	cb_emit_display (yyvsp[-3], cb_int0, yyvsp[-1], yyvsp[-2], fgc, bgc, scroll, dispattrs);
   }
-#line 9267 "parser.c"
+#line 9266 "parser.c"
     break;
 
   case 810: /* display_body: x_list opt_at_line_column UPON mnemonic_name with_clause on_disp_exception  */
-#line 4521 "parser.y"
+#line 4520 "parser.y"
   {
 	cb_emit_display_mnemonic (yyvsp[-5], yyvsp[-2], yyvsp[-1], yyvsp[-4], fgc, bgc, scroll, dispattrs);
   }
-#line 9275 "parser.c"
+#line 9274 "parser.c"
     break;
 
   case 811: /* display_body: x_list opt_at_line_column UPON "Identifier" with_clause on_disp_exception  */
-#line 4525 "parser.y"
+#line 4524 "parser.y"
   {
 	cb_tree word = cb_build_display_upon_direct (yyvsp[-2]);
 	cb_emit_display (yyvsp[-5], word, yyvsp[-1], yyvsp[-4], fgc, bgc, scroll, dispattrs);
   }
-#line 9284 "parser.c"
+#line 9283 "parser.c"
     break;
 
   case 812: /* display_body: x_list opt_at_line_column UPON PRINTER with_clause on_disp_exception  */
-#line 4530 "parser.y"
+#line 4529 "parser.y"
   {
 	cb_emit_display (yyvsp[-5], cb_int0, yyvsp[-1], yyvsp[-4], fgc, bgc, scroll, dispattrs);
   }
-#line 9292 "parser.c"
+#line 9291 "parser.c"
     break;
 
   case 813: /* display_body: x_list opt_at_line_column UPON CRT with_clause on_disp_exception  */
-#line 4534 "parser.y"
+#line 4533 "parser.y"
   {
 	cb_emit_display (yyvsp[-5], cb_int0, yyvsp[-1], yyvsp[-4], fgc, bgc, scroll, dispattrs);
   }
-#line 9300 "parser.c"
+#line 9299 "parser.c"
     break;
 
   case 814: /* with_clause: %empty  */
-#line 4540 "parser.y"
+#line 4539 "parser.y"
                                 { yyval = cb_int1; }
-#line 9306 "parser.c"
+#line 9305 "parser.c"
     break;
 
   case 815: /* with_clause: _with "NO ADVANCING"  */
-#line 4541 "parser.y"
+#line 4540 "parser.y"
                                 { yyval = cb_int0; }
-#line 9312 "parser.c"
+#line 9311 "parser.c"
     break;
 
   case 816: /* with_clause: WITH disp_attrs  */
-#line 4542 "parser.y"
+#line 4541 "parser.y"
                                 { yyval = cb_int1; }
-#line 9318 "parser.c"
+#line 9317 "parser.c"
     break;
 
   case 819: /* disp_attr: BELL  */
-#line 4552 "parser.y"
+#line 4551 "parser.y"
                 { dispattrs |= COB_SCREEN_BELL; }
-#line 9324 "parser.c"
+#line 9323 "parser.c"
     break;
 
   case 820: /* disp_attr: BLINK  */
-#line 4553 "parser.y"
+#line 4552 "parser.y"
                 { dispattrs |= COB_SCREEN_BLINK; }
-#line 9330 "parser.c"
+#line 9329 "parser.c"
     break;
 
   case 821: /* disp_attr: ERASE EOL  */
-#line 4554 "parser.y"
+#line 4553 "parser.y"
                 { dispattrs |= COB_SCREEN_ERASE_EOL; }
-#line 9336 "parser.c"
+#line 9335 "parser.c"
     break;
 
   case 822: /* disp_attr: ERASE EOS  */
-#line 4555 "parser.y"
+#line 4554 "parser.y"
                 { dispattrs |= COB_SCREEN_ERASE_EOS; }
-#line 9342 "parser.c"
+#line 9341 "parser.c"
     break;
 
   case 823: /* disp_attr: HIGHLIGHT  */
-#line 4556 "parser.y"
+#line 4555 "parser.y"
                 { dispattrs |= COB_SCREEN_HIGHLIGHT; }
-#line 9348 "parser.c"
+#line 9347 "parser.c"
     break;
 
   case 824: /* disp_attr: LOWLIGHT  */
-#line 4557 "parser.y"
+#line 4556 "parser.y"
                 { dispattrs |= COB_SCREEN_LOWLIGHT; }
-#line 9354 "parser.c"
+#line 9353 "parser.c"
     break;
 
   case 825: /* disp_attr: "REVERSE-VIDEO"  */
-#line 4558 "parser.y"
+#line 4557 "parser.y"
                 { dispattrs |= COB_SCREEN_REVERSE; }
-#line 9360 "parser.c"
+#line 9359 "parser.c"
     break;
 
   case 826: /* disp_attr: UNDERLINE  */
-#line 4559 "parser.y"
+#line 4558 "parser.y"
                 { dispattrs |= COB_SCREEN_UNDERLINE; }
-#line 9366 "parser.c"
+#line 9365 "parser.c"
     break;
 
   case 827: /* disp_attr: OVERLINE  */
-#line 4560 "parser.y"
+#line 4559 "parser.y"
                 { dispattrs |= COB_SCREEN_OVERLINE; }
-#line 9372 "parser.c"
+#line 9371 "parser.c"
     break;
 
   case 828: /* disp_attr: "FOREGROUND-COLOR" _is num_id_or_lit  */
-#line 4562 "parser.y"
+#line 4561 "parser.y"
   {
 	fgc = yyvsp[0];
   }
-#line 9380 "parser.c"
+#line 9379 "parser.c"
     break;
 
   case 829: /* disp_attr: "BACKGROUND-COLOR" _is num_id_or_lit  */
-#line 4566 "parser.y"
+#line 4565 "parser.y"
   {
 	bgc = yyvsp[0];
   }
-#line 9388 "parser.c"
+#line 9387 "parser.c"
     break;
 
   case 830: /* disp_attr: SCROLL UP _opt_scroll_lines  */
-#line 4570 "parser.y"
+#line 4569 "parser.y"
   {
 	scroll = yyvsp[0];
   }
-#line 9396 "parser.c"
+#line 9395 "parser.c"
     break;
 
   case 831: /* disp_attr: SCROLL DOWN _opt_scroll_lines  */
-#line 4574 "parser.y"
+#line 4573 "parser.y"
   {
 	dispattrs |= COB_SCREEN_SCROLL_DOWN;
 	scroll = yyvsp[0];
   }
-#line 9405 "parser.c"
+#line 9404 "parser.c"
     break;
 
   case 832: /* disp_attr: "BLANK-LINE"  */
-#line 4578 "parser.y"
+#line 4577 "parser.y"
                 { dispattrs |= COB_SCREEN_BLANK_LINE; }
-#line 9411 "parser.c"
+#line 9410 "parser.c"
     break;
 
   case 833: /* disp_attr: "BLANK-SCREEN"  */
-#line 4579 "parser.y"
+#line 4578 "parser.y"
                 { dispattrs |= COB_SCREEN_BLANK_SCREEN; }
-#line 9417 "parser.c"
+#line 9416 "parser.c"
     break;
 
   case 834: /* end_display: %empty  */
-#line 4583 "parser.y"
+#line 4582 "parser.y"
                                 { terminator_warning (TERM_DISPLAY); }
-#line 9423 "parser.c"
+#line 9422 "parser.c"
     break;
 
   case 835: /* end_display: "END-DISPLAY"  */
-#line 4584 "parser.y"
+#line 4583 "parser.y"
                                 { terminator_clear (TERM_DISPLAY); }
-#line 9429 "parser.c"
+#line 9428 "parser.c"
     break;
 
   case 836: /* $@50: %empty  */
-#line 4593 "parser.y"
+#line 4592 "parser.y"
                                 { BEGIN_STATEMENT ("DIVIDE", TERM_DIVIDE); }
-#line 9435 "parser.c"
+#line 9434 "parser.c"
     break;
 
   case 838: /* divide_body: x INTO arithmetic_x_list on_size_error  */
-#line 4600 "parser.y"
+#line 4599 "parser.y"
   {
 	cb_emit_arithmetic (yyvsp[-1], '/', yyvsp[-3]);
   }
-#line 9443 "parser.c"
+#line 9442 "parser.c"
     break;
 
   case 839: /* divide_body: x INTO x GIVING arithmetic_x_list on_size_error  */
-#line 4604 "parser.y"
+#line 4603 "parser.y"
   {
 	cb_emit_arithmetic (yyvsp[-1], 0, cb_build_binary_op (yyvsp[-3], '/', yyvsp[-5]));
   }
-#line 9451 "parser.c"
+#line 9450 "parser.c"
     break;
 
   case 840: /* divide_body: x BY x GIVING arithmetic_x_list on_size_error  */
-#line 4608 "parser.y"
+#line 4607 "parser.y"
   {
 	cb_emit_arithmetic (yyvsp[-1], 0, cb_build_binary_op (yyvsp[-5], '/', yyvsp[-3]));
   }
-#line 9459 "parser.c"
+#line 9458 "parser.c"
     break;
 
   case 841: /* divide_body: x INTO x GIVING arithmetic_x REMAINDER arithmetic_x on_size_error  */
-#line 4612 "parser.y"
+#line 4611 "parser.y"
   {
 	cb_emit_divide (yyvsp[-5], yyvsp[-7], yyvsp[-3], yyvsp[-1]);
   }
-#line 9467 "parser.c"
+#line 9466 "parser.c"
     break;
 
   case 842: /* divide_body: x BY x GIVING arithmetic_x REMAINDER arithmetic_x on_size_error  */
-#line 4616 "parser.y"
+#line 4615 "parser.y"
   {
 	cb_emit_divide (yyvsp[-7], yyvsp[-5], yyvsp[-3], yyvsp[-1]);
   }
-#line 9475 "parser.c"
+#line 9474 "parser.c"
     break;
 
   case 843: /* end_divide: %empty  */
-#line 4622 "parser.y"
+#line 4621 "parser.y"
                                 { terminator_warning (TERM_DIVIDE); }
-#line 9481 "parser.c"
+#line 9480 "parser.c"
     break;
 
   case 844: /* end_divide: "END-DIVIDE"  */
-#line 4623 "parser.y"
+#line 4622 "parser.y"
                                 { terminator_clear (TERM_DIVIDE); }
-#line 9487 "parser.c"
+#line 9486 "parser.c"
     break;
 
   case 845: /* $@51: %empty  */
-#line 4632 "parser.y"
+#line 4631 "parser.y"
                                 { BEGIN_STATEMENT ("ENTRY", 0); }
-#line 9493 "parser.c"
+#line 9492 "parser.c"
     break;
 
   case 846: /* entry_statement: ENTRY $@51 "Literal" call_using  */
-#line 4634 "parser.y"
+#line 4633 "parser.y"
   {
 	if (current_program->nested_level) {
 		cb_error_id (CB_DIAG_NESTED_PROGRAM_RESTRICTION, _("ENTRY is invalid in nested program"));
@@ -9505,11 +9504,11 @@ yyreduce:
 	}
 	check_unreached = 0;
   }
-#line 9509 "parser.c"
+#line 9508 "parser.c"
     break;
 
   case 847: /* $@52: %empty  */
-#line 4654 "parser.y"
+#line 4653 "parser.y"
   {
 	BEGIN_STATEMENT ("EVALUATE", TERM_EVALUATE);
 	eval_level++;
@@ -9519,37 +9518,37 @@ yyreduce:
 	eval_inc = 0;
 	eval_inc2 = 0;
   }
-#line 9523 "parser.c"
+#line 9522 "parser.c"
     break;
 
   case 848: /* evaluate_statement: EVALUATE $@52 evaluate_subject_list evaluate_condition_list end_evaluate  */
-#line 4665 "parser.y"
+#line 4664 "parser.y"
   {
 	cb_emit_evaluate (yyvsp[-2], yyvsp[-1]);
 	eval_level--;
   }
-#line 9532 "parser.c"
+#line 9531 "parser.c"
     break;
 
   case 849: /* evaluate_subject_list: evaluate_subject  */
-#line 4672 "parser.y"
+#line 4671 "parser.y"
                                 { yyval = cb_list_init (yyvsp[0]); }
-#line 9538 "parser.c"
+#line 9537 "parser.c"
     break;
 
   case 850: /* evaluate_subject_list: evaluate_subject_list _also evaluate_subject  */
-#line 4675 "parser.y"
+#line 4674 "parser.y"
   {
  	if (!cb_allow_missing_also_clause_in_evaluate && yyvsp[-1] != cb_int1) {
  		cb_error_id  (CB_DIAG_INVALID_EXPRESSION, _("Invalid expression"));
  	}
  	yyval = cb_list_add (yyvsp[-2], yyvsp[0]);
   }
-#line 9549 "parser.c"
+#line 9548 "parser.c"
     break;
 
   case 851: /* evaluate_subject: expr  */
-#line 4685 "parser.y"
+#line 4684 "parser.y"
   {
 	yyval = yyvsp[0];
 	if (CB_REFERENCE_P (yyvsp[0])) {
@@ -9558,29 +9557,29 @@ yyreduce:
 		eval_check[eval_level][eval_inc++] = 1;
 	}
   }
-#line 9562 "parser.c"
+#line 9561 "parser.c"
     break;
 
   case 852: /* evaluate_subject: "TRUE"  */
-#line 4694 "parser.y"
+#line 4693 "parser.y"
   {
 	yyval = cb_true;
 	eval_check[eval_level][eval_inc++] = 2;
   }
-#line 9571 "parser.c"
+#line 9570 "parser.c"
     break;
 
   case 853: /* evaluate_subject: "FALSE"  */
-#line 4699 "parser.y"
+#line 4698 "parser.y"
   {
 	yyval = cb_false;
 	eval_check[eval_level][eval_inc++] = 3;
   }
-#line 9580 "parser.c"
+#line 9579 "parser.c"
     break;
 
   case 854: /* evaluate_condition_list: evaluate_case_list evaluate_other  */
-#line 4707 "parser.y"
+#line 4706 "parser.y"
   {
 	yyval = yyvsp[-1];
 	if (yyvsp[0]) {
@@ -9606,31 +9605,31 @@ yyreduce:
 		yyval = cb_list_add (yyval, yyvsp[0]);
 	}
   }
-#line 9610 "parser.c"
+#line 9609 "parser.c"
     break;
 
   case 855: /* evaluate_case_list: evaluate_case  */
-#line 4735 "parser.y"
+#line 4734 "parser.y"
                                 { yyval = cb_list_init (yyvsp[0]); }
-#line 9616 "parser.c"
+#line 9615 "parser.c"
     break;
 
   case 856: /* evaluate_case_list: evaluate_case_list evaluate_case  */
-#line 4737 "parser.y"
+#line 4736 "parser.y"
                                 { yyval = cb_list_add (yyvsp[-1], yyvsp[0]); }
-#line 9622 "parser.c"
+#line 9621 "parser.c"
     break;
 
   case 857: /* $@53: %empty  */
-#line 4742 "parser.y"
+#line 4741 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 9630 "parser.c"
+#line 9629 "parser.c"
     break;
 
   case 858: /* evaluate_case: evaluate_when_list $@53 statement_list  */
-#line 4746 "parser.y"
+#line 4745 "parser.y"
   {
 	if (!cb_allow_empty_imperative_statement && yyvsp[0] == NULL) {
 		cb_error_id (CB_DIAG_SYNTAX_ERROR, _("syntax error"));
@@ -9638,27 +9637,27 @@ yyreduce:
 	yyval = cb_cons (yyvsp[0], yyvsp[-2]);
 	eval_inc2 = 0;
   }
-#line 9642 "parser.c"
+#line 9641 "parser.c"
     break;
 
   case 859: /* evaluate_other: %empty  */
-#line 4757 "parser.y"
+#line 4756 "parser.y"
   {
 	yyval = NULL;
   }
-#line 9650 "parser.c"
+#line 9649 "parser.c"
     break;
 
   case 860: /* $@54: %empty  */
-#line 4761 "parser.y"
+#line 4760 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 9658 "parser.c"
+#line 9657 "parser.c"
     break;
 
   case 861: /* evaluate_other: "WHEN OTHER" $@54 statement_list  */
-#line 4765 "parser.y"
+#line 4764 "parser.y"
   {
 	if (!cb_allow_empty_imperative_statement && yyvsp[0] == NULL) {
 		cb_error_id (CB_DIAG_SYNTAX_ERROR, _("syntax error"));
@@ -9666,40 +9665,40 @@ yyreduce:
 	yyval = cb_cons (yyvsp[0], NULL);
 	eval_inc2 = 0;
   }
-#line 9670 "parser.c"
+#line 9669 "parser.c"
     break;
 
   case 862: /* evaluate_when_list: WHEN evaluate_object_list  */
-#line 4775 "parser.y"
+#line 4774 "parser.y"
                                 { yyval = cb_list_init (yyvsp[0]); }
-#line 9676 "parser.c"
+#line 9675 "parser.c"
     break;
 
   case 863: /* evaluate_when_list: evaluate_when_list WHEN evaluate_object_list  */
-#line 4777 "parser.y"
+#line 4776 "parser.y"
                                 { yyval = cb_list_add (yyvsp[-2], yyvsp[0]); }
-#line 9682 "parser.c"
+#line 9681 "parser.c"
     break;
 
   case 864: /* evaluate_object_list: evaluate_object  */
-#line 4781 "parser.y"
+#line 4780 "parser.y"
                                 { yyval = cb_list_init (yyvsp[0]); }
-#line 9688 "parser.c"
+#line 9687 "parser.c"
     break;
 
   case 865: /* evaluate_object_list: evaluate_object_list _also evaluate_object  */
-#line 4784 "parser.y"
+#line 4783 "parser.y"
   {
  	if (!cb_allow_missing_also_clause_in_evaluate && yyvsp[-1] != cb_int1) {
  		cb_error_id  (CB_DIAG_INVALID_EXPRESSION, _("Invalid expression"));
  	}
  	yyval = cb_list_add (yyvsp[-2], yyvsp[0]);
   }
-#line 9699 "parser.c"
+#line 9698 "parser.c"
     break;
 
   case 866: /* evaluate_object: partial_expr opt_evaluate_thru_expr  */
-#line 4794 "parser.y"
+#line 4793 "parser.y"
   {
 	cb_tree not;
 	cb_tree e1;
@@ -9728,65 +9727,65 @@ yyreduce:
 		eval_inc2++;
 	}
   }
-#line 9732 "parser.c"
+#line 9731 "parser.c"
     break;
 
   case 867: /* evaluate_object: ANY  */
-#line 4822 "parser.y"
+#line 4821 "parser.y"
                                 { yyval = cb_any; eval_inc2++; }
-#line 9738 "parser.c"
+#line 9737 "parser.c"
     break;
 
   case 868: /* evaluate_object: "TRUE"  */
-#line 4823 "parser.y"
+#line 4822 "parser.y"
                                 { yyval = cb_true; eval_inc2++; }
-#line 9744 "parser.c"
+#line 9743 "parser.c"
     break;
 
   case 869: /* evaluate_object: "FALSE"  */
-#line 4824 "parser.y"
+#line 4823 "parser.y"
                                 { yyval = cb_false; eval_inc2++; }
-#line 9750 "parser.c"
+#line 9749 "parser.c"
     break;
 
   case 870: /* opt_evaluate_thru_expr: %empty  */
-#line 4827 "parser.y"
+#line 4826 "parser.y"
                                 { yyval = NULL; }
-#line 9756 "parser.c"
+#line 9755 "parser.c"
     break;
 
   case 871: /* opt_evaluate_thru_expr: THRU expr  */
-#line 4828 "parser.y"
+#line 4827 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 9762 "parser.c"
+#line 9761 "parser.c"
     break;
 
   case 872: /* end_evaluate: %empty  */
-#line 4832 "parser.y"
+#line 4831 "parser.y"
                                 { terminator_warning (TERM_EVALUATE); }
-#line 9768 "parser.c"
+#line 9767 "parser.c"
     break;
 
   case 873: /* end_evaluate: "END-EVALUATE"  */
-#line 4833 "parser.y"
+#line 4832 "parser.y"
                                 { terminator_clear (TERM_EVALUATE); }
-#line 9774 "parser.c"
+#line 9773 "parser.c"
     break;
 
   case 874: /* $@55: %empty  */
-#line 4842 "parser.y"
+#line 4841 "parser.y"
                                 { BEGIN_STATEMENT ("EXIT", 0); }
-#line 9780 "parser.c"
+#line 9779 "parser.c"
     break;
 
   case 876: /* exit_body: %empty  */
-#line 4847 "parser.y"
+#line 4846 "parser.y"
                                 { /* nothing */ }
-#line 9786 "parser.c"
+#line 9785 "parser.c"
     break;
 
   case 877: /* exit_body: PROGRAM  */
-#line 4849 "parser.y"
+#line 4848 "parser.y"
   {
 	if (in_declaratives && use_global_ind) {
 		cb_error_id (CB_DIAG_INVALID_EXIT, _("EXIT PROGRAM is not allowed within a USE GLOBAL procedure"));
@@ -9794,11 +9793,11 @@ yyreduce:
 	check_unreached = 1;
 	cb_emit_exit (0);
   }
-#line 9798 "parser.c"
+#line 9797 "parser.c"
     break;
 
   case 878: /* exit_body: PERFORM  */
-#line 4857 "parser.y"
+#line 4856 "parser.y"
   {
 	if (!perform_stack) {
 		cb_error_id (CB_DIAG_INVALID_EXIT, _("EXIT PERFORM is only valid with inline PERFORM"));
@@ -9806,11 +9805,11 @@ yyreduce:
 		cb_emit_java_break ();
 	}
   }
-#line 9810 "parser.c"
+#line 9809 "parser.c"
     break;
 
   case 879: /* exit_body: PERFORM CYCLE  */
-#line 4865 "parser.y"
+#line 4864 "parser.y"
   {
 	if (!perform_stack) {
 		cb_error_id (CB_DIAG_INVALID_EXIT, _("EXIT PERFORM is only valid with inline PERFORM"));
@@ -9818,11 +9817,11 @@ yyreduce:
 		cb_emit_java_continue ();
 	}
   }
-#line 9822 "parser.c"
+#line 9821 "parser.c"
     break;
 
   case 880: /* exit_body: SECTION  */
-#line 4873 "parser.y"
+#line 4872 "parser.y"
   {
 	cb_tree	plabel;
 	char	name[64];
@@ -9840,11 +9839,11 @@ yyreduce:
 		cb_emit_exit_goto (current_section->exit_label_ref);
 	}
   }
-#line 9844 "parser.c"
+#line 9843 "parser.c"
     break;
 
   case 881: /* exit_body: PARAGRAPH  */
-#line 4891 "parser.y"
+#line 4890 "parser.y"
   {
 	cb_tree	plabel;
 	char	name[64];
@@ -9862,461 +9861,461 @@ yyreduce:
 		cb_emit_exit_goto (current_paragraph->exit_label_ref);
 	}
   }
-#line 9866 "parser.c"
+#line 9865 "parser.c"
     break;
 
   case 882: /* $@56: %empty  */
-#line 4915 "parser.y"
+#line 4914 "parser.y"
                                 { BEGIN_STATEMENT ("FREE", 0); }
-#line 9872 "parser.c"
+#line 9871 "parser.c"
     break;
 
   case 883: /* free_statement: FREE $@56 target_x_list  */
-#line 4917 "parser.y"
+#line 4916 "parser.y"
   {
 	cb_emit_free (yyvsp[0]);
   }
-#line 9880 "parser.c"
+#line 9879 "parser.c"
     break;
 
   case 884: /* $@57: %empty  */
-#line 4928 "parser.y"
+#line 4927 "parser.y"
                                 { BEGIN_STATEMENT ("GENERATE", 0); }
-#line 9886 "parser.c"
+#line 9885 "parser.c"
     break;
 
   case 885: /* generate_statement: GENERATE $@57 identifier  */
-#line 4930 "parser.y"
+#line 4929 "parser.y"
   {
 	PENDING("GENERATE");
   }
-#line 9894 "parser.c"
+#line 9893 "parser.c"
     break;
 
   case 886: /* $@58: %empty  */
-#line 4941 "parser.y"
+#line 4940 "parser.y"
                                 { BEGIN_STATEMENT ("GO TO", 0); }
-#line 9900 "parser.c"
+#line 9899 "parser.c"
     break;
 
   case 887: /* goto_statement: GO _to $@58 procedure_name_list goto_depending  */
-#line 4943 "parser.y"
+#line 4942 "parser.y"
   {
 	cb_emit_goto (yyvsp[-1], yyvsp[0]);
   }
-#line 9908 "parser.c"
+#line 9907 "parser.c"
     break;
 
   case 888: /* goto_depending: %empty  */
-#line 4950 "parser.y"
+#line 4949 "parser.y"
   {
 	check_unreached = 1;
 	yyval = NULL;
   }
-#line 9917 "parser.c"
+#line 9916 "parser.c"
     break;
 
   case 889: /* goto_depending: DEPENDING _on identifier  */
-#line 4955 "parser.y"
+#line 4954 "parser.y"
   {
 	check_unreached = 0;
 	yyval = yyvsp[0];
   }
-#line 9926 "parser.c"
+#line 9925 "parser.c"
     break;
 
   case 890: /* $@59: %empty  */
-#line 4967 "parser.y"
+#line 4966 "parser.y"
                                 { BEGIN_STATEMENT ("GOBACK", 0); }
-#line 9932 "parser.c"
+#line 9931 "parser.c"
     break;
 
   case 891: /* goback_statement: GOBACK $@59  */
-#line 4968 "parser.y"
+#line 4967 "parser.y"
   {
 	check_unreached = 1;
 	cb_emit_exit (1);
   }
-#line 9941 "parser.c"
+#line 9940 "parser.c"
     break;
 
   case 892: /* $@60: %empty  */
-#line 4980 "parser.y"
+#line 4979 "parser.y"
                                 { BEGIN_STATEMENT ("IF", TERM_IF); }
-#line 9947 "parser.c"
+#line 9946 "parser.c"
     break;
 
   case 893: /* $@61: %empty  */
-#line 4982 "parser.y"
+#line 4981 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 9955 "parser.c"
+#line 9954 "parser.c"
     break;
 
   case 894: /* if_statement: IF $@60 condition _then $@61 statement_list if_else_sentence end_if  */
-#line 4987 "parser.y"
+#line 4986 "parser.y"
   {
 	if (!cb_allow_empty_imperative_statement && yyvsp[-2] == NULL) {
 		cb_error_id (CB_DIAG_SYNTAX_ERROR, _("syntax error"));
 	}
 	cb_emit_if (yyvsp[-5], yyvsp[-2], yyvsp[-1]);
   }
-#line 9966 "parser.c"
+#line 9965 "parser.c"
     break;
 
   case 896: /* if_else_sentence: %empty  */
-#line 4998 "parser.y"
+#line 4997 "parser.y"
   {
 	yyval = NULL;
   }
-#line 9974 "parser.c"
+#line 9973 "parser.c"
     break;
 
   case 897: /* $@62: %empty  */
-#line 5002 "parser.y"
+#line 5001 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 9982 "parser.c"
+#line 9981 "parser.c"
     break;
 
   case 898: /* if_else_sentence: ELSE $@62 statement_list  */
-#line 5006 "parser.y"
+#line 5005 "parser.y"
   {
 	if (!cb_allow_empty_imperative_statement && yyvsp[0] == NULL) {
 		cb_error_id (CB_DIAG_SYNTAX_ERROR, _("syntax error"));
 	}
 	yyval = yyvsp[0];
   }
-#line 9993 "parser.c"
+#line 9992 "parser.c"
     break;
 
   case 899: /* end_if: %empty  */
-#line 5015 "parser.y"
+#line 5014 "parser.y"
                                 { terminator_warning (TERM_IF); }
-#line 9999 "parser.c"
+#line 9998 "parser.c"
     break;
 
   case 900: /* end_if: "END-IF"  */
-#line 5016 "parser.y"
+#line 5015 "parser.y"
                                 { terminator_clear (TERM_IF); }
-#line 10005 "parser.c"
+#line 10004 "parser.c"
     break;
 
   case 901: /* $@63: %empty  */
-#line 5025 "parser.y"
+#line 5024 "parser.y"
                                 { BEGIN_STATEMENT ("INITIALIZE", 0); }
-#line 10011 "parser.c"
+#line 10010 "parser.c"
     break;
 
   case 902: /* initialize_statement: INITIALIZE $@63 target_x_list initialize_filler initialize_value initialize_replacing initialize_default  */
-#line 5027 "parser.y"
+#line 5026 "parser.y"
   {
 	cb_emit_initialize (yyvsp[-4], yyvsp[-3], yyvsp[-2], yyvsp[-1], yyvsp[0]);
   }
-#line 10019 "parser.c"
+#line 10018 "parser.c"
     break;
 
   case 903: /* initialize_filler: %empty  */
-#line 5033 "parser.y"
+#line 5032 "parser.y"
                                 { yyval = NULL; }
-#line 10025 "parser.c"
+#line 10024 "parser.c"
     break;
 
   case 904: /* initialize_filler: _with FILLER  */
-#line 5034 "parser.y"
+#line 5033 "parser.y"
                                 { yyval = cb_true; }
-#line 10031 "parser.c"
+#line 10030 "parser.c"
     break;
 
   case 905: /* initialize_value: %empty  */
-#line 5038 "parser.y"
+#line 5037 "parser.y"
                                 { yyval = NULL; }
-#line 10037 "parser.c"
+#line 10036 "parser.c"
     break;
 
   case 906: /* initialize_value: ALL _to VALUE  */
-#line 5039 "parser.y"
+#line 5038 "parser.y"
                                 { yyval = cb_true; }
-#line 10043 "parser.c"
+#line 10042 "parser.c"
     break;
 
   case 907: /* initialize_value: initialize_category _to VALUE  */
-#line 5040 "parser.y"
+#line 5039 "parser.y"
                                 { yyval = yyvsp[-2]; }
-#line 10049 "parser.c"
+#line 10048 "parser.c"
     break;
 
   case 908: /* initialize_replacing: %empty  */
-#line 5044 "parser.y"
+#line 5043 "parser.y"
                                 { yyval = NULL; }
-#line 10055 "parser.c"
+#line 10054 "parser.c"
     break;
 
   case 909: /* initialize_replacing: REPLACING initialize_replacing_list  */
-#line 5046 "parser.y"
+#line 5045 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 10061 "parser.c"
+#line 10060 "parser.c"
     break;
 
   case 910: /* initialize_replacing_list: initialize_replacing_item  */
-#line 5050 "parser.y"
+#line 5049 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 10067 "parser.c"
+#line 10066 "parser.c"
     break;
 
   case 911: /* initialize_replacing_list: initialize_replacing_list initialize_replacing_item  */
-#line 5052 "parser.y"
+#line 5051 "parser.y"
                                 { yyval = cb_list_append (yyvsp[-1], yyvsp[0]); }
-#line 10073 "parser.c"
+#line 10072 "parser.c"
     break;
 
   case 912: /* initialize_replacing_item: initialize_category _data BY x  */
-#line 5056 "parser.y"
+#line 5055 "parser.y"
                                  { yyval = cb_build_pair (yyvsp[-3], yyvsp[0]); }
-#line 10079 "parser.c"
+#line 10078 "parser.c"
     break;
 
   case 913: /* initialize_category: ALPHABETIC  */
-#line 5060 "parser.y"
+#line 5059 "parser.y"
                         { yyval = cb_int (CB_CATEGORY_ALPHABETIC); }
-#line 10085 "parser.c"
+#line 10084 "parser.c"
     break;
 
   case 914: /* initialize_category: ALPHANUMERIC  */
-#line 5061 "parser.y"
+#line 5060 "parser.y"
                         { yyval = cb_int (CB_CATEGORY_ALPHANUMERIC); }
-#line 10091 "parser.c"
+#line 10090 "parser.c"
     break;
 
   case 915: /* initialize_category: NUMERIC  */
-#line 5062 "parser.y"
+#line 5061 "parser.y"
                         { yyval = cb_int (CB_CATEGORY_NUMERIC); }
-#line 10097 "parser.c"
+#line 10096 "parser.c"
     break;
 
   case 916: /* initialize_category: "ALPHANUMERIC-EDITED"  */
-#line 5063 "parser.y"
+#line 5062 "parser.y"
                         { yyval = cb_int (CB_CATEGORY_ALPHANUMERIC_EDITED); }
-#line 10103 "parser.c"
+#line 10102 "parser.c"
     break;
 
   case 917: /* initialize_category: "NUMERIC-EDITED"  */
-#line 5064 "parser.y"
+#line 5063 "parser.y"
                         { yyval = cb_int (CB_CATEGORY_NUMERIC_EDITED); }
-#line 10109 "parser.c"
+#line 10108 "parser.c"
     break;
 
   case 918: /* initialize_category: NATIONAL  */
-#line 5065 "parser.y"
+#line 5064 "parser.y"
                         { yyval = cb_int (CB_CATEGORY_NATIONAL); }
-#line 10115 "parser.c"
+#line 10114 "parser.c"
     break;
 
   case 919: /* initialize_category: "NATIONAL-EDITED"  */
-#line 5066 "parser.y"
+#line 5065 "parser.y"
                         { yyval = cb_int (CB_CATEGORY_NATIONAL_EDITED); }
-#line 10121 "parser.c"
+#line 10120 "parser.c"
     break;
 
   case 920: /* initialize_default: %empty  */
-#line 5070 "parser.y"
+#line 5069 "parser.y"
                                 { yyval = NULL; }
-#line 10127 "parser.c"
+#line 10126 "parser.c"
     break;
 
   case 921: /* initialize_default: DEFAULT  */
-#line 5071 "parser.y"
+#line 5070 "parser.y"
                                 { yyval = cb_true; }
-#line 10133 "parser.c"
+#line 10132 "parser.c"
     break;
 
   case 922: /* $@64: %empty  */
-#line 5080 "parser.y"
+#line 5079 "parser.y"
                                 { BEGIN_STATEMENT ("INITIATE", 0); }
-#line 10139 "parser.c"
+#line 10138 "parser.c"
     break;
 
   case 923: /* initiate_statement: INITIATE $@64 identifier_list  */
-#line 5082 "parser.y"
+#line 5081 "parser.y"
   {
 	PENDING("INITIATE");
   }
-#line 10147 "parser.c"
+#line 10146 "parser.c"
     break;
 
   case 924: /* $@65: %empty  */
-#line 5093 "parser.y"
+#line 5092 "parser.y"
   {
 	BEGIN_STATEMENT ("INSPECT", 0);
 	sending_id = 0;
 	inspect_keyword = 0;
   }
-#line 10157 "parser.c"
+#line 10156 "parser.c"
     break;
 
   case 926: /* send_identifier: identifier  */
-#line 5102 "parser.y"
+#line 5101 "parser.y"
                                 { save_tree_1 = yyvsp[0]; sending_id = 0; }
-#line 10163 "parser.c"
+#line 10162 "parser.c"
     break;
 
   case 927: /* send_identifier: literal  */
-#line 5103 "parser.y"
+#line 5102 "parser.y"
                                 { save_tree_1 = yyvsp[0]; sending_id = 1; }
-#line 10169 "parser.c"
+#line 10168 "parser.c"
     break;
 
   case 928: /* send_identifier: function  */
-#line 5104 "parser.y"
+#line 5103 "parser.y"
                                 { save_tree_1 = yyvsp[0]; sending_id = 1; }
-#line 10175 "parser.c"
+#line 10174 "parser.c"
     break;
 
   case 931: /* inspect_item: inspect_tallying  */
-#line 5113 "parser.y"
+#line 5112 "parser.y"
                                 { cb_emit_inspect (save_tree_1, yyvsp[0], cb_int0, 0); }
-#line 10181 "parser.c"
+#line 10180 "parser.c"
     break;
 
   case 932: /* inspect_item: inspect_replacing  */
-#line 5114 "parser.y"
+#line 5113 "parser.y"
                                 { cb_emit_inspect (save_tree_1, yyvsp[0], cb_int1, 1); }
-#line 10187 "parser.c"
+#line 10186 "parser.c"
     break;
 
   case 933: /* inspect_item: inspect_converting  */
-#line 5115 "parser.y"
+#line 5114 "parser.y"
                                 { cb_emit_inspect (save_tree_1, yyvsp[0], cb_int0, 2); }
-#line 10193 "parser.c"
+#line 10192 "parser.c"
     break;
 
   case 934: /* $@66: %empty  */
-#line 5121 "parser.y"
+#line 5120 "parser.y"
                                 { cb_init_tarrying (); }
-#line 10199 "parser.c"
+#line 10198 "parser.c"
     break;
 
   case 935: /* inspect_tallying: TALLYING $@66 tallying_list  */
-#line 5122 "parser.y"
+#line 5121 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 10205 "parser.c"
+#line 10204 "parser.c"
     break;
 
   case 936: /* tallying_list: tallying_item  */
-#line 5126 "parser.y"
+#line 5125 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 10211 "parser.c"
+#line 10210 "parser.c"
     break;
 
   case 937: /* tallying_list: tallying_list tallying_item  */
-#line 5127 "parser.y"
+#line 5126 "parser.y"
                                 { yyval = cb_list_append (yyvsp[-1], yyvsp[0]); }
-#line 10217 "parser.c"
+#line 10216 "parser.c"
     break;
 
   case 938: /* tallying_item: simple_value FOR  */
-#line 5131 "parser.y"
+#line 5130 "parser.y"
                                 { yyval = cb_build_tarrying_data (yyvsp[-1]); }
-#line 10223 "parser.c"
+#line 10222 "parser.c"
     break;
 
   case 939: /* tallying_item: CHARACTERS inspect_region  */
-#line 5132 "parser.y"
+#line 5131 "parser.y"
                                 { yyval = cb_build_tarrying_characters (yyvsp[0]); }
-#line 10229 "parser.c"
+#line 10228 "parser.c"
     break;
 
   case 940: /* tallying_item: ALL  */
-#line 5133 "parser.y"
+#line 5132 "parser.y"
                                 { yyval = cb_build_tarrying_all (); }
-#line 10235 "parser.c"
+#line 10234 "parser.c"
     break;
 
   case 941: /* tallying_item: LEADING  */
-#line 5134 "parser.y"
+#line 5133 "parser.y"
                                 { yyval = cb_build_tarrying_leading (); }
-#line 10241 "parser.c"
+#line 10240 "parser.c"
     break;
 
   case 942: /* tallying_item: TRAILING  */
-#line 5135 "parser.y"
+#line 5134 "parser.y"
                                 { yyval = cb_build_tarrying_trailing (); }
-#line 10247 "parser.c"
+#line 10246 "parser.c"
     break;
 
   case 943: /* tallying_item: simple_value inspect_region  */
-#line 5136 "parser.y"
+#line 5135 "parser.y"
                                 { yyval = cb_build_tarrying_value (yyvsp[-1], yyvsp[0]); }
-#line 10253 "parser.c"
+#line 10252 "parser.c"
     break;
 
   case 944: /* inspect_replacing: REPLACING replacing_list  */
-#line 5142 "parser.y"
+#line 5141 "parser.y"
                                 { yyval = yyvsp[0]; inspect_keyword = 0; }
-#line 10259 "parser.c"
+#line 10258 "parser.c"
     break;
 
   case 945: /* replacing_list: replacing_item  */
-#line 5146 "parser.y"
+#line 5145 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 10265 "parser.c"
+#line 10264 "parser.c"
     break;
 
   case 946: /* replacing_list: replacing_list replacing_item  */
-#line 5147 "parser.y"
+#line 5146 "parser.y"
                                 { yyval = cb_list_append (yyvsp[-1], yyvsp[0]); }
-#line 10271 "parser.c"
+#line 10270 "parser.c"
     break;
 
   case 947: /* replacing_item: CHARACTERS BY simple_value inspect_region  */
-#line 5152 "parser.y"
+#line 5151 "parser.y"
   {
 	yyval = cb_build_replacing_characters (yyvsp[-1], yyvsp[0], save_tree_1);
 	inspect_keyword = 0;
   }
-#line 10280 "parser.c"
+#line 10279 "parser.c"
     break;
 
   case 948: /* replacing_item: rep_keyword replacing_region  */
-#line 5156 "parser.y"
+#line 5155 "parser.y"
                                         { yyval = yyvsp[0]; }
-#line 10286 "parser.c"
+#line 10285 "parser.c"
     break;
 
   case 949: /* rep_keyword: %empty  */
-#line 5160 "parser.y"
+#line 5159 "parser.y"
                                 { /* Nothing */ }
-#line 10292 "parser.c"
+#line 10291 "parser.c"
     break;
 
   case 950: /* rep_keyword: ALL  */
-#line 5161 "parser.y"
+#line 5160 "parser.y"
                                 { inspect_keyword = 1; }
-#line 10298 "parser.c"
+#line 10297 "parser.c"
     break;
 
   case 951: /* rep_keyword: LEADING  */
-#line 5162 "parser.y"
+#line 5161 "parser.y"
                                 { inspect_keyword = 2; }
-#line 10304 "parser.c"
+#line 10303 "parser.c"
     break;
 
   case 952: /* rep_keyword: FIRST  */
-#line 5163 "parser.y"
+#line 5162 "parser.y"
                                 { inspect_keyword = 3; }
-#line 10310 "parser.c"
+#line 10309 "parser.c"
     break;
 
   case 953: /* rep_keyword: TRAILING  */
-#line 5164 "parser.y"
+#line 5163 "parser.y"
                                 { inspect_keyword = 4; }
-#line 10316 "parser.c"
+#line 10315 "parser.c"
     break;
 
   case 954: /* replacing_region: simple_value BY simple_all_value inspect_region  */
-#line 5169 "parser.y"
+#line 5168 "parser.y"
   {
 	switch (inspect_keyword) {
 		case 1:
@@ -10337,11 +10336,11 @@ yyreduce:
 			break;
 	}
   }
-#line 10341 "parser.c"
+#line 10340 "parser.c"
     break;
 
   case 955: /* inspect_converting: CONVERTING simple_value TO simple_all_value inspect_region  */
-#line 5195 "parser.y"
+#line 5194 "parser.y"
   {
 	if (cb_validate_inspect (save_tree_1, yyvsp[-3], yyvsp[-1]) < 0 ) {
 		yyval = cb_error_node;
@@ -10349,91 +10348,91 @@ yyreduce:
 		yyval = cb_build_converting (yyvsp[-3], yyvsp[-1], yyvsp[0]);
 	}
   }
-#line 10353 "parser.c"
+#line 10352 "parser.c"
     break;
 
   case 956: /* inspect_region: %empty  */
-#line 5207 "parser.y"
+#line 5206 "parser.y"
                                 { yyval = cb_build_inspect_region_start (); }
-#line 10359 "parser.c"
+#line 10358 "parser.c"
     break;
 
   case 957: /* inspect_region: inspect_region before_or_after _initial x  */
-#line 5209 "parser.y"
+#line 5208 "parser.y"
                                 { yyval = cb_build_inspect_region (yyvsp[-3], yyvsp[-2], yyvsp[0]); }
-#line 10365 "parser.c"
+#line 10364 "parser.c"
     break;
 
   case 960: /* $@67: %empty  */
-#line 5220 "parser.y"
+#line 5219 "parser.y"
                                 { BEGIN_STATEMENT ("MERGE", 0); }
-#line 10371 "parser.c"
+#line 10370 "parser.c"
     break;
 
   case 962: /* $@68: %empty  */
-#line 5230 "parser.y"
+#line 5229 "parser.y"
                                 { BEGIN_STATEMENT ("MOVE", 0); }
-#line 10377 "parser.c"
+#line 10376 "parser.c"
     break;
 
   case 964: /* move_body: x TO target_x_list  */
-#line 5236 "parser.y"
+#line 5235 "parser.y"
   {
 	cb_emit_move (yyvsp[-2], yyvsp[0]);
   }
-#line 10385 "parser.c"
+#line 10384 "parser.c"
     break;
 
   case 965: /* move_body: CORRESPONDING x TO target_x_list  */
-#line 5240 "parser.y"
+#line 5239 "parser.y"
   {
 	cb_emit_move_corresponding (yyvsp[-2], yyvsp[0]);
   }
-#line 10393 "parser.c"
+#line 10392 "parser.c"
     break;
 
   case 966: /* $@69: %empty  */
-#line 5251 "parser.y"
+#line 5250 "parser.y"
                                 { BEGIN_STATEMENT ("MULTIPLY", TERM_MULTIPLY); }
-#line 10399 "parser.c"
+#line 10398 "parser.c"
     break;
 
   case 968: /* multiply_body: x BY arithmetic_x_list on_size_error  */
-#line 5258 "parser.y"
+#line 5257 "parser.y"
   {
 	cb_emit_arithmetic (yyvsp[-1], '*', yyvsp[-3]);
   }
-#line 10407 "parser.c"
+#line 10406 "parser.c"
     break;
 
   case 969: /* multiply_body: x BY x GIVING arithmetic_x_list on_size_error  */
-#line 5262 "parser.y"
+#line 5261 "parser.y"
   {
 	cb_emit_arithmetic (yyvsp[-1], 0, cb_build_binary_op (yyvsp[-5], '*', yyvsp[-3]));
   }
-#line 10415 "parser.c"
+#line 10414 "parser.c"
     break;
 
   case 970: /* end_multiply: %empty  */
-#line 5268 "parser.y"
+#line 5267 "parser.y"
                                 { terminator_warning (TERM_MULTIPLY); }
-#line 10421 "parser.c"
+#line 10420 "parser.c"
     break;
 
   case 971: /* end_multiply: "END-MULTIPLY"  */
-#line 5269 "parser.y"
+#line 5268 "parser.y"
                                 { terminator_clear (TERM_MULTIPLY); }
-#line 10427 "parser.c"
+#line 10426 "parser.c"
     break;
 
   case 972: /* $@70: %empty  */
-#line 5278 "parser.y"
+#line 5277 "parser.y"
                                 { BEGIN_STATEMENT ("OPEN", 0); }
-#line 10433 "parser.c"
+#line 10432 "parser.c"
     break;
 
   case 975: /* open_list: open_list open_mode open_sharing file_name_list open_option  */
-#line 5285 "parser.y"
+#line 5284 "parser.y"
   {
 	cb_tree l;
 	for (l = yyvsp[-1]; l; l = CB_CHAIN (l)) {
@@ -10443,217 +10442,217 @@ yyreduce:
 		}
 	}
   }
-#line 10447 "parser.c"
+#line 10446 "parser.c"
     break;
 
   case 976: /* open_mode: INPUT  */
-#line 5297 "parser.y"
+#line 5296 "parser.y"
                                 { yyval = cb_int_flag (COB_OPEN_INPUT, CB_INT_FLAG_OPEN); }
-#line 10453 "parser.c"
+#line 10452 "parser.c"
     break;
 
   case 977: /* open_mode: OUTPUT  */
-#line 5298 "parser.y"
+#line 5297 "parser.y"
                                 { yyval = cb_int_flag (COB_OPEN_OUTPUT, CB_INT_FLAG_OPEN); }
-#line 10459 "parser.c"
+#line 10458 "parser.c"
     break;
 
   case 978: /* open_mode: "I-O"  */
-#line 5299 "parser.y"
+#line 5298 "parser.y"
                                 { yyval = cb_int_flag (COB_OPEN_I_O, CB_INT_FLAG_OPEN); }
-#line 10465 "parser.c"
+#line 10464 "parser.c"
     break;
 
   case 979: /* open_mode: EXTEND  */
-#line 5300 "parser.y"
+#line 5299 "parser.y"
                                 { yyval = cb_int_flag (COB_OPEN_EXTEND, CB_INT_FLAG_OPEN); }
-#line 10471 "parser.c"
+#line 10470 "parser.c"
     break;
 
   case 980: /* open_sharing: %empty  */
-#line 5304 "parser.y"
+#line 5303 "parser.y"
                                 { yyval = NULL; }
-#line 10477 "parser.c"
+#line 10476 "parser.c"
     break;
 
   case 981: /* open_sharing: SHARING _with sharing_option  */
-#line 5305 "parser.y"
+#line 5304 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 10483 "parser.c"
+#line 10482 "parser.c"
     break;
 
   case 982: /* open_option: %empty  */
-#line 5309 "parser.y"
+#line 5308 "parser.y"
                                 { yyval = NULL; }
-#line 10489 "parser.c"
+#line 10488 "parser.c"
     break;
 
   case 983: /* open_option: _with NO REWIND  */
-#line 5310 "parser.y"
+#line 5309 "parser.y"
                                 { yyval = NULL; }
-#line 10495 "parser.c"
+#line 10494 "parser.c"
     break;
 
   case 984: /* open_option: _with LOCK  */
-#line 5311 "parser.y"
+#line 5310 "parser.y"
                                 { PENDING ("OPEN ... WITH LOCK"); }
-#line 10501 "parser.c"
+#line 10500 "parser.c"
     break;
 
   case 985: /* $@71: %empty  */
-#line 5323 "parser.y"
+#line 5322 "parser.y"
                                 { BEGIN_STATEMENT ("PERFORM", TERM_PERFORM); }
-#line 10507 "parser.c"
+#line 10506 "parser.c"
     break;
 
   case 987: /* perform_body: perform_procedure perform_option  */
-#line 5329 "parser.y"
+#line 5328 "parser.y"
   {
 	cb_emit_perform (yyvsp[0], yyvsp[-1]);
   }
-#line 10515 "parser.c"
+#line 10514 "parser.c"
     break;
 
   case 988: /* $@72: %empty  */
-#line 5333 "parser.y"
+#line 5332 "parser.y"
   {
 	perform_stack = cb_cons (yyvsp[0], perform_stack);
 	check_unreached = 0;
   }
-#line 10524 "parser.c"
+#line 10523 "parser.c"
     break;
 
   case 989: /* perform_body: perform_option $@72 statement_list end_perform  */
-#line 5338 "parser.y"
+#line 5337 "parser.y"
   {
 	perform_stack = CB_CHAIN (perform_stack);
 	cb_emit_perform (yyvsp[-3], yyvsp[-1]);
   }
-#line 10533 "parser.c"
+#line 10532 "parser.c"
     break;
 
   case 990: /* perform_body: perform_option "END-PERFORM"  */
-#line 5343 "parser.y"
+#line 5342 "parser.y"
   {
 	cb_emit_perform (yyvsp[-1], NULL);
   }
-#line 10541 "parser.c"
+#line 10540 "parser.c"
     break;
 
   case 991: /* end_perform: %empty  */
-#line 5349 "parser.y"
+#line 5348 "parser.y"
                                 { terminator_error (); }
-#line 10547 "parser.c"
+#line 10546 "parser.c"
     break;
 
   case 992: /* end_perform: "END-PERFORM"  */
-#line 5350 "parser.y"
+#line 5349 "parser.y"
                                 { terminator_clear (TERM_PERFORM); }
-#line 10553 "parser.c"
+#line 10552 "parser.c"
     break;
 
   case 993: /* perform_procedure: procedure_name  */
-#line 5355 "parser.y"
+#line 5354 "parser.y"
   {
 	CB_REFERENCE (yyvsp[0])->length = cb_true; /* return from $1 */
 	yyval = cb_build_pair (yyvsp[0], yyvsp[0]);
   }
-#line 10562 "parser.c"
+#line 10561 "parser.c"
     break;
 
   case 994: /* perform_procedure: procedure_name THRU procedure_name  */
-#line 5360 "parser.y"
+#line 5359 "parser.y"
   {
 	CB_REFERENCE (yyvsp[0])->length = cb_true; /* return from $3 */
 	yyval = cb_build_pair (yyvsp[-2], yyvsp[0]);
   }
-#line 10571 "parser.c"
+#line 10570 "parser.c"
     break;
 
   case 995: /* perform_option: %empty  */
-#line 5368 "parser.y"
+#line 5367 "parser.y"
   {
 	yyval = cb_build_perform_once (NULL);
   }
-#line 10579 "parser.c"
+#line 10578 "parser.c"
     break;
 
   case 996: /* perform_option: FOREVER  */
-#line 5372 "parser.y"
+#line 5371 "parser.y"
   {
 	yyval = cb_build_perform_forever (NULL);
   }
-#line 10587 "parser.c"
+#line 10586 "parser.c"
     break;
 
   case 997: /* perform_option: id_or_lit_or_func TIMES  */
-#line 5376 "parser.y"
+#line 5375 "parser.y"
   {
 	yyval = cb_build_perform_times (yyvsp[-1]);
 	current_program->loop_counter++;
   }
-#line 10596 "parser.c"
+#line 10595 "parser.c"
     break;
 
   case 998: /* perform_option: perform_test UNTIL condition  */
-#line 5381 "parser.y"
+#line 5380 "parser.y"
   {
 	cb_tree varying;
 
 	varying = cb_list_init (cb_build_perform_varying (NULL, NULL, NULL, yyvsp[0]));
 	yyval = cb_build_perform_until (yyvsp[-2], varying);
   }
-#line 10607 "parser.c"
+#line 10606 "parser.c"
     break;
 
   case 999: /* perform_option: perform_test VARYING perform_varying_list  */
-#line 5388 "parser.y"
+#line 5387 "parser.y"
   {
 	yyval = cb_build_perform_until (yyvsp[-2], yyvsp[0]);
   }
-#line 10615 "parser.c"
+#line 10614 "parser.c"
     break;
 
   case 1000: /* perform_test: %empty  */
-#line 5394 "parser.y"
+#line 5393 "parser.y"
                                 { yyval = CB_BEFORE; }
-#line 10621 "parser.c"
+#line 10620 "parser.c"
     break;
 
   case 1001: /* perform_test: _with TEST before_or_after  */
-#line 5395 "parser.y"
+#line 5394 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 10627 "parser.c"
+#line 10626 "parser.c"
     break;
 
   case 1002: /* perform_varying_list: perform_varying  */
-#line 5399 "parser.y"
+#line 5398 "parser.y"
                                 { yyval = cb_list_init (yyvsp[0]); }
-#line 10633 "parser.c"
+#line 10632 "parser.c"
     break;
 
   case 1003: /* perform_varying_list: perform_varying_list AFTER perform_varying  */
-#line 5401 "parser.y"
+#line 5400 "parser.y"
                                 { yyval = cb_list_add (yyvsp[-2], yyvsp[0]); }
-#line 10639 "parser.c"
+#line 10638 "parser.c"
     break;
 
   case 1004: /* perform_varying: identifier FROM x BY x UNTIL condition  */
-#line 5406 "parser.y"
+#line 5405 "parser.y"
   {
 	yyval = cb_build_perform_varying (yyvsp[-6], yyvsp[-4], yyvsp[-2], yyvsp[0]);
   }
-#line 10647 "parser.c"
+#line 10646 "parser.c"
     break;
 
   case 1005: /* $@73: %empty  */
-#line 5417 "parser.y"
+#line 5416 "parser.y"
                                 { BEGIN_STATEMENT ("READ", TERM_READ); }
-#line 10653 "parser.c"
+#line 10652 "parser.c"
     break;
 
   case 1006: /* read_statement: READ $@73 file_name flag_next _record read_into with_lock read_key read_handler end_read  */
-#line 5420 "parser.y"
+#line 5419 "parser.y"
   {
 	if (yyvsp[-7] != cb_error_node) {
 		if (cb_use_invalidkey_handler_on_status34 &&
@@ -10675,145 +10674,145 @@ yyreduce:
 		}
 	}
   }
-#line 10679 "parser.c"
+#line 10678 "parser.c"
     break;
 
   case 1007: /* read_into: %empty  */
-#line 5444 "parser.y"
+#line 5443 "parser.y"
                                 { yyval = NULL; }
-#line 10685 "parser.c"
+#line 10684 "parser.c"
     break;
 
   case 1008: /* read_into: INTO identifier  */
-#line 5445 "parser.y"
+#line 5444 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 10691 "parser.c"
+#line 10690 "parser.c"
     break;
 
   case 1009: /* with_lock: %empty  */
-#line 5449 "parser.y"
+#line 5448 "parser.y"
                                 { yyval = NULL; }
-#line 10697 "parser.c"
+#line 10696 "parser.c"
     break;
 
   case 1010: /* with_lock: IGNORING LOCK  */
-#line 5451 "parser.y"
+#line 5450 "parser.y"
   {
 	yyval = cb_int3;
   }
-#line 10705 "parser.c"
+#line 10704 "parser.c"
     break;
 
   case 1011: /* with_lock: _with LOCK  */
-#line 5455 "parser.y"
+#line 5454 "parser.y"
   {
 	yyval = cb_int1;
   }
-#line 10713 "parser.c"
+#line 10712 "parser.c"
     break;
 
   case 1012: /* with_lock: _with NO LOCK  */
-#line 5459 "parser.y"
+#line 5458 "parser.y"
   {
 	yyval = cb_int2;
   }
-#line 10721 "parser.c"
+#line 10720 "parser.c"
     break;
 
   case 1013: /* with_lock: _with IGNORE LOCK  */
-#line 5463 "parser.y"
+#line 5462 "parser.y"
   {
 	yyval = cb_int3;
   }
-#line 10729 "parser.c"
+#line 10728 "parser.c"
     break;
 
   case 1014: /* with_lock: _with WAIT  */
-#line 5467 "parser.y"
+#line 5466 "parser.y"
   {
 	yyval = cb_int4;
   }
-#line 10737 "parser.c"
+#line 10736 "parser.c"
     break;
 
   case 1015: /* read_key: %empty  */
-#line 5473 "parser.y"
+#line 5472 "parser.y"
                                 { yyval = NULL; }
-#line 10743 "parser.c"
+#line 10742 "parser.c"
     break;
 
   case 1016: /* read_key: KEY _is identifier_list  */
-#line 5475 "parser.y"
+#line 5474 "parser.y"
   {
 	yyval = yyvsp[0];
   }
-#line 10751 "parser.c"
+#line 10750 "parser.c"
     break;
 
   case 1020: /* end_read: %empty  */
-#line 5486 "parser.y"
+#line 5485 "parser.y"
                                 { terminator_warning (TERM_READ); }
-#line 10757 "parser.c"
+#line 10756 "parser.c"
     break;
 
   case 1021: /* end_read: "END-READ"  */
-#line 5487 "parser.y"
+#line 5486 "parser.y"
                                 { terminator_clear (TERM_READ); }
-#line 10763 "parser.c"
+#line 10762 "parser.c"
     break;
 
   case 1022: /* $@74: %empty  */
-#line 5496 "parser.y"
+#line 5495 "parser.y"
                                 { BEGIN_STATEMENT ("RELEASE", 0); }
-#line 10769 "parser.c"
+#line 10768 "parser.c"
     break;
 
   case 1023: /* release_statement: RELEASE $@74 record_name write_from  */
-#line 5498 "parser.y"
+#line 5497 "parser.y"
   {
 	if (yyvsp[-1] != cb_error_node) {
 		cb_emit_release (yyvsp[-1], yyvsp[0]);
 	}
   }
-#line 10779 "parser.c"
+#line 10778 "parser.c"
     break;
 
   case 1024: /* $@75: %empty  */
-#line 5511 "parser.y"
+#line 5510 "parser.y"
                                 { BEGIN_STATEMENT ("RETURN", TERM_RETURN); }
-#line 10785 "parser.c"
+#line 10784 "parser.c"
     break;
 
   case 1025: /* return_statement: RETURN $@75 file_name _record read_into at_end end_return  */
-#line 5514 "parser.y"
+#line 5513 "parser.y"
   {
 	if (yyvsp[-4] != cb_error_node) {
 		cb_emit_return (yyvsp[-4], yyvsp[-2]);
 	}
   }
-#line 10795 "parser.c"
+#line 10794 "parser.c"
     break;
 
   case 1026: /* end_return: %empty  */
-#line 5522 "parser.y"
+#line 5521 "parser.y"
                                 { terminator_warning (TERM_RETURN); }
-#line 10801 "parser.c"
+#line 10800 "parser.c"
     break;
 
   case 1027: /* end_return: "END-RETURN"  */
-#line 5523 "parser.y"
+#line 5522 "parser.y"
                                 { terminator_clear (TERM_RETURN); }
-#line 10807 "parser.c"
+#line 10806 "parser.c"
     break;
 
   case 1028: /* $@76: %empty  */
-#line 5532 "parser.y"
+#line 5531 "parser.y"
                                 { BEGIN_STATEMENT ("REWRITE", TERM_REWRITE); }
-#line 10813 "parser.c"
+#line 10812 "parser.c"
     break;
 
   case 1029: /* rewrite_statement: REWRITE $@76 record_name write_from write_lock opt_invalid_key end_rewrite  */
-#line 5535 "parser.y"
+#line 5534 "parser.y"
   {
 	if (yyvsp[-4] != cb_error_node) {
 		if (cb_use_invalidkey_handler_on_status34 &&
@@ -10825,238 +10824,238 @@ yyreduce:
 		cb_emit_rewrite (yyvsp[-4], yyvsp[-3], yyvsp[-2]);
 	}
   }
-#line 10829 "parser.c"
+#line 10828 "parser.c"
     break;
 
   case 1030: /* write_lock: %empty  */
-#line 5549 "parser.y"
+#line 5548 "parser.y"
                                 { yyval = NULL; }
-#line 10835 "parser.c"
+#line 10834 "parser.c"
     break;
 
   case 1031: /* write_lock: _with LOCK  */
-#line 5551 "parser.y"
+#line 5550 "parser.y"
   {
 	yyval = cb_int1;
   }
-#line 10843 "parser.c"
+#line 10842 "parser.c"
     break;
 
   case 1032: /* write_lock: _with NO LOCK  */
-#line 5555 "parser.y"
+#line 5554 "parser.y"
   {
 	yyval = cb_int2;
   }
-#line 10851 "parser.c"
+#line 10850 "parser.c"
     break;
 
   case 1033: /* end_rewrite: %empty  */
-#line 5561 "parser.y"
+#line 5560 "parser.y"
                                 { terminator_warning (TERM_REWRITE); }
-#line 10857 "parser.c"
+#line 10856 "parser.c"
     break;
 
   case 1034: /* end_rewrite: "END-REWRITE"  */
-#line 5562 "parser.y"
+#line 5561 "parser.y"
                                 { terminator_clear (TERM_REWRITE); }
-#line 10863 "parser.c"
+#line 10862 "parser.c"
     break;
 
   case 1035: /* rollback_statement: ROLLBACK  */
-#line 5572 "parser.y"
+#line 5571 "parser.y"
   {
 	BEGIN_STATEMENT ("ROLLBACK", 0);
 	cb_emit_rollback ();
   }
-#line 10872 "parser.c"
+#line 10871 "parser.c"
     break;
 
   case 1036: /* $@77: %empty  */
-#line 5584 "parser.y"
+#line 5583 "parser.y"
                                 { BEGIN_STATEMENT ("SEARCH", TERM_SEARCH); }
-#line 10878 "parser.c"
+#line 10877 "parser.c"
     break;
 
   case 1038: /* search_body: table_name search_varying search_at_end search_whens  */
-#line 5591 "parser.y"
+#line 5590 "parser.y"
   {
 	cb_emit_search (yyvsp[-3], yyvsp[-2], yyvsp[-1], yyvsp[0]);
   }
-#line 10886 "parser.c"
+#line 10885 "parser.c"
     break;
 
   case 1039: /* $@78: %empty  */
-#line 5595 "parser.y"
+#line 5594 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 10894 "parser.c"
+#line 10893 "parser.c"
     break;
 
   case 1040: /* search_body: ALL table_name search_at_end WHEN expr $@78 statement_list  */
-#line 5599 "parser.y"
+#line 5598 "parser.y"
   {
 	cb_emit_search_all (yyvsp[-5], yyvsp[-4], yyvsp[-2], yyvsp[0]);
   }
-#line 10902 "parser.c"
+#line 10901 "parser.c"
     break;
 
   case 1041: /* search_varying: %empty  */
-#line 5605 "parser.y"
+#line 5604 "parser.y"
                                 { yyval = NULL; }
-#line 10908 "parser.c"
+#line 10907 "parser.c"
     break;
 
   case 1042: /* search_varying: VARYING identifier  */
-#line 5606 "parser.y"
+#line 5605 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 10914 "parser.c"
+#line 10913 "parser.c"
     break;
 
   case 1043: /* search_at_end: %empty  */
-#line 5610 "parser.y"
+#line 5609 "parser.y"
                                 { yyval = NULL; }
-#line 10920 "parser.c"
+#line 10919 "parser.c"
     break;
 
   case 1044: /* $@79: %empty  */
-#line 5612 "parser.y"
+#line 5611 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 10928 "parser.c"
+#line 10927 "parser.c"
     break;
 
   case 1045: /* search_at_end: _at END $@79 statement_list  */
-#line 5616 "parser.y"
+#line 5615 "parser.y"
   {
 	yyval = yyvsp[0];
   }
-#line 10936 "parser.c"
+#line 10935 "parser.c"
     break;
 
   case 1046: /* search_whens: search_when  */
-#line 5622 "parser.y"
+#line 5621 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 10942 "parser.c"
+#line 10941 "parser.c"
     break;
 
   case 1047: /* search_whens: search_when search_whens  */
-#line 5623 "parser.y"
+#line 5622 "parser.y"
                                 { yyval = yyvsp[-1]; CB_IF (yyvsp[-1])->stmt2 = yyvsp[0]; }
-#line 10948 "parser.c"
+#line 10947 "parser.c"
     break;
 
   case 1048: /* $@80: %empty  */
-#line 5628 "parser.y"
+#line 5627 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 10956 "parser.c"
+#line 10955 "parser.c"
     break;
 
   case 1049: /* search_when: WHEN condition $@80 statement_list  */
-#line 5632 "parser.y"
+#line 5631 "parser.y"
   {
 	yyval = cb_build_if (yyvsp[-2], yyvsp[0], NULL);
   }
-#line 10964 "parser.c"
+#line 10963 "parser.c"
     break;
 
   case 1050: /* end_search: %empty  */
-#line 5638 "parser.y"
+#line 5637 "parser.y"
                                 { terminator_warning (TERM_SEARCH); }
-#line 10970 "parser.c"
+#line 10969 "parser.c"
     break;
 
   case 1051: /* end_search: "END-SEARCH"  */
-#line 5639 "parser.y"
+#line 5638 "parser.y"
                                 { terminator_clear (TERM_SEARCH); }
-#line 10976 "parser.c"
+#line 10975 "parser.c"
     break;
 
   case 1052: /* $@81: %empty  */
-#line 5648 "parser.y"
+#line 5647 "parser.y"
                                 { BEGIN_STATEMENT ("SET", 0); }
-#line 10982 "parser.c"
+#line 10981 "parser.c"
     break;
 
   case 1059: /* set_environment: ENVIRONMENT simple_value TO simple_value  */
-#line 5664 "parser.y"
+#line 5663 "parser.y"
   {
 	cb_emit_setenv (yyvsp[-2], yyvsp[0]);
   }
-#line 10990 "parser.c"
+#line 10989 "parser.c"
     break;
 
   case 1060: /* set_to: target_x_list TO ENTRY alnum_or_id  */
-#line 5673 "parser.y"
+#line 5672 "parser.y"
   {
 	cb_emit_set_to (yyvsp[-3], cb_build_ppointer (yyvsp[0]));
   }
-#line 10998 "parser.c"
+#line 10997 "parser.c"
     break;
 
   case 1061: /* set_to: target_x_list TO x  */
-#line 5677 "parser.y"
+#line 5676 "parser.y"
   {
 	cb_emit_set_to (yyvsp[-2], yyvsp[0]);
   }
-#line 11006 "parser.c"
+#line 11005 "parser.c"
     break;
 
   case 1062: /* set_up_down: target_x_list up_or_down BY x  */
-#line 5686 "parser.y"
+#line 5685 "parser.y"
   {
 	cb_emit_set_up_down (yyvsp[-3], yyvsp[-2], yyvsp[0]);
   }
-#line 11014 "parser.c"
+#line 11013 "parser.c"
     break;
 
   case 1063: /* up_or_down: UP  */
-#line 5692 "parser.y"
+#line 5691 "parser.y"
                                 { yyval = cb_int0; }
-#line 11020 "parser.c"
+#line 11019 "parser.c"
     break;
 
   case 1064: /* up_or_down: DOWN  */
-#line 5693 "parser.y"
+#line 5692 "parser.y"
                                 { yyval = cb_int1; }
-#line 11026 "parser.c"
+#line 11025 "parser.c"
     break;
 
   case 1067: /* set_to_on_off: mnemonic_name_list TO on_or_off  */
-#line 5705 "parser.y"
+#line 5704 "parser.y"
   {
 	cb_emit_set_on_off (yyvsp[-2], yyvsp[0]);
   }
-#line 11034 "parser.c"
+#line 11033 "parser.c"
     break;
 
   case 1070: /* set_to_true_false: target_x_list TO "TRUE"  */
-#line 5719 "parser.y"
+#line 5718 "parser.y"
   {
 	cb_emit_set_true (yyvsp[-2]);
   }
-#line 11042 "parser.c"
+#line 11041 "parser.c"
     break;
 
   case 1071: /* set_to_true_false: target_x_list TO "FALSE"  */
-#line 5723 "parser.y"
+#line 5722 "parser.y"
   {
 	cb_emit_set_false (yyvsp[-2]);
   }
-#line 11050 "parser.c"
+#line 11049 "parser.c"
     break;
 
   case 1072: /* $@82: %empty  */
-#line 5734 "parser.y"
+#line 5733 "parser.y"
                                 { BEGIN_STATEMENT ("SORT", 0); }
-#line 11056 "parser.c"
+#line 11055 "parser.c"
     break;
 
   case 1074: /* $@83: %empty  */
-#line 5740 "parser.y"
+#line 5739 "parser.y"
   {
 	cb_emit_sort_init (yyvsp[-3], yyvsp[-2], yyvsp[0]);
 	if (CB_FILE_P (cb_ref (yyvsp[-3])) && yyvsp[-2] == NULL) {
@@ -11065,27 +11064,27 @@ yyreduce:
 	/* used in sort_input/sort_output */
 	save_tree_1 = yyvsp[-3];
   }
-#line 11069 "parser.c"
+#line 11068 "parser.c"
     break;
 
   case 1075: /* sort_body: qualified_word sort_key_list sort_duplicates sort_collating $@83 sort_input sort_output  */
-#line 5749 "parser.y"
+#line 5748 "parser.y"
   {
 	cb_emit_sort_finish (yyvsp[-6]);
   }
-#line 11077 "parser.c"
+#line 11076 "parser.c"
     break;
 
   case 1076: /* sort_key_list: %empty  */
-#line 5756 "parser.y"
+#line 5755 "parser.y"
   {
 	yyval = NULL;
   }
-#line 11085 "parser.c"
+#line 11084 "parser.c"
     break;
 
   case 1077: /* sort_key_list: sort_key_list _on ascending_or_descending _key _is opt_key_list  */
-#line 5761 "parser.y"
+#line 5760 "parser.y"
   {
 	cb_tree l;
 
@@ -11102,51 +11101,51 @@ yyreduce:
 		yyval = cb_list_append (yyvsp[-5], yyvsp[0]);
 	}
   }
-#line 11106 "parser.c"
+#line 11105 "parser.c"
     break;
 
   case 1078: /* opt_key_list: %empty  */
-#line 5780 "parser.y"
+#line 5779 "parser.y"
                                 { yyval = NULL; }
-#line 11112 "parser.c"
+#line 11111 "parser.c"
     break;
 
   case 1079: /* opt_key_list: opt_key_list qualified_word  */
-#line 5781 "parser.y"
+#line 5780 "parser.y"
                                 { yyval = cb_list_add (yyvsp[-1], yyvsp[0]); }
-#line 11118 "parser.c"
+#line 11117 "parser.c"
     break;
 
   case 1081: /* sort_duplicates: with_dups _in_order  */
-#line 5785 "parser.y"
+#line 5784 "parser.y"
                                 { /* nothing */ }
-#line 11124 "parser.c"
+#line 11123 "parser.c"
     break;
 
   case 1082: /* sort_collating: %empty  */
-#line 5789 "parser.y"
+#line 5788 "parser.y"
                                         { yyval = cb_null; }
-#line 11130 "parser.c"
+#line 11129 "parser.c"
     break;
 
   case 1083: /* sort_collating: coll_sequence _is reference  */
-#line 5790 "parser.y"
+#line 5789 "parser.y"
                                         { yyval = cb_ref (yyvsp[0]); }
-#line 11136 "parser.c"
+#line 11135 "parser.c"
     break;
 
   case 1084: /* sort_input: %empty  */
-#line 5795 "parser.y"
+#line 5794 "parser.y"
   {
 	if (CB_FILE_P (cb_ref (save_tree_1))) {
 		cb_error_id (CB_DIAG_INVALID_SORT, _("File sort requires USING or INPUT PROCEDURE"));
 	}
   }
-#line 11146 "parser.c"
+#line 11145 "parser.c"
     break;
 
   case 1085: /* sort_input: USING file_name_list  */
-#line 5801 "parser.y"
+#line 5800 "parser.y"
   {
 	if (!CB_FILE_P (cb_ref (save_tree_1))) {
 		cb_error_id (CB_DIAG_INVALID_SORT, _("USING invalid with table SORT"));
@@ -11154,11 +11153,11 @@ yyreduce:
 		cb_emit_sort_using (save_tree_1, yyvsp[0]);
 	}
   }
-#line 11158 "parser.c"
+#line 11157 "parser.c"
     break;
 
   case 1086: /* sort_input: INPUT PROCEDURE _is perform_procedure  */
-#line 5809 "parser.y"
+#line 5808 "parser.y"
   {
 	if (!CB_FILE_P (cb_ref (save_tree_1))) {
 		cb_error_id (CB_DIAG_INVALID_SORT, _("INPUT PROCEDURE invalid with table SORT"));
@@ -11166,21 +11165,21 @@ yyreduce:
 		cb_emit_sort_input (yyvsp[0], save_tree_1);
 	}
   }
-#line 11170 "parser.c"
+#line 11169 "parser.c"
     break;
 
   case 1087: /* sort_output: %empty  */
-#line 5820 "parser.y"
+#line 5819 "parser.y"
   {
 	if (CB_FILE_P (cb_ref (save_tree_1))) {
 		cb_error_id (CB_DIAG_INVALID_SORT, _("File sort requires GIVING or OUTPUT PROCEDURE"));
 	}
   }
-#line 11180 "parser.c"
+#line 11179 "parser.c"
     break;
 
   case 1088: /* sort_output: GIVING file_name_list  */
-#line 5826 "parser.y"
+#line 5825 "parser.y"
   {
 	if (!CB_FILE_P (cb_ref (save_tree_1))) {
 		cb_error_id (CB_DIAG_INVALID_SORT, _("GIVING invalid with table SORT"));
@@ -11188,11 +11187,11 @@ yyreduce:
 		cb_emit_sort_giving (save_tree_1, yyvsp[0]);
 	}
   }
-#line 11192 "parser.c"
+#line 11191 "parser.c"
     break;
 
   case 1089: /* sort_output: OUTPUT PROCEDURE _is perform_procedure  */
-#line 5834 "parser.y"
+#line 5833 "parser.y"
   {
 	if (!CB_FILE_P (cb_ref (save_tree_1))) {
 		cb_error_id (CB_DIAG_INVALID_SORT, _("OUTPUT PROCEDURE invalid with table SORT"));
@@ -11200,23 +11199,23 @@ yyreduce:
 		cb_emit_sort_output (yyvsp[0], save_tree_1);
 	}
   }
-#line 11204 "parser.c"
+#line 11203 "parser.c"
     break;
 
   case 1090: /* $@84: %empty  */
-#line 5849 "parser.y"
+#line 5848 "parser.y"
                                 { BEGIN_STATEMENT ("START", TERM_START); }
-#line 11210 "parser.c"
+#line 11209 "parser.c"
     break;
 
   case 1091: /* @85: %empty  */
-#line 5850 "parser.y"
+#line 5849 "parser.y"
                                 { yyval = cb_int_flag (COB_EQ, CB_INT_FLAG_START); }
-#line 11216 "parser.c"
+#line 11215 "parser.c"
     break;
 
   case 1092: /* start_statement: START $@84 file_name @85 start_key opt_invalid_key end_start  */
-#line 5853 "parser.y"
+#line 5852 "parser.y"
   {
 	if (CB_FILE_P (cb_ref (yyvsp[-4]))) {
 		if (CB_FILE (cb_ref (yyvsp[-4]))->organization != COB_ORG_INDEXED &&
@@ -11231,394 +11230,394 @@ yyreduce:
 		yyval = cb_error_node;
 	}
   }
-#line 11235 "parser.c"
+#line 11234 "parser.c"
     break;
 
   case 1093: /* start_key: %empty  */
-#line 5870 "parser.y"
+#line 5869 "parser.y"
                                 { yyval = NULL; }
-#line 11241 "parser.c"
+#line 11240 "parser.c"
     break;
 
   case 1094: /* start_key: KEY _is start_op identifier_list  */
-#line 5872 "parser.y"
+#line 5871 "parser.y"
   {
 	yyvsp[-4] = yyvsp[-1];
 	yyval = yyvsp[0];
   }
-#line 11250 "parser.c"
+#line 11249 "parser.c"
     break;
 
   case 1095: /* start_op: flag_not eq  */
-#line 5879 "parser.y"
+#line 5878 "parser.y"
                         { yyval = cb_int_flag ((yyvsp[-1] == cb_int1) ? COB_NE : COB_EQ, CB_INT_FLAG_START); }
-#line 11256 "parser.c"
+#line 11255 "parser.c"
     break;
 
   case 1096: /* start_op: flag_not gt  */
-#line 5880 "parser.y"
+#line 5879 "parser.y"
                         { yyval = cb_int_flag ((yyvsp[-1] == cb_int1) ? COB_LE : COB_GT, CB_INT_FLAG_START); }
-#line 11262 "parser.c"
+#line 11261 "parser.c"
     break;
 
   case 1097: /* start_op: flag_not lt  */
-#line 5881 "parser.y"
+#line 5880 "parser.y"
                         { yyval = cb_int_flag ((yyvsp[-1] == cb_int1) ? COB_GE : COB_LT, CB_INT_FLAG_START); }
-#line 11268 "parser.c"
+#line 11267 "parser.c"
     break;
 
   case 1098: /* start_op: flag_not ge  */
-#line 5882 "parser.y"
+#line 5881 "parser.y"
                         { yyval = cb_int_flag ((yyvsp[-1] == cb_int1) ? COB_LT : COB_GE, CB_INT_FLAG_START); }
-#line 11274 "parser.c"
+#line 11273 "parser.c"
     break;
 
   case 1099: /* start_op: flag_not le  */
-#line 5883 "parser.y"
+#line 5882 "parser.y"
                         { yyval = cb_int_flag ((yyvsp[-1] == cb_int1) ? COB_GT : COB_LE, CB_INT_FLAG_START); }
-#line 11280 "parser.c"
+#line 11279 "parser.c"
     break;
 
   case 1100: /* end_start: %empty  */
-#line 5887 "parser.y"
+#line 5886 "parser.y"
                                 { terminator_warning (TERM_START); }
-#line 11286 "parser.c"
+#line 11285 "parser.c"
     break;
 
   case 1101: /* end_start: "END-START"  */
-#line 5888 "parser.y"
+#line 5887 "parser.y"
                                 { terminator_clear (TERM_START); }
-#line 11292 "parser.c"
+#line 11291 "parser.c"
     break;
 
   case 1102: /* $@86: %empty  */
-#line 5897 "parser.y"
+#line 5896 "parser.y"
                                 { BEGIN_STATEMENT ("STOP", 0); }
-#line 11298 "parser.c"
+#line 11297 "parser.c"
     break;
 
   case 1103: /* stop_statement: STOP RUN $@86 stop_returning  */
-#line 5899 "parser.y"
+#line 5898 "parser.y"
   {
 	cb_emit_stop_run (yyvsp[0]);
   }
-#line 11306 "parser.c"
+#line 11305 "parser.c"
     break;
 
   case 1104: /* $@87: %empty  */
-#line 5902 "parser.y"
+#line 5901 "parser.y"
                                 { BEGIN_STATEMENT ("STOP", 0); }
-#line 11312 "parser.c"
+#line 11311 "parser.c"
     break;
 
   case 1105: /* stop_statement: STOP "Literal" $@87  */
-#line 5903 "parser.y"
+#line 5902 "parser.y"
   {
 	cb_verify (cb_stop_literal_statement, "STOP literal");
   }
-#line 11320 "parser.c"
+#line 11319 "parser.c"
     break;
 
   case 1106: /* stop_returning: %empty  */
-#line 5909 "parser.y"
+#line 5908 "parser.y"
                         { yyval = current_program->cb_return_code; }
-#line 11326 "parser.c"
+#line 11325 "parser.c"
     break;
 
   case 1107: /* stop_returning: RETURNING x  */
-#line 5910 "parser.y"
+#line 5909 "parser.y"
                         { yyval = yyvsp[0]; }
-#line 11332 "parser.c"
+#line 11331 "parser.c"
     break;
 
   case 1108: /* stop_returning: GIVING x  */
-#line 5911 "parser.y"
+#line 5910 "parser.y"
                         { yyval = yyvsp[0]; }
-#line 11338 "parser.c"
+#line 11337 "parser.c"
     break;
 
   case 1109: /* $@88: %empty  */
-#line 5920 "parser.y"
+#line 5919 "parser.y"
                                 { BEGIN_STATEMENT ("STRING", TERM_STRING); }
-#line 11344 "parser.c"
+#line 11343 "parser.c"
     break;
 
   case 1110: /* string_statement: STRING $@88 string_item_list INTO identifier opt_with_pointer on_overflow end_string  */
-#line 5923 "parser.y"
+#line 5922 "parser.y"
   {
 	cb_emit_string (yyvsp[-5], yyvsp[-3], yyvsp[-2]);
   }
-#line 11352 "parser.c"
+#line 11351 "parser.c"
     break;
 
   case 1111: /* string_item_list: string_item  */
-#line 5929 "parser.y"
+#line 5928 "parser.y"
                                 { yyval = cb_list_init (yyvsp[0]); }
-#line 11358 "parser.c"
+#line 11357 "parser.c"
     break;
 
   case 1112: /* string_item_list: string_item_list string_item  */
-#line 5930 "parser.y"
+#line 5929 "parser.y"
                                 { yyval = cb_list_add (yyvsp[-1], yyvsp[0]); }
-#line 11364 "parser.c"
+#line 11363 "parser.c"
     break;
 
   case 1113: /* string_item: x  */
-#line 5934 "parser.y"
+#line 5933 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 11370 "parser.c"
+#line 11369 "parser.c"
     break;
 
   case 1114: /* string_item: DELIMITED _by SIZE  */
-#line 5935 "parser.y"
+#line 5934 "parser.y"
                                 { yyval = cb_build_pair (cb_int0, NULL); }
-#line 11376 "parser.c"
+#line 11375 "parser.c"
     break;
 
   case 1115: /* string_item: DELIMITED _by x  */
-#line 5936 "parser.y"
+#line 5935 "parser.y"
                                 { yyval = cb_build_pair (yyvsp[0], NULL); }
-#line 11382 "parser.c"
+#line 11381 "parser.c"
     break;
 
   case 1116: /* opt_with_pointer: %empty  */
-#line 5940 "parser.y"
+#line 5939 "parser.y"
                                 { yyval = cb_int0; }
-#line 11388 "parser.c"
+#line 11387 "parser.c"
     break;
 
   case 1117: /* opt_with_pointer: _with POINTER identifier  */
-#line 5941 "parser.y"
+#line 5940 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 11394 "parser.c"
+#line 11393 "parser.c"
     break;
 
   case 1118: /* end_string: %empty  */
-#line 5945 "parser.y"
+#line 5944 "parser.y"
                                 { terminator_warning (TERM_STRING); }
-#line 11400 "parser.c"
+#line 11399 "parser.c"
     break;
 
   case 1119: /* end_string: "END-STRING"  */
-#line 5946 "parser.y"
+#line 5945 "parser.y"
                                 { terminator_clear (TERM_STRING); }
-#line 11406 "parser.c"
+#line 11405 "parser.c"
     break;
 
   case 1120: /* $@89: %empty  */
-#line 5955 "parser.y"
+#line 5954 "parser.y"
                                 { BEGIN_STATEMENT ("SUBTRACT", TERM_SUBTRACT); }
-#line 11412 "parser.c"
+#line 11411 "parser.c"
     break;
 
   case 1122: /* subtract_body: x_list FROM arithmetic_x_list on_size_error  */
-#line 5962 "parser.y"
+#line 5961 "parser.y"
   {
 	cb_emit_arithmetic (yyvsp[-1], '-', cb_build_binary_list (yyvsp[-3], '+'));
   }
-#line 11420 "parser.c"
+#line 11419 "parser.c"
     break;
 
   case 1123: /* subtract_body: x_list FROM x GIVING arithmetic_x_list on_size_error  */
-#line 5966 "parser.y"
+#line 5965 "parser.y"
   {
 	cb_emit_arithmetic (yyvsp[-1], 0, cb_build_binary_list (cb_cons (yyvsp[-3], yyvsp[-5]), '-'));
   }
-#line 11428 "parser.c"
+#line 11427 "parser.c"
     break;
 
   case 1124: /* subtract_body: CORRESPONDING identifier FROM identifier flag_rounded on_size_error  */
-#line 5970 "parser.y"
+#line 5969 "parser.y"
   {
 	cb_emit_corresponding (cb_build_sub, yyvsp[-2], yyvsp[-4], yyvsp[-1]);
   }
-#line 11436 "parser.c"
+#line 11435 "parser.c"
     break;
 
   case 1125: /* end_subtract: %empty  */
-#line 5976 "parser.y"
+#line 5975 "parser.y"
                                 { terminator_warning (TERM_SUBTRACT); }
-#line 11442 "parser.c"
+#line 11441 "parser.c"
     break;
 
   case 1126: /* end_subtract: "END-SUBTRACT"  */
-#line 5977 "parser.y"
+#line 5976 "parser.y"
                                 { terminator_clear (TERM_SUBTRACT); }
-#line 11448 "parser.c"
+#line 11447 "parser.c"
     break;
 
   case 1127: /* suppress_statement: SUPPRESS _printing  */
-#line 5987 "parser.y"
+#line 5986 "parser.y"
   {
 	BEGIN_STATEMENT ("SUPPRESS", 0);
 	PENDING("SUPPRESS");
   }
-#line 11457 "parser.c"
+#line 11456 "parser.c"
     break;
 
   case 1130: /* $@90: %empty  */
-#line 6002 "parser.y"
+#line 6001 "parser.y"
                                 { BEGIN_STATEMENT ("TERMINATE", 0); }
-#line 11463 "parser.c"
+#line 11462 "parser.c"
     break;
 
   case 1131: /* terminate_statement: TERMINATE $@90 identifier_list  */
-#line 6004 "parser.y"
+#line 6003 "parser.y"
   {
 	PENDING("TERMINATE");
   }
-#line 11471 "parser.c"
+#line 11470 "parser.c"
     break;
 
   case 1132: /* $@91: %empty  */
-#line 6015 "parser.y"
+#line 6014 "parser.y"
                                 { BEGIN_STATEMENT ("TRANSFORM", 0); }
-#line 11477 "parser.c"
+#line 11476 "parser.c"
     break;
 
   case 1133: /* transform_statement: TRANSFORM $@91 identifier FROM simple_value TO simple_all_value  */
-#line 6017 "parser.y"
+#line 6016 "parser.y"
   {
 	cb_tree		x;
 
 	x = cb_build_converting (yyvsp[-2], yyvsp[0], cb_build_inspect_region_start ());
 	cb_emit_inspect (yyvsp[-4], x, cb_int0, 2);
   }
-#line 11488 "parser.c"
+#line 11487 "parser.c"
     break;
 
   case 1134: /* $@92: %empty  */
-#line 6031 "parser.y"
+#line 6030 "parser.y"
                                 { BEGIN_STATEMENT ("UNLOCK", 0); }
-#line 11494 "parser.c"
+#line 11493 "parser.c"
     break;
 
   case 1135: /* unlock_statement: UNLOCK $@92 file_name opt_record  */
-#line 6033 "parser.y"
+#line 6032 "parser.y"
   {
 	if (yyvsp[-1] != cb_error_node) {
 		cb_emit_unlock (yyvsp[-1]);
 	}
   }
-#line 11504 "parser.c"
+#line 11503 "parser.c"
     break;
 
   case 1139: /* $@93: %empty  */
-#line 6052 "parser.y"
+#line 6051 "parser.y"
                                 { BEGIN_STATEMENT ("UNSTRING", TERM_UNSTRING); }
-#line 11510 "parser.c"
+#line 11509 "parser.c"
     break;
 
   case 1140: /* unstring_statement: UNSTRING $@93 identifier unstring_delimited unstring_into opt_with_pointer unstring_tallying on_overflow end_unstring  */
-#line 6056 "parser.y"
+#line 6055 "parser.y"
   {
 	cb_emit_unstring (yyvsp[-6], yyvsp[-5], yyvsp[-4], yyvsp[-3], yyvsp[-2]);
   }
-#line 11518 "parser.c"
+#line 11517 "parser.c"
     break;
 
   case 1141: /* unstring_delimited: %empty  */
-#line 6062 "parser.y"
+#line 6061 "parser.y"
                                 { yyval = NULL; }
-#line 11524 "parser.c"
+#line 11523 "parser.c"
     break;
 
   case 1142: /* unstring_delimited: DELIMITED _by unstring_delimited_list  */
-#line 6064 "parser.y"
+#line 6063 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 11530 "parser.c"
+#line 11529 "parser.c"
     break;
 
   case 1143: /* unstring_delimited_list: unstring_delimited_item  */
-#line 6068 "parser.y"
+#line 6067 "parser.y"
                                 { yyval = cb_list_init (yyvsp[0]); }
-#line 11536 "parser.c"
+#line 11535 "parser.c"
     break;
 
   case 1144: /* unstring_delimited_list: unstring_delimited_list OR unstring_delimited_item  */
-#line 6070 "parser.y"
+#line 6069 "parser.y"
                                 { yyval = cb_list_add (yyvsp[-2], yyvsp[0]); }
-#line 11542 "parser.c"
+#line 11541 "parser.c"
     break;
 
   case 1145: /* unstring_delimited_item: flag_all simple_value  */
-#line 6075 "parser.y"
+#line 6074 "parser.y"
   {
 	yyval = cb_build_unstring_delimited (yyvsp[-1], yyvsp[0]);
   }
-#line 11550 "parser.c"
+#line 11549 "parser.c"
     break;
 
   case 1146: /* unstring_into: INTO unstring_into_item  */
-#line 6081 "parser.y"
+#line 6080 "parser.y"
                                 { yyval = cb_list_init (yyvsp[0]); }
-#line 11556 "parser.c"
+#line 11555 "parser.c"
     break;
 
   case 1147: /* unstring_into: unstring_into unstring_into_item  */
-#line 6083 "parser.y"
+#line 6082 "parser.y"
                                 { yyval = cb_list_add (yyvsp[-1], yyvsp[0]); }
-#line 11562 "parser.c"
+#line 11561 "parser.c"
     break;
 
   case 1148: /* unstring_into_item: identifier unstring_into_delimiter unstring_into_count  */
-#line 6088 "parser.y"
+#line 6087 "parser.y"
   {
 	yyval = cb_build_unstring_into (yyvsp[-2], yyvsp[-1], yyvsp[0]);
   }
-#line 11570 "parser.c"
+#line 11569 "parser.c"
     break;
 
   case 1149: /* unstring_into_delimiter: %empty  */
-#line 6094 "parser.y"
+#line 6093 "parser.y"
                                 { yyval = NULL; }
-#line 11576 "parser.c"
+#line 11575 "parser.c"
     break;
 
   case 1150: /* unstring_into_delimiter: DELIMITER _in identifier  */
-#line 6095 "parser.y"
+#line 6094 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 11582 "parser.c"
+#line 11581 "parser.c"
     break;
 
   case 1151: /* unstring_into_count: %empty  */
-#line 6099 "parser.y"
+#line 6098 "parser.y"
                                 { yyval = NULL; }
-#line 11588 "parser.c"
+#line 11587 "parser.c"
     break;
 
   case 1152: /* unstring_into_count: COUNT _in identifier  */
-#line 6100 "parser.y"
+#line 6099 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 11594 "parser.c"
+#line 11593 "parser.c"
     break;
 
   case 1153: /* unstring_tallying: %empty  */
-#line 6104 "parser.y"
+#line 6103 "parser.y"
                                 { yyval = NULL; }
-#line 11600 "parser.c"
+#line 11599 "parser.c"
     break;
 
   case 1154: /* unstring_tallying: TALLYING _in identifier  */
-#line 6105 "parser.y"
+#line 6104 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 11606 "parser.c"
+#line 11605 "parser.c"
     break;
 
   case 1155: /* end_unstring: %empty  */
-#line 6109 "parser.y"
+#line 6108 "parser.y"
                                 { terminator_warning (TERM_UNSTRING); }
-#line 11612 "parser.c"
+#line 11611 "parser.c"
     break;
 
   case 1156: /* end_unstring: "END-UNSTRING"  */
-#line 6110 "parser.y"
+#line 6109 "parser.y"
                                 { terminator_clear (TERM_UNSTRING); }
-#line 11618 "parser.c"
+#line 11617 "parser.c"
     break;
 
   case 1160: /* use_exception: USE use_global _after _standard exception_or_error _procedure _on use_exception_target  */
-#line 6128 "parser.y"
+#line 6127 "parser.y"
   {
 	if (!in_declaratives) {
 		cb_error_id (CB_DIAG_USE_OUTSIDE_DECLARATIVES, _("USE statement must be within DECLARATIVES"));
@@ -11636,28 +11635,28 @@ yyreduce:
 		}
 	}
   }
-#line 11640 "parser.c"
+#line 11639 "parser.c"
     break;
 
   case 1161: /* use_global: %empty  */
-#line 6149 "parser.y"
+#line 6148 "parser.y"
   {
 	use_global_ind = 0;
   }
-#line 11648 "parser.c"
+#line 11647 "parser.c"
     break;
 
   case 1162: /* use_global: GLOBAL  */
-#line 6153 "parser.y"
+#line 6152 "parser.y"
   {
 	use_global_ind = 1;
 	current_program->flag_global_use = 1;
   }
-#line 11657 "parser.c"
+#line 11656 "parser.c"
     break;
 
   case 1163: /* use_exception_target: file_name_list  */
-#line 6161 "parser.y"
+#line 6160 "parser.y"
   {
 	cb_tree		l;
 
@@ -11667,69 +11666,69 @@ yyreduce:
 		}
 	}
   }
-#line 11671 "parser.c"
+#line 11670 "parser.c"
     break;
 
   case 1164: /* use_exception_target: INPUT  */
-#line 6171 "parser.y"
+#line 6170 "parser.y"
   {
 	current_program->global_handler[COB_OPEN_INPUT].handler_label = current_section;
 	current_program->global_handler[COB_OPEN_INPUT].handler_prog = current_program;
   }
-#line 11680 "parser.c"
+#line 11679 "parser.c"
     break;
 
   case 1165: /* use_exception_target: OUTPUT  */
-#line 6176 "parser.y"
+#line 6175 "parser.y"
   {
 	current_program->global_handler[COB_OPEN_OUTPUT].handler_label = current_section;
 	current_program->global_handler[COB_OPEN_OUTPUT].handler_prog = current_program;
   }
-#line 11689 "parser.c"
+#line 11688 "parser.c"
     break;
 
   case 1166: /* use_exception_target: "I-O"  */
-#line 6181 "parser.y"
+#line 6180 "parser.y"
   {
 	current_program->global_handler[COB_OPEN_I_O].handler_label = current_section;
 	current_program->global_handler[COB_OPEN_I_O].handler_prog = current_program;
   }
-#line 11698 "parser.c"
+#line 11697 "parser.c"
     break;
 
   case 1167: /* use_exception_target: EXTEND  */
-#line 6186 "parser.y"
+#line 6185 "parser.y"
   {
 	current_program->global_handler[COB_OPEN_EXTEND].handler_label = current_section;
 	current_program->global_handler[COB_OPEN_EXTEND].handler_prog = current_program;
   }
-#line 11707 "parser.c"
+#line 11706 "parser.c"
     break;
 
   case 1180: /* use_debugging: USE _for DEBUGGING _on use_debugging_target  */
-#line 6218 "parser.y"
+#line 6217 "parser.y"
   {
 	PENDING ("USE FOR DEBUGGING");
   }
-#line 11715 "parser.c"
+#line 11714 "parser.c"
     break;
 
   case 1183: /* use_reporting: USE use_global BEFORE REPORTING identifier  */
-#line 6230 "parser.y"
+#line 6229 "parser.y"
   {
 	PENDING ("USE BEFORE REPORTING");
   }
-#line 11723 "parser.c"
+#line 11722 "parser.c"
     break;
 
   case 1184: /* $@94: %empty  */
-#line 6241 "parser.y"
+#line 6240 "parser.y"
                                 { BEGIN_STATEMENT ("WRITE", TERM_WRITE); }
-#line 11729 "parser.c"
+#line 11728 "parser.c"
     break;
 
   case 1185: /* write_statement: WRITE $@94 record_name write_from write_lock write_option write_handler end_write  */
-#line 6244 "parser.y"
+#line 6243 "parser.y"
   {
 	if (yyvsp[-5] != cb_error_node) {
 		if (cb_use_invalidkey_handler_on_status34 &&
@@ -11741,759 +11740,759 @@ yyreduce:
 		cb_emit_write (yyvsp[-5], yyvsp[-4], yyvsp[-2], yyvsp[-3]);
 	}
   }
-#line 11745 "parser.c"
+#line 11744 "parser.c"
     break;
 
   case 1186: /* write_from: %empty  */
-#line 6258 "parser.y"
+#line 6257 "parser.y"
                                 { yyval = NULL; }
-#line 11751 "parser.c"
+#line 11750 "parser.c"
     break;
 
   case 1187: /* write_from: FROM id_or_lit  */
-#line 6259 "parser.y"
+#line 6258 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 11757 "parser.c"
+#line 11756 "parser.c"
     break;
 
   case 1188: /* write_option: %empty  */
-#line 6264 "parser.y"
+#line 6263 "parser.y"
   {
 	yyval = cb_int0;
   }
-#line 11765 "parser.c"
+#line 11764 "parser.c"
     break;
 
   case 1189: /* write_option: before_or_after _advancing num_id_or_lit _line_or_lines  */
-#line 6268 "parser.y"
+#line 6267 "parser.y"
   {
 	yyval = cb_build_write_advancing_lines (yyvsp[-3], yyvsp[-1]);
   }
-#line 11773 "parser.c"
+#line 11772 "parser.c"
     break;
 
   case 1190: /* write_option: before_or_after _advancing mnemonic_name  */
-#line 6272 "parser.y"
+#line 6271 "parser.y"
   {
 	yyval = cb_build_write_advancing_mnemonic (yyvsp[-2], yyvsp[0]);
   }
-#line 11781 "parser.c"
+#line 11780 "parser.c"
     break;
 
   case 1191: /* write_option: before_or_after _advancing PAGE  */
-#line 6276 "parser.y"
+#line 6275 "parser.y"
   {
 	yyval = cb_build_write_advancing_page (yyvsp[-2]);
   }
-#line 11789 "parser.c"
+#line 11788 "parser.c"
     break;
 
   case 1192: /* before_or_after: BEFORE  */
-#line 6282 "parser.y"
+#line 6281 "parser.y"
                                 { yyval = CB_BEFORE; }
-#line 11795 "parser.c"
+#line 11794 "parser.c"
     break;
 
   case 1193: /* before_or_after: AFTER  */
-#line 6283 "parser.y"
+#line 6282 "parser.y"
                                 { yyval = CB_AFTER; }
-#line 11801 "parser.c"
+#line 11800 "parser.c"
     break;
 
   case 1197: /* end_write: %empty  */
-#line 6292 "parser.y"
+#line 6291 "parser.y"
                                 { terminator_warning (TERM_WRITE); }
-#line 11807 "parser.c"
+#line 11806 "parser.c"
     break;
 
   case 1198: /* end_write: "END-WRITE"  */
-#line 6293 "parser.y"
+#line 6292 "parser.y"
                                 { terminator_clear (TERM_WRITE); }
-#line 11813 "parser.c"
+#line 11812 "parser.c"
     break;
 
   case 1199: /* on_accp_exception: opt_on_exception opt_not_on_exception  */
-#line 6308 "parser.y"
+#line 6307 "parser.y"
   {
 	current_statement->handler_id = COB_EC_IMP_ACCEPT;
   }
-#line 11821 "parser.c"
+#line 11820 "parser.c"
     break;
 
   case 1200: /* on_disp_exception: opt_on_exception opt_not_on_exception  */
-#line 6316 "parser.y"
+#line 6315 "parser.y"
   {
 	current_statement->handler_id = COB_EC_IMP_DISPLAY;
   }
-#line 11829 "parser.c"
+#line 11828 "parser.c"
     break;
 
   case 1202: /* $@95: %empty  */
-#line 6323 "parser.y"
+#line 6322 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 11837 "parser.c"
+#line 11836 "parser.c"
     break;
 
   case 1203: /* opt_on_exception: EXCEPTION $@95 statement_list  */
-#line 6327 "parser.y"
+#line 6326 "parser.y"
   {
 	current_statement->handler1 = yyvsp[0];
   }
-#line 11845 "parser.c"
+#line 11844 "parser.c"
     break;
 
   case 1205: /* $@96: %empty  */
-#line 6334 "parser.y"
+#line 6333 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 11853 "parser.c"
+#line 11852 "parser.c"
     break;
 
   case 1206: /* opt_not_on_exception: "NOT EXCEPTION" $@96 statement_list  */
-#line 6338 "parser.y"
+#line 6337 "parser.y"
   {
 	current_statement->handler2 = yyvsp[0];
   }
-#line 11861 "parser.c"
+#line 11860 "parser.c"
     break;
 
   case 1209: /* $@97: %empty  */
-#line 6354 "parser.y"
+#line 6353 "parser.y"
   {
 	check_unreached = 0;
 	current_statement->handler_id = COB_EC_SIZE;
   }
-#line 11870 "parser.c"
+#line 11869 "parser.c"
     break;
 
   case 1210: /* opt_on_size_error: "SIZE ERROR" $@97 statement_list  */
-#line 6359 "parser.y"
+#line 6358 "parser.y"
   {
 	current_statement->handler1 = yyvsp[0];
   }
-#line 11878 "parser.c"
+#line 11877 "parser.c"
     break;
 
   case 1212: /* $@98: %empty  */
-#line 6366 "parser.y"
+#line 6365 "parser.y"
   {
 	check_unreached = 0;
 	current_statement->handler_id = COB_EC_SIZE;
   }
-#line 11887 "parser.c"
+#line 11886 "parser.c"
     break;
 
   case 1213: /* opt_not_on_size_error: "NOT SIZE ERROR" $@98 statement_list  */
-#line 6371 "parser.y"
+#line 6370 "parser.y"
   {
 	current_statement->handler2 = yyvsp[0];
   }
-#line 11895 "parser.c"
+#line 11894 "parser.c"
     break;
 
   case 1214: /* on_overflow: opt_on_overflow opt_not_on_overflow  */
-#line 6383 "parser.y"
+#line 6382 "parser.y"
   {
 	current_statement->handler_id = COB_EC_OVERFLOW;
   }
-#line 11903 "parser.c"
+#line 11902 "parser.c"
     break;
 
   case 1216: /* $@99: %empty  */
-#line 6390 "parser.y"
+#line 6389 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 11911 "parser.c"
+#line 11910 "parser.c"
     break;
 
   case 1217: /* opt_on_overflow: OVERFLOW $@99 statement_list  */
-#line 6394 "parser.y"
+#line 6393 "parser.y"
   {
 	current_statement->handler1 = yyvsp[0];
   }
-#line 11919 "parser.c"
+#line 11918 "parser.c"
     break;
 
   case 1219: /* $@100: %empty  */
-#line 6401 "parser.y"
+#line 6400 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 11927 "parser.c"
+#line 11926 "parser.c"
     break;
 
   case 1220: /* opt_not_on_overflow: "NOT OVERFLOW" $@100 statement_list  */
-#line 6405 "parser.y"
+#line 6404 "parser.y"
   {
 	current_statement->handler2 = yyvsp[0];
   }
-#line 11935 "parser.c"
+#line 11934 "parser.c"
     break;
 
   case 1221: /* at_end: at_end_sentence  */
-#line 6417 "parser.y"
+#line 6416 "parser.y"
   {
 	current_statement->handler_id = COB_EC_I_O_AT_END;
 	current_statement->handler1 = yyvsp[0];
   }
-#line 11944 "parser.c"
+#line 11943 "parser.c"
     break;
 
   case 1222: /* at_end: not_at_end_sentence  */
-#line 6422 "parser.y"
+#line 6421 "parser.y"
   {
 	current_statement->handler_id = COB_EC_I_O_AT_END;
 	current_statement->handler2 = yyvsp[0];
   }
-#line 11953 "parser.c"
+#line 11952 "parser.c"
     break;
 
   case 1223: /* at_end: at_end_sentence not_at_end_sentence  */
-#line 6427 "parser.y"
+#line 6426 "parser.y"
   {
 	current_statement->handler_id = COB_EC_I_O_AT_END;
 	current_statement->handler1 = yyvsp[-1];
 	current_statement->handler2 = yyvsp[0];
   }
-#line 11963 "parser.c"
+#line 11962 "parser.c"
     break;
 
   case 1224: /* $@101: %empty  */
-#line 6436 "parser.y"
+#line 6435 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 11971 "parser.c"
+#line 11970 "parser.c"
     break;
 
   case 1225: /* at_end_sentence: END $@101 statement_list  */
-#line 6440 "parser.y"
+#line 6439 "parser.y"
   {
 	yyval = yyvsp[0];
   }
-#line 11979 "parser.c"
+#line 11978 "parser.c"
     break;
 
   case 1226: /* $@102: %empty  */
-#line 6447 "parser.y"
+#line 6446 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 11987 "parser.c"
+#line 11986 "parser.c"
     break;
 
   case 1227: /* not_at_end_sentence: "NOT END" $@102 statement_list  */
-#line 6451 "parser.y"
+#line 6450 "parser.y"
   {
 	yyval = yyvsp[0];
   }
-#line 11995 "parser.c"
+#line 11994 "parser.c"
     break;
 
   case 1228: /* at_eop: at_eop_sentence  */
-#line 6463 "parser.y"
+#line 6462 "parser.y"
   {
 	current_statement->handler_id = COB_EC_I_O_EOP;
 	current_statement->handler1 = yyvsp[0];
   }
-#line 12004 "parser.c"
+#line 12003 "parser.c"
     break;
 
   case 1229: /* at_eop: not_at_eop_sentence  */
-#line 6468 "parser.y"
+#line 6467 "parser.y"
   {
 	current_statement->handler_id = COB_EC_I_O_EOP;
 	current_statement->handler2 = yyvsp[0];
   }
-#line 12013 "parser.c"
+#line 12012 "parser.c"
     break;
 
   case 1230: /* at_eop: at_eop_sentence not_at_eop_sentence  */
-#line 6473 "parser.y"
+#line 6472 "parser.y"
   {
 	current_statement->handler_id = COB_EC_I_O_EOP;
 	current_statement->handler1 = yyvsp[-1];
 	current_statement->handler2 = yyvsp[0];
   }
-#line 12023 "parser.c"
+#line 12022 "parser.c"
     break;
 
   case 1231: /* $@103: %empty  */
-#line 6482 "parser.y"
+#line 6481 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 12031 "parser.c"
+#line 12030 "parser.c"
     break;
 
   case 1232: /* at_eop_sentence: EOP $@103 statement_list  */
-#line 6486 "parser.y"
+#line 6485 "parser.y"
   {
 	yyval = yyvsp[0];
   }
-#line 12039 "parser.c"
+#line 12038 "parser.c"
     break;
 
   case 1233: /* $@104: %empty  */
-#line 6493 "parser.y"
+#line 6492 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 12047 "parser.c"
+#line 12046 "parser.c"
     break;
 
   case 1234: /* not_at_eop_sentence: "NOT EOP" $@104 statement_list  */
-#line 6497 "parser.y"
+#line 6496 "parser.y"
   {
 	yyval = yyvsp[0];
   }
-#line 12055 "parser.c"
+#line 12054 "parser.c"
     break;
 
   case 1237: /* invalid_key: invalid_key_sentence  */
-#line 6513 "parser.y"
+#line 6512 "parser.y"
   {
 	current_statement->handler_id = COB_EC_I_O_INVALID_KEY;
 	current_statement->handler1 = yyvsp[0];
   }
-#line 12064 "parser.c"
+#line 12063 "parser.c"
     break;
 
   case 1238: /* invalid_key: not_invalid_key_sentence  */
-#line 6518 "parser.y"
+#line 6517 "parser.y"
   {
 	current_statement->handler_id = COB_EC_I_O_INVALID_KEY;
 	current_statement->handler2 = yyvsp[0];
   }
-#line 12073 "parser.c"
+#line 12072 "parser.c"
     break;
 
   case 1239: /* invalid_key: invalid_key_sentence not_invalid_key_sentence  */
-#line 6523 "parser.y"
+#line 6522 "parser.y"
   {
 	current_statement->handler_id = COB_EC_I_O_INVALID_KEY;
 	current_statement->handler1 = yyvsp[-1];
 	current_statement->handler2 = yyvsp[0];
   }
-#line 12083 "parser.c"
+#line 12082 "parser.c"
     break;
 
   case 1240: /* $@105: %empty  */
-#line 6532 "parser.y"
+#line 6531 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 12091 "parser.c"
+#line 12090 "parser.c"
     break;
 
   case 1241: /* invalid_key_sentence: "INVALID KEY" $@105 statement_list  */
-#line 6536 "parser.y"
+#line 6535 "parser.y"
   {
 	yyval = yyvsp[0];
   }
-#line 12099 "parser.c"
+#line 12098 "parser.c"
     break;
 
   case 1242: /* $@106: %empty  */
-#line 6543 "parser.y"
+#line 6542 "parser.y"
   {
 	check_unreached = 0;
   }
-#line 12107 "parser.c"
+#line 12106 "parser.c"
     break;
 
   case 1243: /* not_invalid_key_sentence: "NOT INVALID KEY" $@106 statement_list  */
-#line 6547 "parser.y"
+#line 6546 "parser.y"
   {
 	yyval = yyvsp[0];
   }
-#line 12115 "parser.c"
+#line 12114 "parser.c"
     break;
 
   case 1244: /* _opt_scroll_lines: %empty  */
-#line 6559 "parser.y"
+#line 6558 "parser.y"
   {
 	yyval = cb_one;
   }
-#line 12123 "parser.c"
+#line 12122 "parser.c"
     break;
 
   case 1245: /* _opt_scroll_lines: _by num_id_or_lit _line_or_lines  */
-#line 6563 "parser.y"
+#line 6562 "parser.y"
   {
 	yyval = yyvsp[-1];
   }
-#line 12131 "parser.c"
+#line 12130 "parser.c"
     break;
 
   case 1246: /* condition: expr  */
-#line 6575 "parser.y"
+#line 6574 "parser.y"
   {
 	yyval = cb_build_cond (yyvsp[0]);
   }
-#line 12139 "parser.c"
+#line 12138 "parser.c"
     break;
 
   case 1247: /* expr: partial_expr  */
-#line 6582 "parser.y"
+#line 6581 "parser.y"
   {
 	yyval = cb_build_expr (yyvsp[0]);
   }
-#line 12147 "parser.c"
+#line 12146 "parser.c"
     break;
 
   case 1248: /* $@107: %empty  */
-#line 6588 "parser.y"
+#line 6587 "parser.y"
   {
 	current_expr = NULL;
   }
-#line 12155 "parser.c"
+#line 12154 "parser.c"
     break;
 
   case 1249: /* partial_expr: $@107 expr_tokens  */
-#line 6592 "parser.y"
+#line 6591 "parser.y"
   {
 	yyval = cb_list_reverse (current_expr);
   }
-#line 12163 "parser.c"
+#line 12162 "parser.c"
     break;
 
   case 1250: /* expr_tokens: expr_token x  */
-#line 6598 "parser.y"
+#line 6597 "parser.y"
                         { push_expr ('x', yyvsp[0]); }
-#line 12169 "parser.c"
+#line 12168 "parser.c"
     break;
 
   case 1251: /* expr_tokens: expr_tokens ')'  */
-#line 6599 "parser.y"
+#line 6598 "parser.y"
                         { push_expr (')', NULL); }
-#line 12175 "parser.c"
+#line 12174 "parser.c"
     break;
 
   case 1252: /* expr_tokens: expr_token OMITTED  */
-#line 6601 "parser.y"
+#line 6600 "parser.y"
                                 { push_expr ('O', NULL); }
-#line 12181 "parser.c"
+#line 12180 "parser.c"
     break;
 
   case 1253: /* expr_tokens: expr_token NUMERIC  */
-#line 6602 "parser.y"
+#line 6601 "parser.y"
                                 { push_expr ('9', NULL); }
-#line 12187 "parser.c"
+#line 12186 "parser.c"
     break;
 
   case 1254: /* expr_tokens: expr_token ALPHABETIC  */
-#line 6603 "parser.y"
+#line 6602 "parser.y"
                                 { push_expr ('A', NULL); }
-#line 12193 "parser.c"
+#line 12192 "parser.c"
     break;
 
   case 1255: /* expr_tokens: expr_token "ALPHABETIC-LOWER"  */
-#line 6604 "parser.y"
+#line 6603 "parser.y"
                                 { push_expr ('L', NULL); }
-#line 12199 "parser.c"
+#line 12198 "parser.c"
     break;
 
   case 1256: /* expr_tokens: expr_token "ALPHABETIC-UPPER"  */
-#line 6605 "parser.y"
+#line 6604 "parser.y"
                                 { push_expr ('U', NULL); }
-#line 12205 "parser.c"
+#line 12204 "parser.c"
     break;
 
   case 1257: /* expr_tokens: expr_token CLASS_NAME  */
-#line 6606 "parser.y"
+#line 6605 "parser.y"
                                 { push_expr ('x', yyvsp[0]); }
-#line 12211 "parser.c"
+#line 12210 "parser.c"
     break;
 
   case 1258: /* expr_tokens: expr_tokens OMITTED  */
-#line 6608 "parser.y"
+#line 6607 "parser.y"
                                         { push_expr ('O', NULL); }
-#line 12217 "parser.c"
+#line 12216 "parser.c"
     break;
 
   case 1259: /* expr_tokens: expr_tokens NUMERIC  */
-#line 6609 "parser.y"
+#line 6608 "parser.y"
                                         { push_expr ('9', NULL); }
-#line 12223 "parser.c"
+#line 12222 "parser.c"
     break;
 
   case 1260: /* expr_tokens: expr_tokens ALPHABETIC  */
-#line 6610 "parser.y"
+#line 6609 "parser.y"
                                         { push_expr ('A', NULL); }
-#line 12229 "parser.c"
+#line 12228 "parser.c"
     break;
 
   case 1261: /* expr_tokens: expr_tokens "ALPHABETIC-LOWER"  */
-#line 6611 "parser.y"
+#line 6610 "parser.y"
                                         { push_expr ('L', NULL); }
-#line 12235 "parser.c"
+#line 12234 "parser.c"
     break;
 
   case 1262: /* expr_tokens: expr_tokens "ALPHABETIC-UPPER"  */
-#line 6612 "parser.y"
+#line 6611 "parser.y"
                                         { push_expr ('U', NULL); }
-#line 12241 "parser.c"
+#line 12240 "parser.c"
     break;
 
   case 1263: /* expr_tokens: expr_tokens CLASS_NAME  */
-#line 6613 "parser.y"
+#line 6612 "parser.y"
                                         { push_expr ('x', yyvsp[0]); }
-#line 12247 "parser.c"
+#line 12246 "parser.c"
     break;
 
   case 1264: /* expr_tokens: expr_token POSITIVE  */
-#line 6615 "parser.y"
+#line 6614 "parser.y"
                         { push_expr ('P', NULL); }
-#line 12253 "parser.c"
+#line 12252 "parser.c"
     break;
 
   case 1265: /* expr_tokens: expr_token NEGATIVE  */
-#line 6616 "parser.y"
+#line 6615 "parser.y"
                         { push_expr ('N', NULL); }
-#line 12259 "parser.c"
+#line 12258 "parser.c"
     break;
 
   case 1266: /* expr_tokens: expr_tokens POSITIVE  */
-#line 6618 "parser.y"
+#line 6617 "parser.y"
                         { push_expr ('P', NULL); }
-#line 12265 "parser.c"
+#line 12264 "parser.c"
     break;
 
   case 1267: /* expr_tokens: expr_tokens NEGATIVE  */
-#line 6619 "parser.y"
+#line 6618 "parser.y"
                         { push_expr ('N', NULL); }
-#line 12271 "parser.c"
+#line 12270 "parser.c"
     break;
 
   case 1268: /* expr_tokens: expr_tokens ZERO  */
-#line 6620 "parser.y"
+#line 6619 "parser.y"
                         { push_expr ('x', cb_zero); }
-#line 12277 "parser.c"
+#line 12276 "parser.c"
     break;
 
   case 1272: /* expr_token: expr_token '('  */
-#line 6627 "parser.y"
+#line 6626 "parser.y"
                         { push_expr ('(', NULL); }
-#line 12283 "parser.c"
+#line 12282 "parser.c"
     break;
 
   case 1273: /* expr_token: expr_token '+'  */
-#line 6629 "parser.y"
+#line 6628 "parser.y"
                         { push_expr ('+', NULL); }
-#line 12289 "parser.c"
+#line 12288 "parser.c"
     break;
 
   case 1274: /* expr_token: expr_token '-'  */
-#line 6630 "parser.y"
+#line 6629 "parser.y"
                         { push_expr ('-', NULL); }
-#line 12295 "parser.c"
+#line 12294 "parser.c"
     break;
 
   case 1275: /* expr_token: expr_token '^'  */
-#line 6631 "parser.y"
+#line 6630 "parser.y"
                         { push_expr ('^', NULL); }
-#line 12301 "parser.c"
+#line 12300 "parser.c"
     break;
 
   case 1276: /* expr_token: expr_token NOT  */
-#line 6633 "parser.y"
+#line 6632 "parser.y"
                         { push_expr ('!', NULL); }
-#line 12307 "parser.c"
+#line 12306 "parser.c"
     break;
 
   case 1277: /* expr_token: expr_tokens NOT  */
-#line 6634 "parser.y"
+#line 6633 "parser.y"
                         { push_expr ('!', NULL); }
-#line 12313 "parser.c"
+#line 12312 "parser.c"
     break;
 
   case 1278: /* expr_token: expr_tokens '+'  */
-#line 6636 "parser.y"
+#line 6635 "parser.y"
                         { push_expr ('+', NULL); }
-#line 12319 "parser.c"
+#line 12318 "parser.c"
     break;
 
   case 1279: /* expr_token: expr_tokens '-'  */
-#line 6637 "parser.y"
+#line 6636 "parser.y"
                         { push_expr ('-', NULL); }
-#line 12325 "parser.c"
+#line 12324 "parser.c"
     break;
 
   case 1280: /* expr_token: expr_tokens '*'  */
-#line 6638 "parser.y"
+#line 6637 "parser.y"
                         { push_expr ('*', NULL); }
-#line 12331 "parser.c"
+#line 12330 "parser.c"
     break;
 
   case 1281: /* expr_token: expr_tokens '/'  */
-#line 6639 "parser.y"
+#line 6638 "parser.y"
                         { push_expr ('/', NULL); }
-#line 12337 "parser.c"
+#line 12336 "parser.c"
     break;
 
   case 1282: /* expr_token: expr_tokens '^'  */
-#line 6640 "parser.y"
+#line 6639 "parser.y"
                         { push_expr ('^', NULL); }
-#line 12343 "parser.c"
+#line 12342 "parser.c"
     break;
 
   case 1283: /* expr_token: expr_tokens eq  */
-#line 6642 "parser.y"
+#line 6641 "parser.y"
                         { push_expr ('=', NULL); }
-#line 12349 "parser.c"
+#line 12348 "parser.c"
     break;
 
   case 1284: /* expr_token: expr_tokens gt  */
-#line 6643 "parser.y"
+#line 6642 "parser.y"
                         { push_expr ('>', NULL); }
-#line 12355 "parser.c"
+#line 12354 "parser.c"
     break;
 
   case 1285: /* expr_token: expr_tokens lt  */
-#line 6644 "parser.y"
+#line 6643 "parser.y"
                         { push_expr ('<', NULL); }
-#line 12361 "parser.c"
+#line 12360 "parser.c"
     break;
 
   case 1286: /* expr_token: expr_tokens ge  */
-#line 6645 "parser.y"
+#line 6644 "parser.y"
                         { push_expr (']', NULL); }
-#line 12367 "parser.c"
+#line 12366 "parser.c"
     break;
 
   case 1287: /* expr_token: expr_tokens le  */
-#line 6646 "parser.y"
+#line 6645 "parser.y"
                         { push_expr ('[', NULL); }
-#line 12373 "parser.c"
+#line 12372 "parser.c"
     break;
 
   case 1288: /* expr_token: expr_tokens NE  */
-#line 6647 "parser.y"
+#line 6646 "parser.y"
                         { push_expr ('~', NULL); }
-#line 12379 "parser.c"
+#line 12378 "parser.c"
     break;
 
   case 1289: /* expr_token: expr_token eq  */
-#line 6649 "parser.y"
+#line 6648 "parser.y"
                         { push_expr ('=', NULL); }
-#line 12385 "parser.c"
+#line 12384 "parser.c"
     break;
 
   case 1290: /* expr_token: expr_token gt  */
-#line 6650 "parser.y"
+#line 6649 "parser.y"
                         { push_expr ('>', NULL); }
-#line 12391 "parser.c"
+#line 12390 "parser.c"
     break;
 
   case 1291: /* expr_token: expr_token lt  */
-#line 6651 "parser.y"
+#line 6650 "parser.y"
                         { push_expr ('<', NULL); }
-#line 12397 "parser.c"
+#line 12396 "parser.c"
     break;
 
   case 1292: /* expr_token: expr_token ge  */
-#line 6652 "parser.y"
+#line 6651 "parser.y"
                         { push_expr (']', NULL); }
-#line 12403 "parser.c"
+#line 12402 "parser.c"
     break;
 
   case 1293: /* expr_token: expr_token le  */
-#line 6653 "parser.y"
+#line 6652 "parser.y"
                         { push_expr ('[', NULL); }
-#line 12409 "parser.c"
+#line 12408 "parser.c"
     break;
 
   case 1294: /* expr_token: expr_token NE  */
-#line 6654 "parser.y"
+#line 6653 "parser.y"
                         { push_expr ('~', NULL); }
-#line 12415 "parser.c"
+#line 12414 "parser.c"
     break;
 
   case 1295: /* expr_token: expr_tokens AND  */
-#line 6656 "parser.y"
+#line 6655 "parser.y"
                         { push_expr ('&', NULL); }
-#line 12421 "parser.c"
+#line 12420 "parser.c"
     break;
 
   case 1296: /* expr_token: expr_tokens OR  */
-#line 6657 "parser.y"
+#line 6656 "parser.y"
                         { push_expr ('|', NULL); }
-#line 12427 "parser.c"
+#line 12426 "parser.c"
     break;
 
   case 1310: /* exp_list: exp  */
-#line 6669 "parser.y"
+#line 6668 "parser.y"
                                 { yyval = cb_list_init (yyvsp[0]); }
-#line 12433 "parser.c"
+#line 12432 "parser.c"
     break;
 
   case 1311: /* exp_list: exp_list e_sep exp  */
-#line 6670 "parser.y"
+#line 6669 "parser.y"
                                 { yyval = cb_list_add (yyvsp[-2], yyvsp[0]); }
-#line 12439 "parser.c"
+#line 12438 "parser.c"
     break;
 
   case 1315: /* exp: arith_x  */
-#line 6679 "parser.y"
+#line 6678 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 12445 "parser.c"
+#line 12444 "parser.c"
     break;
 
   case 1316: /* exp: exp '+' exp  */
-#line 6680 "parser.y"
+#line 6679 "parser.y"
                                 { yyval = cb_build_binary_op (yyvsp[-2], '+', yyvsp[0]); }
-#line 12451 "parser.c"
+#line 12450 "parser.c"
     break;
 
   case 1317: /* exp: exp '-' exp  */
-#line 6681 "parser.y"
+#line 6680 "parser.y"
                                 { yyval = cb_build_binary_op (yyvsp[-2], '-', yyvsp[0]); }
-#line 12457 "parser.c"
+#line 12456 "parser.c"
     break;
 
   case 1318: /* exp: exp '*' exp  */
-#line 6682 "parser.y"
+#line 6681 "parser.y"
                                 { yyval = cb_build_binary_op (yyvsp[-2], '*', yyvsp[0]); }
-#line 12463 "parser.c"
+#line 12462 "parser.c"
     break;
 
   case 1319: /* exp: exp '/' exp  */
-#line 6683 "parser.y"
+#line 6682 "parser.y"
                                 { yyval = cb_build_binary_op (yyvsp[-2], '/', yyvsp[0]); }
-#line 12469 "parser.c"
+#line 12468 "parser.c"
     break;
 
   case 1320: /* exp: '+' exp  */
-#line 6684 "parser.y"
+#line 6683 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 12475 "parser.c"
+#line 12474 "parser.c"
     break;
 
   case 1321: /* exp: '-' exp  */
-#line 6685 "parser.y"
+#line 6684 "parser.y"
                                 { yyval = cb_build_binary_op (cb_zero, '-', yyvsp[0]); }
-#line 12481 "parser.c"
+#line 12480 "parser.c"
     break;
 
   case 1322: /* exp: exp '^' exp  */
-#line 6686 "parser.y"
+#line 6685 "parser.y"
                                 { yyval = cb_build_binary_op (yyvsp[-2], '^', yyvsp[0]); }
-#line 12487 "parser.c"
+#line 12486 "parser.c"
     break;
 
   case 1323: /* exp: '(' exp ')'  */
-#line 6687 "parser.y"
+#line 6686 "parser.y"
                                 { yyval = yyvsp[-1]; }
-#line 12493 "parser.c"
+#line 12492 "parser.c"
     break;
 
   case 1324: /* linage_counter: "LINAGE-COUNTER"  */
-#line 6699 "parser.y"
+#line 6698 "parser.y"
   {
 	if (current_linage > 1) {
 		cb_error_id (CB_DIAG_INVALID_LINAGE_COUNTER, _("LINAGE-COUNTER must be qualified here"));
@@ -12505,11 +12504,11 @@ yyreduce:
 		yyval = linage_file->linage_ctr;
 	}
   }
-#line 12509 "parser.c"
+#line 12508 "parser.c"
     break;
 
   case 1325: /* linage_counter: "LINAGE-COUNTER" in_of "Identifier"  */
-#line 6711 "parser.y"
+#line 6710 "parser.y"
   {
 	if (CB_FILE_P (cb_ref (yyvsp[0]))) {
 		yyval = CB_FILE (cb_ref (yyvsp[0]))->linage_ctr;
@@ -12518,29 +12517,29 @@ yyreduce:
 		yyval = cb_error_node;
 	}
   }
-#line 12522 "parser.c"
+#line 12521 "parser.c"
     break;
 
   case 1326: /* arithmetic_x_list: arithmetic_x  */
-#line 6725 "parser.y"
+#line 6724 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 12528 "parser.c"
+#line 12527 "parser.c"
     break;
 
   case 1327: /* arithmetic_x_list: arithmetic_x_list arithmetic_x  */
-#line 6727 "parser.y"
+#line 6726 "parser.y"
                                 { yyval = cb_list_append (yyvsp[-1], yyvsp[0]); }
-#line 12534 "parser.c"
+#line 12533 "parser.c"
     break;
 
   case 1328: /* arithmetic_x: x flag_rounded  */
-#line 6731 "parser.y"
+#line 6730 "parser.y"
                                 { yyval = cb_build_pair (yyvsp[0], yyvsp[-1]); }
-#line 12540 "parser.c"
+#line 12539 "parser.c"
     break;
 
   case 1329: /* record_name: qualified_word  */
-#line 6738 "parser.y"
+#line 6737 "parser.y"
   {
 	cb_tree x;
 	cb_tree r;
@@ -12557,11 +12556,11 @@ yyreduce:
 	}
 	yyval = x;
   }
-#line 12561 "parser.c"
+#line 12560 "parser.c"
     break;
 
   case 1330: /* table_name: qualified_word  */
-#line 6760 "parser.y"
+#line 6759 "parser.y"
   {
 	cb_tree x;
 
@@ -12576,19 +12575,19 @@ yyreduce:
 		yyval = yyvsp[0];
 	}
   }
-#line 12580 "parser.c"
+#line 12579 "parser.c"
     break;
 
   case 1331: /* file_name_list: file_name  */
-#line 6780 "parser.y"
+#line 6779 "parser.y"
   {
 	yyval = cb_list_init (yyvsp[0]);
   }
-#line 12588 "parser.c"
+#line 12587 "parser.c"
     break;
 
   case 1332: /* file_name_list: file_name_list file_name  */
-#line 6784 "parser.y"
+#line 6783 "parser.y"
   {
 	cb_tree		l;
 
@@ -12601,11 +12600,11 @@ yyreduce:
 		yyval = cb_list_add (yyvsp[-1], yyvsp[0]);
 	}
   }
-#line 12605 "parser.c"
+#line 12604 "parser.c"
     break;
 
   case 1333: /* file_name: "Identifier"  */
-#line 6800 "parser.y"
+#line 6799 "parser.y"
   {
 	if (CB_FILE_P (cb_ref (yyvsp[0]))) {
 		yyval = yyvsp[0];
@@ -12614,106 +12613,106 @@ yyreduce:
 		yyval = cb_error_node;
 	}
   }
-#line 12618 "parser.c"
+#line 12617 "parser.c"
     break;
 
   case 1334: /* mnemonic_name_list: mnemonic_name  */
-#line 6813 "parser.y"
+#line 6812 "parser.y"
                                 { yyval = cb_list_init (yyvsp[0]); }
-#line 12624 "parser.c"
+#line 12623 "parser.c"
     break;
 
   case 1335: /* mnemonic_name_list: mnemonic_name_list mnemonic_name  */
-#line 6815 "parser.y"
+#line 6814 "parser.y"
                                 { yyval = cb_list_add (yyvsp[-1], yyvsp[0]); }
-#line 12630 "parser.c"
+#line 12629 "parser.c"
     break;
 
   case 1336: /* mnemonic_name: "MNEMONIC NAME"  */
-#line 6819 "parser.y"
+#line 6818 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 12636 "parser.c"
+#line 12635 "parser.c"
     break;
 
   case 1337: /* procedure_name_list: %empty  */
-#line 6825 "parser.y"
+#line 6824 "parser.y"
                                 { yyval = NULL; }
-#line 12642 "parser.c"
+#line 12641 "parser.c"
     break;
 
   case 1338: /* procedure_name_list: procedure_name_list procedure_name  */
-#line 6827 "parser.y"
+#line 6826 "parser.y"
                                 { yyval = cb_list_add (yyvsp[-1], yyvsp[0]); }
-#line 12648 "parser.c"
+#line 12647 "parser.c"
     break;
 
   case 1339: /* procedure_name: label  */
-#line 6832 "parser.y"
+#line 6831 "parser.y"
   {
 	yyval = yyvsp[0];
 	CB_REFERENCE (yyval)->offset = CB_TREE (current_section);
 	current_program->label_list = cb_cons (yyval, current_program->label_list);
   }
-#line 12658 "parser.c"
+#line 12657 "parser.c"
     break;
 
   case 1343: /* integer_label: "Literal"  */
-#line 6847 "parser.y"
+#line 6846 "parser.y"
   {
 	yyval = cb_build_reference ((char *)(CB_LITERAL (yyvsp[0])->data));
 	yyval->source_file = yyvsp[0]->source_file;
 	yyval->source_line = yyvsp[0]->source_line;
   }
-#line 12668 "parser.c"
+#line 12667 "parser.c"
     break;
 
   case 1344: /* reference_list: reference  */
-#line 6857 "parser.y"
+#line 6856 "parser.y"
                                 { yyval = cb_list_init (yyvsp[0]); }
-#line 12674 "parser.c"
+#line 12673 "parser.c"
     break;
 
   case 1345: /* reference_list: reference_list reference  */
-#line 6858 "parser.y"
+#line 6857 "parser.y"
                                 { yyval = cb_list_add (yyvsp[-1], yyvsp[0]); }
-#line 12680 "parser.c"
+#line 12679 "parser.c"
     break;
 
   case 1346: /* reference: qualified_word  */
-#line 6863 "parser.y"
+#line 6862 "parser.y"
   {
 	yyval = yyvsp[0];
 	current_program->reference_list = cb_cons (yyval, current_program->reference_list);
   }
-#line 12689 "parser.c"
+#line 12688 "parser.c"
     break;
 
   case 1347: /* no_reference_list: qualified_word  */
-#line 6872 "parser.y"
+#line 6871 "parser.y"
                                         { yyval = cb_list_init (yyvsp[0]); }
-#line 12695 "parser.c"
+#line 12694 "parser.c"
     break;
 
   case 1348: /* no_reference_list: no_reference_list qualified_word  */
-#line 6873 "parser.y"
+#line 6872 "parser.y"
                                         { yyval = cb_list_add (yyvsp[-1], yyvsp[0]); }
-#line 12701 "parser.c"
+#line 12700 "parser.c"
     break;
 
   case 1349: /* opt_reference: %empty  */
-#line 6877 "parser.y"
+#line 6876 "parser.y"
                                 { yyval = NULL; }
-#line 12707 "parser.c"
+#line 12706 "parser.c"
     break;
 
   case 1350: /* opt_reference: reference  */
-#line 6878 "parser.y"
+#line 6877 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 12713 "parser.c"
+#line 12712 "parser.c"
     break;
 
   case 1353: /* undefined_word: "Identifier"  */
-#line 6890 "parser.y"
+#line 6889 "parser.y"
   {
 	yyval = yyvsp[0];
 	if (CB_REFERENCE (yyval)->word->count > 0) {
@@ -12721,160 +12720,160 @@ yyreduce:
 		yyval = cb_error_node;
 	}
   }
-#line 12725 "parser.c"
+#line 12724 "parser.c"
     break;
 
   case 1354: /* target_x_list: target_x  */
-#line 6909 "parser.y"
+#line 6908 "parser.y"
                                 { yyval = cb_list_init (yyvsp[0]); }
-#line 12731 "parser.c"
+#line 12730 "parser.c"
     break;
 
   case 1355: /* target_x_list: target_x_list target_x  */
-#line 6910 "parser.y"
+#line 6909 "parser.y"
                                 { yyval = cb_list_add (yyvsp[-1], yyvsp[0]); }
-#line 12737 "parser.c"
+#line 12736 "parser.c"
     break;
 
   case 1357: /* target_x: ADDRESS _of identifier_1  */
-#line 6915 "parser.y"
+#line 6914 "parser.y"
                                 { yyval = cb_build_address (yyvsp[0]); }
-#line 12743 "parser.c"
+#line 12742 "parser.c"
     break;
 
   case 1358: /* x_list: x  */
-#line 6919 "parser.y"
+#line 6918 "parser.y"
                                 { yyval = cb_list_init (yyvsp[0]); }
-#line 12749 "parser.c"
+#line 12748 "parser.c"
     break;
 
   case 1359: /* x_list: x_list x  */
-#line 6920 "parser.y"
+#line 6919 "parser.y"
                                 { yyval = cb_list_add (yyvsp[-1], yyvsp[0]); }
-#line 12755 "parser.c"
+#line 12754 "parser.c"
     break;
 
   case 1361: /* x: LENGTH _of identifier_1  */
-#line 6925 "parser.y"
+#line 6924 "parser.y"
                                                 { yyval = cb_build_length (yyvsp[0]); }
-#line 12761 "parser.c"
+#line 12760 "parser.c"
     break;
 
   case 1362: /* x: LENGTH _of basic_literal  */
-#line 6926 "parser.y"
+#line 6925 "parser.y"
                                                 { yyval = cb_build_length (yyvsp[0]); }
-#line 12767 "parser.c"
+#line 12766 "parser.c"
     break;
 
   case 1363: /* x: LENGTH _of function  */
-#line 6927 "parser.y"
+#line 6926 "parser.y"
                                                 { yyval = cb_build_length (yyvsp[0]); }
-#line 12773 "parser.c"
+#line 12772 "parser.c"
     break;
 
   case 1364: /* x: ADDRESS _of prog_or_entry alnum_or_id  */
-#line 6928 "parser.y"
+#line 6927 "parser.y"
                                                 { yyval = cb_build_ppointer (yyvsp[0]); }
-#line 12779 "parser.c"
+#line 12778 "parser.c"
     break;
 
   case 1365: /* x: ADDRESS _of identifier_1  */
-#line 6929 "parser.y"
+#line 6928 "parser.y"
                                                 { yyval = cb_build_address (yyvsp[0]); }
-#line 12785 "parser.c"
+#line 12784 "parser.c"
     break;
 
   case 1370: /* arith_x: LENGTH _of identifier_1  */
-#line 6937 "parser.y"
+#line 6936 "parser.y"
                                                 { yyval = cb_build_length (yyvsp[0]); }
-#line 12791 "parser.c"
+#line 12790 "parser.c"
     break;
 
   case 1371: /* arith_x: LENGTH _of basic_literal  */
-#line 6938 "parser.y"
+#line 6937 "parser.y"
                                                 { yyval = cb_build_length (yyvsp[0]); }
-#line 12797 "parser.c"
+#line 12796 "parser.c"
     break;
 
   case 1372: /* arith_x: LENGTH _of function  */
-#line 6939 "parser.y"
+#line 6938 "parser.y"
                                                 { yyval = cb_build_length (yyvsp[0]); }
-#line 12803 "parser.c"
+#line 12802 "parser.c"
     break;
 
   case 1378: /* alnum_or_id: identifier_1  */
-#line 6951 "parser.y"
+#line 6950 "parser.y"
                         { yyval = yyvsp[0]; }
-#line 12809 "parser.c"
+#line 12808 "parser.c"
     break;
 
   case 1379: /* alnum_or_id: "Literal"  */
-#line 6952 "parser.y"
+#line 6951 "parser.y"
                         { yyval = yyvsp[0]; }
-#line 12815 "parser.c"
+#line 12814 "parser.c"
     break;
 
   case 1391: /* num_id_or_lit: ZERO  */
-#line 6986 "parser.y"
+#line 6985 "parser.y"
                                 { yyval = cb_zero; }
-#line 12821 "parser.c"
+#line 12820 "parser.c"
     break;
 
   case 1392: /* identifier: identifier_1  */
-#line 6994 "parser.y"
+#line 6993 "parser.y"
                                 { yyval = cb_build_identifier (yyvsp[0]); }
-#line 12827 "parser.c"
+#line 12826 "parser.c"
     break;
 
   case 1393: /* identifier_1: qualified_word  */
-#line 6998 "parser.y"
+#line 6997 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 12833 "parser.c"
+#line 12832 "parser.c"
     break;
 
   case 1394: /* identifier_1: qualified_word subref  */
-#line 6999 "parser.y"
+#line 6998 "parser.y"
                                 { yyval = yyvsp[-1]; }
-#line 12839 "parser.c"
+#line 12838 "parser.c"
     break;
 
   case 1395: /* identifier_1: qualified_word refmod  */
-#line 7000 "parser.y"
+#line 6999 "parser.y"
                                 { yyval = yyvsp[-1]; }
-#line 12845 "parser.c"
+#line 12844 "parser.c"
     break;
 
   case 1396: /* identifier_1: qualified_word subref refmod  */
-#line 7001 "parser.y"
+#line 7000 "parser.y"
                                 { yyval = yyvsp[-2]; }
-#line 12851 "parser.c"
+#line 12850 "parser.c"
     break;
 
   case 1397: /* qualified_word: "Identifier"  */
-#line 7005 "parser.y"
+#line 7004 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 12857 "parser.c"
+#line 12856 "parser.c"
     break;
 
   case 1398: /* qualified_word: "Identifier" in_of qualified_word  */
-#line 7006 "parser.y"
+#line 7005 "parser.y"
                                 { yyval = yyvsp[-2]; CB_REFERENCE (yyvsp[-2])->chain = yyvsp[0]; }
-#line 12863 "parser.c"
+#line 12862 "parser.c"
     break;
 
   case 1399: /* subref: '(' exp_list ')'  */
-#line 7011 "parser.y"
+#line 7010 "parser.y"
   {
 	if (cb_ref (yyvsp[-3]) != cb_error_node) {
 		yyval = yyvsp[-3];
 		CB_REFERENCE (yyvsp[-3])->subs = cb_list_reverse (yyvsp[-1]);
 	}
   }
-#line 12874 "parser.c"
+#line 12873 "parser.c"
     break;
 
   case 1400: /* refmod: '(' exp ':' ')'  */
-#line 7021 "parser.y"
+#line 7020 "parser.y"
   {
 	if (cb_ref (yyvsp[-4]) != cb_error_node) {
 		CB_REFERENCE (yyvsp[-4])->value = CB_TREE (cb_field (yyvsp[-4]));
@@ -12888,11 +12887,11 @@ yyreduce:
 		CB_REFERENCE (yyvsp[-4])->offset = yyvsp[-2];
 	}
   }
-#line 12892 "parser.c"
+#line 12891 "parser.c"
     break;
 
   case 1401: /* refmod: '(' exp ':' exp ')'  */
-#line 7035 "parser.y"
+#line 7034 "parser.y"
   {
 	if (cb_ref (yyvsp[-5]) != cb_error_node) {
 		CB_REFERENCE (yyvsp[-5])->value = CB_TREE (cb_field (yyvsp[-5]));
@@ -12908,11 +12907,11 @@ yyreduce:
 		CB_REFERENCE (yyvsp[-5])->length = yyvsp[-1];
 	}
   }
-#line 12912 "parser.c"
+#line 12911 "parser.c"
     break;
 
   case 1402: /* integer: "Literal"  */
-#line 7058 "parser.y"
+#line 7057 "parser.y"
   {
 	if (cb_tree_category (yyvsp[0]) != CB_CATEGORY_NUMERIC) {
 		cb_error_id (CB_DIAG_INTEGER_EXPECTED, _("Integer value expected"));
@@ -12921,437 +12920,437 @@ yyreduce:
 	}
 	yyval = yyvsp[0];
   }
-#line 12925 "parser.c"
+#line 12924 "parser.c"
     break;
 
   case 1403: /* literal: basic_literal  */
-#line 7069 "parser.y"
+#line 7068 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 12931 "parser.c"
+#line 12930 "parser.c"
     break;
 
   case 1404: /* literal: ALL basic_value  */
-#line 7071 "parser.y"
+#line 7070 "parser.y"
   {
 	yyval = yyvsp[0];
 	if (CB_LITERAL_P (yyvsp[0])) {
 		CB_LITERAL (yyvsp[0])->all = 1;
 	}
   }
-#line 12942 "parser.c"
+#line 12941 "parser.c"
     break;
 
   case 1405: /* basic_literal: basic_value  */
-#line 7080 "parser.y"
+#line 7079 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 12948 "parser.c"
+#line 12947 "parser.c"
     break;
 
   case 1406: /* basic_literal: basic_literal '&' basic_value  */
-#line 7081 "parser.y"
+#line 7080 "parser.y"
                                 { yyval = cb_concat_literals (yyvsp[-2], yyvsp[0]); }
-#line 12954 "parser.c"
+#line 12953 "parser.c"
     break;
 
   case 1407: /* basic_value: "Literal"  */
-#line 7085 "parser.y"
+#line 7084 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 12960 "parser.c"
+#line 12959 "parser.c"
     break;
 
   case 1408: /* basic_value: SPACE  */
-#line 7086 "parser.y"
+#line 7085 "parser.y"
                                 { yyval = cb_space; }
-#line 12966 "parser.c"
+#line 12965 "parser.c"
     break;
 
   case 1409: /* basic_value: ZERO  */
-#line 7087 "parser.y"
+#line 7086 "parser.y"
                                 { yyval = cb_zero; }
-#line 12972 "parser.c"
+#line 12971 "parser.c"
     break;
 
   case 1410: /* basic_value: QUOTE  */
-#line 7088 "parser.y"
+#line 7087 "parser.y"
                                 { yyval = cb_quote; }
-#line 12978 "parser.c"
+#line 12977 "parser.c"
     break;
 
   case 1411: /* basic_value: "HIGH-VALUE"  */
-#line 7089 "parser.y"
+#line 7088 "parser.y"
                                 { yyval = cb_high; }
-#line 12984 "parser.c"
+#line 12983 "parser.c"
     break;
 
   case 1412: /* basic_value: "LOW-VALUE"  */
-#line 7090 "parser.y"
+#line 7089 "parser.y"
                                 { yyval = cb_low; }
-#line 12990 "parser.c"
+#line 12989 "parser.c"
     break;
 
   case 1413: /* basic_value: "NULL"  */
-#line 7091 "parser.y"
+#line 7090 "parser.y"
                                 { yyval = cb_null; }
-#line 12996 "parser.c"
+#line 12995 "parser.c"
     break;
 
   case 1414: /* function: "FUNCTION CURRENT-DATE" func_refmod  */
-#line 7100 "parser.y"
+#line 7099 "parser.y"
   {
 	yyval = cb_build_intrinsic (yyvsp[-1], NULL, yyvsp[0]);
   }
-#line 13004 "parser.c"
+#line 13003 "parser.c"
     break;
 
   case 1415: /* function: "FUNCTION WHEN-COMPILED" func_refmod  */
-#line 7104 "parser.y"
+#line 7103 "parser.y"
   {
 	yyval = cb_build_intrinsic (yyvsp[-1], NULL, yyvsp[0]);
   }
-#line 13012 "parser.c"
+#line 13011 "parser.c"
     break;
 
   case 1416: /* function: "FUNCTION UPPER-CASE" '(' exp ')' func_refmod  */
-#line 7108 "parser.y"
+#line 7107 "parser.y"
   {
 	yyval = cb_build_intrinsic (yyvsp[-4], cb_list_init (yyvsp[-2]), yyvsp[0]);
   }
-#line 13020 "parser.c"
+#line 13019 "parser.c"
     break;
 
   case 1417: /* function: "FUNCTION LOWER-CASE" '(' exp ')' func_refmod  */
-#line 7112 "parser.y"
+#line 7111 "parser.y"
   {
 	yyval = cb_build_intrinsic (yyvsp[-4], cb_list_init (yyvsp[-2]), yyvsp[0]);
   }
-#line 13028 "parser.c"
+#line 13027 "parser.c"
     break;
 
   case 1418: /* function: "FUNCTION REVERSE" '(' exp ')' func_refmod  */
-#line 7116 "parser.y"
+#line 7115 "parser.y"
   {
 	yyval = cb_build_intrinsic (yyvsp[-4], cb_list_init (yyvsp[-2]), yyvsp[0]);
   }
-#line 13036 "parser.c"
+#line 13035 "parser.c"
     break;
 
   case 1419: /* function: "FUNCTION CONCATENATE" '(' exp_list ')' func_refmod  */
-#line 7120 "parser.y"
+#line 7119 "parser.y"
   {
 	yyval = cb_build_intrinsic (yyvsp[-4], yyvsp[-2], yyvsp[0]);
   }
-#line 13044 "parser.c"
+#line 13043 "parser.c"
     break;
 
   case 1420: /* function: "FUNCTION SUBSTITUTE" '(' exp_list ')' func_refmod  */
-#line 7124 "parser.y"
+#line 7123 "parser.y"
   {
 	yyval = cb_build_intrinsic (yyvsp[-4], yyvsp[-2], yyvsp[0]);
   }
-#line 13052 "parser.c"
+#line 13051 "parser.c"
     break;
 
   case 1421: /* function: "FUNCTION SUBSTITUTE-CASE" '(' exp_list ')' func_refmod  */
-#line 7128 "parser.y"
+#line 7127 "parser.y"
   {
 	yyval = cb_build_intrinsic (yyvsp[-4], yyvsp[-2], yyvsp[0]);
   }
-#line 13060 "parser.c"
+#line 13059 "parser.c"
     break;
 
   case 1422: /* function: "FUNCTION TRIM" '(' trim_args ')' func_refmod  */
-#line 7132 "parser.y"
+#line 7131 "parser.y"
   {
 	yyval = cb_build_intrinsic (yyvsp[-4], yyvsp[-2], yyvsp[0]);
   }
-#line 13068 "parser.c"
+#line 13067 "parser.c"
     break;
 
   case 1423: /* function: "FUNCTION NUMVALC" '(' numvalc_args ')'  */
-#line 7136 "parser.y"
+#line 7135 "parser.y"
   {
 	yyval = cb_build_intrinsic (yyvsp[-3], yyvsp[-1], NULL);
   }
-#line 13076 "parser.c"
+#line 13075 "parser.c"
     break;
 
   case 1424: /* function: "FUNCTION LOCALE" '(' locale_dt_args ')' func_refmod  */
-#line 7140 "parser.y"
+#line 7139 "parser.y"
   {
 	yyval = cb_build_intrinsic (yyvsp[-4], yyvsp[-2], yyvsp[0]);
   }
-#line 13084 "parser.c"
+#line 13083 "parser.c"
     break;
 
   case 1425: /* function: "FUNCTION" func_args  */
-#line 7144 "parser.y"
+#line 7143 "parser.y"
   {
 	yyval = cb_build_intrinsic (yyvsp[-1], yyvsp[0], NULL);
   }
-#line 13092 "parser.c"
+#line 13091 "parser.c"
     break;
 
   case 1426: /* func_refmod: %empty  */
-#line 7150 "parser.y"
+#line 7149 "parser.y"
                                 { yyval = NULL; }
-#line 13098 "parser.c"
+#line 13097 "parser.c"
     break;
 
   case 1427: /* func_refmod: '(' exp ':' ')'  */
-#line 7151 "parser.y"
+#line 7150 "parser.y"
                                 { yyval = cb_build_pair (yyvsp[-2], NULL); }
-#line 13104 "parser.c"
+#line 13103 "parser.c"
     break;
 
   case 1428: /* func_refmod: '(' exp ':' exp ')'  */
-#line 7152 "parser.y"
+#line 7151 "parser.y"
                                 { yyval = cb_build_pair (yyvsp[-3], yyvsp[-1]); }
-#line 13110 "parser.c"
+#line 13109 "parser.c"
     break;
 
   case 1429: /* func_args: %empty  */
-#line 7156 "parser.y"
+#line 7155 "parser.y"
                                 { yyval = NULL; }
-#line 13116 "parser.c"
+#line 13115 "parser.c"
     break;
 
   case 1430: /* func_args: '(' list_func_args ')'  */
-#line 7157 "parser.y"
+#line 7156 "parser.y"
                                 { yyval = yyvsp[-1]; }
-#line 13122 "parser.c"
+#line 13121 "parser.c"
     break;
 
   case 1431: /* list_func_args: %empty  */
-#line 7161 "parser.y"
+#line 7160 "parser.y"
                                 { yyval = NULL; }
-#line 13128 "parser.c"
+#line 13127 "parser.c"
     break;
 
   case 1432: /* list_func_args: exp_list  */
-#line 7162 "parser.y"
+#line 7161 "parser.y"
                                 { yyval = yyvsp[0]; }
-#line 13134 "parser.c"
+#line 13133 "parser.c"
     break;
 
   case 1433: /* trim_args: exp  */
-#line 7168 "parser.y"
+#line 7167 "parser.y"
   {
 	cb_tree	x;
 
 	x = cb_list_init (yyvsp[0]);
 	yyval = cb_list_add (x, cb_int0);
   }
-#line 13145 "parser.c"
+#line 13144 "parser.c"
     break;
 
   case 1434: /* trim_args: exp e_sep LEADING  */
-#line 7175 "parser.y"
+#line 7174 "parser.y"
   {
 	cb_tree	x;
 
 	x = cb_list_init (yyvsp[-2]);
 	yyval = cb_list_add (x, cb_int1);
   }
-#line 13156 "parser.c"
+#line 13155 "parser.c"
     break;
 
   case 1435: /* trim_args: exp e_sep TRAILING  */
-#line 7182 "parser.y"
+#line 7181 "parser.y"
   {
 	cb_tree	x;
 
 	x = cb_list_init (yyvsp[-2]);
 	yyval = cb_list_add (x, cb_int2);
   }
-#line 13167 "parser.c"
+#line 13166 "parser.c"
     break;
 
   case 1436: /* numvalc_args: exp  */
-#line 7192 "parser.y"
+#line 7191 "parser.y"
   {
 	cb_tree	x;
 
 	x = cb_list_init (yyvsp[0]);
 	yyval = cb_list_add (x, cb_null);
   }
-#line 13178 "parser.c"
+#line 13177 "parser.c"
     break;
 
   case 1437: /* numvalc_args: exp e_sep exp  */
-#line 7199 "parser.y"
+#line 7198 "parser.y"
   {
 	cb_tree	x;
 
 	x = cb_list_init (yyvsp[-2]);
 	yyval = cb_list_add (x, yyvsp[0]);
   }
-#line 13189 "parser.c"
+#line 13188 "parser.c"
     break;
 
   case 1438: /* locale_dt_args: exp  */
-#line 7209 "parser.y"
+#line 7208 "parser.y"
   {
 	cb_tree	x;
 
 	x = cb_list_init (yyvsp[0]);
 	yyval = cb_list_add (x, cb_null);
   }
-#line 13200 "parser.c"
+#line 13199 "parser.c"
     break;
 
   case 1439: /* locale_dt_args: exp e_sep reference  */
-#line 7216 "parser.y"
+#line 7215 "parser.y"
   {
 	cb_tree	x;
 
 	x = cb_list_init (yyvsp[-2]);
 	yyval = cb_list_add (x, cb_ref (yyvsp[0]));
   }
-#line 13211 "parser.c"
+#line 13210 "parser.c"
     break;
 
   case 1440: /* not_const_word: %empty  */
-#line 7229 "parser.y"
+#line 7228 "parser.y"
   {
 	non_const_word = 1;
   }
-#line 13219 "parser.c"
+#line 13218 "parser.c"
     break;
 
   case 1441: /* flag_all: %empty  */
-#line 7239 "parser.y"
+#line 7238 "parser.y"
                                 { yyval = cb_int0; }
-#line 13225 "parser.c"
+#line 13224 "parser.c"
     break;
 
   case 1442: /* flag_all: ALL  */
-#line 7240 "parser.y"
+#line 7239 "parser.y"
                                 { yyval = cb_int1; }
-#line 13231 "parser.c"
+#line 13230 "parser.c"
     break;
 
   case 1443: /* flag_duplicates: %empty  */
-#line 7244 "parser.y"
+#line 7243 "parser.y"
                                 { yyval = cb_int0; }
-#line 13237 "parser.c"
+#line 13236 "parser.c"
     break;
 
   case 1444: /* flag_duplicates: with_dups  */
-#line 7245 "parser.y"
+#line 7244 "parser.y"
                                 { yyval = cb_int1; }
-#line 13243 "parser.c"
+#line 13242 "parser.c"
     break;
 
   case 1445: /* flag_initialized: %empty  */
-#line 7249 "parser.y"
+#line 7248 "parser.y"
                                 { yyval = NULL; }
-#line 13249 "parser.c"
+#line 13248 "parser.c"
     break;
 
   case 1446: /* flag_initialized: INITIALIZED  */
-#line 7250 "parser.y"
+#line 7249 "parser.y"
                                 { yyval = cb_int1; }
-#line 13255 "parser.c"
+#line 13254 "parser.c"
     break;
 
   case 1447: /* flag_next: %empty  */
-#line 7254 "parser.y"
+#line 7253 "parser.y"
                                 { yyval = cb_int0; }
-#line 13261 "parser.c"
+#line 13260 "parser.c"
     break;
 
   case 1448: /* flag_next: NEXT  */
-#line 7255 "parser.y"
+#line 7254 "parser.y"
                                 { yyval = cb_int1; }
-#line 13267 "parser.c"
+#line 13266 "parser.c"
     break;
 
   case 1449: /* flag_next: PREVIOUS  */
-#line 7256 "parser.y"
+#line 7255 "parser.y"
                                 { yyval = cb_int2; }
-#line 13273 "parser.c"
+#line 13272 "parser.c"
     break;
 
   case 1450: /* flag_not: %empty  */
-#line 7260 "parser.y"
+#line 7259 "parser.y"
                                 { yyval = cb_int0; }
-#line 13279 "parser.c"
+#line 13278 "parser.c"
     break;
 
   case 1451: /* flag_not: NOT  */
-#line 7261 "parser.y"
+#line 7260 "parser.y"
                                 { yyval = cb_int1; }
-#line 13285 "parser.c"
+#line 13284 "parser.c"
     break;
 
   case 1452: /* flag_optional: %empty  */
-#line 7265 "parser.y"
+#line 7264 "parser.y"
                                 { yyval = cb_int0; }
-#line 13291 "parser.c"
+#line 13290 "parser.c"
     break;
 
   case 1453: /* flag_optional: OPTIONAL  */
-#line 7266 "parser.y"
+#line 7265 "parser.y"
                                 { yyval = cb_int1; }
-#line 13297 "parser.c"
+#line 13296 "parser.c"
     break;
 
   case 1454: /* flag_rounded: %empty  */
-#line 7270 "parser.y"
+#line 7269 "parser.y"
                                 { yyval = cb_int0; }
-#line 13303 "parser.c"
+#line 13302 "parser.c"
     break;
 
   case 1455: /* flag_rounded: ROUNDED  */
-#line 7271 "parser.y"
+#line 7270 "parser.y"
                                 { yyval = cb_int1; }
-#line 13309 "parser.c"
+#line 13308 "parser.c"
     break;
 
   case 1456: /* flag_separate: %empty  */
-#line 7275 "parser.y"
+#line 7274 "parser.y"
                                 { yyval = cb_int0; }
-#line 13315 "parser.c"
+#line 13314 "parser.c"
     break;
 
   case 1457: /* flag_separate: SEPARATE _character  */
-#line 7276 "parser.y"
+#line 7275 "parser.y"
                                 { yyval = cb_int1; }
-#line 13321 "parser.c"
+#line 13320 "parser.c"
     break;
 
   case 1469: /* _also: ALSO  */
-#line 7289 "parser.y"
+#line 7288 "parser.y"
                        { yyval = cb_int1; }
-#line 13327 "parser.c"
+#line 13326 "parser.c"
     break;
 
   case 1498: /* _is: %empty  */
-#line 7304 "parser.y"
+#line 7303 "parser.y"
                 { yyval = NULL; }
-#line 13333 "parser.c"
+#line 13332 "parser.c"
     break;
 
   case 1499: /* _is: IS  */
-#line 7304 "parser.y"
+#line 7303 "parser.y"
                                     { yyval = cb_int1; }
-#line 13339 "parser.c"
+#line 13338 "parser.c"
     break;
 
   case 1510: /* _literal: %empty  */
-#line 7309 "parser.y"
+#line 7308 "parser.y"
                 { yyval = NULL; }
-#line 13345 "parser.c"
+#line 13344 "parser.c"
     break;
 
   case 1511: /* _literal: "Literal"  */
-#line 7309 "parser.y"
+#line 7308 "parser.y"
                                          { yyval = yyvsp[0]; }
-#line 13351 "parser.c"
+#line 13350 "parser.c"
     break;
 
   case 1556: /* exec_sql_statement: "EXEC SQL statement"  */
-#line 7339 "parser.y"
+#line 7338 "parser.y"
   {
 	cb_tree sql_node;
 	/* 実際の埋め込み SQL (PROCEDURE DIVISION の EXEC SQL) を初めて検出した
@@ -13379,11 +13378,11 @@ yyreduce:
 			cb_list_add (current_statement->body, sql_node);
 	}
   }
-#line 13383 "parser.c"
+#line 13382 "parser.c"
     break;
 
 
-#line 13387 "parser.c"
+#line 13386 "parser.c"
 
       default: break;
     }
@@ -13576,5 +13575,5 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 7369 "parser.y"
+#line 7368 "parser.y"
 

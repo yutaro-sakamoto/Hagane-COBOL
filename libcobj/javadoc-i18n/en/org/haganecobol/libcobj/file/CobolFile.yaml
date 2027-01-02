@@ -739,6 +739,22 @@
   en: |-
     the information of the {@code LINAGE} clause
 - ja: |-
+    割り当て名（ファイルパス）を保持するフィールドを設定する。次に{@code OPEN}するときから使われる。
+  en: |-
+    Sets the field holding the assigned name (file path). It is used from the next {@code OPEN}.
+- ja: |-
+    割り当て名を保持するフィールド
+  en: |-
+    the field holding the assigned name
+- ja: |-
+    可変長レコードの現在のレコード長を保持するフィールドを設定する。
+  en: |-
+    Sets the field holding the current record length of variable-length records.
+- ja: |-
+    現在のレコード長を保持するフィールド。指定が無い場合はnull
+  en: |-
+    the field holding the current record length, or null if not specified
+- ja: |-
     属性を設定せずにインスタンスを構築する。
   en: |-
     Constructs an instance without setting any attributes.
@@ -764,10 +780,6 @@
     レコード領域を表すフィールド
   en: |-
     the field representing the record area
-- ja: |-
-    現在のレコード長を保持するフィールド。指定が無い場合はnull
-  en: |-
-    the field holding the current record length, or null if not specified
 - ja: |-
     最小レコード長
   en: |-
