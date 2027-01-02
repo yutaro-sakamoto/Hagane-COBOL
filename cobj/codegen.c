@@ -482,7 +482,7 @@ static void joutput_helper_method_end(struct helper_method *method) {
   joutput_indent_level = method->saved_indent_level;
 }
 
-/* Output the helper methods that the methods output so far call */
+/* Output the helper methods that the section or paragraph output last calls */
 static void joutput_helper_methods(void) {
   struct helper_method *method = helper_method_head;
 
@@ -7525,7 +7525,6 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
   init_data_storage_list();
   joutput_java_entrypoint(prog, prog->parameter_list);
   joutput_internal_function(prog, prog->parameter_list);
-  joutput_helper_methods();
 
   joutput_execution_list(prog);
   // Output rest COBOL comments
@@ -7607,7 +7606,6 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
   // メンバ変数の初期化メソッドを出力
   create_sorted_data_storage_cache();
   joutput_init_method(prog);
-  joutput_helper_methods();
   joutput_newline();
 
   // メンバ変数の出力
