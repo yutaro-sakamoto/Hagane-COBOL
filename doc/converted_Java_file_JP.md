@@ -419,7 +419,6 @@ libcobj.jarはHagane COBOLのランタイムであり、
 | CobolCallParams.java | CALL文で渡された引数の個数を実行単位ごとに保持するクラス。 |
 | CobolCheck.java | 実行時チェックに関する処理を実装するクラス。 |
 | CobolConstant.java | 様々な定数を定義するクラス。 |
-| CobolControl.java | Hagane COBOL 3.1.0以前で変換したプログラムの制御構造を実装するクラス。現在の変換結果では使用しない。 |
 | CobolExternal.java | EXTERNAL句実装のためのクラス。(実装は未完成) |
 | CobolFrame.java | 未使用のクラス。 |
 | CobolInspect.java | INSPECT文向けの機能を実装するクラス。 |

@@ -13,7 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
-- `cobj` translates each section and paragraph to a method instead of an anonymous class, so a program is normally compiled to a single class file. Programs translated by this version need the `libcobj.jar` of this version. Programs translated by earlier versions run with the new `libcobj.jar` without being translated again.
+- **Programs must be translated and compiled again.** `cobj` translates each section and paragraph to a method instead of an anonymous class, so a program is normally compiled to a single class file. Programs translated by earlier versions do not run with this `libcobj.jar`, and programs translated by this version do not run with an earlier one.
+
+### Removed
+
+- The class `CobolControl` of `libcobj`, which only programs translated by earlier versions used. The interface `CobolProcedure` replaces it.
 
 ### Bug Fixes
 
