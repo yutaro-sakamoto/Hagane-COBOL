@@ -42,8 +42,6 @@
 
 #ifdef _WIN32
 #include <windows.h> /* for GetTempPath, GetTempFileName */
-#else
-#include <dirent.h>
 #endif
 
 #ifdef HAVE_KPATHSEA_GETOPT_H
@@ -2004,51 +2002,6 @@ static void package_name_to_path(char *buff, size_t size,
   buff[i] = '\0';
 }
 
-/* Whether javac has created class files of inner classes for the program.  The
-   jar and remove commands fail if a wildcard matches no file. */
-static int has_inner_class_files(const char *output_dir,
-                                 const char *package_dir,
-                                 const char *program_id) {
-  char path[COB_MEDIUM_BUFF];
-#ifdef _WIN32
-  WIN32_FIND_DATAA data;
-  HANDLE handle;
-
-  snprintf(path, sizeof(path), "%s/%s/%s$*.class", output_dir, package_dir,
-           program_id);
-  handle = FindFirstFileA(path, &data);
-  if (handle == INVALID_HANDLE_VALUE) {
-    return 0;
-  }
-  FindClose(handle);
-  return 1;
-#else
-  /* Not glob (), because OUTPUT_DIR may contain wildcard characters */
-  const char *suffix = ".class";
-  const size_t prefix_len = strlen(program_id);
-  const size_t suffix_len = strlen(suffix);
-  DIR *dir;
-  struct dirent *entry;
-  int found = 0;
-
-  snprintf(path, sizeof(path), "%s/%s", output_dir, package_dir);
-  dir = opendir(path);
-  if (!dir) {
-    return 0;
-  }
-  while (!found && (entry = readdir(dir)) != NULL) {
-    const char *name = entry->d_name;
-    const size_t len = strlen(name);
-    found = len > prefix_len + suffix_len &&
-            strncmp(name, program_id, prefix_len) == 0 &&
-            name[prefix_len] == '$' &&
-            strcmp(name + len - suffix_len, suffix) == 0;
-  }
-  closedir(dir);
-  return found;
-#endif
-}
-
 static int process_compile_all(void) {
 #define BUFF_SIZE (COB_LARGE_BUFF * 32)
   char buff[BUFF_SIZE];
@@ -2095,7 +2048,6 @@ static int process_compile_all(void) {
 
   /* Create jar files if cb_flag_jar is set */
   if (cb_flag_jar) {
-    int has_inner;
     char *package_dir;
     if (cb_java_package_name) {
       package_name_to_path(buff2, sizeof(buff2), cb_java_package_name);
@@ -2114,13 +2066,6 @@ static int process_compile_all(void) {
                "%s/%s.class",
                cd_command, output_name_a, *program_id, *program_id, package_dir,
                *program_id);
-      has_inner =
-          has_inner_class_files(output_name_a, package_dir, *program_id);
-      if (has_inner) {
-        size_t len = strlen(buff);
-        snprintf(buff + len, BUFF_SIZE - len, " %s/%s$*.class", package_dir,
-                 *program_id);
-      }
       ret = process(buff);
       if (ret) {
         return ret;
@@ -2149,11 +2094,6 @@ static int process_compile_all(void) {
       snprintf(buff, BUFF_SIZE, "%s %s && %s %s%c%s.class", cd_command,
                output_name_a, remove_cmd, package_dir_native,
                file_path_delimitor, *program_id);
-      if (has_inner) {
-        size_t len = strlen(buff);
-        snprintf(buff + len, BUFF_SIZE - len, " %s%c%s$*.class",
-                 package_dir_native, file_path_delimitor, *program_id);
-      }
       process_unchecked(buff);
     }
   }
@@ -2172,19 +2112,12 @@ static int process_build_module_all(void) {
 
   char **program_id;
   for (program_id = program_id_list; *program_id; ++program_id) {
-    const int has_inner = has_inner_class_files(".", ".", *program_id);
     sprintf(buff, "jar cf %s.jar ./%s.class", *program_id, *program_id);
-    if (has_inner) {
-      sprintf(buff + strlen(buff), " ./%s$*.class", *program_id);
-    }
     ret = process(buff);
     if (ret) {
       return ret;
     }
     sprintf(buff, "%s %s.class", remove_cmd, *program_id);
-    if (has_inner) {
-      sprintf(buff + strlen(buff), " %s$*.class", *program_id);
-    }
     ret = process(buff);
     if (ret) {
       return ret;

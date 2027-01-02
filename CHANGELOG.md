@@ -13,12 +13,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ### Changed
 
-- **Programs must be translated and compiled again.** `cobj` translates each section and paragraph to a method instead of an anonymous class, so a program is normally compiled to a single class file. Compiling is faster (about 35% less time for 95 programs of the NIST COBOL 85 test suite passed to one `cobj` command), and programs load fewer classes and use slightly less memory at run time. Programs translated by earlier versions do not run with this `libcobj.jar`, and programs translated by this version do not run with an earlier one.
+- **Programs must be translated and compiled again.** `cobj` translates each section and paragraph to a method instead of an anonymous class. The same applies to the run-time checks of options such as `-debug` and to the conditions that contain arithmetic expressions. A program is always compiled to a single class file. Compiling is faster (about 35% less time for 95 programs of the NIST COBOL 85 test suite passed to one `cobj` command), and programs load fewer classes and use slightly less memory at run time. Programs translated by earlier versions do not run with this `libcobj.jar`, and programs translated by this version do not run with an earlier one.
 - The Java source files that `cobj` generates no longer enclose every statement in a block (`{}`). Only blocks that Java needs remain, such as the bodies of `if` and `for` and the scopes of local variables. The behavior of the programs is unchanged.
 
 ### Removed
 
 - The class `CobolControl` of `libcobj`, which only programs translated by earlier versions used. The interface `CobolProcedure` replaces it.
+- The interfaces `GetInt` and `GetAbstractCobolField` of `libcobj`, which only programs translated by earlier versions used. (#281)
 
 ### Bug Fixes
 

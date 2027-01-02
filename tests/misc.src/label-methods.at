@@ -43,6 +43,37 @@ AT_CHECK([ls | grep '^prog.*\.class$'], [0],
 
 AT_CLEANUP
 
+AT_SETUP([Class files of run-time checks and conditions])
+
+AT_DATA([prog.cbl], [
+       IDENTIFICATION              DIVISION.
+       PROGRAM-ID.                 prog.
+       DATA                        DIVISION.
+       WORKING-STORAGE             SECTION.
+       01  T                  VALUE "ABC".
+         03  E                PIC X(01) OCCURS 3.
+       01  I                  PIC 9(01) VALUE 2.
+       LINKAGE                     SECTION.
+       01  B                  PIC X(03) BASED.
+       PROCEDURE                   DIVISION.
+           SET ADDRESS OF B TO ADDRESS OF T.
+           IF I * 2 = 4
+               DISPLAY E(I) B
+           END-IF.
+           STOP RUN.
+])
+
+# -jar and -m put only prog.class into the jar file
+AT_CHECK([${COBJ} -debug prog.cbl])
+AT_CHECK([java prog], [0],
+[BABC
+])
+AT_CHECK([ls | grep '^prog.*\.class$'], [0],
+[prog.class
+])
+
+AT_CLEANUP
+
 AT_SETUP([Program with many paragraphs])
 
 # More paragraphs than one switch statement of the translated program handles,

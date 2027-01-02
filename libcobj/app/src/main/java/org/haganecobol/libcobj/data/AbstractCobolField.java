@@ -78,6 +78,18 @@ public abstract class AbstractCobolField {
     }
 
     /**
+     * メンバ変数dataStorageを設定し、この変数自身を返す。<br>
+     * 変換後のプログラムが、記憶領域が実行中に変わる項目(BASED項目など)を参照する式で用いる。
+     *
+     * @param dataStorage 設定するデータを格納するバイト配列を扱うオブジェクト
+     * @return this
+     */
+    public AbstractCobolField attachDataStorage(CobolDataStorage dataStorage) {
+        this.setDataStorage(dataStorage);
+        return this;
+    }
+
+    /**
      * メンバ変数attributeのsetter
      *
      * @param attribute 設定する変数に関する様々な情報を保持するオブジェクト(符号付か,COMP-3指定かなど)

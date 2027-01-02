@@ -346,100 +346,65 @@ static struct literal_list *literal_list_reverse(struct literal_list *p) {
 /*
  * Output routines
  */
-typedef struct tag_joutput_buffer {
-  char *buffer;
-  int size;
-  int index;
-  int label;
-  int default_flag;
-} joutput_buffer;
+struct joutput_buffer {
+  char *data;
+  size_t size;
+  size_t capacity;
+};
 
-static int joutput_buffered = 0;
-const int JOUTPUT_BUFFER_SIZE_UNIT = 1024 * 1024;
-static joutput_buffer joutput_buffer_list[65536];
-static int joutput_buffer_list_index = 0;
-static char joutput_temp_buffer[65536];
+/* The output goes to this buffer instead of joutput_target unless it is NULL */
+static struct joutput_buffer *joutput_buffer = NULL;
+
+static void joutput_v(const char *fmt, va_list ap) {
+  struct joutput_buffer *buf = joutput_buffer;
+  va_list ap_len;
+  int len;
+
+  if (!joutput_target) {
+    return;
+  }
+  if (!buf) {
+    vfprintf(joutput_target, fmt, ap);
+    return;
+  }
+  va_copy(ap_len, ap);
+  len = vsnprintf(NULL, 0, fmt, ap_len);
+  va_end(ap_len);
+  if (len < 0) {
+    ABORT();
+  }
+  if (buf->size + len + 1 > buf->capacity) {
+    buf->capacity = (buf->size + len + 1) * 2;
+    buf->data = cobc_realloc(buf->data, buf->capacity);
+  }
+  vsnprintf(buf->data + buf->size, len + 1, fmt, ap);
+  buf->size += len;
+}
 
 static void joutput(const char *fmt, ...) {
+  va_list ap;
 
-  if (joutput_target) {
-    va_list ap;
-    if (joutput_buffered) {
-      va_start(ap, fmt);
-      int size = vsprintf(joutput_temp_buffer, fmt, ap);
-      va_end(ap);
-
-      joutput_buffer *buf = &joutput_buffer_list[joutput_buffer_list_index];
-      if (buf->index + size + 1 >= buf->size) {
-        buf->size += JOUTPUT_BUFFER_SIZE_UNIT;
-        buf->buffer = realloc(buf->buffer, buf->size);
-      }
-
-      strcpy(buf->buffer + buf->index, joutput_temp_buffer);
-      buf->index += size;
-
-    } else {
-      va_start(ap, fmt);
-      vfprintf(joutput_target, fmt, ap);
-      va_end(ap);
-    }
-  }
+  va_start(ap, fmt);
+  joutput_v(fmt, ap);
+  va_end(ap);
 }
 
-static void joutput_newline(void) {
-  if (joutput_target) {
-    if (joutput_buffered) {
-      joutput("\n");
-    } else {
-      fputs("\n", joutput_target);
-    }
-  }
-}
+static void joutput_newline(void) { joutput("\n"); }
 
 static void joutput_prefix(void) {
-
-  if (joutput_target) {
-    int i;
-    if (joutput_buffered) {
-      for (i = 0; i < joutput_indent_level; i++) {
-        joutput(" ");
-      }
-    } else {
-      for (i = 0; i < joutput_indent_level; i++) {
-        fputc(' ', joutput_target);
-      }
-    }
+  if (joutput_indent_level > 0) {
+    joutput("%*s", joutput_indent_level, "");
   }
 }
 
 static void joutput_line(const char *fmt, ...) {
+  va_list ap;
 
-  if (joutput_target) {
-    va_list ap;
-    if (joutput_buffered) {
-      joutput_prefix();
-      va_start(ap, fmt);
-      int size = vsprintf(joutput_temp_buffer, fmt, ap);
-      va_end(ap);
-
-      joutput_buffer *buf = &joutput_buffer_list[joutput_buffer_list_index];
-      if (buf->index + size + 1 >= buf->size) {
-        buf->size += JOUTPUT_BUFFER_SIZE_UNIT;
-        buf->buffer = realloc(buf->buffer, buf->size);
-      }
-
-      strcpy(buf->buffer + buf->index, joutput_temp_buffer);
-      buf->index += size;
-
-      joutput("\n");
-    } else {
-      joutput_prefix();
-      va_start(ap, fmt);
-      vfprintf(joutput_target, fmt, ap);
-      va_end(ap);
-      fputc('\n', joutput_target);
-    }
-  }
+  joutput_prefix();
+  va_start(ap, fmt);
+  joutput_v(fmt, ap);
+  va_end(ap);
+  joutput_newline();
 }
 
 static void joutput_indent(const char *str) {
@@ -459,6 +424,78 @@ static void joutput_indent(const char *str) {
   if (*p == '{' && strcmp(str, ")}") != 0) {
     joutput_indent_level += level;
   }
+}
+
+/*
+ * Helper methods
+ *
+ * Where a Java expression needs statements, the statements are output to a
+ * private method, and the expression calls it. The methods are kept here until
+ * the method that calls them ends, because Java has no nested methods.
+ */
+struct helper_method {
+  struct helper_method *next;
+  struct joutput_buffer body;
+  /* Output state to restore at the end of the method */
+  struct joutput_buffer *saved_buffer;
+  int saved_indent_level;
+};
+
+static struct helper_method *helper_method_head = NULL;
+static struct helper_method **helper_method_tail = &helper_method_head;
+static int helper_method_id = 0;
+
+/* Output the call of a new helper method. What is output from here until
+   joutput_helper_method_end is the body of the method. Returns NULL if the
+   output is discarded. */
+static struct helper_method *joutput_helper_method_begin(const char *type,
+                                                         const char *name) {
+  struct helper_method *method;
+
+  if (!joutput_target) {
+    return NULL;
+  }
+  helper_method_id++;
+  joutput("%s_%d()", name, helper_method_id);
+
+  method = cobc_malloc(sizeof(struct helper_method));
+  *helper_method_tail = method;
+  helper_method_tail = &method->next;
+  method->saved_buffer = joutput_buffer;
+  method->saved_indent_level = joutput_indent_level;
+
+  joutput_buffer = &method->body;
+  joutput_indent_level = 2;
+  joutput_line("private %s %s_%d() throws CobolStopRunException {", type, name,
+               helper_method_id);
+  joutput_indent_level += 2;
+  return method;
+}
+
+static void joutput_helper_method_end(struct helper_method *method) {
+  if (!method) {
+    return;
+  }
+  joutput_indent_level -= 2;
+  joutput_line("}");
+  joutput_buffer = method->saved_buffer;
+  joutput_indent_level = method->saved_indent_level;
+}
+
+/* Output the helper methods that the section or paragraph output last calls */
+static void joutput_helper_methods(void) {
+  struct helper_method *method = helper_method_head;
+
+  while (method) {
+    struct helper_method *next = method->next;
+    joutput("%s", method->body.data);
+    joutput_newline();
+    free(method->body.data);
+    free(method);
+    method = next;
+  }
+  helper_method_head = NULL;
+  helper_method_tail = &helper_method_head;
 }
 
 enum cb_string_category {
@@ -1770,6 +1807,22 @@ static void joutput_index(cb_tree x) {
 /*
  * Parameter
  */
+
+/* Begin the helper method that checks the reference and returns its field */
+static struct helper_method *
+joutput_checked_method_begin(struct cb_reference *r) {
+  char name[COB_SMALL_BUFF + 16];
+
+  if (CB_FIELD_P(r->value)) {
+    char *field_name = get_java_identifier_field(CB_FIELD(r->value));
+    sprintf(name, "checked_%s", field_name + strlen(CB_PREFIX_FIELD));
+    free(field_name);
+  } else {
+    strcpy(name, "checked");
+  }
+  return joutput_helper_method_begin("AbstractCobolField", name);
+}
+
 static void joutput_param(cb_tree x, int id) {
   struct cb_reference *r;
   struct cb_field *f;
@@ -1785,6 +1838,7 @@ static void joutput_param(cb_tree x, int id) {
   struct literal_list *ll;
   int n;
   int sav_stack_id;
+  struct helper_method *check_method = NULL;
   char fname[12];
 
   param_id = id;
@@ -1873,12 +1927,7 @@ static void joutput_param(cb_tree x, int id) {
   case CB_TAG_REFERENCE:
     r = CB_REFERENCE(x);
     if (r->check) {
-      joutput("(new GetAbstractCobolField() {");
-      joutput_newline();
-      joutput_indent_level += 2;
-      joutput_line(
-          "public AbstractCobolField run() throws CobolStopRunException {");
-      joutput_indent_level += 2;
+      check_method = joutput_checked_method_begin(r);
       for (l = r->check; l; l = CB_CHAIN(l)) {
         sav_stack_id = stack_id;
         joutput_stmt(CB_VALUE(l), JOUTPUT_STMT_DEFAULT);
@@ -1921,13 +1970,8 @@ static void joutput_param(cb_tree x, int id) {
         break;
       }
       if (r->check) {
-        joutput(";");
-        joutput_newline();
-        joutput_indent_level -= 2;
-        joutput_line("}");
-        joutput_indent_level -= 2;
-        joutput_prefix();
-        joutput("}).run()");
+        joutput(";\n");
+        joutput_helper_method_end(check_method);
       }
       break;
     }
@@ -1984,22 +2028,9 @@ static void joutput_param(cb_tree x, int id) {
         if (f->flag_any_length && f->flag_anylen_done) {
           joutput(field_name);
         } else {
-          joutput("new GetAbstractCobolField() {");
-          joutput_newline();
-          joutput_indent_level += 2;
-          joutput_line("public AbstractCobolField run() {");
-          joutput_indent_level += 2;
-          joutput_prefix();
-          joutput("%s.setDataStorage(", field_name);
+          joutput("%s.attachDataStorage(", field_name);
           joutput_data(x);
-          joutput(");");
-          joutput_newline();
-          joutput_line("return %s;", field_name);
-          joutput_indent_level -= 2;
-          joutput_line("}");
-          joutput_indent_level -= 2;
-          joutput_prefix();
-          joutput("}.run()");
+          joutput(")");
           if (f->flag_any_length) {
             f->flag_anylen_done = 1;
           }
@@ -2033,13 +2064,8 @@ static void joutput_param(cb_tree x, int id) {
     }
 
     if (r->check) {
-      joutput(";");
-      joutput_newline();
-      joutput_indent_level -= 2;
-      joutput_line("}");
-      joutput_indent_level -= 2;
-      joutput_prefix();
-      joutput("}).run()");
+      joutput(";\n");
+      joutput_helper_method_end(check_method);
     }
     break;
   case CB_TAG_BINARY_OP:
@@ -2241,6 +2267,7 @@ static void joutput_func_1(const char *name, cb_tree x) {
 
 static void joutput_cond(cb_tree x, int save_flag) {
   struct cb_binary_op *p;
+  struct helper_method *method;
 
   switch (CB_TREE_TAG(x)) {
   case CB_TAG_CONST:
@@ -2318,22 +2345,16 @@ static void joutput_cond(cb_tree x, int save_flag) {
     if (save_flag) {
       joutput("(ret = ");
     }
-    joutput_indent("(new GetInt() {");
-    joutput_indent_level += 2;
-    joutput_indent("public int run() throws CobolStopRunException {");
-    joutput_indent_level += 2;
-    for (; x; x = CB_CHAIN(x)) {
-      // 最後の文ならreturn文を書く
-      if (!CB_CHAIN(x)) {
-        joutput_indent("return ");
-      }
+    method = joutput_helper_method_begin("int", "compare");
+    for (; CB_CHAIN(x); x = CB_CHAIN(x)) {
       joutput_stmt(CB_VALUE(x), JOUTPUT_STMT_DEFAULT);
     }
-    joutput_indent_level -= 2;
-    joutput_indent("}");
-    joutput_indent_level -= 2;
+    /* The last statement calculates the result */
     joutput_prefix();
-    joutput("}).run()");
+    joutput("return ");
+    joutput_stmt(CB_VALUE(x), JOUTPUT_STMT_TRIM);
+    joutput(";\n");
+    joutput_helper_method_end(method);
     if (save_flag) {
       joutput(")");
     }
@@ -7096,7 +7117,8 @@ static void joutput_label_method_end(struct cb_label *next) {
   joutput_newline();
 }
 
-/* Output one method for each section and paragraph */
+/* Output one method for each section and paragraph, followed by the helper
+   methods that it calls */
 static void joutput_execution_list(struct cb_program *prog) {
   cb_tree l;
   int in_method = 0;
@@ -7116,6 +7138,7 @@ static void joutput_execution_list(struct cb_program *prog) {
       }
       if (in_method) {
         joutput_label_method_end(CB_LABEL(CB_VALUE(l)));
+        joutput_helper_methods();
       }
       in_method = 1;
       has_statement = 0;
@@ -7134,6 +7157,7 @@ static void joutput_execution_list(struct cb_program *prog) {
   }
   if (in_method) {
     joutput_label_method_end(NULL);
+    joutput_helper_methods();
   }
 
   /* Error handlers */
@@ -7323,6 +7347,7 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
   param_id = 0;
   stack_id = 0;
   num_cob_fields = 0;
+  helper_method_id = 0;
   progid = 0;
   loop_counter = 0;
   joutput_indent_level = 0;
