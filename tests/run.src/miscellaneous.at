@@ -358,6 +358,292 @@ OUT N=1 CNT=4 LCL=10 GRP=z100 R=100
 AT_CLEANUP
 
 
+AT_SETUP([LOCAL-STORAGE items of files in a RECURSIVE program])
+
+AT_DATA([callee.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      callee RECURSIVE.
+       ENVIRONMENT      DIVISION.
+       INPUT-OUTPUT     SECTION.
+       FILE-CONTROL.
+           SELECT RLF ASSIGN "r.rel" ORGANIZATION RELATIVE
+             ACCESS DYNAMIC RELATIVE KEY RK FILE STATUS ST.
+           SELECT VF ASSIGN "v.seq" ORGANIZATION SEQUENTIAL
+             FILE STATUS ST.
+           SELECT AF ASSIGN FNAME ORGANIZATION LINE SEQUENTIAL
+             FILE STATUS ST.
+       DATA             DIVISION.
+       FILE             SECTION.
+       FD RLF.
+       01 RLR           PIC X(4).
+       FD VF RECORD IS VARYING IN SIZE FROM 1 TO 9 CHARACTERS
+             DEPENDING ON LEN.
+       01 VR            PIC X(9).
+       FD AF.
+       01 AR            PIC X(5).
+       WORKING-STORAGE  SECTION.
+       01 D             PIC 9 VALUE 0.
+       01 ST            PIC XX.
+       LOCAL-STORAGE    SECTION.
+       01 RK            PIC 9(3).
+       01 LEN           PIC 9(3).
+       01 FNAME         PIC X(5) VALUE "a.txt".
+       01 N             PIC 9.
+       PROCEDURE        DIVISION.
+           ADD 1 TO D.
+           MOVE D TO N.
+           IF N = 1
+               OPEN OUTPUT RLF VF
+           END-IF.
+           MOVE N TO RK LEN.
+           MOVE N TO FNAME(1:1).
+      * The items of the caller must not be used here
+           MOVE ALL "x" TO RLR VR.
+           WRITE RLR.
+           DISPLAY "W1 N=" N " RK=" RK " ST=" ST.
+           WRITE VR.
+           DISPLAY "V1 N=" N " LEN=" LEN " ST=" ST.
+           IF N < 3
+               CALL "callee"
+               END-CALL
+           END-IF.
+      * The items of the callee must not be used after the return
+           ADD 10 TO RK.
+           MOVE ALL "y" TO RLR VR.
+           WRITE RLR.
+           DISPLAY "W2 N=" N " RK=" RK " ST=" ST.
+           ADD 3 TO LEN.
+           WRITE VR.
+           DISPLAY "V2 N=" N " LEN=" LEN " ST=" ST.
+           OPEN OUTPUT AF.
+           MOVE N TO AR.
+           WRITE AR.
+           CLOSE AF.
+           IF N = 1
+               CLOSE RLF VF
+               OPEN INPUT RLF VF
+               PERFORM 7 TIMES
+                   READ RLF NEXT AT END DISPLAY "RLF END"
+                     NOT AT END DISPLAY "RK=" RK " " RLR
+                   END-READ
+                   READ VF AT END DISPLAY "VF END"
+                     NOT AT END DISPLAY "LEN=" LEN
+                   END-READ
+               END-PERFORM
+               CLOSE RLF VF
+           END-IF.
+           EXIT PROGRAM.
+])
+
+AT_DATA([caller.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      caller.
+       PROCEDURE        DIVISION.
+           CALL "callee"
+           END-CALL.
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE_MODULE} callee.cob])
+AT_CHECK([${COMPILE} caller.cob])
+AT_CHECK([${RUN_MODULE} caller], [0],
+[W1 N=1 RK=001 ST=00
+V1 N=1 LEN=001 ST=00
+W1 N=2 RK=002 ST=00
+V1 N=2 LEN=002 ST=00
+W1 N=3 RK=003 ST=00
+V1 N=3 LEN=003 ST=00
+W2 N=3 RK=013 ST=00
+V2 N=3 LEN=006 ST=00
+W2 N=2 RK=012 ST=00
+V2 N=2 LEN=005 ST=00
+W2 N=1 RK=011 ST=00
+V2 N=1 LEN=004 ST=00
+RK=001 xxxx
+LEN=001
+RK=002 xxxx
+LEN=002
+RK=003 xxxx
+LEN=003
+RK=011 yyyy
+LEN=006
+RK=012 yyyy
+LEN=005
+RK=013 yyyy
+LEN=004
+RLF END
+VF END
+])
+AT_CHECK([test -s 1.txt && test -s 2.txt && test -s 3.txt])
+
+AT_CLEANUP
+
+
+AT_SETUP([LOCAL-STORAGE items of LINAGE in a RECURSIVE program])
+
+AT_DATA([callee.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      callee RECURSIVE.
+       ENVIRONMENT      DIVISION.
+       INPUT-OUTPUT     SECTION.
+       FILE-CONTROL.
+           SELECT LF ASSIGN "l.txt" ORGANIZATION LINE SEQUENTIAL.
+       DATA             DIVISION.
+       FILE             SECTION.
+       FD LF LINAGE IS LN LINES WITH FOOTING AT FT
+             LINES AT TOP TP LINES AT BOTTOM BT.
+       01 LR            PIC X(5).
+       WORKING-STORAGE  SECTION.
+       01 D             PIC 9 VALUE 0.
+       LOCAL-STORAGE    SECTION.
+       01 LN            PIC 9(3).
+       01 FT            PIC 9(3).
+       01 TP            PIC 9(3).
+       01 BT            PIC 9(3).
+       01 N             PIC 9.
+       PROCEDURE        DIVISION.
+           ADD 1 TO D.
+           MOVE D TO N.
+           PERFORM S.
+           IF N = 1
+               OPEN OUTPUT LF
+           END-IF.
+           PERFORM W 5 TIMES.
+           IF N < 2
+               CALL "callee"
+               END-CALL
+               PERFORM S
+           END-IF.
+           PERFORM W 5 TIMES.
+           IF N = 1
+               CLOSE LF
+           END-IF.
+           EXIT PROGRAM.
+       S.
+           COMPUTE LN = N + 2.
+           COMPUTE FT = N + 1.
+           MOVE N TO TP.
+           COMPUTE BT = 3 - N.
+       W.
+           MOVE N TO LR.
+           WRITE LR AT EOP DISPLAY "EOP N=" N
+             NOT AT EOP DISPLAY "N=" N
+           END-WRITE.
+])
+
+AT_DATA([caller.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      caller.
+       PROCEDURE        DIVISION.
+           CALL "callee"
+           END-CALL.
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE_MODULE} callee.cob])
+AT_CHECK([${COMPILE} caller.cob])
+AT_CHECK([${RUN_MODULE} caller], [0],
+[EOP N=1
+EOP N=1
+EOP N=1
+EOP N=1
+EOP N=1
+EOP N=2
+N=2
+EOP N=2
+EOP N=2
+EOP N=2
+N=2
+EOP N=2
+EOP N=2
+EOP N=2
+N=2
+EOP N=1
+EOP N=1
+EOP N=1
+EOP N=1
+EOP N=1
+])
+
+AT_CLEANUP
+
+
+AT_SETUP([LOCAL-STORAGE item of an EXTERNAL file in a RECURSIVE program])
+
+AT_DATA([callee.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      callee RECURSIVE.
+       ENVIRONMENT      DIVISION.
+       INPUT-OUTPUT     SECTION.
+       FILE-CONTROL.
+           SELECT VF ASSIGN "v.seq" ORGANIZATION SEQUENTIAL
+             FILE STATUS ST.
+       DATA             DIVISION.
+       FILE             SECTION.
+       FD VF EXTERNAL
+             RECORD IS VARYING IN SIZE FROM 1 TO 9 CHARACTERS
+             DEPENDING ON LEN.
+       01 VR            PIC X(9).
+       WORKING-STORAGE  SECTION.
+       01 ST            PIC XX.
+       01 D             PIC 9 VALUE 0.
+       LOCAL-STORAGE  SECTION.
+       01 LEN           PIC 9(3) VALUE 1.
+       PROCEDURE        DIVISION.
+           ADD 1 TO D.
+           IF D < 2
+               CALL "callee"
+               END-CALL
+           END-IF.
+           EXIT PROGRAM.
+])
+
+AT_DATA([caller.cob], [
+       IDENTIFICATION   DIVISION.
+       PROGRAM-ID.      caller.
+       ENVIRONMENT      DIVISION.
+       INPUT-OUTPUT     SECTION.
+       FILE-CONTROL.
+           SELECT VF ASSIGN "v.seq" ORGANIZATION SEQUENTIAL
+             FILE STATUS ST.
+       DATA             DIVISION.
+       FILE             SECTION.
+       FD VF EXTERNAL
+             RECORD IS VARYING IN SIZE FROM 1 TO 9 CHARACTERS
+             DEPENDING ON LEN.
+       01 VR            PIC X(9).
+       WORKING-STORAGE  SECTION.
+       01 ST            PIC XX.
+       01 D             PIC 9 VALUE 0.
+       01 LEN           PIC 9(3) VALUE 1.
+       PROCEDURE        DIVISION.
+           OPEN OUTPUT VF.
+           CALL "callee"
+           END-CALL.
+           MOVE 5 TO LEN.
+           MOVE ALL "x" TO VR.
+           WRITE VR.
+           DISPLAY "WRITE ST=" ST.
+           CLOSE VF.
+           OPEN INPUT VF.
+           MOVE 0 TO LEN.
+           READ VF
+           END-READ.
+           DISPLAY "READ ST=" ST " LEN=" LEN.
+           CLOSE VF.
+           STOP RUN.
+])
+
+AT_CHECK([${COMPILE_MODULE} callee.cob])
+AT_CHECK([${COMPILE} caller.cob])
+AT_CHECK([${RUN_MODULE} caller], [0],
+[WRITE ST=00
+READ ST=00 LEN=005
+])
+
+AT_CLEANUP
+
+
 AT_SETUP([Recursive CALL of a RECURSIVE program])
 
 AT_DATA([callee.cob], [

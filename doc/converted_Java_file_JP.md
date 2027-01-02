@@ -428,6 +428,7 @@ LINKAGE SECTIONの項目やBASED項目のように、記憶領域が実行中に
   CALL文にON EXCEPTION指定がある場合は、呼び出す前に`CobolResolve.checkRecursiveCall`が例外をスローし、ON EXCEPTIONの処理を実行する。
 
 `LOCAL-STORAGE SECTION`の項目は、再帰呼び出しかどうかによらず、プログラムが呼び出されるたびに`VALUE`句の値(`VALUE`句がなければ既定値)で初期化される。
+`RELATIVE KEY`や`LINAGE`句など、ファイルの記述が`LOCAL-STORAGE SECTION`の項目を参照する場合、共有するファイルが実行中の呼び出しの項目を使うように、再帰呼び出しの前後で`bindLocalFileItems`メソッドが設定し直す。
 
 自分自身を名前で直接CALLするプログラムは、RECURSIVE指定がなくても警告を出力したうえでRECURSIVE指定とみなす。
 

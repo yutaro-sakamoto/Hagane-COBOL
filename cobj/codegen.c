@@ -5363,6 +5363,85 @@ static void joutput_java_entrypoint(struct cb_program *prog,
   joutput_line("}\n");
 }
 
+static int is_local_storage_item(cb_tree x) {
+  return x && CB_REF_OR_FIELD_P(x) && cb_field(x)->storage == CB_STORAGE_LOCAL;
+}
+
+/* Output "<target>.<setter>(<item>);" if the item is in LOCAL-STORAGE */
+static void joutput_bind_file_item(const char *target, const char *setter,
+                                   cb_tree item) {
+  if (is_local_storage_item(item)) {
+    joutput_prefix();
+    joutput("%s.%s(", target, setter);
+    joutput_param(item, -1);
+    joutput(");\n");
+  }
+}
+
+/* RECURSIVEプログラムのファイルの記述がLOCAL-STORAGE SECTIONの項目を
+ * 参照しているかどうかを返す。 */
+static int needs_bind_local_file_items(struct cb_program *prog) {
+  cb_tree l;
+
+  if (!prog->flag_recursive) {
+    return 0;
+  }
+  for (l = prog->file_list; l; l = CB_CHAIN(l)) {
+    struct cb_file *f = CB_FILE(CB_VALUE(l));
+    if (f->organization == COB_ORG_RELATIVE && is_local_storage_item(f->key)) {
+      return 1;
+    }
+    if (f->external) {
+      continue;
+    }
+    if ((!f->special && is_local_storage_item(f->assign)) ||
+        is_local_storage_item(f->record_depending) ||
+        is_local_storage_item(f->linage) || is_local_storage_item(f->latfoot) ||
+        is_local_storage_item(f->lattop) || is_local_storage_item(f->latbot)) {
+      return 1;
+    }
+  }
+  return 0;
+}
+
+/**
+ * ファイルが参照するLOCAL-STORAGE SECTIONの項目(RELATIVE KEYなど)を、
+ * このインスタンスのものに設定するメソッドを出力する。
+ *
+ * ファイルは再帰呼び出しの間で共有するが、LOCAL-STORAGE SECTIONの項目は
+ * 呼び出しごとに独立するため、再帰呼び出しの前後で設定し直す必要がある。
+ */
+static void joutput_bind_local_file_items(struct cb_program *prog) {
+  cb_tree l;
+  char target[COB_SMALL_BUFF];
+
+  joutput_line("private void bindLocalFileItems() {");
+  joutput_indent_level += 2;
+  for (l = prog->file_list; l; l = CB_CHAIN(l)) {
+    struct cb_file *f = CB_FILE(CB_VALUE(l));
+    if (f->organization == COB_ORG_RELATIVE) {
+      sprintf(target, "%s%s[0]", CB_PREFIX_KEYS, f->cname);
+      joutput_bind_file_item(target, "setField", f->key);
+    }
+    if (f->external) {
+      /* The file may refer to the items of another program, which created it */
+      continue;
+    }
+    sprintf(target, "%s%s", CB_PREFIX_FILE, f->cname);
+    if (!f->special) {
+      joutput_bind_file_item(target, "setAssign", f->assign);
+    }
+    joutput_bind_file_item(target, "setRecordSize", f->record_depending);
+    sprintf(target, "%s%s.getLinorkeyptr()", CB_PREFIX_FILE, f->cname);
+    joutput_bind_file_item(target, "setLinage", f->linage);
+    joutput_bind_file_item(target, "setLatfoot", f->latfoot);
+    joutput_bind_file_item(target, "setLattop", f->lattop);
+    joutput_bind_file_item(target, "setLatbot", f->latbot);
+  }
+  joutput_indent_level -= 2;
+  joutput_line("}\n");
+}
+
 static void joutput_internal_function(struct cb_program *prog,
                                       cb_tree parameter_list) {
   cb_tree l;
@@ -5396,7 +5475,20 @@ static void joutput_internal_function(struct cb_program *prog,
   joutput_line("  return this.run_module(entry);");
   joutput_line("}");
   joutput_line("if (this.active) {");
-  if (prog->flag_recursive) {
+  if (needs_bind_local_file_items(prog)) {
+    joutput_line("  %s caller = this.root.current;", prog->program_id);
+    joutput_line("  %s callee = new %s(this.root);", prog->program_id,
+                 prog->program_id);
+    joutput_line("  this.root.current = callee;");
+    joutput_line("  callee.bindLocalFileItems();");
+    joutput_line("  try {");
+    joutput_line("    return callee.%s_(entry, argStorages);",
+                 prog->program_id);
+    joutput_line("  } finally {");
+    joutput_line("    this.root.current = caller;");
+    joutput_line("    caller.bindLocalFileItems();");
+    joutput_line("  }");
+  } else if (prog->flag_recursive) {
     joutput_line("  return new %s(this.root).%s_(entry, argStorages);",
                  prog->program_id, prog->program_id);
   } else {
@@ -5420,6 +5512,10 @@ static void joutput_internal_function(struct cb_program *prog,
   joutput_indent_level -= 2;
   joutput_line("}");
   joutput("\n");
+
+  if (needs_bind_local_file_items(prog)) {
+    joutput_bind_local_file_items(prog);
+  }
 
   joutput_line("int run_module (int entry) {");
   joutput_line("  boolean wasActive = this.active;");
@@ -7542,6 +7638,10 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
   joutput_line("private boolean active = false;");
   if (prog->flag_recursive) {
     joutput_line("private %s root;", prog->program_id);
+    if (needs_bind_local_file_items(prog)) {
+      /* The running activation; only the one of the root is used */
+      joutput_line("private %s current = this;", prog->program_id);
+    }
   }
   joutput_line("private CobolModule module;");
   joutput_line("private int entry;");
