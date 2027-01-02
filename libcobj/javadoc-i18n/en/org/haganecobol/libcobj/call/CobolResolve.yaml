@@ -49,9 +49,9 @@
   en: |-
     The call stack. Run units are independent per thread, so it is held per thread.
 - ja: |-
-    現在のスレッドに紐づくCALLのキャッシュとコールスタックを破棄する。実行単位の終了時に呼び出す。
+    現在のスレッドに紐づくCALLのキャッシュ、主プログラムの登録、コールスタックを破棄する。実行単位の終了時に呼び出す。
   en: |-
-    Discards the CALL cache and the call stack bound to the current thread. Called when the run unit ends.
+    Discards the CALL cache, the registered main program and the call stack bound to the current thread. Called when the run unit ends.
 - ja: |-
     下記の環境変数を読み込み、CobolResolve内で定義されたメソッドの動作が変わる。<br>
     環境変数COB_LOAD_CASEにLOWERが指定されているときは、resolveメソッドに渡された引数を小文字に変換してから処理を開始する。<br>
@@ -158,6 +158,46 @@
     指定されたプログラム名に対応するクラスが見つからない場合にスローされる
   en: |-
     thrown if no class corresponding to the specified program name is found
+- ja: |-
+    実行単位の主プログラム。CALLの対象になったときに、実行中のインスタンスを返すために使う。
+  en: |-
+    The main program of the run unit. It is used to return the running instance when the program is the target of a CALL.
+- ja: |-
+    実行単位の主プログラムを登録する。モジュールスタックが空のときに、実行を始めるプログラムが呼び出す。<br>
+    主プログラムが再帰的にCALLされたときに、新しいインスタンスではなく実行中のインスタンスが見つかるようにする。
+  en: |-
+    Registers the main program of the run unit. Called by a program that starts to run while the module stack is empty.<br>
+    Makes a recursive CALL of the main program find the running instance instead of creating a new one.
+- ja: |-
+    主プログラムのクラス名(パッケージ名を含まない)
+  en: |-
+    the class name of the main program (without the package name)
+- ja: |-
+    主プログラムのインスタンス
+  en: |-
+    the instance of the main program
+- ja: |-
+    RECURSIVEでないプログラムが実行中に再びCALLされることになる場合に例外をスローする。<br>
+    ON EXCEPTION指定のあるCALL文が、プログラムを実行する前に呼び出す。
+  en: |-
+    Throws an exception if a program that is not RECURSIVE would be called again while it is active.<br>
+    A CALL statement with ON EXCEPTION calls this method before it runs the program.
+- ja: |-
+    CALLの対象のプログラム
+  en: |-
+    the program to be called
+- ja: |-
+    対象のプログラムがRECURSIVEでなく、実行中の場合にスローされる
+  en: |-
+    thrown if the program is active and not RECURSIVE
+- ja: |-
+    RECURSIVEでないプログラムが実行中に再びCALLされたときに、エラーを出力して実行単位を終了する。
+  en: |-
+    Reports an error and ends the run unit when a program that is not RECURSIVE is called again while it is active.
+- ja: |-
+    CALLされたプログラムの名前
+  en: |-
+    the name of the called program
 - ja: |-
     リフレクション機能を用いて動的にクラスファイルを読み込んでCobolRunnableのインスタンスを生成する
   en: |-

@@ -208,6 +208,8 @@ static void joutput_label_variable_name(const char *prefix, char *s, int key,
 static int last_label_of_section(struct cb_label *section);
 static void joutput_label_variable_by_value(int value);
 static void joutput_goto_variable(struct cb_label *paragraph);
+static void joutput_prefixed_label_variable(const char *prefix,
+                                            struct cb_label *label);
 
 static char *get_java_identifier_field(struct cb_field *f) {
   char *buf = malloc(COB_SMALL_BUFF);
@@ -3355,6 +3357,8 @@ static void joutput_call(struct cb_call *p) {
     if (p->stmt1) {
       const char *runner = callp ? callp : "cob_unifunc";
       const char *runner_prefix = callp ? "call_" : "";
+      joutput_line("CobolResolve.checkRecursiveCall(%s%s);", runner_prefix,
+                   runner);
       joutput_indent_level -= 2;
       joutput_line("} catch (CobolRuntimeException callException) {");
       joutput_line("  %s%s = null;", runner_prefix, runner);
@@ -3659,7 +3663,7 @@ static void joutput_altered_goto_members(struct cb_program *prog) {
     if (CB_LABEL_P(CB_VALUE(l)) && CB_LABEL(CB_VALUE(l))->altered_goto) {
       joutput_prefix();
       joutput("private int ");
-      joutput_goto_variable(CB_LABEL(CB_VALUE(l)));
+      joutput_prefixed_label_variable(CB_PREFIX_GOTO, CB_LABEL(CB_VALUE(l)));
       joutput(";\n");
     }
   }
@@ -5404,6 +5408,20 @@ static void joutput_internal_function(struct cb_program *prog,
                prog->program_id);
   joutput_indent_level += 2;
 
+  /* CANCEL has no arguments. The program may be active, so that its LINKAGE
+     SECTION items must not be changed */
+  joutput_line("if (entry < 0) {");
+  joutput_line("  return this.run_module(entry);");
+  joutput_line("}");
+  joutput_line("if (this.active) {");
+  if (prog->flag_recursive) {
+    joutput_line("  return new %s(this.root).%s_(entry, argStorages);",
+                 prog->program_id, prog->program_id);
+  } else {
+    joutput_line("  CobolResolve.recursiveCallError(\"%s\");",
+                 prog->program_id);
+  }
+  joutput_line("}");
   joutput_line("this.entry = entry;");
   if (!prog->flag_chained) {
     int k;
@@ -5422,6 +5440,16 @@ static void joutput_internal_function(struct cb_program *prog,
   joutput("\n");
 
   joutput_line("int run_module (int entry) {");
+  joutput_line("  boolean wasActive = this.active;");
+  joutput_line("  this.active = true;");
+  joutput_line("  try {");
+  joutput_line("    return this.run_program(entry);");
+  joutput_line("  } finally {");
+  joutput_line("    this.active = wasActive;");
+  joutput_line("  }");
+  joutput_line("}\n");
+
+  joutput_line("private int run_program (int entry) {");
   joutput_indent_level += 2;
   joutput_line("CobolUtil.ensureInitialized();");
   // if (!prog->flag_chained) {
@@ -5613,6 +5641,10 @@ static void joutput_internal_function(struct cb_program *prog,
   joutput_line("}");
   joutput_newline();
 
+  joutput_line("if (CobolModule.getStackDepth() == 0) {");
+  joutput_line("  CobolResolve.setMainProgram(\"%s\", this);",
+               prog->program_id);
+  joutput_line("}");
   joutput_line("/* Push module stack */");
   joutput_line("CobolModule.push (module);");
   joutput_line("CobolResolve.pushCallStackList (\"%s\");", prog->program_id);
@@ -6666,6 +6698,89 @@ static void joutput_alphabet_name_definition(struct cb_alphabet_name *p) {
 }
 
 /**
+ * RECURSIVEプログラムが再帰的に呼び出されたときのためのコンストラクタを出力する。
+ *
+ * プログラムの実行中に再びCALLされると、呼び出しごとに新しいインスタンスを作って
+ * 実行する。WORKING-STORAGE SECTIONとFILE
+ * SECTIONの項目、ファイルは全ての呼び出しで
+ * 共有するため、最初のインスタンス(root)のものを参照する。LINKAGE
+ * SECTIONの項目や
+ * 計算用のCobolDecimalなど、ここで共有しないものは呼び出しごとに独立する。
+ * ALTER文が変更するGO TOの行き先はrootのものを直接参照する
+ * (joutput_goto_variable)。
+ */
+static void joutput_recursive_constructor(struct cb_program *prog) {
+  /* NUMBER-OF-CALL-PARAMETERS is set for each activation */
+  struct cb_field *call_params = cb_field(prog->cb_call_params);
+  struct field_list *k;
+  struct base_list *blp;
+  cb_tree l;
+  int i;
+
+  joutput_line("/* Constructor for recursive calls */");
+  joutput_line("private %s(%s root)", prog->program_id, prog->program_id);
+  joutput_line("{");
+  joutput_indent_level += 2;
+  joutput_line("this.root = root;");
+  joutput_line("init();");
+  for (i = 0; i < prog->decimal_index_max; i++) {
+    joutput_line("d%d.decimalInit();", i);
+  }
+
+  joutput_line("/* Items shared by all activations of the program */");
+  for (blp = base_cache; blp; blp = blp->next) {
+    if (blp->f == call_params) {
+      continue;
+    }
+    char *base_name = get_java_identifier_base(blp->f);
+    joutput_line("%s = root.%s;", base_name, base_name);
+    free(base_name);
+  }
+  if (base_cache) {
+    for (i = 0; i < data_storage_cache_count; ++i) {
+      struct data_storage_list *entry = sorted_data_storage_cache[i];
+      if (entry->top->storage == CB_STORAGE_LINKAGE ||
+          entry->top == call_params) {
+        continue;
+      }
+      joutput_prefix();
+      joutput_field_storage(entry->f, entry->top);
+      joutput(" = root.");
+      joutput_field_storage(entry->f, entry->top);
+      joutput(";\n");
+    }
+  }
+  for (k = field_cache; k; k = k->next) {
+    /* The data address of these items is set whenever they are referenced */
+    if (k->f->flag_local || k->f == call_params) {
+      continue;
+    }
+    char *field_name = get_java_identifier_field(k->f);
+    joutput_line("%s = root.%s;", field_name, field_name);
+    free(field_name);
+  }
+  for (l = prog->file_list; l; l = CB_CHAIN(l)) {
+    struct cb_file *f = CB_FILE(CB_VALUE(l));
+    if (f->organization == COB_ORG_RELATIVE ||
+        f->organization == COB_ORG_INDEXED) {
+      joutput_line("%s%s = root.%s%s;", CB_PREFIX_KEYS, f->cname,
+                   CB_PREFIX_KEYS, f->cname);
+    }
+    joutput_line("%s%s = root.%s%s;", CB_PREFIX_FILE, f->cname, CB_PREFIX_FILE,
+                 f->cname);
+    joutput_line("%s%s_status = root.%s%s_status;", CB_PREFIX_FILE, f->cname,
+                 CB_PREFIX_FILE, f->cname);
+    if (f->linage) {
+      joutput_line("lingptr = root.lingptr;");
+    }
+  }
+  joutput_line("this.initialized = true;");
+  joutput_indent_level -= 2;
+  joutput_line("}");
+  joutput_newline();
+}
+
+/**
  * メンバ変数の宣言部分を出力
  */
 static void joutput_declare_member_variables(struct cb_program *prog,
@@ -7052,6 +7167,10 @@ static void joutput_label_variable(struct cb_label *label) {
 /* The variable that has the current target of the altered GO TO statement of
    the paragraph */
 static void joutput_goto_variable(struct cb_label *paragraph) {
+  if (current_prog->flag_recursive) {
+    /* The targets are shared by all activations of the program */
+    joutput("root.");
+  }
   joutput_prefixed_label_variable(CB_PREFIX_GOTO, paragraph);
 }
 
@@ -7478,6 +7597,10 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
   joutput("\n");
 
   joutput_line("private boolean initialized = false;");
+  joutput_line("private boolean active = false;");
+  if (prog->flag_recursive) {
+    joutput_line("private %s root;", prog->program_id);
+  }
   joutput_line("private CobolModule module;");
   joutput_line("private int entry;");
   joutput("\n");
@@ -7499,8 +7622,15 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
 
   joutput_line("@Override");
   joutput_line("public boolean isActive() {");
-  joutput_line("  return false;");
+  joutput_line("  return this.active;");
   joutput_line("}\n");
+
+  if (prog->flag_recursive) {
+    joutput_line("@Override");
+    joutput_line("public boolean isRecursive() {");
+    joutput_line("  return true;");
+    joutput_line("}\n");
+  }
 
   /* Class-names */
   if (!prog->nested_level && prog->class_name_list) {
@@ -7601,6 +7731,9 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
   // メンバ変数の初期化を行う
   joutput_line("public %s()", prog->program_id);
   joutput_line("{");
+  if (prog->flag_recursive) {
+    joutput_line("  this.root = this;");
+  }
   joutput_line("  init();");
   joutput_line("}");
   joutput_newline();
@@ -7609,6 +7742,9 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
   create_sorted_data_storage_cache();
   joutput_init_method(prog);
   joutput_newline();
+  if (prog->flag_recursive) {
+    joutput_recursive_constructor(prog);
+  }
 
   // メンバ変数の出力
   joutput_declare_member_variables(prog, prog->parameter_list);

@@ -108,7 +108,7 @@ public final class CobolStopRunException extends Exception {
     private static final ThreadLocal<Integer> lastStopRunCode = new ThreadLocal<>();
 
     /**
-     * 生成されたCOBOLプログラムのrun_moduleがCobolStopRunExceptionまたは{@link CobolStopRunSignal}を 捕捉したときに呼び出す。<br>
+     * 生成されたCOBOLプログラムのrun_programがCobolStopRunExceptionまたは{@link CobolStopRunSignal}を 捕捉したときに呼び出す。<br>
      * 呼び出し元のモジュールスタックとコールスタックを1段戻し、このプログラムが実行単位のルート
      * (モジュールスタックが空になった)であれば実行単位の終了処理({@link #stopRun()})を行って返り値を返す。
      * ルートでなければ{@link CobolStopRunSignal}をスローして呼び出し元のCOBOLプログラムへ巻き戻す。
@@ -126,6 +126,18 @@ public final class CobolStopRunException extends Exception {
         stopRun();
         lastStopRunCode.set(returnCode);
         return returnCode;
+    }
+
+    /**
+     * 検査例外をスローできない箇所で実行単位を終了させるために、{@link CobolStopRunSignal}をスローする。<br>
+     * 呼び出し元のCOBOLプログラムが{@link #handleAtFrame(int)}で受け取り、 {@link
+     * #stopRunAndThrow(int)}と同様に実行単位のルートで終了処理が行われる。
+     *
+     * @param status STOP RUNの返り値
+     * @throws CobolStopRunSignal 常にスローされる
+     */
+    public static void throwSignal(int status) {
+        throw new CobolStopRunSignal(status);
     }
 
     /** 現在のスレッドに記録されたSTOP RUNの返り値を破棄する。実行単位の状態を破棄するときに呼び出す。 */
