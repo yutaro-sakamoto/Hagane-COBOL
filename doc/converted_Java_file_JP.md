@@ -138,12 +138,11 @@ DISPLAY "HELLO".
 
 ```java
 /* a.cbl:6: DISPLAY */
-{
-  CobolTerminal.display (0, 1, 1, c_1);
-}
+CobolTerminal.display (0, 1, 1, c_1);
 ```
 
-このように各文はブロック`{}`で囲まれ、その上にコメントで元のCOBOLソースコードのファイル名・行番号と、変換されたメソッドの呼び出しを示すコメントが付けられる。
+このように各文の上には、元のCOBOLソースコードのファイル名・行番号と、文の種類を示すコメントが付けられる。
+ブロック`{}`は、`if`や`for`の本体、ローカル変数のスコープなど、Javaで必要な箇所にだけ出力される。
 
 ### 制御文
 IF文やPERFORM VARYING文は、それぞれJavaのif文やfor文に変換される。
@@ -158,23 +157,17 @@ IF文やPERFORM VARYING文は、それぞれJavaのif文やfor文に変換され
 ```
 
 ```java
-        /* a.cbl:6: IF */
-        {
-          if (((long)c_1.cmpInt (1) == 0L))
-            {
-              /* a.cbl:7: DISPLAY */
-              {
-                CobolTerminal.display (0, 1, 1, c_2);
-              }
-            }
-          else
-            {
-              /* a.cbl:9: DISPLAY */
-              {
-                CobolTerminal.display (0, 1, 1, c_3);
-              }
-            }
-        }
+/* a.cbl:6: IF */
+if (((long)c_1.cmpInt (1) == 0L))
+  {
+    /* a.cbl:7: DISPLAY */
+    CobolTerminal.display (0, 1, 1, c_2);
+  }
+else
+  {
+    /* a.cbl:9: DISPLAY */
+    CobolTerminal.display (0, 1, 1, c_3);
+  }
 ```
 
 以下はPERFORM VARYING文の変換例。
@@ -186,18 +179,13 @@ IF文やPERFORM VARYING文は、それぞれJavaのif文やfor文に変換され
 ```
 
 ```java
-for (;;)
-  {
-    if (((long)b_C.cmpNumdisp (1, 5) >  0L))
-      break;
-    {
-      /* a.cbl:8: DISPLAY */
-      {
-        CobolTerminal.display (0, 1, 1, f_C);
-      }
-    }
-    f_C.addInt (1);
-  }
+for(;;f_C.addInt (1))
+{
+  if (((long)b_C.cmpNumdisp (1, 5) >  0L))
+    break;
+  /* a.cbl:8: DISPLAY */
+  CobolTerminal.display (0, 1, 1, f_C);
+}
 ```
 
 ### CALL文
@@ -210,10 +198,28 @@ CALL文も、libcobj.jarに定義されたメソッドの呼び出しに変換�
 
 ```java
 /* a.cbl:6: CALL */
+CobolModule.getCurrentModule ().setParameters ();
+CobolCallParams.set(0);
+call_sub = CobolResolve.resolve(null, "sub", call_sub);
+b_RETURN_CODE.set (call_sub.run ());
+```
+
+`BY CONTENT`の引数など、引数用のローカル変数が必要なCALL文は、変数のスコープを限定するためにブロック`{}`で囲まれる。
+以下は`PIC 9(3)`の変数Aを渡す場合の変換例。
+
+```cobol
+       CALL "sub" USING BY CONTENT A.
+```
+
+```java
+/* a.cbl:7: CALL */
 {
-  CobolModule.getCurrentModule ().setParameters ();
-  call_sub = CobolResolve.resolve("sub", call_sub);
-  b_RETURN_CODE.set (call_sub.run ());
+  CobolDataStorage content_1 = new CobolDataStorage(3);
+  content_1.memcpy(b_A, 3);
+  CobolModule.getCurrentModule ().setParameters (f_A);
+  CobolCallParams.set(1);
+  call_sub = CobolResolve.resolve(null, "sub", call_sub);
+  b_RETURN_CODE.set (call_sub.run (content_1));
 }
 ```
 
@@ -248,109 +254,82 @@ COBOLでは、PROCEDURE DIVISION内はSECTIONやPARAGRAPHによって、分割�
            DISPLAY "END".
 ```
 
-Hagane COBOLでは、SECTION内やPARAGRAPHで分割された処理を切り出し、それらをCobolControlクラスから派生した無名クラスに変換する。
-変換後の無名クラスは、PROCEDURE DIVISION内で記述された順番通りに、CobolControlクラスの配列に格納される。
+Hagane COBOLは、節(SECTION)と段落(PARAGRAPH)をそれぞれ1つのメソッドに変換する。
+メソッド名は`p_節__段落`(節そのものは`p_節`)であり、PROCEDURE DIVISION内で記述された順番通りに出力される。
+節の中で最初の段落より前に書かれた文は、`p_節_SECTION__DEFAULT_PARAGRAPH`という名前の段落のメソッドになる(上の例のMAIN SECTIONの処理)。
+また、各メソッドには出力順に1から始まるラベル番号が割り当てられ、`p_`を`l_`に置き換えた名前の定数として宣言される。
+ラベル番号1は、プログラムの入口のメソッド(上の例では`p_prog`)である。
+
+例えば、COBOLソースコード中のA-01とA-02の処理は以下のように変換される。
 
 ```java
-public CobolControl[] contList = {
-    //...
-    //...
-    new CobolControl(l_MAIN_SECTION__DEFAULT_PARAGRAPH, CobolControl.LabelType.label) {
-        // MAIN SECTIONの処理
-        //...
-    },
-    new CobolControl(l_SUB, CobolControl.LabelType.section) {
-        // SUB SECTIONの処理
-        //...
-    },
-    new CobolControl(l_SUB__A_01, CobolControl.LabelType.label) {
-        // A-01の処理
-        //...
-    },
-    new CobolControl(l_SUB__A_02, CobolControl.LabelType.label) {
-        // A-02の処理
-        //...
-    },
-    new CobolControl(l_LAST_PROC, CobolControl.LabelType.section) {
-        // LAST-PROC SECTIONの処理
-        //...
-    },
-    new CobolControl(l_LAST_PROC__LAST_MESSAGE, CobolControl.LabelType.label) {
-        // LAST-MESSAGEの処理
-        //...
-    }
+/* A-01 */
+private int p_SUB__A_01() throws CobolRuntimeException, CobolStopRunException {
+  /* prog.cbl:13: DISPLAY */
+  CobolTerminal.display (0, 1, 1, c_1);
+  /* prog.cbl:14: DISPLAY */
+  CobolTerminal.display (0, 1, 1, c_2);
+
+  return l_SUB__A_02;
 }
 
+/* A-02 */
+private int p_SUB__A_02() throws CobolRuntimeException, CobolStopRunException {
+  /* prog.cbl:16: DISPLAY */
+  CobolTerminal.display (0, 1, 1, c_3);
+
+  return l_LAST_PROC;
+}
 ```
 
-例えば、COBOLソースコード中のA-01の処理は以下のように変換される。
+メソッドの戻り値は、その段落・節の実行後に続けて実行すべきラベル番号である。
+続けて実行すべき処理が無い場合(手続き部の末尾に到達した場合等)は`NO_NEXT_LABEL`を返す。
+
+変換後のクラスは、libcobj.jarに含まれるインターフェース`CobolProcedure`を実装する。
+`runLabel`メソッドは、ラベル番号に対応するメソッドを呼び出す。
 
 ```java
-new CobolControl(l_SUB__A_01, CobolControl.LabelType.label) {
-  public CobolControl run() throws CobolRuntimeException, CobolStopRunException {
-    /* prog.cbl:13: DISPLAY */
-    {
-      CobolTerminal.display (0, 1, 1, c_1);
-    }
-    /* prog.cbl:14: DISPLAY */
-    {
-      CobolTerminal.display (0, 1, 1, c_2);
-    }
-
-    return contList[l_SUB__A_02];
+@Override
+public int runLabel(int label) throws CobolRuntimeException, CobolStopRunException {
+  switch (label) {
+    //...
+    case l_SUB: return p_SUB();
+    case l_SUB__A_01: return p_SUB__A_01();
+    case l_SUB__A_02: return p_SUB__A_02();
+    //...
+    default: throw new IllegalArgumentException("label: " + label);
   }
 }
 ```
 
-A-02の処理は以下のように変換される。
+ラベルの数が512を超えるプログラムでは、Javaのメソッドの大きさの制限を避けるため、
+`switch`文は512個ずつ`runLabel0`、`runLabel1`、…に分割され、`runLabel`はそれらを呼び出す。
 
-```java
-new CobolControl(l_SUB__A_02, CobolControl.LabelType.label) {
-  public CobolControl run() throws CobolRuntimeException, CobolStopRunException {
-    /* prog.cbl:16: DISPLAY */
-    {
-      CobolTerminal.display (0, 1, 1, c_3);
-    }
-
-    return contList[l_LAST_PROC];
-  }
-}
-```
-
-CobolControlクラスは、Hagane COBOLが提供するランタイムであるlibcobj.jarに含まれるクラスである。
-runメソッドに、実際の処理が記述され、その他必要な情報はメンバ変数に格納される。
-
-runメソッドの戻り値は、その段落・節の実行後に続けて実行すべきCobolControlである。
-続けて実行すべき処理が無い場合(手続き部の末尾に到達した場合等)は`null`を返す。
-生成されたコードでは、この戻り値が`null`になるまでrunメソッドを繰り返し呼び出すことで、
+`CobolProcedure`の`execEntry`メソッドは、`NO_NEXT_LABEL`が返されるまで`runLabel`を繰り返し呼び出すことで、
 段落・節の連続実行(フォールスルー)を実現している。
 
+PERFORM文は、終端の種類に応じて`CobolProcedure`の以下のメソッドの呼び出しに変換される。
+
+| メソッド | 対応するCOBOLの文 |
+| --- | --- |
+| `perform(段落)` | 段落を対象とする`PERFORM` |
+| `performThrough(開始, 段落)` | 段落を終端とする`PERFORM ... THRU ...` |
+| `performSection(開始, 最後の段落)` | 節を対象または終端とする`PERFORM`。2番目の引数は、終端の節に属する最後の段落 |
+
+GO TO文は、行先のラベル番号を返す`return`文に変換される。
+
 ```java
-public void execEntry(int start) throws CobolRuntimeException, CobolStopRunException {
-  CobolControl nextLabel = contList[start];
-  while(nextLabel != null) {
-    nextLabel = nextLabel.run();
-  }
-}
-```
+/* PERFORM A-01 */
+perform(l_SUB__A_01);
 
-CobolControlの配列contListを使って、PROCEDURE DIVISION内の処理を実行する。
+/* PERFORM A-02 */
+perform(l_SUB__A_02);
 
-Hagane COBOLでは、PERFORM文やGO TO文はCobolControlクラスの機能を利用して呼び出しやジャンプを実現するメソッドを用意している。
-PERFORM文やGO TO文はこれらのメソッドを呼び出すコードへと変換される。
-`CobolControl.perform`はその場で指定された段落・節を実行するstaticメソッドであり、
-`PERFORM ... THRU ...`文の場合は`CobolControl.performThrough`が使用される。
-```java
-CobolControl.perform(contList, l_SUB__A_01);
+/* PERFORM SUB */
+performSection(l_SUB, l_SUB__A_02);
 
-CobolControl.perform(contList, l_SUB__A_02);
-
-CobolControl.perform(contList, l_SUB);
-
-{
-  if(true) return contList[l_LAST_PROC          ];
-
-}
+/* prog.cbl:10: GO TO */
+if(true) return l_LAST_PROC;
 ```
 
 ※ Javaコンパイラは明らかに到達不可能なコードをエラーとして扱う。上記のコードの`if(true)`はこのコンパイルエラーを回避するために生成されている。
@@ -372,13 +351,69 @@ goto_S1__SW = l_S1__SW_A;
 goto_S1__SW = l_S1__SW_B;
 
 // 段落SWのGO TO文
-if(true) return contList[goto_S1__SW];
+if(true) return goto_S1__SW;
 ```
 
 ALTER文の対象とならないGO TO文の変換結果は変わらない。
 
 変更した行先はCALL文による呼び出しをまたいで保持されるが、CANCEL文の実行後や、INITIAL指定のプログラムの呼び出しごとに初期値へ戻る。
 また、節番号が50以上の節(独立セグメント)にある行先は、別のセグメントからそのセグメントへ制御が移るたびに、`initSegment50();`のようなメソッドの呼び出しで初期値へ戻る。
+
+### 式の中で文が必要な処理
+
+以下の処理は、Javaの式の中で複数の文を実行する必要がある。Hagane COBOLはこれらの文を名前のついた`private`メソッドに変換し、式の中ではそのメソッドを呼び出す。
+
+| メソッド名 | 対象 |
+| --- | --- |
+| `compare_番号` | `IF I * 2 > 6`のような、算術式を含む条件。比較結果の正負を表す`int`型の値を返す |
+| `checked_項目名_番号` | `-debug`オプションなどで、添字や部分参照を検査する参照。検査の後、参照する項目を返す |
+
+番号は、プログラムごとに1から始まる通し番号である。
+これらのメソッドは、呼び出し元の段落・節のメソッドの直後に出力される。
+
+例えば、以下のCOBOLソースコードを`-debug`オプション付きで変換する場合を考える。
+
+```cobol
+       MAIN-PROC.
+           IF I * 2 > 6
+               DISPLAY E(I)
+           END-IF.
+```
+
+変換後のJavaコードは以下のようになる(ソースコードの位置を記録する`CobolUtil.setLocation`の呼び出しは省略した)。
+
+```java
+/* MAIN-PROC */
+private int p_MAIN_SECTION__MAIN_PROC() throws CobolRuntimeException, CobolStopRunException {
+  /* prog.cbl:10: IF */
+  if (((long)compare_1() >  0L))
+    {
+      /* prog.cbl:11: DISPLAY */
+      CobolTerminal.display (0, 1, 1, checked_E__T_2());
+    }
+
+  return NO_NEXT_LABEL; /* no more control to run */
+}
+
+private int compare_1() throws CobolStopRunException {
+  f_I.checkNumeric (str_0_I);
+  d0.set (b_I.getNumdisp(1));
+  d2.set (2);
+  d0.mul (d2);
+  d1.set (6);
+  return d0.compareTo (d1);
+}
+
+private AbstractCobolField checked_E__T_2() throws CobolStopRunException {
+  CobolCheck.checkSubscript (b_I.getNumdisp(1), 1, 3, str_1_E, 1);
+  return CobolFieldFactory.makeCobolField(2, b_E__T.getSubDataStorage(2 * (b_I.getNumdisp(1) - 1)), a_2_NumericDisplay_Digits2_Scale0);
+}
+```
+
+無名クラスやラムダ式は出力しないので、1つのプログラムは常に1つのクラスファイルになる。
+
+LINKAGE SECTIONの項目やBASED項目のように、記憶領域が実行中に変わる項目の参照は、`f_B.attachDataStorage(b_B)`のように変換される。
+`attachDataStorage`は、項目に現在の記憶領域を設定し、その項目自身を返す。
 
 ## 再帰呼び出し
 
@@ -454,17 +489,15 @@ libcobj.jarはHagane COBOLのランタイムであり、
 | CobolCallParams.java | CALL文で渡された引数の個数を実行単位ごとに保持するクラス。 |
 | CobolCheck.java | 実行時チェックに関する処理を実装するクラス。 |
 | CobolConstant.java | 様々な定数を定義するクラス。 |
-| CobolControl.java | セクションやラベル等の制御構造を実装するクラス。 |
 | CobolExternal.java | EXTERNAL句実装のためのクラス。(実装は未完成) |
 | CobolFrame.java | 未使用のクラス。 |
 | CobolInspect.java | INSPECT文向けの機能を実装するクラス。 |
 | CobolIntrinsic.java | 組み込み関数を定義するクラス。 |
 | CobolModule.java | 実行時に様々な情報を保持するクラス。 |
+| CobolProcedure.java | 変換後のクラスが実装する、セクションやラベル等の制御構造のためのインターフェース。 |
 | CobolRunUnit.java | 実行単位(run unit)のライフサイクルを扱うクラス。実行単位の状態はスレッドごとに保持され、`CobolRunUnit.end`で破棄する。 |
 | CobolString.java | STRING文やUNSTRING文に関する処理を定義するクラス。 |
 | CobolUtil.java | 雑多な処理を定義するクラス。 |
-| GetAbstractCobolField.java | AbstractCobolFieldを返すメソッドrunを実装したインターフェース。 |
-| GetInt.java | AbstractCobolFieldを返すメソッドrunを実装したインターフェース。 |
 
 ### dataディレクトリ
 `libcobj/app/src/main/java/org/haganecobol/libcobj/data`に格納されているソースコードについて説明する。

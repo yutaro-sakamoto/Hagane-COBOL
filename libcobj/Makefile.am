@@ -16,12 +16,10 @@ SRC_FILES = \
 	./app/src/main/java/org/haganecobol/libcobj/common/CobolModule.java \
 	./app/src/main/java/org/haganecobol/libcobj/common/CobolRunUnit.java \
 	./app/src/main/java/org/haganecobol/libcobj/common/CobolUtil.java \
-	./app/src/main/java/org/haganecobol/libcobj/common/GetInt.java \
 	./app/src/main/java/org/haganecobol/libcobj/common/CobolCheck.java \
-	./app/src/main/java/org/haganecobol/libcobj/common/CobolControl.java \
+	./app/src/main/java/org/haganecobol/libcobj/common/CobolProcedure.java \
 	./app/src/main/java/org/haganecobol/libcobj/common/CobolIntrinsic.java \
 	./app/src/main/java/org/haganecobol/libcobj/common/CobolString.java \
-	./app/src/main/java/org/haganecobol/libcobj/common/GetAbstractCobolField.java \
 	./app/src/main/java/org/haganecobol/libcobj/data/AbstractCobolField.java \
 	./app/src/main/java/org/haganecobol/libcobj/data/CobolAlphanumericField.java \
 	./app/src/main/java/org/haganecobol/libcobj/data/CobolFieldAttribute.java \

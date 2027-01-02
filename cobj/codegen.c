@@ -45,9 +45,15 @@
 #define INITIALIZE_ONE 1
 #define INITIALIZE_DEFAULT 2
 #define INITIALIZE_COMPOUND 3
-#define EXECUTION_NORMAL 0
-#define EXECUTION_LAST 1
-#define EXECUTION_ERROR_HANDLER 2
+/* The most labels that one switch statement of the generated runLabel method
+   handles.  The limit keeps each method far below 8000 bytes of bytecode, above
+   which HotSpot does not compile a method, and below the 64KB that the class
+   file format allows. */
+#define MAX_LABELS_PER_SWITCH 512
+
+/* Return value of the generated methods when no label is left to run.  It is
+   defined in CobolProcedure.java. */
+#define NO_NEXT_LABEL "NO_NEXT_LABEL"
 #define BUF_SIZE 1024
 #define MAX_LITERAL_SIZE 64
 
@@ -173,6 +179,7 @@ static void joutput_integer(cb_tree x);
 static void joutput_param(cb_tree x, int id);
 static void joutput_func_1(const char *name, cb_tree x);
 static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type);
+static void joutput_body(cb_tree x, enum joutput_stmt_type output_type);
 static void joutput_figurative(cb_tree x, struct cb_field *f, const int value);
 static void joutput_alphabet_name_initialization(struct cb_alphabet_name *p);
 const int L_initextern_addr = 2000000000;
@@ -183,7 +190,7 @@ static char *get_java_identifier_base(struct cb_field *f);
 static void get_java_identifier_helper(struct cb_field *f, char *buf);
 static void strcpy_identifier_cobol_to_java(char *buf, const char *identifier);
 static void joutput_execution_list(struct cb_program *prog);
-static void joutput_execution_entry_func(void);
+static void joutput_run_label_method(int has_error_handler);
 static void joutput_init_method(struct cb_program *prog);
 static void joutput_declare_member_variables(struct cb_program *prog,
                                              cb_tree parameter_list);
@@ -193,9 +200,12 @@ static void append_label_id_map(struct cb_label *label);
 static void create_label_id_map(struct cb_program *prog);
 static void destroy_label_id_map(void);
 
+static void joutput_prefixed_label_variable(const char *prefix,
+                                            struct cb_label *label);
 static void joutput_label_variable(struct cb_label *label);
 static void joutput_label_variable_name(const char *prefix, char *s, int key,
                                         struct cb_label *section);
+static int last_label_of_section(struct cb_label *section);
 static void joutput_label_variable_by_value(int value);
 static void joutput_goto_variable(struct cb_label *paragraph);
 static void joutput_prefixed_label_variable(const char *prefix,
@@ -269,6 +279,7 @@ static void strcpy_identifier_cobol_to_java(char *buf, const char *identifier) {
 struct cb_label_id_map {
   int key;
   int val;
+  int is_section;
   char *label_name;
   struct cb_label *section;
   struct cb_label_id_map *next;
@@ -276,9 +287,6 @@ struct cb_label_id_map {
 struct cb_label_id_map *label_id_map_head = NULL;
 struct cb_label_id_map *label_id_map_last = NULL;
 int label_id_counter = 0;
-int control_counter = 0;
-int flag_execution_begin = EXECUTION_NORMAL;
-int flag_execution_end = EXECUTION_NORMAL;
 
 static char *convert_byte_value_format(char value) {
   char *s;
@@ -340,100 +348,65 @@ static struct literal_list *literal_list_reverse(struct literal_list *p) {
 /*
  * Output routines
  */
-typedef struct tag_joutput_buffer {
-  char *buffer;
-  int size;
-  int index;
-  int label;
-  int default_flag;
-} joutput_buffer;
+struct joutput_buffer {
+  char *data;
+  size_t size;
+  size_t capacity;
+};
 
-static int joutput_buffered = 0;
-const int JOUTPUT_BUFFER_SIZE_UNIT = 1024 * 1024;
-static joutput_buffer joutput_buffer_list[65536];
-static int joutput_buffer_list_index = 0;
-static char joutput_temp_buffer[65536];
+/* The output goes to this buffer instead of joutput_target unless it is NULL */
+static struct joutput_buffer *joutput_buffer = NULL;
+
+static void joutput_v(const char *fmt, va_list ap) {
+  struct joutput_buffer *buf = joutput_buffer;
+  va_list ap_len;
+  int len;
+
+  if (!joutput_target) {
+    return;
+  }
+  if (!buf) {
+    vfprintf(joutput_target, fmt, ap);
+    return;
+  }
+  va_copy(ap_len, ap);
+  len = vsnprintf(NULL, 0, fmt, ap_len);
+  va_end(ap_len);
+  if (len < 0) {
+    ABORT();
+  }
+  if (buf->size + len + 1 > buf->capacity) {
+    buf->capacity = (buf->size + len + 1) * 2;
+    buf->data = cobc_realloc(buf->data, buf->capacity);
+  }
+  vsnprintf(buf->data + buf->size, len + 1, fmt, ap);
+  buf->size += len;
+}
 
 static void joutput(const char *fmt, ...) {
+  va_list ap;
 
-  if (joutput_target) {
-    va_list ap;
-    if (joutput_buffered) {
-      va_start(ap, fmt);
-      int size = vsprintf(joutput_temp_buffer, fmt, ap);
-      va_end(ap);
-
-      joutput_buffer *buf = &joutput_buffer_list[joutput_buffer_list_index];
-      if (buf->index + size + 1 >= buf->size) {
-        buf->size += JOUTPUT_BUFFER_SIZE_UNIT;
-        buf->buffer = realloc(buf->buffer, buf->size);
-      }
-
-      strcpy(buf->buffer + buf->index, joutput_temp_buffer);
-      buf->index += size;
-
-    } else {
-      va_start(ap, fmt);
-      vfprintf(joutput_target, fmt, ap);
-      va_end(ap);
-    }
-  }
+  va_start(ap, fmt);
+  joutput_v(fmt, ap);
+  va_end(ap);
 }
 
-static void joutput_newline(void) {
-  if (joutput_target) {
-    if (joutput_buffered) {
-      joutput("\n");
-    } else {
-      fputs("\n", joutput_target);
-    }
-  }
-}
+static void joutput_newline(void) { joutput("\n"); }
 
 static void joutput_prefix(void) {
-
-  if (joutput_target) {
-    int i;
-    if (joutput_buffered) {
-      for (i = 0; i < joutput_indent_level; i++) {
-        joutput(" ");
-      }
-    } else {
-      for (i = 0; i < joutput_indent_level; i++) {
-        fputc(' ', joutput_target);
-      }
-    }
+  if (joutput_indent_level > 0) {
+    joutput("%*s", joutput_indent_level, "");
   }
 }
 
 static void joutput_line(const char *fmt, ...) {
+  va_list ap;
 
-  if (joutput_target) {
-    va_list ap;
-    if (joutput_buffered) {
-      joutput_prefix();
-      va_start(ap, fmt);
-      int size = vsprintf(joutput_temp_buffer, fmt, ap);
-      va_end(ap);
-
-      joutput_buffer *buf = &joutput_buffer_list[joutput_buffer_list_index];
-      if (buf->index + size + 1 >= buf->size) {
-        buf->size += JOUTPUT_BUFFER_SIZE_UNIT;
-        buf->buffer = realloc(buf->buffer, buf->size);
-      }
-
-      strcpy(buf->buffer + buf->index, joutput_temp_buffer);
-      buf->index += size;
-
-      joutput("\n");
-    } else {
-      joutput_prefix();
-      va_start(ap, fmt);
-      vfprintf(joutput_target, fmt, ap);
-      va_end(ap);
-      fputc('\n', joutput_target);
-    }
-  }
+  joutput_prefix();
+  va_start(ap, fmt);
+  joutput_v(fmt, ap);
+  va_end(ap);
+  joutput_newline();
 }
 
 static void joutput_indent(const char *str) {
@@ -453,6 +426,78 @@ static void joutput_indent(const char *str) {
   if (*p == '{' && strcmp(str, ")}") != 0) {
     joutput_indent_level += level;
   }
+}
+
+/*
+ * Helper methods
+ *
+ * Where a Java expression needs statements, the statements are output to a
+ * private method, and the expression calls it. The methods are kept here until
+ * the method that calls them ends, because Java has no nested methods.
+ */
+struct helper_method {
+  struct helper_method *next;
+  struct joutput_buffer body;
+  /* Output state to restore at the end of the method */
+  struct joutput_buffer *saved_buffer;
+  int saved_indent_level;
+};
+
+static struct helper_method *helper_method_head = NULL;
+static struct helper_method **helper_method_tail = &helper_method_head;
+static int helper_method_id = 0;
+
+/* Output the call of a new helper method. What is output from here until
+   joutput_helper_method_end is the body of the method. Returns NULL if the
+   output is discarded. */
+static struct helper_method *joutput_helper_method_begin(const char *type,
+                                                         const char *name) {
+  struct helper_method *method;
+
+  if (!joutput_target) {
+    return NULL;
+  }
+  helper_method_id++;
+  joutput("%s_%d()", name, helper_method_id);
+
+  method = cobc_malloc(sizeof(struct helper_method));
+  *helper_method_tail = method;
+  helper_method_tail = &method->next;
+  method->saved_buffer = joutput_buffer;
+  method->saved_indent_level = joutput_indent_level;
+
+  joutput_buffer = &method->body;
+  joutput_indent_level = 2;
+  joutput_line("private %s %s_%d() throws CobolStopRunException {", type, name,
+               helper_method_id);
+  joutput_indent_level += 2;
+  return method;
+}
+
+static void joutput_helper_method_end(struct helper_method *method) {
+  if (!method) {
+    return;
+  }
+  joutput_indent_level -= 2;
+  joutput_line("}");
+  joutput_buffer = method->saved_buffer;
+  joutput_indent_level = method->saved_indent_level;
+}
+
+/* Output the helper methods that the section or paragraph output last calls */
+static void joutput_helper_methods(void) {
+  struct helper_method *method = helper_method_head;
+
+  while (method) {
+    struct helper_method *next = method->next;
+    joutput("%s", method->body.data);
+    joutput_newline();
+    free(method->body.data);
+    free(method);
+    method = next;
+  }
+  helper_method_head = NULL;
+  helper_method_tail = &helper_method_head;
 }
 
 enum cb_string_category {
@@ -1764,6 +1809,22 @@ static void joutput_index(cb_tree x) {
 /*
  * Parameter
  */
+
+/* Begin the helper method that checks the reference and returns its field */
+static struct helper_method *
+joutput_checked_method_begin(struct cb_reference *r) {
+  char name[COB_SMALL_BUFF + 16];
+
+  if (CB_FIELD_P(r->value)) {
+    char *field_name = get_java_identifier_field(CB_FIELD(r->value));
+    sprintf(name, "checked_%s", field_name + strlen(CB_PREFIX_FIELD));
+    free(field_name);
+  } else {
+    strcpy(name, "checked");
+  }
+  return joutput_helper_method_begin("AbstractCobolField", name);
+}
+
 static void joutput_param(cb_tree x, int id) {
   struct cb_reference *r;
   struct cb_field *f;
@@ -1779,6 +1840,7 @@ static void joutput_param(cb_tree x, int id) {
   struct literal_list *ll;
   int n;
   int sav_stack_id;
+  struct helper_method *check_method = NULL;
   char fname[12];
 
   param_id = id;
@@ -1867,12 +1929,7 @@ static void joutput_param(cb_tree x, int id) {
   case CB_TAG_REFERENCE:
     r = CB_REFERENCE(x);
     if (r->check) {
-      joutput("(new GetAbstractCobolField() {");
-      joutput_newline();
-      joutput_indent_level += 2;
-      joutput_line(
-          "public AbstractCobolField run() throws CobolStopRunException {");
-      joutput_indent_level += 2;
+      check_method = joutput_checked_method_begin(r);
       for (l = r->check; l; l = CB_CHAIN(l)) {
         sav_stack_id = stack_id;
         joutput_stmt(CB_VALUE(l), JOUTPUT_STMT_DEFAULT);
@@ -1915,13 +1972,8 @@ static void joutput_param(cb_tree x, int id) {
         break;
       }
       if (r->check) {
-        joutput(";");
-        joutput_newline();
-        joutput_indent_level -= 2;
-        joutput_line("}");
-        joutput_indent_level -= 2;
-        joutput_prefix();
-        joutput("}).run()");
+        joutput(";\n");
+        joutput_helper_method_end(check_method);
       }
       break;
     }
@@ -1978,22 +2030,9 @@ static void joutput_param(cb_tree x, int id) {
         if (f->flag_any_length && f->flag_anylen_done) {
           joutput(field_name);
         } else {
-          joutput("new GetAbstractCobolField() {");
-          joutput_newline();
-          joutput_indent_level += 2;
-          joutput_line("public AbstractCobolField run() {");
-          joutput_indent_level += 2;
-          joutput_prefix();
-          joutput("%s.setDataStorage(", field_name);
+          joutput("%s.attachDataStorage(", field_name);
           joutput_data(x);
-          joutput(");");
-          joutput_newline();
-          joutput_line("return %s;", field_name);
-          joutput_indent_level -= 2;
-          joutput_line("}");
-          joutput_indent_level -= 2;
-          joutput_prefix();
-          joutput("}.run()");
+          joutput(")");
           if (f->flag_any_length) {
             f->flag_anylen_done = 1;
           }
@@ -2027,13 +2066,8 @@ static void joutput_param(cb_tree x, int id) {
     }
 
     if (r->check) {
-      joutput(";");
-      joutput_newline();
-      joutput_indent_level -= 2;
-      joutput_line("}");
-      joutput_indent_level -= 2;
-      joutput_prefix();
-      joutput("}).run()");
+      joutput(";\n");
+      joutput_helper_method_end(check_method);
     }
     break;
   case CB_TAG_BINARY_OP:
@@ -2235,6 +2269,7 @@ static void joutput_func_1(const char *name, cb_tree x) {
 
 static void joutput_cond(cb_tree x, int save_flag) {
   struct cb_binary_op *p;
+  struct helper_method *method;
 
   switch (CB_TREE_TAG(x)) {
   case CB_TAG_CONST:
@@ -2312,22 +2347,16 @@ static void joutput_cond(cb_tree x, int save_flag) {
     if (save_flag) {
       joutput("(ret = ");
     }
-    joutput_indent("(new GetInt() {");
-    joutput_indent_level += 2;
-    joutput_indent("public int run() throws CobolStopRunException {");
-    joutput_indent_level += 2;
-    for (; x; x = CB_CHAIN(x)) {
-      // 最後の文ならreturn文を書く
-      if (!CB_CHAIN(x)) {
-        joutput_indent("return ");
-      }
+    method = joutput_helper_method_begin("int", "compare");
+    for (; CB_CHAIN(x); x = CB_CHAIN(x)) {
       joutput_stmt(CB_VALUE(x), JOUTPUT_STMT_DEFAULT);
     }
-    joutput_indent_level -= 2;
-    joutput_indent("}");
-    joutput_indent_level -= 2;
+    /* The last statement calculates the result */
     joutput_prefix();
-    joutput("}).run()");
+    joutput("return ");
+    joutput_stmt(CB_VALUE(x), JOUTPUT_STMT_TRIM);
+    joutput(";\n");
+    joutput_helper_method_end(method);
     if (save_flag) {
       joutput(")");
     }
@@ -2703,7 +2732,7 @@ static void joutput_initialize_one(struct cb_initialize *p, cb_tree x) {
       if (f->size == 1) {
         joutput_data(x);
         char *value_string = convert_byte_value_format(*(unsigned char *)buff);
-        joutput(".setByte(0, %s);", value_string);
+        joutput(".setByte(0, %s);\n", value_string);
         free(value_string);
       } else {
         int buffchar = *buff;
@@ -2734,7 +2763,7 @@ static void joutput_initialize_one(struct cb_initialize *p, cb_tree x) {
               joutput(", %d);\n", f->size - n);
               joutput_prefix();
               joutput_data(x);
-              joutput(".memset(%d, %d, %d);", f->size - n, buffchar, n);
+              joutput(".memset(%d, %d, %d);\n", f->size - n, buffchar, n);
               return;
             }
           }
@@ -3036,7 +3065,7 @@ static void joutput_search_all(cb_tree table, cb_tree stmt, cb_tree cond,
   joutput_cond(cond, 1);
   joutput(")\n");
   joutput_indent_level += 2;
-  joutput_stmt(when, JOUTPUT_STMT_DEFAULT);
+  joutput_body(when, JOUTPUT_STMT_DEFAULT);
   joutput_indent_level -= 2;
   joutput_line("else");
   joutput_indent("{");
@@ -3070,6 +3099,30 @@ static void joutput_search(struct cb_search *p) {
  * CALL
  */
 
+/* The prefix of the name of the Java local variable that holds an argument of a
+   CALL statement, or NULL if the argument does not need a variable */
+static const char *call_arg_variable_prefix(cb_tree arg) {
+  cb_tree x = CB_VALUE(arg);
+
+  switch (CB_PURPOSE_INT(arg)) {
+  case CB_CALL_BY_REFERENCE:
+    if (CB_NUMERIC_LITERAL_P(x) || CB_BINARY_OP_P(x)) {
+      return "content";
+    }
+    return CB_CAST_P(x) ? "ptr" : NULL;
+  case CB_CALL_BY_CONTENT:
+    if (CB_CAST_P(x)) {
+      return "ptr";
+    }
+    if (CB_TREE_TAG(x) != CB_TAG_INTRINSIC && x != cb_null) {
+      return "content";
+    }
+    return NULL;
+  default:
+    return NULL;
+  }
+}
+
 static void joutput_call(struct cb_call *p) {
   cb_tree x;
   cb_tree l;
@@ -3080,6 +3133,7 @@ static void joutput_call(struct cb_call *p) {
   int dynamic_link = 1;
   int sizes;
   int call_exception_block_opened = 0;
+  int block_opened = 0;
 
   retptr = 0;
   if (p->returning && CB_TREE_CLASS(p->returning) == CB_CLASS_POINTER) {
@@ -3114,38 +3168,26 @@ static void joutput_call(struct cb_call *p) {
   // TODO BY VALUE and BY CONTENT
   for (l = p->args, n = 1; l; l = CB_CHAIN(l), n++) {
     x = CB_VALUE(l);
-    switch (CB_PURPOSE_INT(l)) {
-    case CB_CALL_BY_REFERENCE:
-      if (CB_NUMERIC_LITERAL_P(x) || CB_BINARY_OP_P(x)) {
-        joutput_line("CobolDataStorage content_%d = new CobolDataStorage(8);",
-                     (int)n);
-      } else if (CB_CAST_P(x)) {
-        joutput_line("CobolDataStorage ptr_%d = new CobolDataStorage(8);",
-                     (int)n);
-      }
-      break;
-    case CB_CALL_BY_CONTENT:
-      if (CB_CAST_P(x)) {
-        joutput_line("CobolDataStorage ptr_%d = new CobolDataStorage(8);",
-                     (int)n);
-      } else if (CB_TREE_TAG(x) != CB_TAG_INTRINSIC && x != cb_null &&
-                 !(CB_CAST_P(x))) {
-        joutput_prefix();
-        joutput("CobolDataStorage content_%d = new CobolDataStorage (", (int)n);
-        if (CB_NUMERIC_LITERAL_P(x) || CB_BINARY_OP_P(x) || CB_CAST_P(x)) {
-          joutput("8");
-        } else {
-          if (CB_REF_OR_FIELD_P(x)) {
-            joutput("%d", (int)cb_field(x)->size);
-          } else {
-            joutput_size(x);
-          }
-        }
-        joutput(");");
-        joutput_newline();
-      }
-      break;
+    const char *prefix = call_arg_variable_prefix(l);
+    if (!prefix) {
+      continue;
     }
+    if (!block_opened) {
+      /* Limit the scope of the variables, whose names other CALL statements in
+         the same Java block use too */
+      joutput_indent("{");
+      block_opened = 1;
+    }
+    joutput_prefix();
+    joutput("CobolDataStorage %s_%d = new CobolDataStorage(", prefix, (int)n);
+    if (CB_NUMERIC_LITERAL_P(x) || CB_BINARY_OP_P(x) || CB_CAST_P(x)) {
+      joutput("8");
+    } else if (CB_REF_OR_FIELD_P(x)) {
+      joutput("%d", (int)cb_field(x)->size);
+    } else {
+      joutput_size(x);
+    }
+    joutput(");\n");
   }
   for (l = p->args, n = 1; l; l = CB_CHAIN(l), n++) {
     x = CB_VALUE(l);
@@ -3538,6 +3580,9 @@ static void joutput_call(struct cb_call *p) {
     joutput_indent_level -= 2;
     joutput_line("}");
   }
+  if (block_opened) {
+    joutput_indent("}");
+  }
 }
 
 /*
@@ -3560,9 +3605,9 @@ static void joutput_segment_init(struct cb_label *label) {
 static void joutput_goto_1(cb_tree x) {
   joutput_segment_init(CB_LABEL(cb_ref(x)));
   joutput_prefix();
-  joutput("if(true) return contList[");
+  joutput("if(true) return ");
   joutput_label_variable(CB_LABEL(cb_ref(x)));
-  joutput("];");
+  joutput(";");
   joutput_newline();
 }
 
@@ -3678,9 +3723,9 @@ static void joutput_altered_goto(struct cb_goto *p) {
     joutput_goto_variable(p->altered_paragraph);
     joutput(" >= 0)");
   }
-  joutput(" return contList[");
+  joutput(" return ");
   joutput_goto_variable(p->altered_paragraph);
-  joutput("];\n");
+  joutput(";\n");
 }
 
 static void joutput_alter(struct cb_alter *p) {
@@ -3715,15 +3760,15 @@ static void joutput_goto(struct cb_goto *p) {
   } else if (p->target == NULL) {
     needs_exit_prog = 1;
     if (cb_flag_implicit_init) {
-      joutput_line("if(true) return null; /* exit program */");
+      joutput_line("if(true) return " NO_NEXT_LABEL "; /* exit program */");
     } else {
       joutput_line("if (!CobolModule.isQueueEmpty()) {");
-      joutput_line("  return null; /* exit program */");
+      joutput_line("  return " NO_NEXT_LABEL "; /* exit program */");
       joutput_line("}");
     }
   } else if (p->target == cb_int1) {
     needs_exit_prog = 1;
-    joutput_line("if(true) return null; /* exit program */");
+    joutput_line("if(true) return " NO_NEXT_LABEL "; /* exit program */");
   } else {
     joutput_goto_1(p->target);
   }
@@ -3737,19 +3782,26 @@ static void joutput_perform_call(struct cb_label *lb, struct cb_label *le) {
   joutput_segment_init(lb);
   if (lb == le) {
     joutput_line("/* PERFORM %s */", lb->name);
-    joutput_prefix();
-    joutput("CobolControl.perform(contList, ");
-    joutput_label_variable(lb);
-    joutput(");\n");
   } else {
     joutput_line("/* PERFORM %s THRU %s */", lb->name, le->name);
-    joutput_prefix();
-    joutput("CobolControl.performThrough(contList, ");
+  }
+
+  joutput_prefix();
+  if (le->is_section) {
+    joutput("performSection(");
+    joutput_label_variable(lb);
+    joutput(", ");
+    joutput_label_variable_by_value(last_label_of_section(le));
+  } else if (lb == le) {
+    joutput("perform(");
+    joutput_label_variable(lb);
+  } else {
+    joutput("performThrough(");
     joutput_label_variable(lb);
     joutput(", ");
     joutput_label_variable(le);
-    joutput(");\n");
   }
+  joutput(");\n");
 
   cb_id++;
 }
@@ -3877,27 +3929,8 @@ static void joutput_sort_init(struct cb_sort_init *p) {
 }
 
 static void joutput_sort_proc(struct cb_sort_proc *p) {
-  struct cb_label *lb = CB_LABEL(cb_ref(CB_PAIR_X(p->body)));
-  struct cb_label *le = CB_LABEL(cb_ref(CB_PAIR_Y(p->body)));
-
-  joutput_segment_init(lb);
-  if (lb == le) {
-    joutput_line("/* PERFORM %s */", lb->name);
-    joutput_prefix();
-    joutput("CobolControl.perform(contList, ");
-    joutput_label_variable(lb);
-    joutput(");\n");
-  } else {
-    joutput_line("/* PERFORM %s THRU %s */", lb->name, le->name);
-    joutput_prefix();
-    joutput("CobolControl.performThrough(contList, ");
-    joutput_label_variable(lb);
-    joutput(", ");
-    joutput_label_variable(le);
-    joutput(");\n");
-  }
-
-  cb_id++;
+  joutput_perform_call(CB_LABEL(cb_ref(CB_PAIR_X(p->body))),
+                       CB_LABEL(cb_ref(CB_PAIR_Y(p->body))));
 }
 
 static void joutput_file_return(struct cb_return *p) {
@@ -4052,8 +4085,10 @@ static void joutput_switch(struct cb_switch *sw,
     if (flag_other_exists) {
       joutput_line("default:");
     }
+    joutput_indent_level += 2;
     joutput_stmt(stmt, output_type);
     joutput_line("break;");
+    joutput_indent_level -= 2;
   }
   joutput_indent_level -= 2;
   joutput_line("}");
@@ -4495,12 +4530,32 @@ static void joutput_exec_sql(struct cb_exec_sql *p) {
     break;
   }
 }
+
+/*
+ * Output the body of a Java if or else. joutput_stmt can output any number of
+ * Java statements for a list or a COBOL statement, so they need a block.
+ */
+static void joutput_body(cb_tree x, enum joutput_stmt_type output_type) {
+  int needs_block = x && (CB_LIST_P(x) || CB_TREE_TAG(x) == CB_TAG_STATEMENT);
+
+  if (needs_block) {
+    joutput_indent("{");
+  }
+  joutput_stmt(x, output_type);
+  if (needs_block) {
+    joutput_indent("}");
+  }
+}
+
+/*
+ * Output Java statements. They are not enclosed in a block, so a caller that
+ * needs a single Java statement has to use joutput_body.
+ */
 static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
   struct cb_statement *p;
   struct cb_label *lp;
   struct cb_assign *ap;
   struct cb_if *ip;
-  int putParen = 0;
 
   stack_id = 0;
   if (x == NULL) {
@@ -4625,22 +4680,6 @@ static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
     break;
   case CB_TAG_LABEL:
     lp = CB_LABEL(x);
-    joutput_newline();
-
-    // the end of the previous label.
-    if (flag_execution_end == EXECUTION_NORMAL) {
-      joutput_prefix();
-      joutput("return contList[");
-      joutput_label_variable_by_value(++control_counter);
-      joutput("];\n");
-    } else {
-      joutput_line("return null; /* no more control to run */");
-    }
-    joutput_indent_level -= 2;
-    joutput_line("}");
-    joutput_indent_level -= 2;
-    joutput_line("},");
-
     // output comment
     if (lp->is_segment_entry) {
       joutput_line("/* Fall through into the independent segment %d */",
@@ -4668,23 +4707,9 @@ static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
 
     // the start of the label
     joutput_prefix();
-    joutput("new CobolControl(");
-    if (flag_execution_begin == EXECUTION_ERROR_HANDLER) {
-      joutput_label_variable_by_value(control_counter + 1);
-    } else {
-      joutput_label_variable_by_value(control_counter);
-    }
-
-    if (lp->is_section) {
-      joutput(", CobolControl.LabelType.section) {");
-    } else {
-      joutput(", CobolControl.LabelType.label) {");
-    }
-    joutput_newline();
-
-    joutput_indent_level += 2;
-    joutput_line("public CobolControl run() throws CobolRuntimeException, "
-                 "CobolStopRunException {");
+    joutput("private int ");
+    joutput_prefixed_label_variable(CB_PREFIX_PROCEDURE, lp);
+    joutput("() throws CobolRuntimeException, CobolStopRunException {\n");
     joutput_indent_level += 2;
 
     if (cb_flag_trace && !lp->is_segment_entry) {
@@ -4840,7 +4865,7 @@ static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
     joutput(")\n");
     if (ip->stmt1) {
       joutput_indent_level += 2;
-      joutput_stmt(ip->stmt1, output_type);
+      joutput_body(ip->stmt1, output_type);
       joutput_indent_level -= 2;
     } else {
       joutput_line("  /* nothing */;");
@@ -4848,7 +4873,7 @@ static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
     if (ip->stmt2) {
       joutput_line("else");
       joutput_indent_level += 2;
-      joutput_stmt(ip->stmt2, output_type);
+      joutput_body(ip->stmt2, output_type);
       joutput_indent_level -= 2;
     }
     break;
@@ -4878,21 +4903,9 @@ static void joutput_stmt(cb_tree x, enum joutput_stmt_type output_type) {
     joutput_switch(CB_SWITCH(x), output_type);
     break;
   case CB_TAG_LIST:
-    if (x && CB_TREE_TAG(CB_VALUE(x)) == CB_TAG_PERFORM) {
-      putParen = 0;
-    } else {
-      putParen = 1;
-      joutput_indent("{");
-    }
-
     for (; x; x = CB_CHAIN(x)) {
       joutput_stmt(CB_VALUE(x), output_type);
     }
-
-    if (putParen) {
-      joutput_indent("}");
-    }
-
     break;
   default:
     cb_diag_print(CB_DIAG_UNEXPECTED_TREE, "Unexpected tree tag %d\n",
@@ -7049,6 +7062,7 @@ static void append_label_id_map(struct cb_label *label) {
   struct cb_label_id_map *new_entry = malloc(sizeof(struct cb_label_id_map));
   new_entry->key = label->id;
   new_entry->val = ++label_id_counter;
+  new_entry->is_section = label->is_section;
   new_entry->section = label->section;
   // clone label name
   if (label->name) {
@@ -7160,6 +7174,27 @@ static void joutput_goto_variable(struct cb_label *paragraph) {
   joutput_prefixed_label_variable(CB_PREFIX_GOTO, paragraph);
 }
 
+/* The ID of the last label that belongs to the section */
+static int last_label_of_section(struct cb_label *section) {
+  struct cb_label_id_map *l = label_id_map_head;
+
+  while (l && l->key != section->id) {
+    l = l->next;
+  }
+  if (!l) {
+    cb_diag_print(CB_DIAG_INTERNAL_COMPILER_ERROR,
+                  "[internal error] cannot find label_id: %d %s\n", section->id,
+                  section->name);
+    return 0;
+  }
+  /* The last entry of the map is the default error handler, which belongs to no
+     section */
+  while (l->next && l->next->next && !l->next->is_section) {
+    l = l->next;
+  }
+  return l->val;
+}
+
 static void joutput_label_variable_by_value(int value) {
   struct cb_label_id_map *l;
   for (l = label_id_map_head; l; l = l->next) {
@@ -7185,29 +7220,67 @@ static void destroy_label_id_map() {
   label_id_map_head = NULL;
 }
 
+/* Close the method of a label.  Control falls through to NEXT, or ends if NEXT
+   is NULL. */
+static void joutput_label_method_end(struct cb_label *next) {
+  if (next) {
+    joutput_prefix();
+    joutput("return ");
+    joutput_label_variable(next);
+    joutput(";\n");
+  } else {
+    joutput_line("return " NO_NEXT_LABEL "; /* no more control to run */");
+  }
+  joutput_indent_level -= 2;
+  joutput_line("}");
+  joutput_newline();
+}
+
+/* Output one method for each section and paragraph, followed by the helper
+   methods that it calls */
 static void joutput_execution_list(struct cb_program *prog) {
-  control_counter = 0;
+  cb_tree l;
+  int in_method = 0;
+  int has_statement = 0;
+
   current_segment = 0;
 
-  joutput_line("public CobolControl[] contList = {");
-  joutput_indent_level += 2;
-  joutput_line("new CobolControl(0, CobolControl.LabelType.label) {");
-  joutput_indent_level += 2;
-  joutput_line("public CobolControl run() throws CobolRuntimeException, "
-               "CobolStopRunException {");
-  joutput_indent_level += 2;
-  cb_tree l;
-  flag_execution_begin = EXECUTION_NORMAL;
-  flag_execution_end = EXECUTION_NORMAL;
+  joutput_newline();
+  joutput_line("/* Sections and paragraphs */");
+  joutput_line("/* Each method returns the label to run next */");
+  joutput_newline();
+
   for (l = prog->exec_list; l; l = CB_CHAIN(l)) {
-    joutput_stmt(CB_VALUE(l), JOUTPUT_STMT_DEFAULT);
+    if (CB_LABEL_P(CB_VALUE(l))) {
+      if (has_statement) {
+        joutput_newline();
+      }
+      if (in_method) {
+        joutput_label_method_end(CB_LABEL(CB_VALUE(l)));
+        joutput_helper_methods();
+      }
+      in_method = 1;
+      has_statement = 0;
+    } else if (!CB_PERFORM_P(CB_VALUE(l))) {
+      /* A PERFORM that is not in a statement only marks the end of a section
+         or paragraph */
+      has_statement = in_method;
+    }
+    /* Control never reaches a statement before the first label */
+    if (in_method) {
+      joutput_stmt(CB_VALUE(l), JOUTPUT_STMT_DEFAULT);
+    }
+  }
+  if (has_statement) {
+    joutput_newline();
+  }
+  if (in_method) {
+    joutput_label_method_end(NULL);
+    joutput_helper_methods();
   }
 
-  flag_execution_end = EXECUTION_LAST;
-  flag_execution_begin = EXECUTION_ERROR_HANDLER;
   /* Error handlers */
   if (prog->file_list || prog->gen_file_error) {
-    joutput_newline();
     int seen = 0;
     int i = 0;
     for (i = COB_OPEN_INPUT; i <= COB_OPEN_EXTEND; i++) {
@@ -7217,7 +7290,6 @@ static void joutput_execution_list(struct cb_program *prog) {
       }
     }
     joutput_stmt(cb_standard_error_handler, JOUTPUT_STMT_DEFAULT);
-    joutput_newline();
     if (seen) {
       joutput_line("switch (CobolFile.getErrorFile().last_open_mode)");
       joutput_indent("{");
@@ -7281,30 +7353,82 @@ static void joutput_execution_list(struct cb_program *prog) {
       joutput_indent("}");
     }
     joutput_newline();
+    joutput_label_method_end(NULL);
   }
 
-  joutput_line("return null; /* no more control to run */");
-  joutput_indent_level -= 2;
-  joutput_line("}");
-  joutput_indent_level -= 2;
-  joutput_line("},");
-
-  joutput_indent_level -= 2;
-  joutput_line("};");
+  joutput_run_label_method(prog->file_list || prog->gen_file_error);
 }
 
-static void joutput_execution_entry_func() {
-  joutput_line("public void execEntry(int start) throws CobolRuntimeException, "
+static void joutput_run_label_cases(struct cb_label_id_map *begin, int count) {
+  struct cb_label_id_map *l;
+
+  joutput_line("switch (label) {");
+  joutput_indent_level += 2;
+  for (l = begin; l && count > 0; l = l->next, count--) {
+    joutput_prefix();
+    joutput("case ");
+    joutput_label_variable_name(CB_PREFIX_LABEL, l->label_name, l->key,
+                                l->section);
+    joutput(": return ");
+    joutput_label_variable_name(CB_PREFIX_PROCEDURE, l->label_name, l->key,
+                                l->section);
+    joutput("();\n");
+  }
+  joutput_line("default: throw new IllegalArgumentException(\"label: \" + "
+               "label);");
+  joutput_indent_level -= 2;
+  joutput_line("}");
+}
+
+/* Output the method that runs the section or paragraph of a label.  The labels
+   are divided among several methods if there are too many of them. */
+static void joutput_run_label_method(int has_error_handler) {
+  struct cb_label_id_map *l;
+  /* The default error handler is the last label */
+  int count = has_error_handler ? label_id_counter : label_id_counter - 1;
+  int groups = (count + MAX_LABELS_PER_SWITCH - 1) / MAX_LABELS_PER_SWITCH;
+  int i;
+
+  joutput_line("/* Run the section or paragraph of the label */");
+  joutput_line("@Override");
+  joutput_line("public int runLabel(int label) throws CobolRuntimeException, "
                "CobolStopRunException {");
   joutput_indent_level += 2;
-  joutput_line("CobolControl nextLabel = contList[start];");
-  joutput_line("while(nextLabel != null) {");
-  joutput_indent_level += 2;
-  joutput_line("nextLabel = nextLabel.run();");
+  if (groups <= 1) {
+    joutput_run_label_cases(label_id_map_head, count);
+  } else {
+    joutput_line("switch ((label - 1) / %d) {", MAX_LABELS_PER_SWITCH);
+    for (i = 0; i < groups; i++) {
+      joutput_line("  case %d: return runLabel%d(label);", i, i);
+    }
+    joutput_line("  default: throw new IllegalArgumentException(\"label: \" + "
+                 "label);");
+    joutput_line("}");
+  }
   joutput_indent_level -= 2;
   joutput_line("}");
-  joutput_indent_level -= 2;
-  joutput_line("}");
+
+  if (groups <= 1) {
+    return;
+  }
+  l = label_id_map_head;
+  for (i = 0; i < groups; i++) {
+    int n = count - i * MAX_LABELS_PER_SWITCH;
+    if (n > MAX_LABELS_PER_SWITCH) {
+      n = MAX_LABELS_PER_SWITCH;
+    }
+    joutput_newline();
+    joutput_line("private int runLabel%d(int label) throws "
+                 "CobolRuntimeException, CobolStopRunException {",
+                 i);
+    joutput_indent_level += 2;
+    joutput_run_label_cases(l, n);
+    joutput_indent_level -= 2;
+    joutput_line("}");
+    for (; n > 0; n--) {
+      l = l->next;
+    }
+  }
 }
 
 /**
@@ -7342,6 +7466,7 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
   param_id = 0;
   stack_id = 0;
   num_cob_fields = 0;
+  helper_method_id = 0;
   progid = 0;
   loop_counter = 0;
   joutput_indent_level = 0;
@@ -7466,7 +7591,8 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
     }
   }*/
 
-  joutput_line("public class %s implements CobolRunnable {", prog->program_id);
+  joutput_line("public class %s implements CobolRunnable, CobolProcedure {",
+               prog->program_id);
   joutput_indent_level += 2;
   joutput("\n");
 
@@ -7543,7 +7669,6 @@ void codegen(struct cb_program *prog, const int nested, char **program_id_list,
       joutput_cobol_comment(comment_info_cursor);
     }
   }*/
-  joutput_execution_entry_func();
 
   if (has_external) {
     joutput_newline();

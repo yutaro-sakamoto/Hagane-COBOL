@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-/** CobolModule, CobolCheck, CobolExternal and CobolControl. */
+/** CobolModule, CobolCheck and CobolExternal. */
 class CobolModuleTest {
 
     private static final int EC_BOUND_SUBSCRIPT = 0x0207;
@@ -192,21 +192,5 @@ class CobolModuleTest {
 
         CobolRunUnit.end();
         assertNotSame(file, CobolExternal.getFileAddress("FILE-A"));
-    }
-
-    // CobolControl
-
-    @Test
-    void controlUnitIsALabelByDefault() throws Exception {
-        CobolControl control =
-                new CobolControl() {
-                    @Override
-                    public CobolControl run() {
-                        return null;
-                    }
-                };
-
-        assertEquals(-1, control.contId);
-        assertEquals(CobolControl.LabelType.label, control.type);
     }
 }

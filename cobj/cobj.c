@@ -2063,9 +2063,9 @@ static int process_compile_all(void) {
     for (program_id = program_id_list; *program_id; ++program_id) {
       snprintf(buff, BUFF_SIZE,
                "%s %s && jar --create --main-class=%s --file=%s.jar "
-               "%s/%s.class %s/%s$*.class",
+               "%s/%s.class",
                cd_command, output_name_a, *program_id, *program_id, package_dir,
-               *program_id, package_dir, *program_id);
+               *program_id);
       ret = process(buff);
       if (ret) {
         return ret;
@@ -2091,9 +2091,8 @@ static int process_compile_all(void) {
         }
       }
 #endif
-      snprintf(buff, BUFF_SIZE, "%s %s && %s %s%c%s.class %s%c%s$*.class",
-               cd_command, output_name_a, remove_cmd, package_dir_native,
-               file_path_delimitor, *program_id, package_dir_native,
+      snprintf(buff, BUFF_SIZE, "%s %s && %s %s%c%s.class", cd_command,
+               output_name_a, remove_cmd, package_dir_native,
                file_path_delimitor, *program_id);
       process_unchecked(buff);
     }
@@ -2113,14 +2112,12 @@ static int process_build_module_all(void) {
 
   char **program_id;
   for (program_id = program_id_list; *program_id; ++program_id) {
-    sprintf(buff, "jar cf %s.jar ./%s.class ./%s$*.class", *program_id,
-            *program_id, *program_id);
+    sprintf(buff, "jar cf %s.jar ./%s.class", *program_id, *program_id);
     ret = process(buff);
     if (ret) {
       return ret;
     }
-    sprintf(buff, "%s %s.class %s$*.class", remove_cmd, *program_id,
-            *program_id);
+    sprintf(buff, "%s %s.class", remove_cmd, *program_id);
     ret = process(buff);
     if (ret) {
       return ret;
