@@ -488,8 +488,8 @@ static void joutput_helper_methods(void) {
 
   while (method) {
     struct helper_method *next = method->next;
-    joutput_newline();
     joutput("%s", method->body.data);
+    joutput_newline();
     free(method->body.data);
     free(method);
     method = next;
@@ -7114,11 +7114,11 @@ static void joutput_label_method_end(struct cb_label *next) {
   }
   joutput_indent_level -= 2;
   joutput_line("}");
-  joutput_helper_methods();
   joutput_newline();
 }
 
-/* Output one method for each section and paragraph */
+/* Output one method for each section and paragraph, followed by the helper
+   methods that it calls */
 static void joutput_execution_list(struct cb_program *prog) {
   cb_tree l;
   int in_method = 0;
@@ -7138,6 +7138,7 @@ static void joutput_execution_list(struct cb_program *prog) {
       }
       if (in_method) {
         joutput_label_method_end(CB_LABEL(CB_VALUE(l)));
+        joutput_helper_methods();
       }
       in_method = 1;
       has_statement = 0;
@@ -7156,6 +7157,7 @@ static void joutput_execution_list(struct cb_program *prog) {
   }
   if (in_method) {
     joutput_label_method_end(NULL);
+    joutput_helper_methods();
   }
 
   /* Error handlers */
