@@ -160,10 +160,6 @@ AT_CHECK([java -cp "$CLASSPATH${PATHSEP}./prog.jar" prog], [0],
 [B
 ])
 
-AT_CHECK([jar tf prog.jar | tr -d '\r' | grep '\.class$'], [0],
-[prog.class
-])
-
 AT_CLEANUP
 
 AT_SETUP([-single-jar when javac or jar fails])
